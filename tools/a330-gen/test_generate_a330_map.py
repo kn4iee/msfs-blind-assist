@@ -253,8 +253,9 @@ class MapFieldTests(unittest.TestCase):
         gen = load_generator()
         curation = gen.load_curation()
         withstate = [e for e in curation["controls"].values() if "state" in e]
-        # 21, and the first officer's five radio selection keys (INI_SELECTED_RADIO_FO, 2026-11-28)
-        self.assertEqual(26, len(withstate))
+        # 21, the first officer's five radio selection keys (INI_SELECTED_RADIO_FO), and (2026-11-28) the two chronos, the
+        # two AM keys and both sides' seven transmit keys (INI_CPT_ / INI_FO_TRANSMIT_CHANNEL)
+        self.assertEqual(44, len(withstate))
         for e in withstate:
             self.assertEqual("button", e["kind"], e["key"])
             self.assertTrue(e["state"].startswith("INI_"), e["key"])
@@ -330,7 +331,37 @@ MEASURED_SET_KEYS = [
     "A330_CPT_BTN_TRANSFER", "A330_FO_BTN_TRANSFER",
     "A330_FO_COM_VHF1", "A330_FO_COM_VHF2", "A330_FO_COM_VHF3", "A330_FO_COM_HF1", "A330_FO_COM_HF2",
     "A330_FO_BTN_VHF1", "A330_FO_BTN_VHF2", "A330_FO_BTN_VHF3", "A330_FO_BTN_HF1", "A330_FO_BTN_HF2", "A330_FO_BTN_INT",
+    # the same day: the chronos (INI_CPT_CHONO_STATE / INI_FO_CHONO_STATE 0, 1, 2, 0 on three sets), AM (INI_COMM_AM_CPT /
+    # _FO on, then off) and the cabin transmit keys (channel 7) ignored _Push / _Release and took one set
+    "A330_CHRONO", "A330_FO_CHRONO", "A330_CPT_COM_AM", "A330_FO_COM_AM", "A330_CPT_BTN_CAB", "A330_FO_BTN_CAB",
 ]
+
+
+TRANSMIT = {"VHF1": 1, "VHF2": 2, "VHF3": 3, "HF1": 4, "HF2": 5, "INT": 6, "CAB": 7}
+
+
+class TransmitAndChronoTests(unittest.TestCase):
+    def test_each_sides_transmit_keys_read_back_its_channel(self):
+        gen = load_generator()
+        by = {c["key"]: c for c in gen.build_controls(gen.load_curation())}
+        for side, lvar in (("CPT", "INI_CPT_TRANSMIT_CHANNEL"), ("FO", "INI_FO_TRANSMIT_CHANNEL")):
+            for key in TRANSMIT:
+                self.assertEqual(lvar, by[f"A330_{side}_BTN_{key}"]["state"], key)
+            row = next(c for c in by.values() if c["kind"] == "status" and c.get("read") == lvar)
+            # measured 2026-11-28: VHF 1 to 3, HF 1 and 2, interphone and cabin select 1 to 7; a second set clears to 0
+            self.assertEqual({0: "None", 1: "VHF 1", 2: "VHF 2", 3: "VHF 3", 4: "HF 1", 5: "HF 2", 6: "Interphone", 7: "Cabin"},
+                             {p["value"]: p["label"] for p in row["positions"]})
+
+    def test_the_chronos_and_am_keys_read_back_their_state(self):
+        gen = load_generator()
+        by = {c["key"]: c for c in gen.build_controls(gen.load_curation())}
+        for key, lvar, words in (("A330_CHRONO", "INI_CPT_CHONO_STATE", {0: "Reset", 1: "Running", 2: "Stopped"}),
+                                 ("A330_FO_CHRONO", "INI_FO_CHONO_STATE", {0: "Reset", 1: "Running", 2: "Stopped"}),
+                                 ("A330_CPT_COM_AM", "INI_COMM_AM_CPT", {0: "Off", 1: "On"}),
+                                 ("A330_FO_COM_AM", "INI_COMM_AM_FO", {0: "Off", 1: "On"})):
+            self.assertEqual(lvar, by[key]["state"], key)
+            row = next(c for c in by.values() if c["kind"] == "status" and c.get("read") == lvar)
+            self.assertEqual(words, {p["value"]: p["label"] for p in row["positions"]}, key)
 
 
 class FirstOfficerRadioTests(unittest.TestCase):

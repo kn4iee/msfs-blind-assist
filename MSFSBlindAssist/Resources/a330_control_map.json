@@ -3864,7 +3864,80 @@
    "label": "Captain chrono",
    "kind": "button",
    "event": "AIRLINER_CPT_CHRONO",
-   "mode": "push"
+   "mode": "push",
+   "press": 1,
+   "state": "INI_CPT_CHONO_STATE"
+  },
+  {
+   "key": "A330_FO_CHRONO",
+   "section": "Glareshield",
+   "panel": "Warnings",
+   "label": "First officer chrono",
+   "kind": "button",
+   "event": "AIRLINER_FO_CHRONO",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_FO_CHONO_STATE"
+  },
+  {
+   "key": "A330_CPT_CHRONO_STATE",
+   "section": "Glareshield",
+   "panel": "Warnings",
+   "label": "Captain chrono state",
+   "kind": "status",
+   "event": null,
+   "mode": "set",
+   "read": "INI_CPT_CHONO_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Reset",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Running",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "label": "Stopped",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_FO_CHRONO_STATE",
+   "section": "Glareshield",
+   "panel": "Warnings",
+   "label": "First officer chrono state",
+   "kind": "status",
+   "event": null,
+   "mode": "set",
+   "read": "INI_FO_CHONO_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Reset",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Running",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "label": "Stopped",
+     "proven": false
+    }
+   ]
   },
   {
    "key": "A330_ATC_MSG",
@@ -5629,7 +5702,7 @@
    "key": "A330_RMP1_POWER",
    "section": "Pedestal",
    "panel": "Captain Radio Panel",
-   "label": "Radio panel power",
+   "label": "Captain radio panel power",
    "kind": "select",
    "event": "AIRLINER_CPT_VHF_ONOFF",
    "mode": "set",
@@ -5711,7 +5784,33 @@
    "label": "Radio panel AM",
    "kind": "button",
    "event": "AIRLINER_CPT_COM_AM",
-   "mode": "push"
+   "mode": "push",
+   "press": 1,
+   "state": "INI_COMM_AM_CPT"
+  },
+  {
+   "key": "A330_CPT_AM_STATE",
+   "section": "Pedestal",
+   "panel": "Captain Radio Panel",
+   "label": "Captain AM",
+   "kind": "status",
+   "event": null,
+   "mode": "set",
+   "read": "INI_COMM_AM_CPT",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
   },
   {
    "key": "A330_CPT_BTN_TRANSFER",
@@ -5843,7 +5942,8 @@
    "kind": "button",
    "event": "AIRLINER_CPT_BTN_VHF1",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_CPT_TRANSMIT_CHANNEL"
   },
   {
    "key": "A330_CPT_BTN_VHF2",
@@ -5853,7 +5953,8 @@
    "kind": "button",
    "event": "AIRLINER_CPT_BTN_VHF2",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_CPT_TRANSMIT_CHANNEL"
   },
   {
    "key": "A330_CPT_BTN_VHF3",
@@ -5863,7 +5964,8 @@
    "kind": "button",
    "event": "AIRLINER_CPT_BTN_VHF3",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_CPT_TRANSMIT_CHANNEL"
   },
   {
    "key": "A330_CPT_BTN_HF1",
@@ -5873,7 +5975,8 @@
    "kind": "button",
    "event": "AIRLINER_CPT_BTN_HF1",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_CPT_TRANSMIT_CHANNEL"
   },
   {
    "key": "A330_CPT_BTN_HF2",
@@ -5883,7 +5986,8 @@
    "kind": "button",
    "event": "AIRLINER_CPT_BTN_HF2",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_CPT_TRANSMIT_CHANNEL"
   },
   {
    "key": "A330_CPT_BTN_INT",
@@ -5893,7 +5997,8 @@
    "kind": "button",
    "event": "AIRLINER_CPT_BTN_INT",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_CPT_TRANSMIT_CHANNEL"
   },
   {
    "key": "A330_CPT_BTN_CAB",
@@ -5902,7 +6007,69 @@
    "label": "Transmit Cabin",
    "kind": "button",
    "event": "AIRLINER_CPT_BTN_CAB",
-   "mode": "push"
+   "mode": "push",
+   "press": 1,
+   "state": "INI_CPT_TRANSMIT_CHANNEL"
+  },
+  {
+   "key": "A330_CPT_TRANSMIT",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "label": "Captain transmit",
+   "kind": "status",
+   "event": null,
+   "mode": "set",
+   "read": "INI_CPT_TRANSMIT_CHANNEL",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "None",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "VHF 1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "label": "VHF 2",
+     "proven": false
+    },
+    {
+     "value": 3,
+     "input": 3,
+     "label": "VHF 3",
+     "proven": false
+    },
+    {
+     "value": 4,
+     "input": 4,
+     "label": "HF 1",
+     "proven": false
+    },
+    {
+     "value": 5,
+     "input": 5,
+     "label": "HF 2",
+     "proven": false
+    },
+    {
+     "value": 6,
+     "input": 6,
+     "label": "Interphone",
+     "proven": false
+    },
+    {
+     "value": 7,
+     "input": 7,
+     "label": "Cabin",
+     "proven": false
+    }
+   ]
   },
   {
    "key": "A330_CPT_BTN_PA",
@@ -6021,6 +6188,65 @@
    ]
   },
   {
+   "key": "A330_FO_COM_AM",
+   "section": "Pedestal",
+   "panel": "First Officer Radio Panel",
+   "label": "Radio panel AM",
+   "kind": "button",
+   "event": "AIRLINER_FO_COM_AM",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_COMM_AM_FO"
+  },
+  {
+   "key": "A330_FO_AM_STATE",
+   "section": "Pedestal",
+   "panel": "First Officer Radio Panel",
+   "label": "First officer AM",
+   "kind": "status",
+   "event": null,
+   "mode": "set",
+   "read": "INI_COMM_AM_FO",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_RMP2_POWER",
+   "section": "Pedestal",
+   "panel": "First Officer Radio Panel",
+   "label": "First officer radio panel power",
+   "kind": "select",
+   "event": "AIRLINER_FO_VHF_ONOFF",
+   "mode": "set",
+   "read": "INI_RMP2_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
    "key": "A330_FO_BTN_VHF1",
    "section": "Pedestal",
    "panel": "First Officer Audio",
@@ -6028,7 +6254,8 @@
    "kind": "button",
    "event": "AIRLINER_FO_BTN_VHF1",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_FO_TRANSMIT_CHANNEL"
   },
   {
    "key": "A330_FO_BTN_VHF2",
@@ -6038,7 +6265,8 @@
    "kind": "button",
    "event": "AIRLINER_FO_BTN_VHF2",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_FO_TRANSMIT_CHANNEL"
   },
   {
    "key": "A330_FO_BTN_VHF3",
@@ -6048,7 +6276,8 @@
    "kind": "button",
    "event": "AIRLINER_FO_BTN_VHF3",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_FO_TRANSMIT_CHANNEL"
   },
   {
    "key": "A330_FO_BTN_HF1",
@@ -6058,7 +6287,8 @@
    "kind": "button",
    "event": "AIRLINER_FO_BTN_HF1",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_FO_TRANSMIT_CHANNEL"
   },
   {
    "key": "A330_FO_BTN_HF2",
@@ -6068,7 +6298,8 @@
    "kind": "button",
    "event": "AIRLINER_FO_BTN_HF2",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_FO_TRANSMIT_CHANNEL"
   },
   {
    "key": "A330_FO_BTN_INT",
@@ -6078,7 +6309,79 @@
    "kind": "button",
    "event": "AIRLINER_FO_BTN_INT",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_FO_TRANSMIT_CHANNEL"
+  },
+  {
+   "key": "A330_FO_BTN_CAB",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "label": "Transmit Cabin",
+   "kind": "button",
+   "event": "AIRLINER_FO_BTN_CAB",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_FO_TRANSMIT_CHANNEL"
+  },
+  {
+   "key": "A330_FO_TRANSMIT",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "label": "First officer transmit",
+   "kind": "status",
+   "event": null,
+   "mode": "set",
+   "read": "INI_FO_TRANSMIT_CHANNEL",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "None",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "VHF 1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "label": "VHF 2",
+     "proven": false
+    },
+    {
+     "value": 3,
+     "input": 3,
+     "label": "VHF 3",
+     "proven": false
+    },
+    {
+     "value": 4,
+     "input": 4,
+     "label": "HF 1",
+     "proven": false
+    },
+    {
+     "value": 5,
+     "input": 5,
+     "label": "HF 2",
+     "proven": false
+    },
+    {
+     "value": 6,
+     "input": 6,
+     "label": "Interphone",
+     "proven": false
+    },
+    {
+     "value": 7,
+     "input": 7,
+     "label": "Cabin",
+     "proven": false
+    }
+   ]
   },
   {
    "key": "A330_XPDR_MODE",

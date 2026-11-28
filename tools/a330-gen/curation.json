@@ -3531,7 +3531,74 @@
    "section": "Glareshield",
    "panel": "Warnings",
    "kind": "button",
-   "mode": "push"
+   "mode": "push",
+   "press": 1,
+   "state": "INI_CPT_CHONO_STATE"
+  },
+  "AIRLINER_FO_CHRONO": {
+   "key": "A330_FO_CHRONO",
+   "state": "INI_FO_CHONO_STATE",
+   "section": "Glareshield",
+   "panel": "Warnings",
+   "kind": "button",
+   "mode": "push",
+   "press": 1
+  },
+  "A330_CPT_CHRONO_STATE": {
+   "key": "A330_CPT_CHRONO_STATE",
+   "section": "Glareshield",
+   "panel": "Warnings",
+   "kind": "status",
+   "mode": "set",
+   "read": "INI_CPT_CHONO_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "name": "2",
+     "proven": false
+    }
+   ]
+  },
+  "A330_FO_CHRONO_STATE": {
+   "key": "A330_FO_CHRONO_STATE",
+   "section": "Glareshield",
+   "panel": "Warnings",
+   "kind": "status",
+   "mode": "set",
+   "read": "INI_FO_CHONO_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "name": "2",
+     "proven": false
+    }
+   ]
   },
   "AIRLINER_CPT_ATC_MSG": {
    "key": "A330_ATC_MSG",
@@ -5198,7 +5265,31 @@
    "section": "Pedestal",
    "panel": "Captain Radio Panel",
    "kind": "button",
-   "mode": "push"
+   "mode": "push",
+   "press": 1,
+   "state": "INI_COMM_AM_CPT"
+  },
+  "A330_CPT_AM_STATE": {
+   "key": "A330_CPT_AM_STATE",
+   "section": "Pedestal",
+   "panel": "Captain Radio Panel",
+   "kind": "status",
+   "mode": "set",
+   "read": "INI_COMM_AM_CPT",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    }
+   ]
   },
   "AIRLINER_CPT_BTN_TRANSFER": {
    "key": "A330_CPT_BTN_TRANSFER",
@@ -5312,7 +5403,8 @@
    "panel": "Captain Audio",
    "kind": "button",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_CPT_TRANSMIT_CHANNEL"
   },
   "AIRLINER_CPT_BTN_VHF2": {
    "key": "A330_CPT_BTN_VHF2",
@@ -5320,7 +5412,8 @@
    "panel": "Captain Audio",
    "kind": "button",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_CPT_TRANSMIT_CHANNEL"
   },
   "AIRLINER_CPT_BTN_VHF3": {
    "key": "A330_CPT_BTN_VHF3",
@@ -5328,7 +5421,8 @@
    "panel": "Captain Audio",
    "kind": "button",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_CPT_TRANSMIT_CHANNEL"
   },
   "AIRLINER_CPT_BTN_HF1": {
    "key": "A330_CPT_BTN_HF1",
@@ -5336,7 +5430,8 @@
    "panel": "Captain Audio",
    "kind": "button",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_CPT_TRANSMIT_CHANNEL"
   },
   "AIRLINER_CPT_BTN_HF2": {
    "key": "A330_CPT_BTN_HF2",
@@ -5344,7 +5439,8 @@
    "panel": "Captain Audio",
    "kind": "button",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_CPT_TRANSMIT_CHANNEL"
   },
   "AIRLINER_CPT_BTN_INT": {
    "key": "A330_CPT_BTN_INT",
@@ -5352,14 +5448,75 @@
    "panel": "Captain Audio",
    "kind": "button",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_CPT_TRANSMIT_CHANNEL"
   },
   "AIRLINER_CPT_BTN_CAB": {
    "key": "A330_CPT_BTN_CAB",
    "section": "Pedestal",
    "panel": "Captain Audio",
    "kind": "button",
-   "mode": "push"
+   "mode": "push",
+   "press": 1,
+   "state": "INI_CPT_TRANSMIT_CHANNEL"
+  },
+  "A330_CPT_TRANSMIT": {
+   "key": "A330_CPT_TRANSMIT",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "kind": "status",
+   "mode": "set",
+   "read": "INI_CPT_TRANSMIT_CHANNEL",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "name": "2",
+     "proven": false
+    },
+    {
+     "value": 3,
+     "input": 3,
+     "name": "3",
+     "proven": false
+    },
+    {
+     "value": 4,
+     "input": 4,
+     "name": "4",
+     "proven": false
+    },
+    {
+     "value": 5,
+     "input": 5,
+     "name": "5",
+     "proven": false
+    },
+    {
+     "value": 6,
+     "input": 6,
+     "name": "6",
+     "proven": false
+    },
+    {
+     "value": 7,
+     "input": 7,
+     "name": "7",
+     "proven": false
+    }
+   ]
   },
   "AIRLINER_CPT_BTN_PA": {
    "key": "A330_CPT_BTN_PA",
@@ -5461,13 +5618,67 @@
     }
    ]
   },
+  "AIRLINER_FO_COM_AM": {
+   "key": "A330_FO_COM_AM",
+   "state": "INI_COMM_AM_FO",
+   "section": "Pedestal",
+   "panel": "First Officer Radio Panel",
+   "kind": "button",
+   "mode": "push",
+   "press": 1
+  },
+  "A330_FO_AM_STATE": {
+   "key": "A330_FO_AM_STATE",
+   "section": "Pedestal",
+   "panel": "First Officer Radio Panel",
+   "kind": "status",
+   "mode": "set",
+   "read": "INI_COMM_AM_FO",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    }
+   ]
+  },
+  "AIRLINER_FO_VHF_ONOFF": {
+   "key": "A330_RMP2_POWER",
+   "section": "Pedestal",
+   "panel": "First Officer Radio Panel",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_RMP2_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    }
+   ]
+  },
   "AIRLINER_FO_BTN_VHF1": {
    "key": "A330_FO_BTN_VHF1",
    "section": "Pedestal",
    "panel": "First Officer Audio",
    "kind": "button",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_FO_TRANSMIT_CHANNEL"
   },
   "AIRLINER_FO_BTN_VHF2": {
    "key": "A330_FO_BTN_VHF2",
@@ -5475,7 +5686,8 @@
    "panel": "First Officer Audio",
    "kind": "button",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_FO_TRANSMIT_CHANNEL"
   },
   "AIRLINER_FO_BTN_VHF3": {
    "key": "A330_FO_BTN_VHF3",
@@ -5483,7 +5695,8 @@
    "panel": "First Officer Audio",
    "kind": "button",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_FO_TRANSMIT_CHANNEL"
   },
   "AIRLINER_FO_BTN_HF1": {
    "key": "A330_FO_BTN_HF1",
@@ -5491,7 +5704,8 @@
    "panel": "First Officer Audio",
    "kind": "button",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_FO_TRANSMIT_CHANNEL"
   },
   "AIRLINER_FO_BTN_HF2": {
    "key": "A330_FO_BTN_HF2",
@@ -5499,7 +5713,8 @@
    "panel": "First Officer Audio",
    "kind": "button",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "state": "INI_FO_TRANSMIT_CHANNEL"
   },
   "AIRLINER_FO_BTN_INT": {
    "key": "A330_FO_BTN_INT",
@@ -5507,7 +5722,75 @@
    "panel": "First Officer Audio",
    "kind": "button",
    "mode": "push",
+   "press": 1,
+   "state": "INI_FO_TRANSMIT_CHANNEL"
+  },
+  "AIRLINER_FO_BTN_CAB": {
+   "key": "A330_FO_BTN_CAB",
+   "state": "INI_FO_TRANSMIT_CHANNEL",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "button",
+   "mode": "push",
    "press": 1
+  },
+  "A330_FO_TRANSMIT": {
+   "key": "A330_FO_TRANSMIT",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "status",
+   "mode": "set",
+   "read": "INI_FO_TRANSMIT_CHANNEL",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "name": "2",
+     "proven": false
+    },
+    {
+     "value": 3,
+     "input": 3,
+     "name": "3",
+     "proven": false
+    },
+    {
+     "value": 4,
+     "input": 4,
+     "name": "4",
+     "proven": false
+    },
+    {
+     "value": 5,
+     "input": 5,
+     "name": "5",
+     "proven": false
+    },
+    {
+     "value": 6,
+     "input": 6,
+     "name": "6",
+     "proven": false
+    },
+    {
+     "value": 7,
+     "input": 7,
+     "name": "7",
+     "proven": false
+    }
+   ]
   },
   "AIRLINER_TCAS_MODE": {
    "key": "A330_XPDR_MODE",
@@ -7006,7 +7289,7 @@
    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2)"
   },
   "A330_RMP1_POWER": {
-   "label": "Radio panel power",
+   "label": "Captain radio panel power",
    "aircraft_says": null,
    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2)"
   },
@@ -7239,6 +7522,56 @@
    "label": "Transmit Interphone",
    "aircraft_says": null,
    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); the first officer's, measured 2026-11-28"
+  },
+  "A330_FO_CHRONO": {
+   "label": "First officer chrono",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+  },
+  "A330_CPT_CHRONO_STATE": {
+   "label": "Captain chrono state",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+  },
+  "A330_FO_CHRONO_STATE": {
+   "label": "First officer chrono state",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+  },
+  "A330_CPT_AM_STATE": {
+   "label": "Captain AM",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+  },
+  "A330_CPT_TRANSMIT": {
+   "label": "Captain transmit",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+  },
+  "A330_FO_COM_AM": {
+   "label": "Radio panel AM",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+  },
+  "A330_FO_AM_STATE": {
+   "label": "First officer AM",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+  },
+  "A330_RMP2_POWER": {
+   "label": "First officer radio panel power",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+  },
+  "A330_FO_BTN_CAB": {
+   "label": "Transmit Cabin",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+  },
+  "A330_FO_TRANSMIT": {
+   "label": "First officer transmit",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
   }
  },
  "position_overrides": {
@@ -9883,6 +10216,160 @@
     "aircraft_says": null,
     "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2)"
    }
+  },
+  "A330_CPT_CHRONO_STATE": {
+   "0": {
+    "label": "Reset",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "1": {
+    "label": "Running",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "2": {
+    "label": "Stopped",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   }
+  },
+  "A330_FO_CHRONO_STATE": {
+   "0": {
+    "label": "Reset",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "1": {
+    "label": "Running",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "2": {
+    "label": "Stopped",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   }
+  },
+  "A330_CPT_AM_STATE": {
+   "0": {
+    "label": "Off",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "1": {
+    "label": "On",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   }
+  },
+  "A330_CPT_TRANSMIT": {
+   "0": {
+    "label": "None",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "1": {
+    "label": "VHF 1",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "2": {
+    "label": "VHF 2",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "3": {
+    "label": "VHF 3",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "4": {
+    "label": "HF 1",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "5": {
+    "label": "HF 2",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "6": {
+    "label": "Interphone",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "7": {
+    "label": "Cabin",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   }
+  },
+  "A330_FO_AM_STATE": {
+   "0": {
+    "label": "Off",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "1": {
+    "label": "On",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   }
+  },
+  "A330_RMP2_POWER": {
+   "0": {
+    "label": "Off",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "1": {
+    "label": "On",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   }
+  },
+  "A330_FO_TRANSMIT": {
+   "0": {
+    "label": "None",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "1": {
+    "label": "VHF 1",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "2": {
+    "label": "VHF 2",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "3": {
+    "label": "VHF 3",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "4": {
+    "label": "HF 1",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "5": {
+    "label": "HF 2",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "6": {
+    "label": "Interphone",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "7": {
+    "label": "Cabin",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   }
   }
  },
  "left_out": {
@@ -10090,15 +10577,12 @@
   "AIRLINER_FO_AUTOLAND",
   "AIRLINER_FO_BARO_SET",
   "AIRLINER_FO_BLIND_REAR_CLIP",
-  "AIRLINER_FO_BTN_CAB",
   "AIRLINER_FO_BTN_PA",
   "AIRLINER_FO_BTN_SAT1",
   "AIRLINER_FO_BTN_SAT2",
   "AIRLINER_FO_CAB_VOL",
   "AIRLINER_FO_CAB_VOL_BUTTON",
-  "AIRLINER_FO_CHRONO",
   "AIRLINER_FO_COM_ADF",
-  "AIRLINER_FO_COM_AM",
   "AIRLINER_FO_COM_BFO",
   "AIRLINER_FO_COM_LS",
   "AIRLINER_FO_COM_NAV",
@@ -10150,7 +10634,6 @@
   "AIRLINER_FO_VHF2_VOL_BUTTON",
   "AIRLINER_FO_VHF3_VOL",
   "AIRLINER_FO_VHF3_VOL_BUTTON",
-  "AIRLINER_FO_VHF_ONOFF",
   "AIRLINER_FO_VISOR_CLICK",
   "AIRLINER_FO_VOR1_VOL",
   "AIRLINER_FO_VOR1_VOL_BUTTON",

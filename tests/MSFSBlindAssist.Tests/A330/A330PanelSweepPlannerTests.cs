@@ -311,15 +311,17 @@ public class A330PanelSweepPlannerTests
         }
         Assert.Equal(14, opened.Count);
 
-        // the three families (the ECAM pages, each radio panel's selected radio), each planned as one unit, the value of
-        // every key known but ECAM ALL's (it shows no single page)
-        Assert.Equal(new[] { "INI_ECAM_ACTIVE_PAGE", "INI_SELECTED_RADIO_CPT", "INI_SELECTED_RADIO_FO" }, families.Select(f => f.Key).ToArray());
-        var ecam = families[0];
+        // the five families (the ECAM pages, each radio panel's selected radio, each side's transmit channel), each planned
+        // as one unit, the value of every key known but ECAM ALL's (it shows no single page)
+        Assert.Equal(new[] { "INI_CPT_TRANSMIT_CHANNEL", "INI_ECAM_ACTIVE_PAGE", "INI_FO_TRANSMIT_CHANNEL", "INI_SELECTED_RADIO_CPT", "INI_SELECTED_RADIO_FO" },
+            families.Select(f => f.Key).OrderBy(k => k, StringComparer.Ordinal).ToArray());
+        var ecam = families.Single(f => f.Key == "INI_ECAM_ACTIVE_PAGE");
         Assert.Equal(13, ecam.Members.Count);
         Assert.Equal(ecam.Members.Where(m => m != "A330_ECAM_ALL"), ecam.Members.Where(ecam.KnownValues.ContainsKey));
-        foreach (var radio in families.Skip(1))
+        foreach (var (key, count) in new[] { ("INI_SELECTED_RADIO_CPT", 5), ("INI_SELECTED_RADIO_FO", 5), ("INI_CPT_TRANSMIT_CHANNEL", 7), ("INI_FO_TRANSMIT_CHANNEL", 7) })
         {
-            Assert.Equal(5, radio.Members.Count);
+            var radio = families.Single(f => f.Key == key);
+            Assert.Equal(count, radio.Members.Count);
             Assert.Equal(radio.Members, radio.Members.Where(radio.KnownValues.ContainsKey));
         }
         foreach (var f in families)
