@@ -3370,6 +3370,30 @@
    ]
   },
   {
+   "key": "A330_STORM_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "label": "Storm lights",
+   "kind": "select",
+   "event": "AIRLINER_STORM_TOGGLE",
+   "mode": "set",
+   "read": "INI_STORM_LIGHT_SWITCH",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
    "key": "A330_CPT_WIPER",
    "section": "Overhead",
    "panel": "Wipers",
@@ -3971,6 +3995,26 @@
      "proven": false
     }
    ]
+  },
+  {
+   "key": "A330_FO_MASTER_WARN",
+   "section": "Glareshield",
+   "panel": "Warnings",
+   "label": "First officer master warning (silence)",
+   "kind": "button",
+   "event": "AIRLINER_FO_MASTER_WARN",
+   "mode": "push",
+   "press": 1
+  },
+  {
+   "key": "A330_FO_MASTER_CAUT",
+   "section": "Glareshield",
+   "panel": "Warnings",
+   "label": "First officer master caution (silence)",
+   "kind": "button",
+   "event": "AIRLINER_FO_MASTER_CAUT",
+   "mode": "push",
+   "press": 1
   },
   {
    "key": "A330_CPT_FD",
@@ -5153,6 +5197,36 @@
    ]
   },
   {
+   "key": "A330_NORTH_REF",
+   "section": "Main Instrument Panel",
+   "panel": "Instrument Switching",
+   "label": "North reference",
+   "kind": "select",
+   "event": "AIRLINER_NORTH_REF",
+   "mode": "set",
+   "read": "INI_NORTH_REF_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Magnetic",
+     "proven": true
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "True",
+     "proven": true
+    }
+   ],
+   "proof": {
+    "kind": "simvar",
+    "text": "INI_RMI_HEADING takes the true heading (PLANE HEADING DEGREES TRUE) at 1, the magnetic at 0",
+    "when": "1",
+    "measured": "2026-11-28"
+   }
+  },
+  {
    "key": "A330_CLOCK_CHR",
    "section": "Main Instrument Panel",
    "panel": "Clocks",
@@ -5226,6 +5300,36 @@
    "kind": "button",
    "event": "AIRLINER_ISIS_RST",
    "mode": "push"
+  },
+  {
+   "key": "A330_ISIS_BARO_STD",
+   "section": "Main Instrument Panel",
+   "panel": "Standby Instrument",
+   "label": "Standby baro",
+   "kind": "select",
+   "event": "AIRLINER_ISIS_BARO_INNER",
+   "mode": "set",
+   "read": "XMLVAR_Baro3_Mode",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "QNH",
+     "proven": true
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "STD",
+     "proven": true
+    }
+   ],
+   "proof": {
+    "kind": "simvar",
+    "text": "INI_BARO3_PRESSURE takes 16212 at 1: 1013.25 hPa at 16 a hPa",
+    "when": "1",
+    "measured": "2026-11-28"
+   }
   },
   {
    "key": "A330_CPT_PFD_BRT",
@@ -6663,6 +6767,30 @@
     "min": -15,
     "max": 15
    }
+  },
+  {
+   "key": "A330_NWS_TOWING",
+   "section": "Main Instrument Panel",
+   "panel": "Landing Gear",
+   "label": "Nose wheel steering",
+   "kind": "select",
+   "event": "AIRLINER_NWS_BUTTON",
+   "mode": "set",
+   "read": "INI_NWS_TOWING_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Normal",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Towing",
+     "proven": false
+    }
+   ]
   }
  ]
 }

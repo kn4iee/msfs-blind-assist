@@ -3090,6 +3090,28 @@
     }
    ]
   },
+  "AIRLINER_STORM_TOGGLE": {
+   "key": "A330_STORM_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_STORM_LIGHT_SWITCH",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    }
+   ]
+  },
   "AIRLINER_CPT_WIPER_SWITCH": {
    "key": "A330_CPT_WIPER",
    "section": "Overhead",
@@ -3628,6 +3650,22 @@
      "proven": false
     }
    ]
+  },
+  "AIRLINER_FO_MASTER_WARN": {
+   "key": "A330_FO_MASTER_WARN",
+   "section": "Glareshield",
+   "panel": "Warnings",
+   "kind": "button",
+   "mode": "push",
+   "press": 1
+  },
+  "AIRLINER_FO_MASTER_CAUT": {
+   "key": "A330_FO_MASTER_CAUT",
+   "section": "Glareshield",
+   "panel": "Warnings",
+   "kind": "button",
+   "mode": "push",
+   "press": 1
   },
   "AIRLINER_CPT_FD": {
    "key": "A330_CPT_FD",
@@ -4723,6 +4761,34 @@
     }
    ]
   },
+  "AIRLINER_NORTH_REF": {
+   "key": "A330_NORTH_REF",
+   "section": "Main Instrument Panel",
+   "panel": "Instrument Switching",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_NORTH_REF_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": true
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": true
+    }
+   ],
+   "proof": {
+    "kind": "simvar",
+    "text": "INI_RMI_HEADING takes the true heading (PLANE HEADING DEGREES TRUE) at 1, the magnetic at 0",
+    "when": "1",
+    "measured": "2026-11-28"
+   }
+  },
   "AIRLINER_CLOCK_CHR": {
    "key": "A330_CLOCK_CHR",
    "section": "Main Instrument Panel",
@@ -4785,6 +4851,34 @@
    "panel": "Standby Instrument",
    "kind": "button",
    "mode": "push"
+  },
+  "AIRLINER_ISIS_BARO_INNER": {
+   "key": "A330_ISIS_BARO_STD",
+   "section": "Main Instrument Panel",
+   "panel": "Standby Instrument",
+   "kind": "select",
+   "mode": "set",
+   "read": "XMLVAR_Baro3_Mode",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": true
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": true
+    }
+   ],
+   "proof": {
+    "kind": "simvar",
+    "text": "INI_BARO3_PRESSURE takes 16212 at 1: 1013.25 hPa at 16 a hPa",
+    "when": "1",
+    "measured": "2026-11-28"
+   }
   },
   "AIRLINER_CPT_PFD_BRT": {
    "key": "A330_CPT_PFD_BRT",
@@ -6050,6 +6144,28 @@
    "min": 0,
    "max": 30,
    "step": 1
+  },
+  "AIRLINER_NWS_BUTTON": {
+   "key": "A330_NWS_TOWING",
+   "section": "Main Instrument Panel",
+   "panel": "Landing Gear",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_NWS_TOWING_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    }
+   ]
   }
  },
  "name_overrides": {
@@ -7570,6 +7686,36 @@
   },
   "A330_FO_TRANSMIT": {
    "label": "First officer transmit",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+  },
+  "A330_NORTH_REF": {
+   "label": "North reference",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+  },
+  "A330_ISIS_BARO_STD": {
+   "label": "Standby baro",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+  },
+  "A330_STORM_LT": {
+   "label": "Storm lights",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+  },
+  "A330_NWS_TOWING": {
+   "label": "Nose wheel steering",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+  },
+  "A330_FO_MASTER_WARN": {
+   "label": "First officer master warning (silence)",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+  },
+  "A330_FO_MASTER_CAUT": {
+   "label": "First officer master caution (silence)",
    "aircraft_says": null,
    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
   }
@@ -10370,6 +10516,54 @@
     "aircraft_says": null,
     "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
    }
+  },
+  "A330_NORTH_REF": {
+   "0": {
+    "label": "Magnetic",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "1": {
+    "label": "True",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   }
+  },
+  "A330_ISIS_BARO_STD": {
+   "0": {
+    "label": "QNH",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "1": {
+    "label": "STD",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   }
+  },
+  "A330_STORM_LT": {
+   "0": {
+    "label": "Off",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "1": {
+    "label": "On",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   }
+  },
+  "A330_NWS_TOWING": {
+   "0": {
+    "label": "Normal",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   },
+   "1": {
+    "label": "Towing",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); measured 2026-11-28"
+   }
   }
  },
  "left_out": {
@@ -10417,7 +10611,68 @@
   "AIRLINER_TCAS_6": "the squawk is set through the Transponder and TCAS panel's typed code (stock K:XPNDR_SET, which the aircraft follows, measured 2026-11-28); the keypad's set and _Push/_Release moved nothing with the transponder in standby",
   "AIRLINER_TCAS_7": "the squawk is set through the Transponder and TCAS panel's typed code (stock K:XPNDR_SET, which the aircraft follows, measured 2026-11-28); the keypad's set and _Push/_Release moved nothing with the transponder in standby",
   "AIRLINER_TCAS_ZERO": "the squawk is set through the Transponder and TCAS panel's typed code (stock K:XPNDR_SET, which the aircraft follows, measured 2026-11-28); the keypad's set and _Push/_Release moved nothing with the transponder in standby",
-  "AIRLINER_TCAS_CLR": "the squawk is set through the Transponder and TCAS panel's typed code (stock K:XPNDR_SET, which the aircraft follows, measured 2026-11-28); the keypad's set and _Push/_Release moved nothing with the transponder in standby"
+  "AIRLINER_TCAS_CLR": "the squawk is set through the Transponder and TCAS panel's typed code (stock K:XPNDR_SET, which the aircraft follows, measured 2026-11-28); the keypad's set and _Push/_Release moved nothing with the transponder in standby",
+  "AIRLINER_CPT_AIRVENT_SLIDER": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_CPT_BLIND_REAR_CLIP": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_CPT_FOOTREST_CLICK": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_CPT_FOOT_WARMER_TOGGLE": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_CPT_FRONTBLIND_CLICK": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_CPT_LEFT_ARMREST": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_CPT_REARBLIND_CLICK": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_CPT_RIGHT_ARMREST": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_CPT_TRAY_CLICK": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_CPT_VISOR_CLICK": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_CPT_WINDOW_HANDLE": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_CPT_WINDOW_PIN": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_CTR_VISOR_BASE": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_FO_AIRVENT_SLIDER": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_FO_BLIND_REAR_CLIP": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_FO_FOOTREST_CLICK": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_FO_FOOT_WARMER_TOGGLE": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_FO_FRONTBLIND_CLICK": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_FO_LEFT_ARMREST": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_FO_REARBLIND_CLICK": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_FO_RIGHT_ARMREST": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_FO_TRAY_CLICK": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_FO_VISOR_CLICK": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_FO_WINDOW_HANDLE": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_FO_WINDOW_PIN": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_SEAT_ARMREST_HEIGHT_CAPT": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_SEAT_ARMREST_HEIGHT_FO": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_SEAT_ARMREST_PITCH_CAPT": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "AIRLINER_SEAT_ARMREST_PITCH_FO": "cockpit furniture by its name (a seat, armrest, blind, window, visor, tray, footrest, foot warmer or air vent): no system to offer; not written",
+  "ENGINE_THROTTLE_1": "a thrust lever: the pilot's own throttle hardware drives it, never the app",
+  "ENGINE_THROTTLE_2": "a thrust lever: the pilot's own throttle hardware drives it, never the app",
+  "UNKNOWN_A330_GEAR_FRONT_MAIN": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_A330_GEAR_MAIN_STRUT_LEFT_1": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_A330_GEAR_MAIN_STRUT_RIGHT_1": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_A330_GEAR_M_TIRE_LF": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_A330_GEAR_M_TIRE_LR": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_A330_GEAR_M_TIRE_RF": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_A330_GEAR_M_TIRE_RR": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_A330_GEAR_SHOCKABSORBER_FRONT": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_A330_GEAR_SHOCKABSORBER_ROD_LEFT_1": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_A330_GEAR_SHOCKABSORBER_ROD_RIGHT_1": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_A330_WING_INNER_FLAP_LEFT": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_A330_WING_INNER_FLAP_RIGHT": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_CHOCKS": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_COVER_LEFT": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_COVER_RIGHT": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_DOOR1L": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_DOOR1R": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_DOOR2L": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_DOOR2R": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_PITOT_COVERS": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_SKEL_ELEVATOR_LEFT": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_SKEL_ELEVATOR_RIGHT": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_SKEL_RUDDER": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_TIRE_NOSE_STILL": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_WING_LEFT_CHECKBOX_AILERON_INNER": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_WING_LEFT_CHECKBOX_AILERON_OUTER": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_WING_LEFT_CHECKBOX_INNER": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_WING_RIGHT_CHECKBOX_AILERON_INNER": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_WING_RIGHT_CHECKBOX_AILERON_OUTER": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])",
+  "UNKNOWN_WING_RIGHT_CHECKBOX_INNER": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])"
  },
  "not_yet_offered": [
   "AIRLINER_ACMS_PRINT",
@@ -10496,10 +10751,8 @@
   "AIRLINER_CPT_ADF1_VOL_BUTTON",
   "AIRLINER_CPT_ADF2_VOL",
   "AIRLINER_CPT_ADF2_VOL_BUTTON",
-  "AIRLINER_CPT_AIRVENT_SLIDER",
   "AIRLINER_CPT_AUTOLAND",
   "AIRLINER_CPT_BARO_SET",
-  "AIRLINER_CPT_BLIND_REAR_CLIP",
   "AIRLINER_CPT_BTN_SAT1",
   "AIRLINER_CPT_BTN_SAT2",
   "AIRLINER_CPT_CAB_VOL",
@@ -10507,9 +10760,6 @@
   "AIRLINER_CPT_DCDU_BRT",
   "AIRLINER_CPT_EFB_BRT",
   "AIRLINER_CPT_EFB_HOME",
-  "AIRLINER_CPT_FOOTREST_CLICK",
-  "AIRLINER_CPT_FOOT_WARMER_TOGGLE",
-  "AIRLINER_CPT_FRONTBLIND_CLICK",
   "AIRLINER_CPT_HF1_VOL",
   "AIRLINER_CPT_HF1_VOL_BUTTON",
   "AIRLINER_CPT_HF2_VOL",
@@ -10518,7 +10768,6 @@
   "AIRLINER_CPT_INT_VOL",
   "AIRLINER_CPT_INT_VOL_BUTTON",
   "AIRLINER_CPT_JOY_DISCO",
-  "AIRLINER_CPT_LEFT_ARMREST",
   "AIRLINER_CPT_LOUDSPEAKER",
   "AIRLINER_CPT_LS_VOL",
   "AIRLINER_CPT_LS_VOL_BUTTON",
@@ -10531,29 +10780,22 @@
   "AIRLINER_CPT_PA_VOL",
   "AIRLINER_CPT_PA_VOL_BUTTON",
   "AIRLINER_CPT_READING_LT_KNOB",
-  "AIRLINER_CPT_REARBLIND_CLICK",
-  "AIRLINER_CPT_RIGHT_ARMREST",
   "AIRLINER_CPT_SAT1_VOL",
   "AIRLINER_CPT_SAT1_VOL_BUTTON",
   "AIRLINER_CPT_SAT2_VOL",
   "AIRLINER_CPT_SAT2_VOL_BUTTON",
   "AIRLINER_CPT_TER_BRT",
   "AIRLINER_CPT_TILLER_DISCO",
-  "AIRLINER_CPT_TRAY_CLICK",
   "AIRLINER_CPT_VHF1_VOL",
   "AIRLINER_CPT_VHF1_VOL_BUTTON",
   "AIRLINER_CPT_VHF2_VOL",
   "AIRLINER_CPT_VHF2_VOL_BUTTON",
   "AIRLINER_CPT_VHF3_VOL",
   "AIRLINER_CPT_VHF3_VOL_BUTTON",
-  "AIRLINER_CPT_VISOR_CLICK",
   "AIRLINER_CPT_VOR1_VOL",
   "AIRLINER_CPT_VOR1_VOL_BUTTON",
   "AIRLINER_CPT_VOR2_VOL",
   "AIRLINER_CPT_VOR2_VOL_BUTTON",
-  "AIRLINER_CPT_WINDOW_HANDLE",
-  "AIRLINER_CPT_WINDOW_PIN",
-  "AIRLINER_CTR_VISOR_BASE",
   "AIRLINER_ELEVATORTRIM",
   "AIRLINER_EMER_CALL",
   "AIRLINER_EMER_CALL_COVER",
@@ -10572,11 +10814,9 @@
   "AIRLINER_FO_ADF1_VOL_BUTTON",
   "AIRLINER_FO_ADF2_VOL",
   "AIRLINER_FO_ADF2_VOL_BUTTON",
-  "AIRLINER_FO_AIRVENT_SLIDER",
   "AIRLINER_FO_ATC_MSG",
   "AIRLINER_FO_AUTOLAND",
   "AIRLINER_FO_BARO_SET",
-  "AIRLINER_FO_BLIND_REAR_CLIP",
   "AIRLINER_FO_BTN_PA",
   "AIRLINER_FO_BTN_SAT1",
   "AIRLINER_FO_BTN_SAT2",
@@ -10592,9 +10832,6 @@
   "AIRLINER_FO_EFB_BRT",
   "AIRLINER_FO_EFB_HOME",
   "AIRLINER_FO_EFIS_DMC_NORM",
-  "AIRLINER_FO_FOOTREST_CLICK",
-  "AIRLINER_FO_FOOT_WARMER_TOGGLE",
-  "AIRLINER_FO_FRONTBLIND_CLICK",
   "AIRLINER_FO_HF1_VOL",
   "AIRLINER_FO_HF1_VOL_BUTTON",
   "AIRLINER_FO_HF2_VOL",
@@ -10603,14 +10840,11 @@
   "AIRLINER_FO_INT_VOL",
   "AIRLINER_FO_INT_VOL_BUTTON",
   "AIRLINER_FO_JOY_DISCO",
-  "AIRLINER_FO_LEFT_ARMREST",
   "AIRLINER_FO_LOUDSPEAKER",
   "AIRLINER_FO_LS_VOL",
   "AIRLINER_FO_LS_VOL_BUTTON",
   "AIRLINER_FO_LT_CEILING_TOGGLE",
   "AIRLINER_FO_MAP_TOGGLE",
-  "AIRLINER_FO_MASTER_CAUT",
-  "AIRLINER_FO_MASTER_WARN",
   "AIRLINER_FO_MKR_VOL",
   "AIRLINER_FO_MKR_VOL_BUTTON",
   "AIRLINER_FO_OXY_COVER",
@@ -10619,28 +10853,22 @@
   "AIRLINER_FO_PA_VOL_BUTTON",
   "AIRLINER_FO_RAIN_RPL",
   "AIRLINER_FO_READING_LT_KNOB",
-  "AIRLINER_FO_REARBLIND_CLICK",
-  "AIRLINER_FO_RIGHT_ARMREST",
   "AIRLINER_FO_SAT1_VOL",
   "AIRLINER_FO_SAT1_VOL_BUTTON",
   "AIRLINER_FO_SAT2_VOL",
   "AIRLINER_FO_SAT2_VOL_BUTTON",
   "AIRLINER_FO_TER_BRT",
   "AIRLINER_FO_TILLER_DISCO",
-  "AIRLINER_FO_TRAY_CLICK",
   "AIRLINER_FO_VHF1_VOL",
   "AIRLINER_FO_VHF1_VOL_BUTTON",
   "AIRLINER_FO_VHF2_VOL",
   "AIRLINER_FO_VHF2_VOL_BUTTON",
   "AIRLINER_FO_VHF3_VOL",
   "AIRLINER_FO_VHF3_VOL_BUTTON",
-  "AIRLINER_FO_VISOR_CLICK",
   "AIRLINER_FO_VOR1_VOL",
   "AIRLINER_FO_VOR1_VOL_BUTTON",
   "AIRLINER_FO_VOR2_VOL",
   "AIRLINER_FO_VOR2_VOL_BUTTON",
-  "AIRLINER_FO_WINDOW_HANDLE",
-  "AIRLINER_FO_WINDOW_PIN",
   "AIRLINER_FUEL_FEED_TOGGLE",
   "AIRLINER_FUEL_FEED_TOGGLE_GAURD",
   "AIRLINER_GND_HF_DATA",
@@ -10651,7 +10879,6 @@
   "AIRLINER_HDVS",
   "AIRLINER_IFEC",
   "AIRLINER_INTEG_LT_KNOB",
-  "AIRLINER_ISIS_BARO_INNER",
   "AIRLINER_ISIS_BARO_OUTER",
   "AIRLINER_ISIS_MINUS",
   "AIRLINER_ISIS_PLUS",
@@ -10667,8 +10894,6 @@
   "AIRLINER_N1_MODE_1_COVER",
   "AIRLINER_N1_MODE_2",
   "AIRLINER_N1_MODE_2_COVER",
-  "AIRLINER_NORTH_REF",
-  "AIRLINER_NWS_BUTTON",
   "AIRLINER_NWS_BUTTON_COVER",
   "AIRLINER_OXY_TEST_BLACK",
   "AIRLINER_OXY_TEST_BLACK_CPT",
@@ -10682,12 +10907,7 @@
   "AIRLINER_PRINTER_SLEW",
   "AIRLINER_PRINTER_TEST",
   "AIRLINER_RUDDER_TRIM",
-  "AIRLINER_SEAT_ARMREST_HEIGHT_CAPT",
-  "AIRLINER_SEAT_ARMREST_HEIGHT_FO",
-  "AIRLINER_SEAT_ARMREST_PITCH_CAPT",
-  "AIRLINER_SEAT_ARMREST_PITCH_FO",
   "AIRLINER_STBY_OXY_TEST",
-  "AIRLINER_STORM_TOGGLE",
   "AIRLINER_SVCE_OVRD",
   "AIRLINER_TMR_RESET",
   "AIRLINER_TRIM_RESET",
@@ -10704,39 +10924,7 @@
   "DOOR_LOCK_BULK",
   "DOOR_LOCK_FRONT",
   "DOOR_LOCK_LEFT",
-  "DOOR_LOCK_RIGHT",
-  "ENGINE_THROTTLE_1",
-  "ENGINE_THROTTLE_2",
-  "UNKNOWN_A330_GEAR_FRONT_MAIN",
-  "UNKNOWN_A330_GEAR_MAIN_STRUT_LEFT_1",
-  "UNKNOWN_A330_GEAR_MAIN_STRUT_RIGHT_1",
-  "UNKNOWN_A330_GEAR_M_TIRE_LF",
-  "UNKNOWN_A330_GEAR_M_TIRE_LR",
-  "UNKNOWN_A330_GEAR_M_TIRE_RF",
-  "UNKNOWN_A330_GEAR_M_TIRE_RR",
-  "UNKNOWN_A330_GEAR_SHOCKABSORBER_FRONT",
-  "UNKNOWN_A330_GEAR_SHOCKABSORBER_ROD_LEFT_1",
-  "UNKNOWN_A330_GEAR_SHOCKABSORBER_ROD_RIGHT_1",
-  "UNKNOWN_A330_WING_INNER_FLAP_LEFT",
-  "UNKNOWN_A330_WING_INNER_FLAP_RIGHT",
-  "UNKNOWN_CHOCKS",
-  "UNKNOWN_COVER_LEFT",
-  "UNKNOWN_COVER_RIGHT",
-  "UNKNOWN_DOOR1L",
-  "UNKNOWN_DOOR1R",
-  "UNKNOWN_DOOR2L",
-  "UNKNOWN_DOOR2R",
-  "UNKNOWN_PITOT_COVERS",
-  "UNKNOWN_SKEL_ELEVATOR_LEFT",
-  "UNKNOWN_SKEL_ELEVATOR_RIGHT",
-  "UNKNOWN_SKEL_RUDDER",
-  "UNKNOWN_TIRE_NOSE_STILL",
-  "UNKNOWN_WING_LEFT_CHECKBOX_AILERON_INNER",
-  "UNKNOWN_WING_LEFT_CHECKBOX_AILERON_OUTER",
-  "UNKNOWN_WING_LEFT_CHECKBOX_INNER",
-  "UNKNOWN_WING_RIGHT_CHECKBOX_AILERON_INNER",
-  "UNKNOWN_WING_RIGHT_CHECKBOX_AILERON_OUTER",
-  "UNKNOWN_WING_RIGHT_CHECKBOX_INNER"
+  "DOOR_LOCK_RIGHT"
  ],
  "retired_keys": {}
 }

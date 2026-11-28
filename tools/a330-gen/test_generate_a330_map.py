@@ -334,7 +334,45 @@ MEASURED_SET_KEYS = [
     # the same day: the chronos (INI_CPT_CHONO_STATE / INI_FO_CHONO_STATE 0, 1, 2, 0 on three sets), AM (INI_COMM_AM_CPT /
     # _FO on, then off) and the cabin transmit keys (channel 7) ignored _Push / _Release and took one set
     "A330_CHRONO", "A330_FO_CHRONO", "A330_CPT_COM_AM", "A330_FO_COM_AM", "A330_CPT_BTN_CAB", "A330_FO_BTN_CAB",
+    # the first officer's master warning, measured with the engine fire test the same way; master caution its twin
+    "A330_FO_MASTER_WARN", "A330_FO_MASTER_CAUT",
 ]
+
+
+class SurveyControlTests(unittest.TestCase):
+    """Task 5's third group, from the 2026-11-28 survey: each control set by value, its read the aircraft's own."""
+
+    def setUp(self):
+        gen = load_generator()
+        self.by = {c["key"]: c for c in gen.build_controls(gen.load_curation())}
+
+    def test_north_reference_is_proven_by_the_rmi_heading(self):
+        c = self.by["A330_NORTH_REF"]
+        self.assertEqual(("select", "set", "INI_NORTH_REF_STATE"), (c["kind"], c["mode"], c["read"]))
+        # INI_RMI_HEADING went from the magnetic heading (201.1) to the true heading (204.6) at 1
+        self.assertEqual({0: "Magnetic", 1: "True"}, {p["value"]: p["label"] for p in c["positions"]})
+        self.assertEqual([True, True], [p["proven"] for p in c["positions"]])
+        self.assertEqual("simvar", c["proof"]["kind"])
+
+    def test_the_standby_baro_is_proven_by_standard_pressure(self):
+        c = self.by["A330_ISIS_BARO_STD"]
+        self.assertEqual(("select", "set", "XMLVAR_Baro3_Mode"), (c["kind"], c["mode"], c["read"]))
+        # INI_BARO3_PRESSURE took 16212 at 1: 1013.25 hPa at 16 a hPa
+        self.assertEqual({0: "QNH", 1: "STD"}, {p["value"]: p["label"] for p in c["positions"]})
+        self.assertEqual([True, True], [p["proven"] for p in c["positions"]])
+
+    def test_the_storm_lights_and_the_towing_switch_are_set_by_value(self):
+        self.assertEqual(("INI_STORM_LIGHT_SWITCH", {0: "Off", 1: "On"}),
+                         (self.by["A330_STORM_LT"]["read"], {p["value"]: p["label"] for p in self.by["A330_STORM_LT"]["positions"]}))
+        self.assertEqual(("INI_NWS_TOWING_STATE", {0: "Normal", 1: "Towing"}),
+                         (self.by["A330_NWS_TOWING"]["read"], {p["value"]: p["label"] for p in self.by["A330_NWS_TOWING"]["positions"]}))
+
+    def test_cockpit_furniture_and_model_parts_are_left_out_with_reasons(self):
+        left = load_generator().load_curation()["left_out"]
+        for ev in ["AIRLINER_CPT_LEFT_ARMREST", "AIRLINER_SEAT_ARMREST_HEIGHT_CAPT", "AIRLINER_FO_WINDOW_HANDLE",
+                   "AIRLINER_CPT_VISOR_CLICK", "UNKNOWN_CHOCKS", "ENGINE_THROTTLE_1"]:   # the catalogue's own names
+            self.assertIn(ev, left)
+            self.assertTrue(left[ev].strip(), ev)
 
 
 TRANSMIT = {"VHF1": 1, "VHF2": 2, "VHF3": 3, "HF1": 4, "HF2": 5, "INT": 6, "CAB": 7}

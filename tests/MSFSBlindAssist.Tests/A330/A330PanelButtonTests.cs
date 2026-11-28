@@ -62,6 +62,8 @@ public class A330PanelButtonTests
         // the chronos (INI_CPT_CHONO_STATE / INI_FO_CHONO_STATE 0, 1, 2, 0 on three sets), AM (INI_COMM_AM_CPT / _FO on,
         // then off) and the cabin transmit keys (channel 7) ignored _Push and _Release and took one set
         "A330_CHRONO", "A330_FO_CHRONO", "A330_CPT_COM_AM", "A330_FO_COM_AM", "A330_CPT_BTN_CAB", "A330_FO_BTN_CAB",
+        // the first officer's master warning, measured with the engine fire test the same way; master caution its twin
+        "A330_FO_MASTER_WARN", "A330_FO_MASTER_CAUT",
     };
 
     [Fact]
