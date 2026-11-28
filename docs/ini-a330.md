@@ -17,7 +17,8 @@ different aircraft built on the FlyByWire A32NX.
     warning (measured 2026-11-28): their `_Push` / `_Release` does nothing, and ONE SetInputEvent of 1
     presses them (`press: 1` on a push key in the map, `A330Write.Press`). Master caution takes its
     twin's press, unmeasured.
-  * push-buttons that toggle (73, found 2026-11-27: `mode: toggle` with `press` in the map): a
+  * push-buttons that toggle (73, found 2026-11-27, 87 by 2026-11-28 with the pressurization mode,
+    ADR 1 to 3 and the radio panels' VOR, LS, ADF, BFO and NAV keys: `mode: toggle` with `press` in the map): a
     pick presses once with ONE `SetInputEvent` of the press value (1) and nothing after it, only when
     the control's read is known and differs from the pick. The model behind it, that every
     SetInputEvent to these events is a press whatever the value, fits every result: the full sweep's
@@ -217,7 +218,7 @@ their own set turns one step a write, up for a positive value, down for 0 or les
 keypad (9, which moved nothing; the squawk field replaces it); the cockpit furniture (29, by name: seats,
 armrests, blinds, windows, visors, trays, footrests, foot warmers, air vents); the model parts (30, by
 name: gear struts and tyres, flight surfaces, the doors, chocks and covers, never written); and the two
-thrust levers (the pilot's own hardware). Apart from these, `not_yet_offered` lists 250 catalogued events
+thrust levers (the pilot's own hardware). Apart from these, `not_yet_offered` lists 211 catalogued events
 that have no row yet (plan 04 Task 5 works through them); `docs/a330/evidence/04-panels.md` lists them by
 group and records what the 2026-11-28 survey measured for most of them.
 
@@ -226,9 +227,14 @@ master warning and caution, the chronos, AM); others by `_Push` / `_Release`. A 
 it back once after its press: the selected radio, the transmit channel ("VHF 2", "Cabin", "None"), the
 chrono ("Running", "Stopped", "Reset"), AM, the ECAM page. The first officer's master keys share the
 captain's state variables, so they carry none (the sweep would take the pair for a selector family) and
-say "pressed".
+say "pressed". The radio panels' VOR, LS, ADF, BFO and NAV keys are toggles instead, each with its own
+state (`INI_COMM_<key>_CPT` / `_FO`, NAV `INI_CPT_` / `INI_FO_RADIO_MODE`), so they are Off / On combos;
+until 2026-11-28 the captain's were push keys, which did nothing. Each audio panel has a reception key
+for each of its 16 channels, set by value and read by `XMLVAR_<channel>_<side>_SWITCH_DOWN` (HF 2's is
+named `HF2_2`). The volume knobs are not offered: a set stores 0 to 100, but the simulator's COM volume
+did not follow.
 
-**`keys.txt`.** `tools/a330-gen/keys.txt` is the committed list of every control's key (310). A key never
+**`keys.txt`.** `tools/a330-gen/keys.txt` is the committed list of every control's key (349). A key never
 changes or disappears: Ctrl+M settings, the First Officer (`IniAirbusKeys`), the FCU plan and the display
 windows hold them. A test fails when a regenerated map lacks one.
 
@@ -236,12 +242,15 @@ windows hold them. A test fails when a regenerated map lacks one.
 an indication the control does not write itself (an E/WD memo, a lower ECAM page, a lamp, or a simulator
 variable the aircraft drives). A control's own read proves nothing here: it reads back what was written.
 Proven so far: predictive windshear (2026-11-22, in flight, the E/WD memo), north reference (the RMI
-heading true at 1, magnetic at 0) and the standby baro (standard pressure at STD), both 2026-11-28; every
-other pairing of a position's name with its value is unproven.
+heading true at 1, magnetic at 0), the standby baro (standard pressure at STD) and five reception keys
+(the simulator's COM RECEIVE 1 to 3 follow the captain's VHF 1 to 3, MARKER SOUND the marker, COM
+RECEIVE 2 the first officer's VHF 2), all 2026-11-28; every other pairing of a position's name with its
+value is unproven.
 
 **The naming rule** (until the owner rules, plan 04 Task 3): sentence case, the aircraft's abbreviations
 as it writes them, a space before a digit that follows letters, and the side first where two rows of a
-panel would read alike ("Captain ...", "First officer ..."). Today's labels are still the generator's own,
+panel would read alike ("Captain ...", "First officer ..."), or two rows the app announces (the Ctrl+M
+list refuses two of one name, and a change made outside the app is spoken by it). Today's labels are still the generator's own,
 kept as overrides until the names file lands; the generator does not apply this rule yet.
 
 **The order rule** (to come, plan 04 Task 6): what every flight uses first, in the order the simulator's
