@@ -207,26 +207,37 @@ TCAS (`K:XPNDR_SET`), with the aircraft's own frequency rows and the squawk show
 follows all of them (measured 2026-11-28; COM 3, the data radio, follows none). Everything else comes from
 the map.
 
-**What is left out, and why.** The curation's `left_out` holds 45 input events, each with its reason. By
+**What is left out, and why.** The curation's `left_out` holds 106 input events, each with its reason. By
 group: the FCU window's own buttons, knobs and dials (21: it drives them through press flags, dial
 variables and its own presses); the altimeter knobs of both sides (4, pressed by the definition's baro
 knob); the autobrake levels (3, pressed by the definition's autobrake row); the parking brake (1, set by
 the definition's own control); the flap, speedbrake and gear levers (3, driven through stock events
 by the definition's panels); the COM tuning knobs of both radio panels (4, replaced by the typed fields;
-their own set turns one step a write, up for a positive value, down for 0 or less); and the transponder
-keypad (9, which moved nothing; the squawk field replaces it). Apart from these, `not_yet_offered` lists
-321 catalogued events that have no row yet (plan 04 Task 5 works through them);
-`docs/a330/evidence/04-panels.md` lists them by group.
+their own set turns one step a write, up for a positive value, down for 0 or less); the transponder
+keypad (9, which moved nothing; the squawk field replaces it); the cockpit furniture (29, by name: seats,
+armrests, blinds, windows, visors, trays, footrests, foot warmers, air vents); the model parts (30, by
+name: gear struts and tyres, flight surfaces, the doors, chocks and covers, never written); and the two
+thrust levers (the pilot's own hardware). Apart from these, `not_yet_offered` lists 250 catalogued events
+that have no row yet (plan 04 Task 5 works through them); `docs/a330/evidence/04-panels.md` lists them by
+group and records what the 2026-11-28 survey measured for most of them.
 
-**`keys.txt`.** `tools/a330-gen/keys.txt` is the committed list of every control's key (294). A key never
+**A key's press.** A push key with `press` is pressed by one input-event set (the radio and audio keys,
+master warning and caution, the chronos, AM); others by `_Push` / `_Release`. A key with a `state` reads
+it back once after its press: the selected radio, the transmit channel ("VHF 2", "Cabin", "None"), the
+chrono ("Running", "Stopped", "Reset"), AM, the ECAM page. The first officer's master keys share the
+captain's state variables, so they carry none (the sweep would take the pair for a selector family) and
+say "pressed".
+
+**`keys.txt`.** `tools/a330-gen/keys.txt` is the committed list of every control's key (310). A key never
 changes or disappears: Ctrl+M settings, the First Officer (`IniAirbusKeys`), the FCU plan and the display
 windows hold them. A test fails when a regenerated map lacks one.
 
 **`unproven.txt`.** `tools/a330-gen/unproven.txt` lists every position (key, value, label) not yet proven by
 an indication the control does not write itself (an E/WD memo, a lower ECAM page, a lamp, or a simulator
 variable the aircraft drives). A control's own read proves nothing here: it reads back what was written.
-Today only predictive windshear is proven (2026-11-22, in flight); every other pairing of a position's
-name with its value is unproven.
+Proven so far: predictive windshear (2026-11-22, in flight, the E/WD memo), north reference (the RMI
+heading true at 1, magnetic at 0) and the standby baro (standard pressure at STD), both 2026-11-28; every
+other pairing of a position's name with its value is unproven.
 
 **The naming rule** (until the owner rules, plan 04 Task 3): sentence case, the aircraft's abbreviations
 as it writes them, a space before a digit that follows letters, and the side first where two rows of a
