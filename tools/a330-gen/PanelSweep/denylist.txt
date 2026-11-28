@@ -66,6 +66,8 @@ A330_CLOCK_RST	resets the clock's elapsed time
 A330_ISIS_RST	resets the standby attitude indicator
 A330_DFDR_EVENT	writes an event to the flight data recorder
 A330_CPT_RAIN_RPL	dispenses rain repellent onto the windshield
+A330_RMP2_NAV	switches radio panel 2 to its NAV backup; leaving it left INI_RMP2_ILS_STATE and INI_RMP2_VOR_STATE at 1 (measured 2026-11-28)
+A330_FO_RAIN_RPL	dispenses rain repellent onto the first officer's windshield
 
 # Calls: ring the cabin crew or the ground crew
 A330_CALL_ALL	calls the whole cabin crew

@@ -241,7 +241,7 @@ class MapFieldTests(unittest.TestCase):
         curation = gen.load_curation()
         entries = list(curation["controls"].values())
         guarded = [(i, e) for i, e in enumerate(entries) if "guard" in e]
-        self.assertEqual(27, len(guarded))
+        self.assertEqual(28, len(guarded))   # 27, and (2026-11-28) the first officer's radio panel NAV key
         for i, e in guarded:
             g = entries[i - 1]
             self.assertEqual(g["key"], e["guard"], e["key"])
@@ -314,6 +314,11 @@ MEASURED_TOGGLES = [
     "A330_PRESS_MODE",
     # measured 2026-11-28: a set of 1 to AIRLINER_ADIRn flipped INI_ADRn_BUTTON, a second set of 1 flipped it back
     "A330_ADR1", "A330_ADR2", "A330_ADR3",
+    # measured 2026-11-28: the radio panels' VOR, LS, ADF, BFO and NAV keys ignored _Push / _Release (so the captain's,
+    # offered as push keys, did nothing); a set of 1 flipped INI_COMM_<key>_CPT / _FO (NAV: INI_CPT_ / INI_FO_RADIO_MODE)
+    # and the next flipped it back
+    "A330_CPT_COM_VOR", "A330_CPT_COM_LS", "A330_CPT_COM_ADF", "A330_CPT_COM_BFO", "A330_RMP1_NAV",
+    "A330_FO_COM_VOR", "A330_FO_COM_LS", "A330_FO_COM_ADF", "A330_FO_COM_BFO", "A330_RMP2_NAV",
 ]
 
 
@@ -418,6 +423,48 @@ class FirstOfficerRadioTests(unittest.TestCase):
             self.assertTrue(left[ev].strip(), ev)
 
 
+RECEPTION = {"VHF1": "VHF_1", "VHF2": "VHF_2", "VHF3": "VHF_3", "HF1": "HF_1", "HF2": "HF2_2", "INT": "INT_1",
+             "CAB": "CAB_1", "PA": "PA_1", "SAT1": "SAT_1", "SAT2": "SAT_2", "VOR1": "VOR_1", "VOR2": "VOR_2",
+             "ADF1": "ADF_1", "ADF2": "ADF_2", "LS": "LS_1", "MKR": "MKR_1"}
+
+
+class ReceptionAndNavKeyTests(unittest.TestCase):
+    """Task 5's fourth group, measured 2026-11-28 with every L:var diffed."""
+
+    def setUp(self):
+        gen = load_generator()
+        self.by = {c["key"]: c for c in gen.build_controls(gen.load_curation())}
+
+    def test_each_reception_key_is_set_by_value_and_reads_its_own_switch(self):
+        # a set of 1, then 0, moved only XMLVAR_<channel>_<side>_SWITCH_DOWN (HF 2's is named HF2_2)
+        for side, panel in (("CPT", "Captain Audio"), ("FO", "First Officer Audio")):
+            for ev, var in RECEPTION.items():
+                c = self.by[f"A330_{side}_RX_{ev}"]
+                self.assertEqual(("select", "set", f"XMLVAR_{var}_{side}_SWITCH_DOWN", panel),
+                                 (c["kind"], c["mode"], c["read"], c["panel"]), ev)
+                self.assertEqual({0: "Off", 1: "On"}, {p["value"]: p["label"] for p in c["positions"]}, ev)
+
+    def test_only_the_receptions_the_simulator_follows_are_proven(self):
+        # COM RECEIVE 1 to 3 followed the captain's VHF 1 to 3, MARKER SOUND the marker, COM RECEIVE 2 the first
+        # officer's VHF 2; NAV SOUND and ADF SOUND did not follow VOR 1 and ADF 1
+        proven = sorted(k for k, c in self.by.items() if "_RX_" in k and all(p["proven"] for p in c["positions"]))
+        self.assertEqual(["A330_CPT_RX_MKR", "A330_CPT_RX_VHF1", "A330_CPT_RX_VHF2", "A330_CPT_RX_VHF3", "A330_FO_RX_VHF2"],
+                         proven)
+
+    def test_the_radio_panels_nav_keys_read_their_own_state(self):
+        for side in ("CPT", "FO"):
+            for key in ("VOR", "LS", "ADF", "BFO"):
+                self.assertEqual(f"INI_COMM_{key}_{side}", self.by[f"A330_{side}_COM_{key}"]["read"], key)
+        self.assertEqual(("INI_CPT_RADIO_MODE", "A330_RMP1_NAV_COVER"), (self.by["A330_RMP1_NAV"]["read"], self.by["A330_RMP1_NAV"]["guard"]))
+        self.assertEqual(("INI_FO_RADIO_MODE", "A330_RMP2_NAV_COVER"), (self.by["A330_RMP2_NAV"]["read"], self.by["A330_RMP2_NAV"]["guard"]))
+
+    def test_the_volume_knobs_wait_for_their_scale(self):
+        # a set stores 0 to 100 (-1 read 0, 150 read 100) but COM VOLUME did not follow: not offered yet
+        nyo = load_generator().load_curation()["not_yet_offered"]
+        for ev in ["AIRLINER_CPT_VHF1_VOL", "AIRLINER_FO_VHF1_VOL", "AIRLINER_CPT_LOUDSPEAKER"]:
+            self.assertIn(ev, nyo)
+
+
 class MeasuredSetKeyTests(unittest.TestCase):
     def test_the_measured_radio_and_audio_keys_are_pressed_by_one_set(self):
         gen = load_generator()
@@ -433,7 +480,7 @@ class MeasuredSetKeyTests(unittest.TestCase):
 
 class MeasuredToggleTests(unittest.TestCase):
     def test_the_measured_toggles_are_pressed(self):
-        self.assertEqual(77, len(set(MEASURED_TOGGLES)))
+        self.assertEqual(87, len(set(MEASURED_TOGGLES)))
         gen = load_generator()
         curation = gen.load_curation()
         by = {c["key"]: c for c in gen.build_controls(curation)}

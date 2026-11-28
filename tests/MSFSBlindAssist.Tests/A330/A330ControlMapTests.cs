@@ -136,7 +136,39 @@ public class A330ControlMapTests
         "A330_PRESS_MODE",
         // measured 2026-11-28: a set of 1 to AIRLINER_ADIRn flipped INI_ADRn_BUTTON from 1 to 0, a second set of 1 back
         "A330_ADR1", "A330_ADR2", "A330_ADR3",
+        // measured 2026-11-28: the radio panels' VOR, LS, ADF, BFO and NAV keys ignored _Push / _Release (the captain's,
+        // offered as push keys until then, did nothing); a set of 1 flipped their INI_COMM_ / RADIO_MODE state, a second back
+        "A330_CPT_COM_VOR", "A330_CPT_COM_LS", "A330_CPT_COM_ADF", "A330_CPT_COM_BFO", "A330_RMP1_NAV",
+        "A330_FO_COM_VOR", "A330_FO_COM_LS", "A330_FO_COM_ADF", "A330_FO_COM_BFO", "A330_RMP2_NAV",
     };
+
+    [Fact]
+    public void The_radio_panels_nav_keys_show_their_own_state()
+    {
+        foreach (string side in new[] { "CPT", "FO" })
+            foreach (string key in new[] { "VOR", "LS", "ADF", "BFO" })
+            {
+                var c = Map.Controls.Single(x => x.Key == $"A330_{side}_COM_{key}");
+                Assert.Equal(($"INI_COMM_{key}_{side}", "select"), (c.Read, c.Kind));
+                Assert.Equal(new[] { "Off", "On" }, c.Positions!.OrderBy(p => p.Value).Select(p => p.Label));
+            }
+        Assert.Equal("INI_CPT_RADIO_MODE", Map.Controls.Single(x => x.Key == "A330_RMP1_NAV").Read);
+        Assert.Equal("INI_FO_RADIO_MODE", Map.Controls.Single(x => x.Key == "A330_RMP2_NAV").Read);
+    }
+
+    [Fact]
+    public void Each_audio_panel_has_a_reception_key_for_every_channel()
+    {
+        // 16 a side, each set by value and read by its own XMLVAR_..._SWITCH_DOWN (measured 2026-11-28)
+        foreach (string side in new[] { "CPT", "FO" })
+        {
+            var rx = Map.Controls.Where(c => c.Key.StartsWith($"A330_{side}_RX_", StringComparison.Ordinal)).ToList();
+            Assert.Equal(16, rx.Count);
+            Assert.All(rx, c => Assert.True(c.Read!.StartsWith("XMLVAR_", StringComparison.Ordinal)
+                                            && c.Read.EndsWith($"_{side}_SWITCH_DOWN", StringComparison.Ordinal), c.Key));
+            Assert.All(rx, c => Assert.False(A330Write.PressedByValue(c), c.Key));
+        }
+    }
 
     [Fact]
     public void The_ADR_buttons_read_their_own_button()
@@ -155,7 +187,7 @@ public class A330ControlMapTests
     [Fact]
     public void The_measured_toggles_are_pressed_in_the_embedded_map()
     {
-        Assert.Equal(77, MeasuredToggles.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(87, MeasuredToggles.Distinct(StringComparer.Ordinal).Count());
         foreach (string key in MeasuredToggles)
         {
             var c = Map.Controls.Single(x => x.Key == key);

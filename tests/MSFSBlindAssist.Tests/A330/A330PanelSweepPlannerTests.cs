@@ -291,9 +291,10 @@ public class A330PanelSweepPlannerTests
         var pageKeys = SweepSession.EcamPageKeys(map);
         var plan = SweepPlanner.Plan(map, starts, denied, pageKeys);
 
-        // every one of the 27 guarded switches is planned with its guard opened and closed, or denied (its own or its guard's)
+        // every one of the 28 guarded switches is planned with its guard opened and closed, or denied (its own or its guard's);
+        // the 28th (2026-11-28) is the first officer's radio panel NAV key, denied as the captain's
         var guarded = map.Where(c => c.Guard != null).ToList();
-        Assert.Equal(27, guarded.Count);
+        Assert.Equal(28, guarded.Count);
         var opened = new List<string>();
         foreach (var c in guarded)
         {
