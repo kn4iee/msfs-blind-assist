@@ -198,18 +198,27 @@ Cargo Smoke, Recorders, Engine Start), **Glareshield** (FCU, Flight Modes, Capta
 Officer EFIS, Warnings), **Main Instrument Panel** (Landing Gear, Brakes, Standby Instrument,
 Instrument Switching, Clocks, Display Brightness) and **Pedestal** (Flaps and Speedbrake, Parking
 Brake, Engine Masters, ECAM, Weather Radar, Transponder and TCAS, Captain Radio Panel, Captain
-Audio). The definition fills five panels itself (the curation's `own_panels`): FCU, Flight Modes,
-Landing Gear, Flaps and Speedbrake and Parking Brake. Everything else comes from the map.
+Audio, First Officer Radio Panel, First Officer Audio). The definition fills five panels itself (the
+curation's `own_panels`): FCU, Flight Modes, Landing Gear, Flaps and Speedbrake and Parking Brake. It also
+puts typed fields first in three map panels, named as the A32NX's so MainForm's generic path sends the
+stock events: "COM n Standby Frequency" and "COM n Active Frequency" in each radio panel (COM 1, COM 2;
+`K:COM_STBY_RADIO_SET_HZ`, `COM2_STBY_RADIO_SET_HZ`, `COMn_RADIO_SWAP`) and "Squawk" in Transponder and
+TCAS (`K:XPNDR_SET`), with the aircraft's own frequency rows and the squawk shown beside them. The aircraft
+follows all of them (measured 2026-11-28; COM 3, the data radio, follows none). Everything else comes from
+the map.
 
-**What is left out, and why.** The curation's `left_out` holds 32 input events, each with its reason. By
+**What is left out, and why.** The curation's `left_out` holds 45 input events, each with its reason. By
 group: the FCU window's own buttons, knobs and dials (21: it drives them through press flags, dial
 variables and its own presses); the altimeter knobs of both sides (4, pressed by the definition's baro
 knob); the autobrake levels (3, pressed by the definition's autobrake row); the parking brake (1, set by
-the definition's own control); and the flap, speedbrake and gear levers (3, driven through stock events
-by the definition's panels). Apart from these, `not_yet_offered` lists 346 catalogued events that have
-no row yet (plan 04 Task 5 works through them); `docs/a330/evidence/04-panels.md` lists them by group.
+the definition's own control); the flap, speedbrake and gear levers (3, driven through stock events
+by the definition's panels); the COM tuning knobs of both radio panels (4, replaced by the typed fields;
+their own set turns one step a write, up for a positive value, down for 0 or less); and the transponder
+keypad (9, which moved nothing; the squawk field replaces it). Apart from these, `not_yet_offered` lists
+321 catalogued events that have no row yet (plan 04 Task 5 works through them);
+`docs/a330/evidence/04-panels.md` lists them by group.
 
-**`keys.txt`.** `tools/a330-gen/keys.txt` is the committed list of every control's key (281). A key never
+**`keys.txt`.** `tools/a330-gen/keys.txt` is the committed list of every control's key (294). A key never
 changes or disappears: Ctrl+M settings, the First Officer (`IniAirbusKeys`), the FCU plan and the display
 windows hold them. A test fails when a regenerated map lacks one.
 

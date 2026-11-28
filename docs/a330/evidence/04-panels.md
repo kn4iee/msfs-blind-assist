@@ -955,3 +955,16 @@ The DCDUs have only `INI_DCDUn_BRIGHTNESS`, `_BRIGHTNESS_SWITCH` (DCDU 2's is sp
 ### Put back
 
 All of the above, checked by a dump: no switch differed from before each test. Left as found or as needed: the cockpit powered, and the clock's CHR pressed once by Claude (its state cannot be read).
+
+### Task 5, group 1: the radios and the squawk
+
+Measured the same afternoon with a probe that keeps one WAPI client open and lists every L:var that changed after each scripted write (about 2 s a write). Built in 58de66994.
+
+- The first officer's radio panel: `_Push` then `_Release` on VHF 1 moved nothing. A set of 1 moved `INI_SELECTED_RADIO_FO` to 1, 3, 4, 5 and 2 for VHF 1, VHF 3, HF 1, HF 2 and VHF 2, lighting the SEL flags as the captain's does.
+- The first officer's transmit keys: a set of 1 moved `INI_FO_TRANSMIT_CHANNEL` to 1 to 6 for VHF 1 to 3, HF 1, HF 2 and interphone. A second set on the selected key returned it to 0, where it started.
+- Transfer, both panels: `_Push` then `_Release` moved nothing. A set of 1 swapped `INI_COMn_FREQUENCY` and `INI_COMn_STBY_FREQUENCY`; a second set swapped them back.
+- The COM tuning knobs (`CPT_COMM_MHZ`, `CPT_COMM_KHZ`, the first officer's the same): `_Inc` and `_Dec` with no value both turned them down one step. With a value, any set or `_Inc` above 0 turned one step up, 0 or below one step down. The MHz knob stops at 118; the kHz knob steps through the 8.33 kHz channel names (850, 840, 835, 830, 825, 815, 810, 805, 800).
+- The stock events: `K:COM_STBY_RADIO_SET_HZ` and `K:COM2_STBY_RADIO_SET_HZ` set `INI_COM1_STBY_FREQUENCY` and `INI_COM2_STBY_FREQUENCY`; `K:COM1_RADIO_SWAP` and `K:COM2_RADIO_SWAP` swapped each radio. `K:COM3_STBY_RADIO_SET_HZ` moved nothing (COM 3 reads 0 active, the data radio). The stock COM variables read the same as the aircraft's.
+- The transponder: `K:XPNDR_SET` moved TRANSPONDER CODE:1 from 2000 to 1200 and back. The keypad keys (`TCAS_1` to `TCAS_7`, `TCAS_ZERO`, `TCAS_CLR`) moved no L:var and left the code at 2000, by set and by `_Push` then `_Release`, with the transponder in standby. The transponder's own code entry is not visible as a variable; whether the keypad works with the transponder on is not measured.
+
+Put back: both COM radios at 124.850 active and standby, both selected radios and transmit channels as found, the squawk 2000.
