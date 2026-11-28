@@ -230,8 +230,9 @@ public partial class IniA330Definition
 
     // The master warning and master caution keys (A330_MASTER_WARN, A330_MASTER_CAUT) read back through the key
     // mechanism, by the variables their `state` names, INI_MASTER_WARNING_ACTIVE and INI_MASTER_CAUTION_ACTIVE.
-    // Those two names are UNMEASURED: until the sim sweep reads them, a wrong name reads nothing and the key
-    // stays silent (never a guess).
+    // Measured 2026-11-28 for master warning: the engine fire test set INI_MASTER_WARNING_ACTIVE to 1, and one set
+    // of the key's input event (its `press`) returned it to 0. Master caution's name is its twin's, unmeasured: no
+    // caution could be lit on the ground.
 
     private const int FreshReadTimeoutMs = 1500;
 

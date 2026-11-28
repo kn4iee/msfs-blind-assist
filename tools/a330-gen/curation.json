@@ -232,8 +232,9 @@
    "section": "Overhead",
    "panel": "ADIRS",
    "kind": "select",
-   "mode": "set",
-   "read": "INI_ADR1_STATE",
+   "mode": "toggle",
+   "read": "INI_ADR1_BUTTON",
+   "press": 1,
    "positions": [
     {
      "value": 1,
@@ -254,8 +255,9 @@
    "section": "Overhead",
    "panel": "ADIRS",
    "kind": "select",
-   "mode": "set",
-   "read": "INI_ADR2_STATE",
+   "mode": "toggle",
+   "read": "INI_ADR2_BUTTON",
+   "press": 1,
    "positions": [
     {
      "value": 1,
@@ -276,8 +278,9 @@
    "section": "Overhead",
    "panel": "ADIRS",
    "kind": "select",
-   "mode": "set",
-   "read": "INI_ADR3_STATE",
+   "mode": "toggle",
+   "read": "INI_ADR3_BUTTON",
+   "press": 1,
    "positions": [
     {
      "value": 1,
@@ -2460,22 +2463,23 @@
    "section": "Overhead",
    "panel": "Pressurization",
    "kind": "select",
-   "mode": "set",
-   "read": "INI_CABIN_PRESS_MODE",
+   "mode": "toggle",
+   "read": "INI_CABIN_MAN_PRESS",
    "positions": [
     {
-     "value": 1,
+     "value": 0,
      "input": 0,
-     "name": "1",
+     "name": "0",
      "proven": false
     },
     {
-     "value": 0,
+     "value": 1,
      "input": 1,
-     "name": "0",
+     "name": "1",
      "proven": false
     }
-   ]
+   ],
+   "press": 1
   },
   "AIRLINER_LDG_ELEV": {
    "key": "A330_LDG_ELEV",
@@ -3464,7 +3468,8 @@
    "section": "Glareshield",
    "panel": "Warnings",
    "kind": "button",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
   },
   "AIRLINER_CPT_MASTER_CAUT": {
    "key": "A330_MASTER_CAUT",
@@ -3472,7 +3477,8 @@
    "section": "Glareshield",
    "panel": "Warnings",
    "kind": "button",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
   },
   "A330_MASTER_WARN_LT": {
    "key": "A330_MASTER_WARN_LT",
@@ -5146,7 +5152,8 @@
    "section": "Pedestal",
    "panel": "Captain Radio Panel",
    "kind": "button",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
   },
   "AIRLINER_CPT_COM_VHF2": {
    "key": "A330_CPT_COM_VHF2",
@@ -5154,7 +5161,8 @@
    "section": "Pedestal",
    "panel": "Captain Radio Panel",
    "kind": "button",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
   },
   "AIRLINER_CPT_COM_VHF3": {
    "key": "A330_CPT_COM_VHF3",
@@ -5162,7 +5170,8 @@
    "section": "Pedestal",
    "panel": "Captain Radio Panel",
    "kind": "button",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
   },
   "AIRLINER_CPT_COM_HF1": {
    "key": "A330_CPT_COM_HF1",
@@ -5170,7 +5179,8 @@
    "section": "Pedestal",
    "panel": "Captain Radio Panel",
    "kind": "button",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
   },
   "AIRLINER_CPT_COM_HF2": {
    "key": "A330_CPT_COM_HF2",
@@ -5178,7 +5188,8 @@
    "section": "Pedestal",
    "panel": "Captain Radio Panel",
    "kind": "button",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
   },
   "AIRLINER_CPT_COM_AM": {
    "key": "A330_CPT_COM_AM",
@@ -5297,42 +5308,48 @@
    "section": "Pedestal",
    "panel": "Captain Audio",
    "kind": "button",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
   },
   "AIRLINER_CPT_BTN_VHF2": {
    "key": "A330_CPT_BTN_VHF2",
    "section": "Pedestal",
    "panel": "Captain Audio",
    "kind": "button",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
   },
   "AIRLINER_CPT_BTN_VHF3": {
    "key": "A330_CPT_BTN_VHF3",
    "section": "Pedestal",
    "panel": "Captain Audio",
    "kind": "button",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
   },
   "AIRLINER_CPT_BTN_HF1": {
    "key": "A330_CPT_BTN_HF1",
    "section": "Pedestal",
    "panel": "Captain Audio",
    "kind": "button",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
   },
   "AIRLINER_CPT_BTN_HF2": {
    "key": "A330_CPT_BTN_HF2",
    "section": "Pedestal",
    "panel": "Captain Audio",
    "kind": "button",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
   },
   "AIRLINER_CPT_BTN_INT": {
    "key": "A330_CPT_BTN_INT",
    "section": "Pedestal",
    "panel": "Captain Audio",
    "kind": "button",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
   },
   "AIRLINER_CPT_BTN_CAB": {
    "key": "A330_CPT_BTN_CAB",
@@ -8151,15 +8168,15 @@
    }
   },
   "A330_PRESS_MODE": {
-   "1": {
+   "0": {
     "label": "Auto",
     "aircraft_says": null,
-    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2)"
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); INI_CABIN_MAN_PRESS 0, measured 2026-11-28"
    },
-   "0": {
+   "1": {
     "label": "Manual",
     "aircraft_says": null,
-    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2)"
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); INI_CABIN_MAN_PRESS 1 after one MODE SEL press, measured 2026-11-28"
    }
   },
   "A330_DITCHING_COVER": {

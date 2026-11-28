@@ -45,6 +45,11 @@ public sealed class IniAirbusKeys
     /// <summary>The predictive windshear switch's positions (measured in flight 2026-11-22: 1 shows the E/WD memo PRED W/S OFF).</summary>
     public const int PwsAuto = 0, PwsOff = 1;
 
+    /// <summary>The pressurization MODE SEL pushbutton's positions, read from its own INI_CABIN_MAN_PRESS (measured
+    /// 2026-11-28: one press moved it 0 to 1, MANUAL, the next back to 0). It toggles, so it is pressed only when
+    /// its read is known and differs.</summary>
+    public const int PressAuto = 0, PressManual = 1;
+
     // ---- Electrical ----
     public required IReadOnlyList<string> Batteries { get; init; }          // 1 = Auto (on), 0 = Off
     /// <summary>The external power pushbuttons: the First Officer switches the first ON and all OFF.</summary>
@@ -69,7 +74,7 @@ public sealed class IniAirbusKeys
     public required string CrossBleed { get; init; }                         // 0 Shut, 1 Auto, 2 Open
     public required string PackFlow { get; init; }                           // 0 Low, 1 Normal, 2 High
     public required IReadOnlyList<string> HotAir { get; init; }              // 1 On
-    /// <summary>The pressurization mode pushbutton (1 Auto).</summary>
+    /// <summary>The pressurization mode pushbutton (PressAuto, PressManual).</summary>
     public required string PressMode { get; init; }
 
     // ---- ADIRS / oxygen ----

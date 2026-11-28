@@ -100,8 +100,8 @@ public class A330PanelWordsTests
     public void Master_warning_reads_back_after_its_press()
     {
         using var ui = new A330PanelSetTests.UiQueue();
-        // INI_MASTER_WARNING_ACTIVE / INI_MASTER_CAUTION_ACTIVE are unmeasured names: the keys read them back by
-        // name, once, through the key mechanism
+        // INI_MASTER_WARNING_ACTIVE (measured 2026-11-28 with the engine fire test) and its twin
+        // INI_MASTER_CAUTION_ACTIVE: the keys read them back by name, once, through the key mechanism
         foreach (var (key, row) in new[] { ("A330_MASTER_WARN", "A330_MASTER_WARN_LT"), ("A330_MASTER_CAUT", "A330_MASTER_CAUT_LT") })
         {
             var io = new A330PanelSetTests.FakeIo { Gate = new TaskCompletionSource(), Fresh = 1 };

@@ -100,14 +100,17 @@ internal static class A330Write
         }
     }
 
-    /// <summary>A key's press: a <c>push</c> control's own <c>_Push</c> then <c>_Release</c> after its hold, an
-    /// <c>rpn</c> control's calculator line (<paramref name="value"/> = the pick, normally 1).</summary>
+    /// <summary>A key's press: a <c>push</c> control's own <c>_Push</c> then <c>_Release</c> after its hold, or, for a
+    /// key with a <c>press</c> value, ONE set of that value through its input event (the radio and audio panel keys
+    /// ignore their _Push and _Release, measured 2026-11-28); an <c>rpn</c> control's calculator line
+    /// (<paramref name="value"/> = the pick, normally 1).</summary>
     public static A330WritePlan Press(A330ControlMap.Control c, double value)
     {
         if (c.Mode == "rpn")
             return string.IsNullOrWhiteSpace(c.Rpn) ? A330WritePlan.Refused
                 : A330WritePlan.Of(new A330CalcCall(c.Rpn.Replace("{value}", Fixed(value))));
         if (string.IsNullOrEmpty(c.Event)) return A330WritePlan.Refused;
+        if (c.Press is double press) return A330WritePlan.Of(new A330InputEventPressCall(c.Event, press));
         return A330WritePlan.Of(new A330PressCall(c.Event, c.HoldMs ?? IniA330Definition.DefaultPushMs));
     }
 

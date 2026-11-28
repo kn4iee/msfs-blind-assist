@@ -17,7 +17,9 @@ Conventions the probe found (do not "correct" them by intuition):
   * a THREE-position switch numbers from the TOP: 0 = the top position (strobe ON, no-smoking ON,
     nose light T.O., annunciator light TEST); a TWO-position switch has 1 = the top (beacon ON);
   * a momentary key (ECAM page keys, master warning/caution, calls, agents) ignores a raw value: it
-    is pressed with the event's own _Push / _Release actions ("mode": "push");
+    is pressed with the event's own _Push / _Release actions ("mode": "push"); except the radio and
+    audio panel keys, which ignore _Push / _Release and are pressed by ONE set of 1 ("press": 1,
+    measured 2026-11-28 on eleven of them);
   * where a switch moves no L:var at all (probe heat, the centre tank pumps, the wipers...), its read
     is the input event's own value ("B:EVENT"): the app subscribes to it.
 

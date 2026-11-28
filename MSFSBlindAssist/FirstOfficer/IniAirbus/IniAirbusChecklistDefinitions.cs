@@ -118,7 +118,7 @@ public static class IniAirbusChecklistDefinitions
             Auto("PF_PACKFLOW", "PREFLIGHT", "Pack flow: NORMAL", k.PackFlow, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.PackFlow, 1)),
             Auto("PF_HOTAIR", "PREFLIGHT", "Hot air: ON", S.HotAirOn, v => v > 0.5, SetAll(k.HotAir, 1)),
             Auto("PF_PRESSMODE", "PREFLIGHT", "Cabin pressure mode: AUTO", k.PressMode,
-                v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.PressMode, 1)),
+                v => Math.Abs(v - IniAirbusKeys.PressAuto) < 0.5, (e, _) => e.Set(k.PressMode, IniAirbusKeys.PressAuto)),
             Auto("PF_STROBE", "PREFLIGHT", "Strobes: AUTO", k.Strobe, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.Strobe, 1)),
             Auto("PF_WING_LT", "PREFLIGHT", "Wing lights: OFF", k.WingLights, v => v < 0.5, (e, _) => e.Set(k.WingLights, 0)),
             Auto("PF_NOSMOKE", "PREFLIGHT", "No smoking: AUTO", k.NoSmoking, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.NoSmoking, 1)),

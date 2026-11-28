@@ -204,6 +204,18 @@ class PredictiveWindshearTests(unittest.TestCase):
         self.assertEqual([True, True], [p["proven"] for p in control["positions"]])
 
 
+class PressurizationModeTests(unittest.TestCase):
+    def test_pressurization_mode_reads_the_mode_sel_button_and_toggles(self):
+        gen = load_generator()
+        control = next(c for c in gen.build_controls(gen.load_curation()) if c["key"] == "A330_PRESS_MODE")
+        # measured 2026-11-28 (MSFS 2024, on the ground): one SetInputEvent of AIRLINER_MODE_SEL moved
+        # INI_CABIN_MAN_PRESS from 0 to 1 and the next one back to 0, while INI_CABIN_PRESS_MODE stayed 0 throughout
+        self.assertEqual("INI_CABIN_MAN_PRESS", control["read"])
+        self.assertEqual("toggle", control["mode"])
+        self.assertEqual(1, control["press"])
+        self.assertEqual({0: "Auto", 1: "Manual"}, {p["value"]: p["label"] for p in control["positions"]})
+
+
 UNPROVEN = os.path.join(HERE, "unproven.txt")
 
 
@@ -296,12 +308,41 @@ MEASURED_TOGGLES = [
     "A330_FO_FD", "A330_FO_LS", "A330_FO_ND_CSTR", "A330_FO_ND_WPT", "A330_FO_ND_VOR", "A330_FO_ND_NDB",
     "A330_FO_ND_ARPT", "A330_FO_TERR_ON_ND",
     "A330_BRAKE_FAN", "A330_GPWS_SYS", "A330_GPWS_TERR", "A330_GPWS_GS", "A330_GPWS_FLAP", "A330_LAND_RECOVERY",
+    # measured 2026-11-28: one set of AIRLINER_MODE_SEL flipped INI_CABIN_MAN_PRESS, and the next flipped it back
+    "A330_PRESS_MODE",
+    # measured 2026-11-28: a set of 1 to AIRLINER_ADIRn flipped INI_ADRn_BUTTON, a second set of 1 flipped it back
+    "A330_ADR1", "A330_ADR2", "A330_ADR3",
 ]
+
+
+# The radio and audio panel keys measured 2026-11-28: their _Push / _Release changed nothing, and ONE set of 1 to
+# the input event pressed each (INI_SELECTED_RADIO_CPT 1 to 5, INI_CPT_TRANSMIT_CHANNEL 1 to 6).
+MEASURED_SET_KEYS = [
+    "A330_CPT_COM_VHF1", "A330_CPT_COM_VHF2", "A330_CPT_COM_VHF3", "A330_CPT_COM_HF1", "A330_CPT_COM_HF2",
+    "A330_CPT_BTN_VHF1", "A330_CPT_BTN_VHF2", "A330_CPT_BTN_VHF3", "A330_CPT_BTN_HF1", "A330_CPT_BTN_HF2",
+    "A330_CPT_BTN_INT",
+    # the same day, with the engine fire test holding master warning lit: _Push / _Release left it lit, a set of 1
+    # silenced it (INI_MASTER_WARNING_ACTIVE 1 to 0). Master caution is its twin; no caution could be lit on the ground.
+    "A330_MASTER_WARN", "A330_MASTER_CAUT",
+]
+
+
+class MeasuredSetKeyTests(unittest.TestCase):
+    def test_the_measured_radio_and_audio_keys_are_pressed_by_one_set(self):
+        gen = load_generator()
+        by = {c["key"]: c for c in gen.build_controls(gen.load_curation())}
+        for k in MEASURED_SET_KEYS:
+            c = by[k]
+            self.assertEqual(("button", "push", 1), (c["kind"], c["mode"], c.get("press")), k)
+            self.assertNotIn("release", c, k)
+        # no other key carries a press value until it is measured the same way
+        keys = sorted(c["key"] for c in by.values() if "press" in c and c["mode"] == "push")
+        self.assertEqual(sorted(MEASURED_SET_KEYS), keys)
 
 
 class MeasuredToggleTests(unittest.TestCase):
     def test_the_measured_toggles_are_pressed(self):
-        self.assertEqual(73, len(set(MEASURED_TOGGLES)))
+        self.assertEqual(77, len(set(MEASURED_TOGGLES)))
         gen = load_generator()
         curation = gen.load_curation()
         by = {c["key"]: c for c in gen.build_controls(curation)}
@@ -316,8 +357,8 @@ class MeasuredToggleTests(unittest.TestCase):
             self.assertEqual("select", c["kind"], k)
             self.assertTrue(c["read"].startswith("INI_"), k)
             self.assertEqual(2, len(c["positions"]), k)
-        # nothing else is pressed by one set: the engine masters stay toggles by their Set's value
-        pressed = sorted(c["key"] for c in by.values() if "press" in c)
+        # no other toggle is pressed by one set: the engine masters stay toggles by their Set's value
+        pressed = sorted(c["key"] for c in by.values() if "press" in c and c["mode"] == "toggle")
         self.assertEqual(sorted(MEASURED_TOGGLES), pressed)
         self.assertEqual([], [c["key"] for c in by.values() if "release" in c])
 

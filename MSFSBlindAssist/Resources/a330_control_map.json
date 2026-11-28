@@ -251,8 +251,8 @@
    "label": "ADR 1",
    "kind": "select",
    "event": "AIRLINER_ADIR1",
-   "mode": "set",
-   "read": "INI_ADR1_STATE",
+   "mode": "toggle",
+   "read": "INI_ADR1_BUTTON",
    "positions": [
     {
      "value": 1,
@@ -266,7 +266,8 @@
      "label": "Off",
      "proven": false
     }
-   ]
+   ],
+   "press": 1
   },
   {
    "key": "A330_ADR2",
@@ -275,8 +276,8 @@
    "label": "ADR 2",
    "kind": "select",
    "event": "AIRLINER_ADIR2",
-   "mode": "set",
-   "read": "INI_ADR2_STATE",
+   "mode": "toggle",
+   "read": "INI_ADR2_BUTTON",
    "positions": [
     {
      "value": 1,
@@ -290,7 +291,8 @@
      "label": "Off",
      "proven": false
     }
-   ]
+   ],
+   "press": 1
   },
   {
    "key": "A330_ADR3",
@@ -299,8 +301,8 @@
    "label": "ADR 3",
    "kind": "select",
    "event": "AIRLINER_ADIR3",
-   "mode": "set",
-   "read": "INI_ADR3_STATE",
+   "mode": "toggle",
+   "read": "INI_ADR3_BUTTON",
    "positions": [
     {
      "value": 1,
@@ -314,7 +316,8 @@
      "label": "Off",
      "proven": false
     }
-   ]
+   ],
+   "press": 1
   },
   {
    "key": "A330_IRS1_ALIGNED",
@@ -2687,22 +2690,23 @@
    "label": "Pressurization mode",
    "kind": "select",
    "event": "AIRLINER_MODE_SEL",
-   "mode": "set",
-   "read": "INI_CABIN_PRESS_MODE",
+   "mode": "toggle",
+   "read": "INI_CABIN_MAN_PRESS",
    "positions": [
     {
-     "value": 1,
+     "value": 0,
      "input": 0,
      "label": "Auto",
      "proven": false
     },
     {
-     "value": 0,
+     "value": 1,
      "input": 1,
      "label": "Manual",
      "proven": false
     }
-   ]
+   ],
+   "press": 1
   },
   {
    "key": "A330_LDG_ELEV",
@@ -3789,6 +3793,7 @@
    "kind": "button",
    "event": "AIRLINER_CPT_MASTER_WARN",
    "mode": "push",
+   "press": 1,
    "state": "INI_MASTER_WARNING_ACTIVE"
   },
   {
@@ -3799,6 +3804,7 @@
    "kind": "button",
    "event": "AIRLINER_CPT_MASTER_CAUT",
    "mode": "push",
+   "press": 1,
    "state": "INI_MASTER_CAUTION_ACTIVE"
   },
   {
@@ -5649,6 +5655,7 @@
    "kind": "button",
    "event": "AIRLINER_CPT_COM_VHF1",
    "mode": "push",
+   "press": 1,
    "state": "INI_SELECTED_RADIO_CPT"
   },
   {
@@ -5659,6 +5666,7 @@
    "kind": "button",
    "event": "AIRLINER_CPT_COM_VHF2",
    "mode": "push",
+   "press": 1,
    "state": "INI_SELECTED_RADIO_CPT"
   },
   {
@@ -5669,6 +5677,7 @@
    "kind": "button",
    "event": "AIRLINER_CPT_COM_VHF3",
    "mode": "push",
+   "press": 1,
    "state": "INI_SELECTED_RADIO_CPT"
   },
   {
@@ -5679,6 +5688,7 @@
    "kind": "button",
    "event": "AIRLINER_CPT_COM_HF1",
    "mode": "push",
+   "press": 1,
    "state": "INI_SELECTED_RADIO_CPT"
   },
   {
@@ -5689,6 +5699,7 @@
    "kind": "button",
    "event": "AIRLINER_CPT_COM_HF2",
    "mode": "push",
+   "press": 1,
    "state": "INI_SELECTED_RADIO_CPT"
   },
   {
@@ -5828,7 +5839,8 @@
    "label": "Transmit VHF 1",
    "kind": "button",
    "event": "AIRLINER_CPT_BTN_VHF1",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
   },
   {
    "key": "A330_CPT_BTN_VHF2",
@@ -5837,7 +5849,8 @@
    "label": "Transmit VHF 2",
    "kind": "button",
    "event": "AIRLINER_CPT_BTN_VHF2",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
   },
   {
    "key": "A330_CPT_BTN_VHF3",
@@ -5846,7 +5859,8 @@
    "label": "Transmit VHF 3",
    "kind": "button",
    "event": "AIRLINER_CPT_BTN_VHF3",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
   },
   {
    "key": "A330_CPT_BTN_HF1",
@@ -5855,7 +5869,8 @@
    "label": "Transmit HF 1",
    "kind": "button",
    "event": "AIRLINER_CPT_BTN_HF1",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
   },
   {
    "key": "A330_CPT_BTN_HF2",
@@ -5864,7 +5879,8 @@
    "label": "Transmit HF 2",
    "kind": "button",
    "event": "AIRLINER_CPT_BTN_HF2",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
   },
   {
    "key": "A330_CPT_BTN_INT",
@@ -5873,7 +5889,8 @@
    "label": "Transmit Interphone",
    "kind": "button",
    "event": "AIRLINER_CPT_BTN_INT",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
   },
   {
    "key": "A330_CPT_BTN_CAB",

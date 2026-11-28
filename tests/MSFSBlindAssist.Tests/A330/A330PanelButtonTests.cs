@@ -35,8 +35,47 @@ public class A330PanelButtonTests
             new A330ControlMap.Control { Key = RpnKey, Section = "S", Panel = "P", Label = "Test rpn key", Kind = "button", Mode = "rpn", Rpn = "{value} (>L:INI_TEST_CMD)", State = "INI_TEST_PAGE" },
             new A330ControlMap.Control { Key = NumberRow, Section = "S", Panel = "P", Label = "Test number", Kind = "status", Read = "L:INI_TEST_NUMBER" },
             new A330ControlMap.Control { Key = NumberKey, Section = "S", Panel = "P", Label = "Test number key", Kind = "button", Event = "AIRLINER_TEST_NUM", Mode = "push", State = "INI_TEST_NUMBER" },
+            new A330ControlMap.Control { Key = SetKey, Section = "S", Panel = "P", Label = "Test set key", Kind = "button", Event = "AIRLINER_TEST_SET", Mode = "push", Press = 1 },
         },
     };
+
+    private const string SetKey = "TEST_SET_KEY";
+
+    /// <summary>The radio and audio panel keys measured 2026-11-28 (MSFS 2024, on the ground): their _Push and _Release
+    /// changed nothing (tried on VHF 2 and the VHF 2 transmit key; VHF 2, VHF 3, HF 1 and HF 2's push was dead in the
+    /// 2026-11-27 sweep too), and one set of 1 to the input event pressed each key: INI_SELECTED_RADIO_CPT 1 to 5 for
+    /// VHF 1, 2, 3, HF 1 and 2; INI_CPT_TRANSMIT_CHANNEL 1, 2, 3, 4, 5 and 6 for the VHF 1, 2, 3, HF 1, 2 and interphone
+    /// transmit keys.</summary>
+    private static readonly string[] MeasuredSetKeys =
+    {
+        "A330_CPT_COM_VHF1", "A330_CPT_COM_VHF2", "A330_CPT_COM_VHF3", "A330_CPT_COM_HF1", "A330_CPT_COM_HF2",
+        "A330_CPT_BTN_VHF1", "A330_CPT_BTN_VHF2", "A330_CPT_BTN_VHF3", "A330_CPT_BTN_HF1", "A330_CPT_BTN_HF2",
+        "A330_CPT_BTN_INT",
+        // the same day, with the engine fire test holding master warning lit: _Push and _Release left it lit, a set of 1
+        // silenced it (INI_MASTER_WARNING_ACTIVE 1 to 0). Master caution is its twin; no caution could be lit on the ground.
+        "A330_MASTER_WARN", "A330_MASTER_CAUT",
+    };
+
+    [Fact]
+    public void A_key_with_a_press_value_is_pressed_by_one_input_event_set()
+    {
+        var io = new A330PanelSetTests.FakeIo();
+        var def = NewDef(io);
+        var said = new A330PanelSetTests.Spoken();
+        Assert.True(Press(def, SetKey, said));
+        Assert.Equal(new[] { "set AIRLINER_TEST_SET 1" }, io.Sent);   // one set, no _Push, no release
+        Assert.Equal(new[] { "Test set key pressed" }, said.Lines);
+    }
+
+    [Fact]
+    public void The_measured_radio_and_audio_panel_keys_are_pressed_by_one_set()
+    {
+        foreach (string key in MeasuredSetKeys)
+        {
+            var c = A330ControlMap.Embedded.Controls.Single(x => x.Key == key);
+            Assert.Equal(new A330InputEventPressCall(c.Event!, 1), Assert.Single(A330Write.Press(c, 1).Calls));
+        }
+    }
 
     private sealed class Clock { public long Now = 100_000; }
 

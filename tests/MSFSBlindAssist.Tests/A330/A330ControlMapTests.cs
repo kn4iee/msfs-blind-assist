@@ -63,6 +63,18 @@ public class A330ControlMapTests
     }
 
     [Fact]
+    public void Pressurization_mode_reads_the_mode_sel_button_and_is_a_toggle()
+    {
+        // measured 2026-11-28: the First Officer's one set of AIRLINER_MODE_SEL moved INI_CABIN_MAN_PRESS from 0 to 1
+        // (MANUAL) and the next set back to 0, while INI_CABIN_PRESS_MODE, today's read, stayed 0 throughout
+        var mode = Map.Controls.Single(c => c.Key == "A330_PRESS_MODE");
+        Assert.Equal("INI_CABIN_MAN_PRESS", mode.Read);
+        Assert.True(A330Write.PressedByValue(mode));
+        Assert.Equal("Auto", mode.Positions!.Single(p => p.Value == 0).Label);
+        Assert.Equal("Manual", mode.Positions!.Single(p => p.Value == 1).Label);
+    }
+
+    [Fact]
     public void Autobrake_levels_map_to_their_buttons()
     {
         Assert.Equal("AIRLINER_AUTOBRK_LO", IniA330Definition.AutobrakeEvent(1));
@@ -120,12 +132,30 @@ public class A330ControlMapTests
         "A330_FO_FD", "A330_FO_LS", "A330_FO_ND_CSTR", "A330_FO_ND_WPT", "A330_FO_ND_VOR", "A330_FO_ND_NDB",
         "A330_FO_ND_ARPT", "A330_FO_TERR_ON_ND",
         "A330_BRAKE_FAN", "A330_GPWS_SYS", "A330_GPWS_TERR", "A330_GPWS_GS", "A330_GPWS_FLAP", "A330_LAND_RECOVERY",
+        // measured 2026-11-28: one set of AIRLINER_MODE_SEL flipped INI_CABIN_MAN_PRESS, and the next flipped it back
+        "A330_PRESS_MODE",
+        // measured 2026-11-28: a set of 1 to AIRLINER_ADIRn flipped INI_ADRn_BUTTON from 1 to 0, a second set of 1 back
+        "A330_ADR1", "A330_ADR2", "A330_ADR3",
     };
+
+    [Fact]
+    public void The_ADR_buttons_read_their_own_button()
+    {
+        // INI_ADRn_STATE, today's read, is whether the ADR runs: 0 with the IRS off, whatever the button (the
+        // sweep's "dead"); INI_ADRn_BUTTON followed every press (measured 2026-11-28)
+        foreach (int n in new[] { 1, 2, 3 })
+        {
+            var adr = Map.Controls.Single(c => c.Key == $"A330_ADR{n}");
+            Assert.Equal($"INI_ADR{n}_BUTTON", adr.Read);
+            Assert.Equal("On", adr.Positions!.Single(p => p.Value == 1).Label);
+            Assert.Equal("Off", adr.Positions!.Single(p => p.Value == 0).Label);
+        }
+    }
 
     [Fact]
     public void The_measured_toggles_are_pressed_in_the_embedded_map()
     {
-        Assert.Equal(73, MeasuredToggles.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(77, MeasuredToggles.Distinct(StringComparer.Ordinal).Count());
         foreach (string key in MeasuredToggles)
         {
             var c = Map.Controls.Single(x => x.Key == key);

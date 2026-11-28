@@ -196,7 +196,8 @@ public class IniAirbusFoTests
         yield return R(k.CrossBleed, "Auto", 1);
         yield return R(k.PackFlow, "Normal", 1);
         foreach (var h in k.HotAir) yield return R(h, "On", 1);
-        yield return R(k.PressMode, "Auto", 1);
+        // measured 2026-11-28: the MODE SEL button's own INI_CABIN_MAN_PRESS, 1 in MANUAL
+        yield return R(k.PressMode, "Auto", IniAirbusKeys.PressAuto); yield return R(k.PressMode, "Manual", IniAirbusKeys.PressManual);
         foreach (var i in k.IrsModeReads) { yield return R(i, "Nav", 1); yield return R(i, "Off", 0); }
         yield return R(k.CrewOxygen, "On", 1); yield return R(k.CrewOxygen, "Off", 0);
         yield return R(k.Strobe, "On", 0); yield return R(k.Strobe, "Auto", 1); yield return R(k.Strobe, "Off", 2);
