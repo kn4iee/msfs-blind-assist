@@ -54,6 +54,11 @@ public class A330PanelButtonTests
         // the same day, with the engine fire test holding master warning lit: _Push and _Release left it lit, a set of 1
         // silenced it (INI_MASTER_WARNING_ACTIVE 1 to 0). Master caution is its twin; no caution could be lit on the ground.
         "A330_MASTER_WARN", "A330_MASTER_CAUT",
+        // the same day, through the probe: the transfer keys swapped active and standby on a set (their _Push and
+        // _Release did nothing), and the first officer's keys moved INI_SELECTED_RADIO_FO and INI_FO_TRANSMIT_CHANNEL
+        "A330_CPT_BTN_TRANSFER", "A330_FO_BTN_TRANSFER",
+        "A330_FO_COM_VHF1", "A330_FO_COM_VHF2", "A330_FO_COM_VHF3", "A330_FO_COM_HF1", "A330_FO_COM_HF2",
+        "A330_FO_BTN_VHF1", "A330_FO_BTN_VHF2", "A330_FO_BTN_VHF3", "A330_FO_BTN_HF1", "A330_FO_BTN_HF2", "A330_FO_BTN_INT",
     };
 
     [Fact]

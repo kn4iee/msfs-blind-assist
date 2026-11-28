@@ -18,13 +18,35 @@ public partial class IniA330Definition
         ("Pedestal", "Flaps and Speedbrake", A330SharedKeys.Flaps), ("Pedestal", "Flaps and Speedbrake", "A330_SPDBRK"),
         ("Pedestal", "Flaps and Speedbrake", "A330_SPLR_ARM"), ("Pedestal", "Parking Brake", "A330_PARKBRK"),
         ("Main Instrument Panel", "Landing Gear", A330SharedKeys.Gear), ("Main Instrument Panel", "Brakes", A330SharedKeys.Autobrake),
+        // typed fields MainForm's generic path drives with the stock events, first in their panels as the A32NX's RMP has
+        // them (the aircraft follows K:COM_STBY_RADIO_SET_HZ, COM2_STBY_RADIO_SET_HZ, COMn_RADIO_SWAP and XPNDR_SET,
+        // measured 2026-11-28; COM 3, the data radio, moved on none, so it has no field)
+        ("Pedestal", "Captain Radio Panel", "COM_STANDBY_FREQUENCY_SET:1"), ("Pedestal", "Captain Radio Panel", "COM_ACTIVE_FREQUENCY_SET:1"),
+        ("Pedestal", "First Officer Radio Panel", "COM_STANDBY_FREQUENCY_SET:2"), ("Pedestal", "First Officer Radio Panel", "COM_ACTIVE_FREQUENCY_SET:2"),
+        ("Pedestal", "Transponder and TCAS", "TRANSPONDER_CODE_SET"),
     };
 
     internal static readonly (string panel, string key)[] OwnPlacedDisplays =
     {
         ("Flaps and Speedbrake", A330SharedKeys.SlatAngle), ("Flaps and Speedbrake", A330SharedKeys.FlapAngle),
         ("Flaps and Speedbrake", A330SharedKeys.Trim), ("Landing Gear", "A330_GEAR_POS"),
+        ("Captain Radio Panel", "A330_COM1_ACTIVE"), ("Captain Radio Panel", "A330_COM1_STANDBY"),
+        ("First Officer Radio Panel", "A330_COM2_ACTIVE"), ("First Officer Radio Panel", "A330_COM2_STANDBY"),
+        ("Transponder and TCAS", "A330_XPDR_CODE"),
     };
+
+    /// <summary>A COM frequency from the aircraft's own rows, which hold kHz (124850 is 124.850 MHz), in MHz with a
+    /// point on any PC ([CORE-21]).</summary>
+    internal static string FormatFrequency(double kHz) => (kHz / 1000.0).ToString("0.000", CultureInfo.InvariantCulture);
+
+    /// <summary>The squawk from TRANSPONDER CODE:1 read in BCO16 (each hex digit a squawk digit, 0x2000 = 2000), as the
+    /// A32NX decodes it.</summary>
+    internal static string FormatSquawk(double bco16)
+    {
+        int n = (int)Math.Round(bco16);
+        int code = ((n >> 12) & 0xF) * 1000 + ((n >> 8) & 0xF) * 100 + ((n >> 4) & 0xF) * 10 + (n & 0xF);
+        return code.ToString("D4", CultureInfo.InvariantCulture);
+    }
 
     /// <summary>The A330's flap lever (FS flight model: 4 handle positions after UP; 1+F is automatic).</summary>
     // Also used by Readouts (plan 10).
@@ -109,6 +131,30 @@ public partial class IniA330Definition
         Watched(vars, "A330_PARKBRK", ParkingBrakeRead.name, "Parking brake", new() { [0] = "Off", [1] = "On" },   // the A32NX's "Parking Brake: On" (A32NX_PARK_BRAKE_LEVER_POS), the Fenix's too
             units: ParkingBrakeRead.units, type: ParkingBrakeRead.type);
         Watched(vars, A330SharedKeys.Autobrake, "INI_AUTOBRAKE_LEVEL", "Autobrake", new(AutobrakeLevels));
+
+        // ---------------- COM tuning and the squawk (typed fields; MainForm's generic path sends the stock events) ----------------
+        // Named as the A32NX's: MainForm keys the COM fields on "COM_", "FREQUENCY_SET" and ":n", the squawk on its key.
+        foreach (int n in new[] { 1, 2 })
+        {
+            Add(vars, $"COM_STANDBY_FREQUENCY_SET:{n}", new SimVarDefinition
+            {
+                Name = $"COM STANDBY FREQUENCY:{n}", DisplayName = $"COM {n} Standby Frequency", Type = SimVarType.SimVar,
+                Units = "kHz", UpdateFrequency = UpdateFrequency.OnRequest,
+            });
+            Add(vars, $"COM_ACTIVE_FREQUENCY_SET:{n}", new SimVarDefinition
+            {
+                Name = $"COM ACTIVE FREQUENCY:{n}", DisplayName = $"COM {n} Active Frequency", Type = SimVarType.SimVar,
+                Units = "kHz", UpdateFrequency = UpdateFrequency.OnRequest,
+            });
+            // the aircraft's own radios, in kHz; shown, not spoken: a typed field is confirmed by MainForm's own sentence
+            Silent(vars, $"A330_COM{n}_ACTIVE", $"INI_COM{n}_FREQUENCY", $"COM {n} active");
+            Silent(vars, $"A330_COM{n}_STANDBY", $"INI_COM{n}_STBY_FREQUENCY", $"COM {n} standby");
+        }
+        Add(vars, "TRANSPONDER_CODE_SET", new SimVarDefinition
+        {
+            Name = "XPNDR_SET", DisplayName = "Squawk", Type = SimVarType.Event, UpdateFrequency = UpdateFrequency.OnRequest,
+        });
+        Silent(vars, "A330_XPDR_CODE", "TRANSPONDER CODE:1", "Squawk code", "BCO16", SimVarType.SimVar);
         Silent(vars, A330SharedKeys.FlapAngle, "TRAILING EDGE FLAPS LEFT ANGLE", "Flap angle", "degrees", SimVarType.SimVar);
         Silent(vars, A330SharedKeys.SlatAngle, "LEADING EDGE FLAPS LEFT ANGLE", "Slat angle", "degrees", SimVarType.SimVar);
         Silent(vars, "A330_GEAR_POS", "GEAR CENTER POSITION", "Nose gear", "percent", SimVarType.SimVar);
@@ -619,6 +665,9 @@ public partial class IniA330Definition
             case A330SharedKeys.FlapAngle: case A330SharedKeys.SlatAngle: text = $"{value:0} degrees"; return;
             case "A330_GEAR_POS": text = $"{value:0} percent down"; return;
             case A330SharedKeys.Trim: text = FormatTrim(value); return;
+            case "A330_COM1_ACTIVE": case "A330_COM1_STANDBY": case "A330_COM2_ACTIVE": case "A330_COM2_STANDBY":
+                text = FormatFrequency(value); return;
+            case "A330_XPDR_CODE": text = FormatSquawk(value); return;
             case "A330_LDG_ELEV_FT": text = $"{value:0} feet"; return;
         }
     }

@@ -275,7 +275,7 @@ public class A330PanelSweepPlannerTests
     }
 
     [Fact]
-    public void The_dry_run_of_the_embedded_map_plans_every_guarded_switch_and_both_families()
+    public void The_dry_run_of_the_embedded_map_plans_every_guarded_switch_and_every_family()
     {
         // The planner finds a guard's Open and Closed positions, a family key's value and an ECAM page key by the map's
         // labels. A label renamed (the aircraft's own names, Task 2 Step 2 and Task 3) would skip them all without a
@@ -311,14 +311,17 @@ public class A330PanelSweepPlannerTests
         }
         Assert.Equal(14, opened.Count);
 
-        // both families, each planned as one unit, the value of every key known but ECAM ALL's (it shows no single page)
-        Assert.Equal(new[] { "INI_ECAM_ACTIVE_PAGE", "INI_SELECTED_RADIO_CPT" }, families.Select(f => f.Key).ToArray());
+        // the three families (the ECAM pages, each radio panel's selected radio), each planned as one unit, the value of
+        // every key known but ECAM ALL's (it shows no single page)
+        Assert.Equal(new[] { "INI_ECAM_ACTIVE_PAGE", "INI_SELECTED_RADIO_CPT", "INI_SELECTED_RADIO_FO" }, families.Select(f => f.Key).ToArray());
         var ecam = families[0];
         Assert.Equal(13, ecam.Members.Count);
         Assert.Equal(ecam.Members.Where(m => m != "A330_ECAM_ALL"), ecam.Members.Where(ecam.KnownValues.ContainsKey));
-        var radio = families[1];
-        Assert.Equal(5, radio.Members.Count);
-        Assert.Equal(radio.Members, radio.Members.Where(radio.KnownValues.ContainsKey));
+        foreach (var radio in families.Skip(1))
+        {
+            Assert.Equal(5, radio.Members.Count);
+            Assert.Equal(radio.Members, radio.Members.Where(radio.KnownValues.ContainsKey));
+        }
         foreach (var f in families)
         {
             var unit = For(plan, f.Key);

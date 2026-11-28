@@ -253,7 +253,8 @@ class MapFieldTests(unittest.TestCase):
         gen = load_generator()
         curation = gen.load_curation()
         withstate = [e for e in curation["controls"].values() if "state" in e]
-        self.assertEqual(21, len(withstate))
+        # 21, and the first officer's five radio selection keys (INI_SELECTED_RADIO_FO, 2026-11-28)
+        self.assertEqual(26, len(withstate))
         for e in withstate:
             self.assertEqual("button", e["kind"], e["key"])
             self.assertTrue(e["state"].startswith("INI_"), e["key"])
@@ -324,7 +325,28 @@ MEASURED_SET_KEYS = [
     # the same day, with the engine fire test holding master warning lit: _Push / _Release left it lit, a set of 1
     # silenced it (INI_MASTER_WARNING_ACTIVE 1 to 0). Master caution is its twin; no caution could be lit on the ground.
     "A330_MASTER_WARN", "A330_MASTER_CAUT",
+    # the same day, through the probe: the transfer keys swapped active and standby on a set (their _Push / _Release
+    # did nothing), and the first officer's keys moved INI_SELECTED_RADIO_FO and INI_FO_TRANSMIT_CHANNEL
+    "A330_CPT_BTN_TRANSFER", "A330_FO_BTN_TRANSFER",
+    "A330_FO_COM_VHF1", "A330_FO_COM_VHF2", "A330_FO_COM_VHF3", "A330_FO_COM_HF1", "A330_FO_COM_HF2",
+    "A330_FO_BTN_VHF1", "A330_FO_BTN_VHF2", "A330_FO_BTN_VHF3", "A330_FO_BTN_HF1", "A330_FO_BTN_HF2", "A330_FO_BTN_INT",
 ]
+
+
+class FirstOfficerRadioTests(unittest.TestCase):
+    def test_the_first_officers_panels_follow_the_captains(self):
+        gen = load_generator()
+        order = gen.load_curation()["panel_order"]["Pedestal"]
+        i = order.index("Captain Audio")
+        self.assertEqual(["First Officer Radio Panel", "First Officer Audio"], order[i + 1:i + 3])
+
+    def test_the_tuning_knobs_and_the_keypad_are_left_out_with_reasons(self):
+        # the typed COM fields and the squawk field replace them (stock events, measured 2026-11-28)
+        left = load_generator().load_curation()["left_out"]
+        for ev in ["AIRLINER_CPT_COMM_MHZ", "AIRLINER_CPT_COMM_KHZ", "AIRLINER_FO_COMM_MHZ", "AIRLINER_FO_COMM_KHZ",
+                   "AIRLINER_TCAS_1", "AIRLINER_TCAS_7", "AIRLINER_TCAS_ZERO", "AIRLINER_TCAS_CLR"]:
+            self.assertIn(ev, left)
+            self.assertTrue(left[ev].strip(), ev)
 
 
 class MeasuredSetKeyTests(unittest.TestCase):

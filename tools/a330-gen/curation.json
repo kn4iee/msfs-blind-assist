@@ -48,7 +48,9 @@
    "Weather Radar",
    "Transponder and TCAS",
    "Captain Radio Panel",
-   "Captain Audio"
+   "Captain Audio",
+   "First Officer Radio Panel",
+   "First Officer Audio"
   ]
  },
  "own_panels": [
@@ -5203,7 +5205,8 @@
    "section": "Pedestal",
    "panel": "Captain Radio Panel",
    "kind": "button",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
   },
   "A330_RMP1_SELECTED": {
    "key": "A330_RMP1_SELECTED",
@@ -5364,6 +5367,147 @@
    "panel": "Captain Audio",
    "kind": "button",
    "mode": "push"
+  },
+  "AIRLINER_FO_COM_VHF1": {
+   "key": "A330_FO_COM_VHF1",
+   "state": "INI_SELECTED_RADIO_FO",
+   "section": "Pedestal",
+   "panel": "First Officer Radio Panel",
+   "kind": "button",
+   "mode": "push",
+   "press": 1
+  },
+  "AIRLINER_FO_COM_VHF2": {
+   "key": "A330_FO_COM_VHF2",
+   "state": "INI_SELECTED_RADIO_FO",
+   "section": "Pedestal",
+   "panel": "First Officer Radio Panel",
+   "kind": "button",
+   "mode": "push",
+   "press": 1
+  },
+  "AIRLINER_FO_COM_VHF3": {
+   "key": "A330_FO_COM_VHF3",
+   "state": "INI_SELECTED_RADIO_FO",
+   "section": "Pedestal",
+   "panel": "First Officer Radio Panel",
+   "kind": "button",
+   "mode": "push",
+   "press": 1
+  },
+  "AIRLINER_FO_COM_HF1": {
+   "key": "A330_FO_COM_HF1",
+   "state": "INI_SELECTED_RADIO_FO",
+   "section": "Pedestal",
+   "panel": "First Officer Radio Panel",
+   "kind": "button",
+   "mode": "push",
+   "press": 1
+  },
+  "AIRLINER_FO_COM_HF2": {
+   "key": "A330_FO_COM_HF2",
+   "state": "INI_SELECTED_RADIO_FO",
+   "section": "Pedestal",
+   "panel": "First Officer Radio Panel",
+   "kind": "button",
+   "mode": "push",
+   "press": 1
+  },
+  "AIRLINER_FO_BTN_TRANSFER": {
+   "key": "A330_FO_BTN_TRANSFER",
+   "section": "Pedestal",
+   "panel": "First Officer Radio Panel",
+   "kind": "button",
+   "mode": "push",
+   "press": 1
+  },
+  "A330_RMP2_SELECTED": {
+   "key": "A330_RMP2_SELECTED",
+   "section": "Pedestal",
+   "panel": "First Officer Radio Panel",
+   "kind": "status",
+   "mode": "set",
+   "read": "INI_SELECTED_RADIO_FO",
+   "positions": [
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "name": "2",
+     "proven": false
+    },
+    {
+     "value": 3,
+     "input": 3,
+     "name": "3",
+     "proven": false
+    },
+    {
+     "value": 4,
+     "input": 4,
+     "name": "4",
+     "proven": false
+    },
+    {
+     "value": 5,
+     "input": 5,
+     "name": "5",
+     "proven": false
+    }
+   ]
+  },
+  "AIRLINER_FO_BTN_VHF1": {
+   "key": "A330_FO_BTN_VHF1",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "button",
+   "mode": "push",
+   "press": 1
+  },
+  "AIRLINER_FO_BTN_VHF2": {
+   "key": "A330_FO_BTN_VHF2",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "button",
+   "mode": "push",
+   "press": 1
+  },
+  "AIRLINER_FO_BTN_VHF3": {
+   "key": "A330_FO_BTN_VHF3",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "button",
+   "mode": "push",
+   "press": 1
+  },
+  "AIRLINER_FO_BTN_HF1": {
+   "key": "A330_FO_BTN_HF1",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "button",
+   "mode": "push",
+   "press": 1
+  },
+  "AIRLINER_FO_BTN_HF2": {
+   "key": "A330_FO_BTN_HF2",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "button",
+   "mode": "push",
+   "press": 1
+  },
+  "AIRLINER_FO_BTN_INT": {
+   "key": "A330_FO_BTN_INT",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "button",
+   "mode": "push",
+   "press": 1
   },
   "AIRLINER_TCAS_MODE": {
    "key": "A330_XPDR_MODE",
@@ -6902,7 +7046,7 @@
    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2)"
   },
   "A330_RMP1_SELECTED": {
-   "label": "Radio panel selected radio",
+   "label": "Captain radio panel selected radio",
    "aircraft_says": null,
    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2)"
   },
@@ -7030,6 +7174,71 @@
    "label": "Weather radar tilt",
    "aircraft_says": null,
    "why": "today's label without its input numbers: the control is offered in degrees (its unit), so the label carries none (plan 04 Task 4a)"
+  },
+  "A330_FO_COM_VHF1": {
+   "label": "Radio panel VHF 1",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); the first officer's, measured 2026-11-28"
+  },
+  "A330_FO_COM_VHF2": {
+   "label": "Radio panel VHF 2",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); the first officer's, measured 2026-11-28"
+  },
+  "A330_FO_COM_VHF3": {
+   "label": "Radio panel VHF 3",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); the first officer's, measured 2026-11-28"
+  },
+  "A330_FO_COM_HF1": {
+   "label": "Radio panel HF 1",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); the first officer's, measured 2026-11-28"
+  },
+  "A330_FO_COM_HF2": {
+   "label": "Radio panel HF 2",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); the first officer's, measured 2026-11-28"
+  },
+  "A330_FO_BTN_TRANSFER": {
+   "label": "Radio panel Transfer (swap active and standby)",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); the first officer's, measured 2026-11-28"
+  },
+  "A330_RMP2_SELECTED": {
+   "label": "First officer radio panel selected radio",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); the first officer's, measured 2026-11-28"
+  },
+  "A330_FO_BTN_VHF1": {
+   "label": "Transmit VHF 1",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); the first officer's, measured 2026-11-28"
+  },
+  "A330_FO_BTN_VHF2": {
+   "label": "Transmit VHF 2",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); the first officer's, measured 2026-11-28"
+  },
+  "A330_FO_BTN_VHF3": {
+   "label": "Transmit VHF 3",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); the first officer's, measured 2026-11-28"
+  },
+  "A330_FO_BTN_HF1": {
+   "label": "Transmit HF 1",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); the first officer's, measured 2026-11-28"
+  },
+  "A330_FO_BTN_HF2": {
+   "label": "Transmit HF 2",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); the first officer's, measured 2026-11-28"
+  },
+  "A330_FO_BTN_INT": {
+   "label": "Transmit Interphone",
+   "aircraft_says": null,
+   "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2); the first officer's, measured 2026-11-28"
   }
  },
  "position_overrides": {
@@ -9647,6 +9856,33 @@
     "aircraft_says": null,
     "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2)"
    }
+  },
+  "A330_RMP2_SELECTED": {
+   "1": {
+    "label": "VHF 1",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2)"
+   },
+   "2": {
+    "label": "VHF 2",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2)"
+   },
+   "3": {
+    "label": "VHF 3",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2)"
+   },
+   "4": {
+    "label": "HF 1",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2)"
+   },
+   "5": {
+    "label": "HF 2",
+    "aircraft_says": null,
+    "why": "today's label, kept until control_names.json lands (plan 04 Task 2 Step 2)"
+   }
   }
  },
  "left_out": {
@@ -9681,7 +9917,20 @@
   "AIRLINER_MCU_SPEED": "the FCU window sets the speed or Mach through the INI_AIRSPEED_DIAL variable (IniA330Definition.Fcu.cs, SetAndConfirm)",
   "AIRLINER_MCU_HDG": "the FCU window sets the heading through the INI_HEADING_DIAL variable (IniA330Definition.Fcu.cs)",
   "AIRLINER_MCU_ALT": "the FCU window sets the altitude through the INI_ALTITUDE_DIAL variable (IniA330Definition.Fcu.cs, SetAndConfirm)",
-  "AIRLINER_MCU_VS": "the FCU window sets the vertical speed through the INI_VVI_DIAL variable (IniA330Definition.Fcu.cs)"
+  "AIRLINER_MCU_VS": "the FCU window sets the vertical speed through the INI_VVI_DIAL variable (IniA330Definition.Fcu.cs)",
+  "AIRLINER_CPT_COMM_MHZ": "tuned through the radio panel's typed COM standby frequency (stock K:COM_STBY_RADIO_SET_HZ, which the aircraft follows, measured 2026-11-28); the knob's own set turns it one step a write, up for a positive value, down for 0 or less",
+  "AIRLINER_CPT_COMM_KHZ": "tuned through the radio panel's typed COM standby frequency (stock K:COM_STBY_RADIO_SET_HZ, which the aircraft follows, measured 2026-11-28); the knob's own set turns it one step a write, up for a positive value, down for 0 or less",
+  "AIRLINER_FO_COMM_MHZ": "tuned through the radio panel's typed COM standby frequency (stock K:COM2_STBY_RADIO_SET_HZ, which the aircraft follows, measured 2026-11-28); the knob's own set turns it one step a write, up for a positive value, down for 0 or less",
+  "AIRLINER_FO_COMM_KHZ": "tuned through the radio panel's typed COM standby frequency (stock K:COM2_STBY_RADIO_SET_HZ, which the aircraft follows, measured 2026-11-28); the knob's own set turns it one step a write, up for a positive value, down for 0 or less",
+  "AIRLINER_TCAS_1": "the squawk is set through the Transponder and TCAS panel's typed code (stock K:XPNDR_SET, which the aircraft follows, measured 2026-11-28); the keypad's set and _Push/_Release moved nothing with the transponder in standby",
+  "AIRLINER_TCAS_2": "the squawk is set through the Transponder and TCAS panel's typed code (stock K:XPNDR_SET, which the aircraft follows, measured 2026-11-28); the keypad's set and _Push/_Release moved nothing with the transponder in standby",
+  "AIRLINER_TCAS_3": "the squawk is set through the Transponder and TCAS panel's typed code (stock K:XPNDR_SET, which the aircraft follows, measured 2026-11-28); the keypad's set and _Push/_Release moved nothing with the transponder in standby",
+  "AIRLINER_TCAS_4": "the squawk is set through the Transponder and TCAS panel's typed code (stock K:XPNDR_SET, which the aircraft follows, measured 2026-11-28); the keypad's set and _Push/_Release moved nothing with the transponder in standby",
+  "AIRLINER_TCAS_5": "the squawk is set through the Transponder and TCAS panel's typed code (stock K:XPNDR_SET, which the aircraft follows, measured 2026-11-28); the keypad's set and _Push/_Release moved nothing with the transponder in standby",
+  "AIRLINER_TCAS_6": "the squawk is set through the Transponder and TCAS panel's typed code (stock K:XPNDR_SET, which the aircraft follows, measured 2026-11-28); the keypad's set and _Push/_Release moved nothing with the transponder in standby",
+  "AIRLINER_TCAS_7": "the squawk is set through the Transponder and TCAS panel's typed code (stock K:XPNDR_SET, which the aircraft follows, measured 2026-11-28); the keypad's set and _Push/_Release moved nothing with the transponder in standby",
+  "AIRLINER_TCAS_ZERO": "the squawk is set through the Transponder and TCAS panel's typed code (stock K:XPNDR_SET, which the aircraft follows, measured 2026-11-28); the keypad's set and _Push/_Release moved nothing with the transponder in standby",
+  "AIRLINER_TCAS_CLR": "the squawk is set through the Transponder and TCAS panel's typed code (stock K:XPNDR_SET, which the aircraft follows, measured 2026-11-28); the keypad's set and _Push/_Release moved nothing with the transponder in standby"
  },
  "not_yet_offered": [
   "AIRLINER_ACMS_PRINT",
@@ -9768,8 +10017,6 @@
   "AIRLINER_CPT_BTN_SAT2",
   "AIRLINER_CPT_CAB_VOL",
   "AIRLINER_CPT_CAB_VOL_BUTTON",
-  "AIRLINER_CPT_COMM_KHZ",
-  "AIRLINER_CPT_COMM_MHZ",
   "AIRLINER_CPT_DCDU_BRT",
   "AIRLINER_CPT_EFB_BRT",
   "AIRLINER_CPT_EFB_HOME",
@@ -9844,32 +10091,18 @@
   "AIRLINER_FO_BARO_SET",
   "AIRLINER_FO_BLIND_REAR_CLIP",
   "AIRLINER_FO_BTN_CAB",
-  "AIRLINER_FO_BTN_HF1",
-  "AIRLINER_FO_BTN_HF2",
-  "AIRLINER_FO_BTN_INT",
   "AIRLINER_FO_BTN_PA",
   "AIRLINER_FO_BTN_SAT1",
   "AIRLINER_FO_BTN_SAT2",
-  "AIRLINER_FO_BTN_TRANSFER",
-  "AIRLINER_FO_BTN_VHF1",
-  "AIRLINER_FO_BTN_VHF2",
-  "AIRLINER_FO_BTN_VHF3",
   "AIRLINER_FO_CAB_VOL",
   "AIRLINER_FO_CAB_VOL_BUTTON",
   "AIRLINER_FO_CHRONO",
-  "AIRLINER_FO_COMM_KHZ",
-  "AIRLINER_FO_COMM_MHZ",
   "AIRLINER_FO_COM_ADF",
   "AIRLINER_FO_COM_AM",
   "AIRLINER_FO_COM_BFO",
-  "AIRLINER_FO_COM_HF1",
-  "AIRLINER_FO_COM_HF2",
   "AIRLINER_FO_COM_LS",
   "AIRLINER_FO_COM_NAV",
   "AIRLINER_FO_COM_NAV_COVER",
-  "AIRLINER_FO_COM_VHF1",
-  "AIRLINER_FO_COM_VHF2",
-  "AIRLINER_FO_COM_VHF3",
   "AIRLINER_FO_COM_VOR",
   "AIRLINER_FO_DCDU_BRT",
   "AIRLINER_FO_EFB_BRT",
@@ -9973,15 +10206,6 @@
   "AIRLINER_STBY_OXY_TEST",
   "AIRLINER_STORM_TOGGLE",
   "AIRLINER_SVCE_OVRD",
-  "AIRLINER_TCAS_1",
-  "AIRLINER_TCAS_2",
-  "AIRLINER_TCAS_3",
-  "AIRLINER_TCAS_4",
-  "AIRLINER_TCAS_5",
-  "AIRLINER_TCAS_6",
-  "AIRLINER_TCAS_7",
-  "AIRLINER_TCAS_CLR",
-  "AIRLINER_TCAS_ZERO",
   "AIRLINER_TMR_RESET",
   "AIRLINER_TRIM_RESET",
   "AIRLINER_TURB_DAMP",

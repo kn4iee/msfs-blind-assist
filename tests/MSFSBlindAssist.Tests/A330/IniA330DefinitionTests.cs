@@ -44,11 +44,16 @@ public class IniA330DefinitionTests
     }
 
     [Fact]
-    public void No_control_renders_as_a_text_entry()
+    public void Only_the_COM_and_squawk_fields_render_as_a_text_entry()
     {
-        // MainForm renders any key containing _SET as a TextBox + Set button
-        var setKeys = Def.GetPanelControls().SelectMany(p => p.Value).Where(k => k.Contains("_SET")).ToList();
-        Assert.Empty(setKeys);
+        // MainForm renders any key containing _SET as a typed field: only the A32NX-named COM and squawk fields may
+        // (plan 04, 2026-11-28), never a generated control whose key happens to contain it
+        var setKeys = Def.GetPanelControls().SelectMany(p => p.Value).Where(k => k.Contains("_SET")).OrderBy(k => k, StringComparer.Ordinal);
+        Assert.Equal(new[]
+        {
+            "COM_ACTIVE_FREQUENCY_SET:1", "COM_ACTIVE_FREQUENCY_SET:2", "COM_STANDBY_FREQUENCY_SET:1", "COM_STANDBY_FREQUENCY_SET:2",
+            "TRANSPONDER_CODE_SET",
+        }, setKeys);
     }
 
     [Fact]
