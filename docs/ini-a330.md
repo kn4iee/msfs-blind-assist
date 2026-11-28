@@ -13,7 +13,10 @@ different aircraft built on the FlyByWire A32NX.
   `INI_*` L:vars are the state the WASM reports. Two write forms, measured per control:
   * selectors and latching switches: `SetInputEvent(hash, value)` where the value is the POSITION;
   * momentary keys only react to the calculator form `(>B:NAME_Push)` / `(>B:NAME_Release)` —
-    SetInputEvent with 1 then 0 does nothing on them.
+    SetInputEvent with 1 then 0 does nothing on them. Except the radio and audio panel keys and master
+    warning (measured 2026-11-28): their `_Push` / `_Release` does nothing, and ONE SetInputEvent of 1
+    presses them (`press: 1` on a push key in the map, `A330Write.Press`). Master caution takes its
+    twin's press, unmeasured.
   * push-buttons that toggle (73, found 2026-11-27: `mode: toggle` with `press` in the map): a
     pick presses once with ONE `SetInputEvent` of the press value (1) and nothing after it, only when
     the control's read is known and differs from the pick. The model behind it, that every
@@ -51,15 +54,24 @@ different aircraft built on the FlyByWire A32NX.
     An automated press (the First Officer's, with the announcer suppressed) reads nothing back.
   * The key state rows (ECAM page, selected radio, master warning and caution, APU START) are announced
     by the definition itself, with its own baseline and a quiet start of 5 s (`StartGraceMs`, the same
-    as MainForm's, which these rows never reach). The master warning and caution variable names are
-    unmeasured guesses; what a wrong name would do is unmeasured too.
+    as MainForm's, which these rows never reach). `INI_MASTER_WARNING_ACTIVE` is measured (2026-11-28:
+    the engine fire test set it, a press of master warning cleared it); `INI_MASTER_CAUTION_ACTIVE` is
+    its twin, unmeasured.
   * Weather radar tilt is a combo in degrees, -15 to +15, from the input's 0 to 30 (`A330Units`, the
     A32NX's and the Fenix's wording for a signed step). The temperature and landing elevation sliders
     still say 0 to 100 until their ranges are measured.
   * Lamps and status rows say On and Off; the parking brake says On and Off; the autobrake says LO, MED
     and MAX.
   * The speedbrake lever is said in the A32NX's 10 % bands, with a Ctrl+M row. It stays quiet while it
-    travels to the pilot's own pick (`SpeedbrakePickQuietMs`, 3 s, unmeasured).
+    travels to the pilot's own pick (`SpeedbrakePickQuietMs`, 3 s, unmeasured). It reads the aircraft's
+    own `INI_SPOILERS_HANDLE_POSITION` (0 to 1) and the ground spoilers row `INI_SPOILERS_ARMED`: the
+    stock SPOILERS HANDLE POSITION and SPOILERS ARMED stay 0 on this aircraft (measured 2026-11-28),
+    while `K:SPOILERS_SET` and `K:SPOILERS_ARM_ON` / `_OFF` move the lever.
+  * A control's read must be its own switch's variable, not a system state it feeds: cabin pressure
+    MODE SEL reads `INI_CABIN_MAN_PRESS` (1 MANUAL) and the ADR buttons `INI_ADRn_BUTTON`, both toggles
+    (measured 2026-11-28). `INI_CABIN_PRESS_MODE` never moves and `INI_ADRn_STATE` is 0 while the IRS
+    are off, so with those reads the sweep called them dead and the First Officer pressed the mode
+    into MANUAL.
 * **Input-event READS** are a generic SimConnectManager feature (`SimVarType.InputEvent`,
   `SimConnectManager.InputEventReads.cs`): `SubscribeInputEvent` + `GetInputEvent`, request ids
   701–890 rotating. They are skipped by data-definition registration and the continuous batch

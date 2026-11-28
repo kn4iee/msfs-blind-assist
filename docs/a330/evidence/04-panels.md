@@ -843,7 +843,7 @@ Measured at 23:54 the same evening, after that change (`--only A330_PACK1,A330_C
 
 ### Dead controls
 
-Ten controls whose read did not move when written. The reasons are guesses; none was measured.
+Ten controls whose read did not move when written. The reasons below were guesses; all ten were measured on 2026-11-28 and none was dead in the aircraft (a wrong read for the pressure mode and the ADRs, a press the keys ignore for the rest: "Measured on 2026-11-28" below).
 
 - `A330_ADR1`, `A330_ADR2`, `A330_ADR3`: the ADIRS selectors were off (cold IRS), so the ADR buttons may have had nothing to act on.
 - `A330_PRESS_MODE` (pressurization MODE SEL): its read, `INI_CABIN_PRESS_MODE`, never moves. Plan 06 saw the same. A wrong read is the likeliest reason.
@@ -884,24 +884,24 @@ What still has to be done, by the owner's session or someone with access:
    - `A330_XPDR_MODE` and `A330_TCAS_MODE`: the transponder and TCAS selectors may be crossed.
    - `A330_EFIS_DMC`: Normal at 0.
    - `A330_CLOCK_RST`: the clock's elapsed-time reset, spring-loaded on Airbus clocks.
-   - The fuel pumps: left pump 1 reads OUTER, right pump 1 reads INNER.
-   - `A330_PRESS_MODE`.
-   - The radio panel's selected radio.
+   - The fuel pumps: left pump 1 reads OUTER, right pump 1 reads INNER. (Left pump 1 measured 2026-11-28: its OUTER switch variable is the running pump's.)
+   - `A330_PRESS_MODE`. (Measured and fixed 2026-11-28.)
+   - The radio panel's selected radio. (Measured and fixed 2026-11-28.)
    - `A330_CPT_BARO_UNIT` and `A330_FO_BARO_UNIT`: the read is the control's own event.
    - The parking brake's direction.
    - The landing and nose light position words (`A330_NOSE_LT`).
    - `A330_DOME` and the wipers (`A330_CPT_WIPER`, `A330_FO_WIPER`).
    - Every guarded control with its guard closed: does the aircraft refuse it?
-4. The ADIRS selectors (measured 2026-11-19: input 1 on each put all three in NAV): the sweep denied them. Move them by hand, then run the ADR buttons again.
-5. Put back by hand: pack 2 on, then `--restore` again for the rest (engine 1 bleed among them).
+4. The ADIRS selectors (measured 2026-11-19: input 1 on each put all three in NAV): the sweep denied them. Move them by hand, then run the ADR buttons again. (The ADR buttons were measured 2026-11-28 without the IRS: their own `INI_ADRn_BUTTON` follows a press whatever the IRS.)
+5. Put back by hand: pack 2 on, then `--restore` again for the rest (engine 1 bleed among them). (Moot on 2026-11-28: the simulator had been restarted, and both packs and both engine bleeds read on.)
 6. The order capture (Task 6 Step 1): the simulator's own procedures in order, with the private reference, to make `procedure_order.json`.
 7. Measurement items the code relies on:
    - Each control's settle time: a pick is read back after a fixed 1.5 s until then.
    - The weather radar tilt scale: its read `B:AIRLINER_WX_TILT` and its input share the 0 to 30 scale; whether the label at 0 says "0 degrees" or "Level".
-   - The master warning and caution variable names: `INI_MASTER_WARNING_ACTIVE` and `INI_MASTER_CAUTION_ACTIVE` are guesses.
+   - The master warning and caution variable names: `INI_MASTER_WARNING_ACTIVE` measured 2026-11-28 (the engine fire test); `INI_MASTER_CAUTION_ACTIVE`, its twin, still unmeasured.
    - The speedbrake lever's travel time: the 3 s quiet is unmeasured.
    - That NVDA reads a focused combo's snap-back once when the aircraft ignored a pick.
-   - That the transmit keys (PA, CAB, INT) select audio and ring no call.
+   - That the transmit keys (PA, CAB, INT) select audio and ring no call. (INT measured 2026-11-28: transmit channel 6, nothing else moved. PA and CAB not tried.)
    - The temperature and landing elevation ranges: the sliders say 0 to 100 until measured.
 8. Owner decision on the deny list: whether to deny FADEC ground power, the generators and crew oxygen (the sweep drove `A330_FADEC1`, `A330_FADEC2`, `A330_GEN1`, `A330_GEN2` and `A330_CREW_OXY`), and the autobrake.
 9. The denied push-buttons of the same build. They keep `mode: set` (a pick sets the position's input by value), but every push-button of this shape the sweep reached turned out to be a toggle, and the First Officer switches the batteries and external power. The keys and the L:var each reads:
@@ -919,3 +919,39 @@ What still has to be done, by the owner's session or someone with access:
    - Press it back the same way, and read the L:var twice again, with the same pause.
    - Each press should leave the L:var at the picked position on both reads; one that does not is a finding.
    - A press each way cannot tell a toggle from a set by value: only writing the same value twice can, as the sweep did on the 73. That is a further step, with its own go-ahead. A key found toggling joins the 73 (`mode: toggle`, `press: 1`).
+
+## Measured on 2026-11-28 (on the ground, powered)
+
+MSFS 2024 1.9.24.0, A330-200 VIP (GE), parked, engines off, batteries 1, 2 and APU on and external power A on (switched on by Claude for the test). The owner tested the app's build of the day by ear; Claude measured, with the owner's go-ahead for every write.
+
+### Method
+
+- Every L:var with its value, dumped before and after one write and diffed. FSUIPC7's WAPI (`fsuipcw_getLvarValues`) lists all 5,843 L:vars the simulator holds, 2,718 of them `INI_*`. MobiFlight's list stops at 1,000, and GSX's own fill it, so none of the A330's showed there. One dump takes about 10 s. The dump tool is not in this repository.
+- Writes went through the simulator-link MCP's calculator path. A write repeated with the same text is dropped by MobiFlight, so a repeat varied its text (`1.0` for `1`).
+- A further case of the read trap above: the MCP read `INI_SPOILERS_HANDLE_POSITION` as 0 while the lever was at half; the dump read 0.5.
+- Names are compared without case: the aircraft writes some in mixed case (`INI_Airspeed_Dial`), and the app's upper-case names reach them.
+
+### What moved, by control
+
+- Speedbrake lever: `K:SPOILERS_SET` 0, 8192 and 16383 moved `INI_SPOILERS_HANDLE_POSITION` to 0, 0.5 and 1.0 (also `INI_SPOILERS_SIM_HANDLE_POS`; `INI_SPDBRK_POS` read 1, 2 and 3, and 0 when armed). The stock SPOILERS HANDLE POSITION stayed 0 at every position. The owner heard the lever move on the app's pick and on a keybind, with nothing said. Fixed in fc2dac8e2; heard by the owner afterwards.
+- Ground spoilers: `K:SPOILERS_ARM_ON` set `INI_SPOILERS_ARMED` to 1 (`K:SPOILERS_ARM_OFF`, 0). The stock SPOILERS ARMED stayed 0. Fixed in fc2dac8e2.
+- Flaps: `K:FLAPS_SET` 4096 moved the stock FLAPS HANDLE INDEX to 1, and `INI_FLAPS_HANDLE_INDEX` with it. Today's read is right.
+- Fuel pump left 1 (`A330_FUEL1L1`): one set of 1 moved `INI_OUTER_TANK_LEFT` to 1, `INI_OUTER_TANK_LEFT_PUMP_ON` to 1 and `INI_TR2_AMPS` from 58.5 to 66.5 (the pump's load); the next set put all three back. So 1 = On is the running pump. The other pumps have the same three variables (`..._PUMP_ON`, `..._LOW_PRESSURE`), candidates for their proof.
+- Cabin pressure MODE SEL (`A330_PRESS_MODE`): the First Officer's preflight sent one set to `AIRLINER_MODE_SEL` and `INI_CABIN_MAN_PRESS` went from 0 to 1 (MANUAL), while the map's read, `INI_CABIN_PRESS_MODE`, stayed 0. One more set returned it to 0. So it toggles, and the map read a variable that never moves, called it Manual, and the First Officer pressed it into MANUAL on every flight. Fixed in 7ce90f8cd; the owner's rerun said "already set" and the read stayed 0.
+- ADR 1 to 3: a set of 1 moved `INI_ADRn_BUTTON` from 1 to 0, a second set of 1 back to 1. `INI_ADRn_STATE`, the map's read, stayed 0: whether the ADR runs, 0 with the IRS off. Toggles. Fixed in 7ce90f8cd.
+- Radio panel selection keys: `_Push` then `_Release` on VHF 2 moved nothing. A set of 1 moved `INI_SELECTED_RADIO_CPT` to 2, 3, 4, 5 and 1 for VHF 2, VHF 3, HF 1, HF 2 and VHF 1. Tuning the first officer's radio lit `INI_CPT_COM_SEL` and `INI_FO_COM_SEL` (VHF 3: `INI_COM3_COM_SEL`). Fixed in 7ce90f8cd.
+- Audio panel transmit keys: `_Push` then `_Release` on VHF 2 moved nothing. A set of 1 moved `INI_CPT_TRANSMIT_CHANNEL` to 2, 3, 4, 5 and 6 for VHF 2, VHF 3, HF 1, HF 2 and interphone, and 1 for VHF 1; nothing else moved, so interphone rang no call. CAB and PA were not tried. Fixed in 7ce90f8cd. `INI_CPT_TRANSMIT_CHANNEL` could be these keys' state row.
+- Master warning: holding the engine fire test (`_Push`) set `INI_ENG_FIRE_TEST`, `INI_MASTER_WARNING_ACTIVE` and its four lamps to 1. `_Push` then `_Release` of `AIRLINER_CPT_MASTER_WARN` changed nothing; a set of 1 returned `INI_MASTER_WARNING_ACTIVE` and the lamps to 0. Master caution: switching the APU battery off raised no caution this time, so its press is its twin's, unmeasured. Fixed in 7ce90f8cd.
+- The clock's CHR key: `_Push` then `_Release` moved no L:var. `INI_CHRONO_*` look like the glareshield chrono's by name (unmeasured). Its "pressed" stays.
+- Predictive windshear at OFF on the ground: the display reader's E/WD frame showed no PRED W/S OFF memo, only ELEC APU BAT OFF, PARK BRK and ELEC EXT PWR. The memo was seen in flight (2026-11-22), so its proof stays a flight's.
+- The First Officer's preflight (the owner's run, before the fix): every write landed where its step meant (strobes AUTO, no smoking AUTO, emergency exit lights ARM, crew oxygen ON, both flight directors ON, TCAS traffic ALL), except cabin pressure.
+
+### The app's names against the aircraft's
+
+Every `INI_*` name the app uses exists in the aircraft, except three read-outs in plan 10's file: `INI_F_SPEED`, `INI_S_SPEED` and `INI_GREENDOT_SPEED` were not in the aircraft's list at load and read 0. The aircraft's own are `FCPC_F_SPEED`, `FCPC_S_SPEED` and `FMGEC_GD_SPD` (147, 173 and 209 kt on the ground at the time).
+
+The DCDUs have only `INI_DCDUn_BRIGHTNESS`, `_BRIGHTNESS_SWITCH` (DCDU 2's is spelt `BRIGHTNESSS`) and `_FAILURE`: no text, and the display reader's nine displays do not include them.
+
+### Put back
+
+All of the above, checked by a dump: no switch differed from before each test. Left as found or as needed: the cockpit powered, and the clock's CHR pressed once by Claude (its state cannot be read).
