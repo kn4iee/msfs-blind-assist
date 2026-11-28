@@ -498,6 +498,79 @@ public partial class IniA330Definition
     /// <summary>The newest pick per row; UI thread only, like every pick.</summary>
     private readonly Dictionary<string, int> _pickGeneration = new(StringComparer.Ordinal);
 
+    /// <summary>How many fresh reads, <see cref="ComSettlePollMs"/> apart, a COM standby set gets to show in the aircraft's
+    /// own row before its swap, and the swap to show in the active row: the A330 applied a standby set 150 to 350 ms
+    /// after it (measured 2026-11-28), and its swap acts on what its own standby holds.</summary>
+    internal const int ComSettleTries = 12;
+    internal const int ComSettlePollMs = 150;
+
+    /// <summary>The newest active-frequency entry per radio (1, 2): a newer one cancels an older one still settling.</summary>
+    private readonly int[] _comGeneration = new int[3];
+
+    /// <summary>"COM n Active Frequency": the standby set, then the swap only once the aircraft's standby reads the typed
+    /// frequency, confirmed by the active it then reads. MainForm's generic path swaps 100 ms after the set, before
+    /// the A330 has applied it, which swapped the old standby in and said the typed frequency all the same.</summary>
+    private void SetActiveFrequency(int n, double mhz, SimVarDefinition varDef, A330PanelIo io, ScreenReaderAnnouncer announcer)
+    {
+        if (!double.IsFinite(mhz) || mhz < 118.0 || mhz > 136.975)
+        {
+            announcer.AnnounceImmediate("Invalid COM frequency. Range: 118.000 to 136.975 MHz");
+            _writeRefused = true;
+            return;
+        }
+        if (!io.CanCalc())
+        {
+            announcer.AnnounceImmediate($"{varDef.DisplayName} unavailable: the MobiFlight module is not responding.");
+            _writeRefused = true;
+            return;
+        }
+        long hz = (long)Math.Round(mhz * 1_000_000);
+        io.Calc($"{hz.ToString(CultureInfo.InvariantCulture)} (>K:{(n == 1 ? "COM_STBY_RADIO_SET_HZ" : "COM2_STBY_RADIO_SET_HZ")})");
+        int generation = ++_comGeneration[n];
+        _ = SwapWhenStandbyReadsAsync(n, hz / 1000.0, io, announcer, generation);
+    }
+
+    private async Task SwapWhenStandbyReadsAsync(int n, double kHz, A330PanelIo io, ScreenReaderAnnouncer announcer, int generation)
+    {
+        string freq = FormatFrequency(kHz);
+        try
+        {
+            bool landed = false;
+            for (int i = 0; i < ComSettleTries; i++)
+            {
+                double? read = await io.ReadFresh($"A330_COM{n}_STANDBY", CancellationToken.None);
+                if (_comGeneration[n] != generation) return;
+                if (read is double v && Math.Abs(v - kHz) < 0.5) { landed = true; break; }
+                await io.Delay(ComSettlePollMs);
+                if (_comGeneration[n] != generation) return;
+            }
+            if (!landed)
+            {
+                announcer.AnnounceImmediate($"COM {n} active frequency not set: the standby did not change to {freq}.");
+                return;
+            }
+            io.Calc($"(>K:COM{n}_RADIO_SWAP)");
+            double? active = null;
+            for (int i = 0; i < ComSettleTries; i++)
+            {
+                await io.Delay(ComSettlePollMs);
+                if (_comGeneration[n] != generation) return;
+                active = await io.ReadFresh($"A330_COM{n}_ACTIVE", CancellationToken.None);
+                if (_comGeneration[n] != generation) return;
+                if (active is double a && Math.Abs(a - kHz) < 0.5)
+                {
+                    announcer.Announce($"Active frequency set to {freq}");
+                    return;
+                }
+            }
+            announcer.AnnounceImmediate(active is double got ? $"COM {n} active: {FormatFrequency(got)}" : $"COM {n} active frequency not confirmed.");
+        }
+        catch (Exception ex)
+        {
+            Log.Error("A330", $"COM {n} active set failed: {ex.Message}");
+        }
+    }
+
     /// <summary>Waits the settle time, then resyncs the row with one fresh read. The row's combo follows that
     /// delivery, which the screen reader reads once and which is silent when the pick landed (WinForms ignores
     /// a same-index set); a window has no combo, so its press says the real position once when it did not land.</summary>
@@ -528,6 +601,10 @@ public partial class IniA330Definition
         double? cur = io.Cached(varKey);
         switch (varKey)
         {
+            case "COM_ACTIVE_FREQUENCY_SET:1":
+            case "COM_ACTIVE_FREQUENCY_SET:2":
+                SetActiveFrequency(varKey.EndsWith(":2", StringComparison.Ordinal) ? 2 : 1, value, varDef, io, announcer);
+                handled = true; return;
             case A330SharedKeys.Flaps:
                 if (Can(sim, announcer, "Flaps"))
                     Write(sim, $"{Num(Math.Round(Math.Clamp(Math.Round(value), 0, FlapDetents.Length - 1) * 16383.0 / (FlapDetents.Length - 1)))} (>K:FLAPS_SET)");
