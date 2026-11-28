@@ -32,6 +32,28 @@ public class A330SpeedbrakeTests
     }
 
     [Fact]
+    public void The_lever_is_read_from_the_aircrafts_own_handle_variable()
+    {
+        // Measured 2026-11-28 (MSFS 2024, A330-200 VIP, on the ground): after K:SPOILERS_SET 0, 8192 and 16383,
+        // INI_SPOILERS_HANDLE_POSITION read 0, 0.5 and 1.0, while the stock SPOILERS HANDLE POSITION stayed 0 at
+        // every position, so a row reading the stock variable never heard the lever move.
+        var row = NewDef().GetVariables()["A330_SPDBRK"];
+        Assert.Equal("INI_SPOILERS_HANDLE_POSITION", row.Name);
+        Assert.Equal(MSFSBlindAssist.SimConnect.SimVarType.LVar, row.Type);
+    }
+
+    [Fact]
+    public void The_ground_spoilers_are_read_from_the_aircrafts_own_armed_variable()
+    {
+        // Measured 2026-11-28, same flight: after K:SPOILERS_ARM_ON, INI_SPOILERS_ARMED read 1 (0 after
+        // K:SPOILERS_ARM_OFF), while the stock SPOILERS ARMED stayed 0, so the row always said Disarmed.
+        var row = NewDef().GetVariables()["A330_SPLR_ARM"];
+        Assert.Equal("INI_SPOILERS_ARMED", row.Name);
+        Assert.Equal(MSFSBlindAssist.SimConnect.SimVarType.LVar, row.Type);
+        Assert.Equal("Armed", row.ValueDescriptions[1]);
+    }
+
+    [Fact]
     public void The_first_reading_is_silent()
     {
         Assert.Empty(A330Says(false, 0.4));

@@ -95,13 +95,16 @@ public partial class IniA330Definition
         _silentKeys.Add(A330SharedKeys.Flaps);   // detent call-outs come from ProcessSimVarUpdate
         Add(vars, "A330_SPDBRK", new SimVarDefinition
         {
-            Name = "SPOILERS HANDLE POSITION", DisplayName = "Speedbrake lever", Type = SimVarType.SimVar, Units = "percent over 100",
+            // the aircraft's own lever, 0 to 1 (measured 2026-11-28: K:SPOILERS_SET moves the lever and this follows it,
+            // while the stock SPOILERS HANDLE POSITION stays 0 at every position)
+            Name = "INI_SPOILERS_HANDLE_POSITION", DisplayName = "Speedbrake lever", Type = SimVarType.LVar, Units = "number",
             UpdateFrequency = UpdateFrequency.Continuous, IsAnnounced = true,
             ValueDescriptions = new Dictionary<double, string> { [0] = "Retracted", [0.5] = "Half", [1] = "Full" },
             ValueToDescriptionKey = v => v < 0.25 ? 0 : v < 0.75 ? 0.5 : 1,
             // said by ProcessPanelUpdate in the A32NX's 10 % bands, so it has its Ctrl+M row (MainForm's mute wrap covers it)
         });
-        Watched(vars, "A330_SPLR_ARM", "SPOILERS ARMED", "Ground spoilers", new() { [0] = "Disarmed", [1] = "Armed" }, units: "Bool", type: SimVarType.SimVar);
+        // the aircraft's own (measured 2026-11-28: K:SPOILERS_ARM_ON set it to 1 while the stock SPOILERS ARMED stayed 0)
+        Watched(vars, "A330_SPLR_ARM", "INI_SPOILERS_ARMED", "Ground spoilers", new() { [0] = "Disarmed", [1] = "Armed" });
         Watched(vars, A330SharedKeys.Gear, "INI_GEAR_HANDLE_STATUS", "Landing gear lever", new() { [0] = "Up", [1] = "Down" });
         Watched(vars, "A330_PARKBRK", ParkingBrakeRead.name, "Parking brake", new() { [0] = "Off", [1] = "On" },   // the A32NX's "Parking Brake: On" (A32NX_PARK_BRAKE_LEVER_POS), the Fenix's too
             units: ParkingBrakeRead.units, type: ParkingBrakeRead.type);

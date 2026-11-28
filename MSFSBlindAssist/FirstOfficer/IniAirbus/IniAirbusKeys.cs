@@ -133,7 +133,7 @@ public sealed class IniAirbusKeys
 
     // ---- The definition's own controls ----
     public const string Flaps = "A330_FLAPS";                 // FLAPS HANDLE INDEX 0 Up .. 4 Full (read only)
-    public const string SpoilersArmed = "A330_SPLR_ARM";      // SPOILERS ARMED (read only)
+    public const string SpoilersArmed = "A330_SPLR_ARM";      // INI_SPOILERS_ARMED (read only; the stock SPOILERS ARMED stays 0)
     public const string GearLever = "A330_GEAR";              // INI_GEAR_HANDLE_STATUS 1 Down (read only)
     public const string GearNose = "A330_GEAR_POS";           // GEAR CENTER POSITION, percent
     public const string GearLeft = IniA330Definition.FoGearLeftKey;
