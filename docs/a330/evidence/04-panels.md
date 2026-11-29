@@ -1840,3 +1840,12 @@ Measured with each guard open (its variable at 1) and closed (0): at 0 the selec
 - Pressurization manual valve selector (`VALVE_SEL`, Pressurization): `INI_CAB_PRESS_VALVE_SEL_SWITCH` by value, 0 Aft, 1 Both, 2 Forward (rests at 1); unproven. Its guard (`VALVE_SEL_GAURD`): `INI_CAB_PRESS_VALVE_SEL_SWITCH_GUARD`.
 - The pressurization manual V/S switch (`VS_CTL`, Pressurization, not guarded): `INI_MAN_VS_CONTROL_SWITCH` took 0, 1 and 2 by value (0 Up, 1 Neutral, 2 Down, rests at 1); unproven.
 - The sweep plans the three with their guards opened and closed (17 guarded switches opened, from 14).
+
+### Maintenance (new overhead panel, after Engine Start, as the Fenix's), Engine Start, Air Conditioning, Printer (new pedestal panel) and Flight Controls (new pedestal panel, after Parking Brake)
+
+- Keys with a state, in Maintenance: ground HF datalink (`GND_HF_DATA`, `INI_GND_HF_DATA_LINK_STATE`), IFEC (`INI_IFEC_STATE`, 1 at the start), the passenger system (`PAX_SYS`, `INI_PAX_SYS_STATE`, 1 at the start), the service interphone override (`SVCE_OVRD`, `INI_SVCE_OVRD_STATE`) and the turbulence damper (`TURB_DAMP`, `INI_TURB_DAMPER_STATE`, 1 at the start): one set of 1 flipped the variable and the same set flipped it back: toggles, 0 Off, 1 On. Not denied (the controller's ruling: reversible, they call no one). The waste key (`WASTE_FO`): `INI_WASTE_FO` took 1 and 0 by value: a selector, 0 Off, 1 On.
+- Momentary keys, in Maintenance: the APU auto-extinguishing reset (`INI_APU_EXTING_RESET_BUTTON`), cabin rest (`INI_CAB_REST_BUTTON`) and flight reset (`INI_FLT_RESET_BUTTON`): `_Push` set the flag and `_Release` cleared it, so no `state`; the air conditioning reset: nothing moved. Each says "pressed".
+- N1 mode 1 and 2 (`N1_MODE_1`, `N1_MODE_2`, Engine Start, beside the manual starts as the Fenix's Engine panel has them): nothing moved: stateless keys, each behind its cover (the aircraft's `N1_MODE_n_GAURD` strings; the cover moved nothing and reads its own event). The sweep presses no key without a state, so these two are not swept.
+- The cargo temperature preselect (`CARGO_TEMP_PRESEL`, Air Conditioning): nothing moved: a stateless key.
+- The printer keys (`PRINTER_OFF`, `PRINTER_SLEW`, `PRINTER_TEST`), the paper alarm and ACMS print (Printer): nothing moved, or ACMS print's flag (`ACMS_PRINT_BUTTON`) only while pushed: stateless keys.
+- The rudder trim reset (`TRIM_RESET`, Flight Controls, as the Fenix's Flight Controls panel has it): nothing moved: a stateless key.

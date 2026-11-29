@@ -27,7 +27,8 @@
     "Evacuation",
     "Cargo Smoke",
     "Recorders",
-    "Engine Start"
+    "Engine Start",
+    "Maintenance"
    ]
   },
   {
@@ -56,6 +57,7 @@
    "panels": [
     "Flaps and Speedbrake",
     "Parking Brake",
+    "Flight Controls",
     "Engine Masters",
     "ECAM",
     "Weather Radar",
@@ -65,7 +67,8 @@
     "First Officer Radio Panel",
     "First Officer Audio",
     "Third Radio Panel",
-    "Third Audio"
+    "Third Audio",
+    "Printer"
    ]
   }
  ],
@@ -3017,6 +3020,15 @@
    "guard": "A330_RAM_AIR_COVER"
   },
   {
+   "key": "A330_CARGO_TEMP_PRESEL",
+   "section": "Overhead",
+   "panel": "Air Conditioning",
+   "label": "Temperature PRESEL",
+   "kind": "button",
+   "event": "AIRLINER_CARGO_TEMP_PRESEL",
+   "mode": "push"
+  },
+  {
    "key": "A330_PRESS_MODE",
    "section": "Overhead",
    "panel": "Pressurization",
@@ -4375,6 +4387,261 @@
    ],
    "press": 1,
    "guard": "A330_FADEC2_COVER"
+  },
+  {
+   "key": "A330_N1_MODE1_COVER",
+   "section": "Overhead",
+   "panel": "Engine Start",
+   "label": "N 1 Mode 1 Guard",
+   "kind": "select",
+   "event": "AIRLINER_N1_MODE_1_COVER",
+   "mode": "set",
+   "read": "B:AIRLINER_N1_MODE_1_COVER",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Closed",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Open",
+     "proven": false
+    }
+   ],
+   "open": 1
+  },
+  {
+   "key": "A330_N1_MODE1",
+   "section": "Overhead",
+   "panel": "Engine Start",
+   "label": "N 1 Mode 1",
+   "kind": "button",
+   "event": "AIRLINER_N1_MODE_1",
+   "mode": "push",
+   "guard": "A330_N1_MODE1_COVER"
+  },
+  {
+   "key": "A330_N1_MODE2_COVER",
+   "section": "Overhead",
+   "panel": "Engine Start",
+   "label": "N 1 Mode 2 Guard",
+   "kind": "select",
+   "event": "AIRLINER_N1_MODE_2_COVER",
+   "mode": "set",
+   "read": "B:AIRLINER_N1_MODE_2_COVER",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Closed",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Open",
+     "proven": false
+    }
+   ],
+   "open": 1
+  },
+  {
+   "key": "A330_N1_MODE2",
+   "section": "Overhead",
+   "panel": "Engine Start",
+   "label": "N 1 Mode 2",
+   "kind": "button",
+   "event": "AIRLINER_N1_MODE_2",
+   "mode": "push",
+   "guard": "A330_N1_MODE2_COVER"
+  },
+  {
+   "key": "A330_GND_HF_DATALINK",
+   "section": "Overhead",
+   "panel": "Maintenance",
+   "label": "Ground HF Datalink",
+   "kind": "select",
+   "event": "AIRLINER_GND_HF_DATA",
+   "mode": "toggle",
+   "read": "INI_GND_HF_DATA_LINK_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
+  {
+   "key": "A330_IFEC",
+   "section": "Overhead",
+   "panel": "Maintenance",
+   "label": "IFEC",
+   "kind": "select",
+   "event": "AIRLINER_IFEC",
+   "mode": "toggle",
+   "read": "INI_IFEC_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
+  {
+   "key": "A330_PAX_SYS",
+   "section": "Overhead",
+   "panel": "Maintenance",
+   "label": "Passenger System",
+   "kind": "select",
+   "event": "AIRLINER_PAX_SYS",
+   "mode": "toggle",
+   "read": "INI_PAX_SYS_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
+  {
+   "key": "A330_SVCE_INT_OVRD",
+   "section": "Overhead",
+   "panel": "Maintenance",
+   "label": "Service Override",
+   "kind": "select",
+   "event": "AIRLINER_SVCE_OVRD",
+   "mode": "toggle",
+   "read": "INI_SVCE_OVRD_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
+  {
+   "key": "A330_TURB_DAMP",
+   "section": "Overhead",
+   "panel": "Maintenance",
+   "label": "TURB Damp",
+   "kind": "select",
+   "event": "AIRLINER_TURB_DAMP",
+   "mode": "toggle",
+   "read": "INI_TURB_DAMPER_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
+  {
+   "key": "A330_WASTE",
+   "section": "Overhead",
+   "panel": "Maintenance",
+   "label": "Waste First Officer",
+   "kind": "select",
+   "event": "AIRLINER_WASTE_FO",
+   "mode": "set",
+   "read": "INI_WASTE_FO",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_APU_EXTING_RESET",
+   "section": "Overhead",
+   "panel": "Maintenance",
+   "label": "APU Auto Extinguishing Reset",
+   "kind": "button",
+   "event": "AIRLINER_APU_EXTING_RESET",
+   "mode": "push"
+  },
+  {
+   "key": "A330_CAB_REST",
+   "section": "Overhead",
+   "panel": "Maintenance",
+   "label": "CAB Rest",
+   "kind": "button",
+   "event": "AIRLINER_CAB_REST",
+   "mode": "push"
+  },
+  {
+   "key": "A330_FLT_RESET",
+   "section": "Overhead",
+   "panel": "Maintenance",
+   "label": "FLT Reset",
+   "kind": "button",
+   "event": "AIRLINER_FLT_RESET",
+   "mode": "push"
+  },
+  {
+   "key": "A330_AIRCOND_RESET",
+   "section": "Overhead",
+   "panel": "Maintenance",
+   "label": "AIRCOND Reset",
+   "kind": "button",
+   "event": "AIRLINER_AIRCOND_RESET",
+   "mode": "push"
   },
   {
    "key": "A330_CREW_OXY",
@@ -10696,6 +10963,51 @@
    }
   },
   {
+   "key": "A330_PRINTER_OFF",
+   "section": "Pedestal",
+   "panel": "Printer",
+   "label": "Printer Off",
+   "kind": "button",
+   "event": "AIRLINER_PRINTER_OFF",
+   "mode": "push"
+  },
+  {
+   "key": "A330_PRINTER_SLEW",
+   "section": "Pedestal",
+   "panel": "Printer",
+   "label": "Printer Slew",
+   "kind": "button",
+   "event": "AIRLINER_PRINTER_SLEW",
+   "mode": "push"
+  },
+  {
+   "key": "A330_PRINTER_TEST",
+   "section": "Pedestal",
+   "panel": "Printer",
+   "label": "Printer Test",
+   "kind": "button",
+   "event": "AIRLINER_PRINTER_TEST",
+   "mode": "push"
+  },
+  {
+   "key": "A330_PAPER_ALARM",
+   "section": "Pedestal",
+   "panel": "Printer",
+   "label": "Paper Alarm",
+   "kind": "button",
+   "event": "AIRLINER_PAPER_ALARM",
+   "mode": "push"
+  },
+  {
+   "key": "A330_ACMS_PRINT",
+   "section": "Pedestal",
+   "panel": "Printer",
+   "label": "ACMS Print",
+   "kind": "button",
+   "event": "AIRLINER_ACMS_PRINT",
+   "mode": "push"
+  },
+  {
    "key": "A330_XPDR_MODE",
    "section": "Pedestal",
    "panel": "Transponder and TCAS",
@@ -11182,6 +11494,15 @@
     }
    ],
    "guard": "A330_LDG_SYS_COVER"
+  },
+  {
+   "key": "A330_RUD_TRIM_RESET",
+   "section": "Pedestal",
+   "panel": "Flight Controls",
+   "label": "Trim Reset",
+   "kind": "button",
+   "event": "AIRLINER_TRIM_RESET",
+   "mode": "push"
   }
  ]
 }

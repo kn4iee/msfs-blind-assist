@@ -248,7 +248,7 @@ class MapFieldTests(unittest.TestCase):
         entries = list(curation["controls"].values())
         guarded = [(i, e) for i, e in enumerate(entries) if "guard" in e]
         # 27, (2026-11-28) the first officer's radio panel NAV key, and (Task 5, 2026-11-29) the third radio panel's NAV key
-        self.assertEqual(38, len(guarded))
+        self.assertEqual(40, len(guarded))
         for i, e in guarded:
             g = entries[i - 1]
             self.assertEqual(g["key"], e["guard"], e["key"])
@@ -355,7 +355,7 @@ class MapFieldTests(unittest.TestCase):
         gen = load_generator()
         curation = gen.load_curation()
         covers = gen.guard_keys(curation)
-        self.assertEqual(38, len(covers))
+        self.assertEqual(40, len(covers))
         built = {c["key"]: c for c in gen.build_controls(curation)}
         for k in covers:
             self.assertIn(built[k]["open"], [p["value"] for p in built[k]["positions"]], k)
@@ -415,6 +415,8 @@ MEASURED_TOGGLES = [
     "A330_MASK_MAN_COVER", "A330_OXY_TMR_RESET",
     # the same survey: the emergency generator test's guard (INI_EMER_GEN_TEST_BUTTON_GUARD) and the MAN ON guard (INI_MAN_ON_GUARD)
     "A330_EMER_GEN_TEST_COVER", "A330_EMER_MAN_ON_COVER",
+    # the same survey: the maintenance keys with a state (ground HF datalink, IFEC, passenger system, service interphone override, turbulence damper)
+    "A330_GND_HF_DATALINK", "A330_IFEC", "A330_PAX_SYS", "A330_SVCE_INT_OVRD", "A330_TURB_DAMP",
 ]
 
 
@@ -753,7 +755,7 @@ class ChronoCycleTests(unittest.TestCase):
 
 class MeasuredToggleTests(unittest.TestCase):
     def test_the_measured_toggles_are_pressed(self):
-        self.assertEqual(113, len(set(MEASURED_TOGGLES)))
+        self.assertEqual(118, len(set(MEASURED_TOGGLES)))
         gen = load_generator()
         curation = gen.load_curation()
         by = {c["key"]: c for c in gen.build_controls(curation)}

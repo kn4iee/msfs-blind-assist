@@ -339,17 +339,19 @@ public class A330PanelSweepPlannerTests
         var pageKeys = SweepSession.EcamPageKeys(map);
         var plan = SweepPlanner.Plan(map, starts, denied, pageKeys);
 
-        // every guarded switch is planned with its guard opened and closed, or denied (its own or its guard's); the 28th
-        // (2026-11-28) is the first officer's radio panel NAV key, denied as the captain's; Task 5 (2026-11-29) adds the
-        // third radio panel's NAV (denied)
+        // every guarded switch is planned with its guard opened and closed, or denied (its own or its guard's), or a key with
+        // no readable state, which the sweep presses nowhere (Task 5's N1 mode keys); the 28th (2026-11-28) is the first
+        // officer's radio panel NAV key, denied as the captain's; Task 5 (2026-11-29) adds the rest
         var guarded = map.Where(c => c.Guard != null).ToList();
-        Assert.Equal(38, guarded.Count);
+        Assert.Equal(40, guarded.Count);
         var opened = new List<string>();
+        var stateless = new List<string>();
         foreach (var c in guarded)
         {
             var cp = For(plan, c.Key);
             if (!cp.IsPlanned)
             {
+                if (cp.SkipReason == "no readable state") { stateless.Add(c.Key); continue; }
                 Assert.True(cp.SkipReason!.StartsWith("denied", StringComparison.Ordinal) || cp.SkipReason.StartsWith("its guard", StringComparison.Ordinal),
                     $"{c.Key}: {cp.SkipReason}");
                 continue;
@@ -362,6 +364,7 @@ public class A330PanelSweepPlannerTests
         // 14, and (Task 5) the three selectors the aircraft interlocks with their guards: trim tank feed, landing gear
         // system, the pressurization manual valve selector
         Assert.Equal(17, opened.Count);
+        Assert.Equal(new[] { "A330_N1_MODE1", "A330_N1_MODE2" }, stateless);
 
         // the families (the ECAM pages, each radio panel's selected radio, each audio panel's transmit channel), each planned
         // as one unit, the value of every key known but ECAM ALL's (it shows no single page)
