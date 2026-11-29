@@ -5594,6 +5594,45 @@
    ]
   },
   {
+   "key": "A330_CLOCK_GPS",
+   "section": "Main Instrument Panel",
+   "panel": "Clocks",
+   "label": "Clock GPS",
+   "kind": "select",
+   "event": "AIRLINER_CLOCK_GPS",
+   "mode": "set",
+   "read": "INI_CLOCK_GPS_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Set",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "INT",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "label": "GPS",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_CLOCK_DATE",
+   "section": "Main Instrument Panel",
+   "panel": "Clocks",
+   "label": "Date/Set Button",
+   "kind": "button",
+   "event": "AIRLINER_CLOCK_SET",
+   "mode": "push"
+  },
+  {
    "key": "A330_ISIS_LS",
    "section": "Main Instrument Panel",
    "panel": "Standby Instrument",

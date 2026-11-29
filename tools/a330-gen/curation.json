@@ -5161,6 +5161,41 @@
     }
    ]
   },
+  "AIRLINER_CLOCK_GPS": {
+   "key": "A330_CLOCK_GPS",
+   "section": "Main Instrument Panel",
+   "panel": "Clocks",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_CLOCK_GPS_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "name": "2",
+     "proven": false
+    }
+   ]
+  },
+  "AIRLINER_CLOCK_SET": {
+   "key": "A330_CLOCK_DATE",
+   "section": "Main Instrument Panel",
+   "panel": "Clocks",
+   "kind": "button",
+   "mode": "push"
+  },
   "AIRLINER_ISIS_LS": {
    "key": "A330_ISIS_LS",
    "section": "Main Instrument Panel",
@@ -9737,7 +9772,8 @@
    "RAD",
    "FCU",
    "DCDU",
-   "EFB"
+   "EFB",
+   "GPS"
   ],
   "words": [
    "ADJUST",
@@ -9874,7 +9910,8 @@
    "PANEL",
    "INTEGRAL",
    "NEUTRAL",
-   "POWER"
+   "POWER",
+   "DATE"
   ]
  },
  "name_overrides": {
@@ -12741,8 +12778,6 @@
   "AIRLINER_CARGO_AIR_TEMP_MODE",
   "AIRLINER_CARGO_TEMP_PRESEL",
   "AIRLINER_CKPT_DOOR_VIDEO",
-  "AIRLINER_CLOCK_GPS",
-  "AIRLINER_CLOCK_SET",
   "AIRLINER_CMC1",
   "AIRLINER_CMC1_COVER",
   "AIRLINER_COCKPITDOOR",

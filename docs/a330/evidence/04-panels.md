@@ -1796,3 +1796,8 @@ The events the map did not offer yet, from the survey of 2026-11-29 (above: "A s
 - The DCDU BRT/DIM rockers (`CPT_DCDU_BRT`, `FO_DCDU_BRT`): `INI_DCDU1_BRIGHTNESS_SWITCH` and `INI_DCDU2_BRIGHTNESSS_SWITCH` (the aircraft's spelling) took 0, 1 and 2 by value (0 Dim, 1 Neutral, 2 Bright). DIM dropped `INI_DCDUn_BRIGHTNESS` to 0 and BRT raised it to 100; NEUTRAL leaves it. Both sides read alike in one panel: the side first. In the sweep's deny list (the controller's ruling): a pick jumps the brightness and NEUTRAL does not restore it.
 - The EFB brightness rockers (`CPT_EFB_BRT`, `FO_EFB_BRT`): both set `INI_EFB_BRIGHTNESS_SWITCH` by value (0 Bright, 1 Off, 2 Dim, the aircraft's strings) and jump `INI_EFB_ACTUAL_BRIGHTNESS`; one variable for both: the captain's is its row, the first officer's a silent copy (Step 4's kind). Side first; denied as the DCDU's.
 - EFB power (`CPT_EFB_HOME`, `FO_EFB_HOME`): either set flipped `INI_EFB_STATE` (1 at the start), the same set flipped it back: toggles, one variable, the captain's its row. The aircraft's strings are crossed (its key OFF says ON); paired by meaning, value 1 (on) with the string ON (the controller's ruling). Side first ("Captain Power On/Off").
+
+### Clocks
+
+- The GPS source (`CLOCK_GPS`): `INI_CLOCK_GPS_STATE` took 0, 1 and 2 by value (start 2): positions from the aircraft's strings, 0 Set, 1 INT, 2 GPS.
+- The date/set key (`CLOCK_SET`): `_Push` set `INI_CLOCK_DATE_BUTTON` and `_Release` cleared it: a momentary key with no `state` (the flag reads 0 again before any read-back: "Date/Set Button pressed").
