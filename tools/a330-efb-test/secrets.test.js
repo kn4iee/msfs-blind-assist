@@ -134,6 +134,38 @@ test('detector (c): ignores things that only look like one', () => {
   assert.deepStrictEqual(emails('<style>@media (min-width:1px){a{}}</style><p>user@ host @home a@b</p>'), []);
 });
 
+// (d) A flight plan's route. The capture cuts the OFP's pre to its header, weights and fuel (the
+// first OFP_MAX_LINES lines; keep it equal to OFP_MAX_LINES in capture.js), and a plan kept in a
+// fixture must have its flight line redacted by hand: it starts with XXX0000.
+const OFP_MAX_LINES = 53;
+function ofpProblems(html) {
+  const doc = new JSDOM(html).window.document;
+  const found = [];
+  for (const pre of doc.querySelectorAll('#ofp pre, #ofp_viewer pre')) {
+    const lines = pre.textContent.replace(/\n$/, '').split('\n');
+    if (lines.length > OFP_MAX_LINES) found.push('OFP has ' + lines.length + ' lines');
+    const flight = lines.find(l => l.trim() !== '' && !/^-+$/.test(l.trim()) && l.trim() !== '[ OFP ]');
+    if (flight !== undefined && !flight.startsWith('XXX0000')) found.push('OFP flight line not redacted: ' + flight.slice(0, 12));
+  }
+  return found;
+}
+
+test('capture.js cuts the OFP at the same line count as the detector', () => {
+  assert.ok(fs.readFileSync(path.join(__dirname, 'capture.js'), 'utf8').indexOf('var OFP_MAX_LINES = ' + OFP_MAX_LINES + ';') >= 0);
+});
+
+test('detector (d): finds a plan that is too long or whose flight line is not redacted', () => {
+  const long = Array.from({ length: 54 }, () => 'x').join('\n');
+  assert.strictEqual(ofpProblems('<div id="ofp"><pre>XXX0000 DDDD-AAAA\n' + long + '</pre></div>').length, 1);
+  assert.strictEqual(ofpProblems('<div id="ofp_viewer"><pre>[ OFP ]\n------\nABC1234   29NOV2026\nrest</pre></div>').length, 1);
+});
+
+test('detector (d): accepts a short redacted plan, an empty OFP and other pre elements', () => {
+  assert.deepStrictEqual(ofpProblems('<div id="ofp"><pre>[ OFP ]\n--------\nXXX0000   29NOV2026    DDDD-AAAA\nrest\n</pre></div>'), []);
+  assert.deepStrictEqual(ofpProblems('<div id="ofp"><pre></pre></div><div id="ofp"></div>'), []);
+  assert.deepStrictEqual(ofpProblems('<div id="other"><pre>ABC1234\n' + 'x\n'.repeat(80) + '</pre></div>'), []);
+});
+
 test('no fixture holds a credential', () => {
   const files = fs.readdirSync(FIXTURES).filter(f => f.endsWith('.html'));
   for (const f of files) {
@@ -141,5 +173,6 @@ test('no fixture holds a credential', () => {
     assert.deepStrictEqual(unredactedFields(html), [], f + ': unredacted field');
     assert.deepStrictEqual(tokenLike(html), [], f + ': key or token');
     assert.deepStrictEqual(emails(html), [], f + ': e-mail address');
+    assert.deepStrictEqual(ofpProblems(html), [], f + ': flight plan');
   }
 });

@@ -5,6 +5,8 @@ const fs = require('fs');
 const { JSDOM } = require('jsdom');
 const { loadHtml, CAPTURE } = require('./harness');
 
+const PLAN = Array.from({ length: 120 }, (_, i) => 'plan line ' + (i + 1)).join('\n');
+
 const PAGE =
   '<div id="iniEFB"><div id="renderer">' +
   '<div id="dashboardWrap" class="visiblePage">' +
@@ -24,6 +26,7 @@ const PAGE =
   '<div id="throttlePanel"><input type="number" id="buffer_l"><input type="number"><input id="simbrief" type="text"></div></div>' +
   '</div>' +
   '<div id="hiddenWrap" class="hiddenPage" data-vis="0"><button id="nope">Hidden</button></div>' +
+  '<div id="OFPViewer" class="hiddenPage"><div id="ofp"><pre>' + PLAN + '</pre></div></div>' +
   '</div></div>' +
   '<div class="notie-container"><div class="notie-textbox"><div class="notie-textbox-inner">GPU Removed</div></div></div>';
 
@@ -136,6 +139,16 @@ test('fields under the KEEP_SECTIONS match keep their values, but REDACT_IDS sti
   assert.strictEqual(c.querySelector('#throttlePanel input:nth-child(2)').getAttribute('value'), '30');
   assert.strictEqual(c.getElementById('simbrief').getAttribute('value'), 'REDACTED');
   assert.strictEqual(c.getElementById('mystery').getAttribute('value'), 'REDACTED', 'outside the kept section');
+});
+
+test('cuts the OFP plan to its first 53 lines on the clone, never on the live page', () => {
+  const c = capture();   // capture() already asserts the live DOM is unchanged
+  const lines = c.querySelector('#ofp pre').textContent.split('\n');
+  assert.strictEqual(lines.length, 53);
+  assert.strictEqual(lines[0], 'plan line 1');
+  assert.strictEqual(lines[52], 'plan line 53');
+  const live = loadHtml(PAGE, { autoVis: true });
+  assert.strictEqual(live.document.querySelector('#ofp pre').textContent.split('\n').length, 120);
 });
 
 test('with the shipped (empty) KEEP_IDS an unknown Options field is redacted', () => {

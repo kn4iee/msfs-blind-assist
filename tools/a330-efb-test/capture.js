@@ -25,6 +25,11 @@
   // pilot types for a third party).
   var KEEP_SECTIONS = ["#throttlePanel"];
   //
+  // OFP_MAX_LINES: every pre under the OFP page is cut to this many lines on the clone: the
+  // plan's header, weights and fuel. The route starts after it (measured 2026-11-29), and a
+  // route is never put in a fixture. Before committing a plan, redact it by hand (README).
+  var OFP_MAX_LINES = 53;
+  //
   // SIMVARS: [name, unit] of the sim variables the agent reads. Read-only here: this file never
   // writes one. The values land in the clone root data-simvars attribute, which the harness replays.
   var SIMVARS = [
@@ -115,7 +120,15 @@
     }
     return false;
   }
+  function cutPlan(tree) {
+    var pres = tree.querySelectorAll('#OFPViewer pre, #ofp_viewer pre, #ofp pre');
+    for (var p = 0; p < pres.length; p++) {
+      var lines = pres[p].textContent.split('\n');
+      if (lines.length > OFP_MAX_LINES) pres[p].textContent = lines.slice(0, OFP_MAX_LINES).join('\n');
+    }
+  }
   function redactTree(tree) {
+    cutPlan(tree);
     var fields = tree.querySelectorAll('input, textarea');
     for (var f = 0; f < fields.length; f++) {
       var fl = fields[f];
