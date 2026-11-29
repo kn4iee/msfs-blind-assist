@@ -191,7 +191,7 @@ Kept in this file only, so no other plan's push ever touches it.
 - **Claimed by:** wolfman1360
 - **Worked by:** wolfman1360, with Claude (subagent-driven development: an implementer and a review a task, a whole-plan review)
 - **Started:** 2026-11-29, from 50a060118 (the branch tip, plans 01 to 03 landed, plan 04's Task 5 in progress)
-- **Landed:** 2026-11-29, pushed at the owner's word (every commit up to 8b9259686, and this record).
+- **Landed:** 2026-11-29, pushed at the owner's word (every commit up to 8b9259686, and this record); pushed again the same evening with the in-sim fix and its record (up to d2ede6d34, and this line).
 - **Tests at landing:** `tools/a330-efb-test` 124 of 124, then 132 of 132 after the in-sim fix; C# 26,360 of 26,360 (`--filter "FullyQualifiedName!~ClaudeRulesHookTests"`, at c4c5166; no C# changed since).
 - **Tasks:** all six done, each reviewed, then one whole-plan review and its fix wave (four commits).
   Task 1, the harness and `capture.js` (four fix rounds, three from live captures: the notices outside the root,
