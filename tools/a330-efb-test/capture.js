@@ -3,19 +3,28 @@
 //   tools/coherent-eval.ps1 -Title iniEfbA330 -PreFile MSFSBlindAssist/Resources/coherent-a330-efb-agent.js -ExprFile tools/a330-efb-test/capture.js
 // Returns the root's outerHTML from a deep CLONE; the live page is never touched.
 (function () {
-  // The ONE place the redaction lists live (secrets.test.js reads them from this file's text, so
-  // keep each list a plain 'quoted' string array, with no quote marks inside comments).
-  // REDACT_IDS: the SimBrief pilot ID and the Hoppie logon code fields.
-  var REDACT_IDS = ['simbrief_ident', 'simbrief', 'hoppie'];
-  // REDACT_SECTIONS: CSS selectors; every input under a match is redacted. Task 2 fills this with
-  // the Options page's third-party section once that page is captured.
+  // The ONE place the lists live: secrets.test.js and harness.js read them from this file with
+  // JSON.parse, so each is a JSON array literal (double quotes, no comments inside the brackets,
+  // closed by "];" at the end of a line) and a list that does not parse fails the tests loudly.
+  //
+  // REDACT_IDS: the SimBrief pilot ID and the Hoppie logon code fields. Redacted anywhere.
+  var REDACT_IDS = ["simbrief_ident", "simbrief", "hoppie"];
+  //
+  // REDACT_SECTIONS: CSS selectors; every input under a match is redacted, anywhere. Task 2 fills
+  // this with the Options page third-party section once that page is captured.
   var REDACT_SECTIONS = [];
-  // SIMVARS: the sim variables the agent reads (name, unit). Read-only here: this file never writes
-  // one. The values land in the clone root's data-simvars attribute, which the harness replays.
+  //
+  // KEEP_IDS: ids of typed fields under #options (the Options page) that are NOT redacted. Every
+  // other typed field there is redacted, because an Options field may hold something the pilot
+  // typed for a third party. Task 2 adds only fields proven not to hold such a thing.
+  var KEEP_IDS = [];
+  //
+  // SIMVARS: [name, unit] of the sim variables the agent reads. Read-only here: this file never
+  // writes one. The values land in the clone root data-simvars attribute, which the harness replays.
   var SIMVARS = [
-    ['L:IS2024', 'number'], ['A:SIM ON GROUND', 'bool'],
-    ['A:COVER ON:0', 'bool'], ['A:COVER ON:1', 'bool'], ['A:COVER ON:2', 'bool'],
-    ['L:INI_GPU_AVAIL', 'number'], ['L:INI_CHOCKS_ENABLED', 'number'], ['L:INI_COVERS_ENABLED', 'number']
+    ["L:IS2024", "number"], ["A:SIM ON GROUND", "bool"],
+    ["A:COVER ON:0", "bool"], ["A:COVER ON:1", "bool"], ["A:COVER ON:2", "bool"],
+    ["L:INI_GPU_AVAIL", "number"], ["L:INI_CHOCKS_ENABLED", "number"], ["L:INI_COVERS_ENABLED", "number"]
   ];
 
   var A = window.__MSFSBA_A330_EFB;
@@ -82,6 +91,17 @@
     var fl = fields[f];
     var isPassword = fl.tagName === 'INPUT' && String(fl.getAttribute('type') || '').toLowerCase() === 'password';
     if (isPassword || REDACT_IDS.indexOf(fl.id) >= 0) redact(fl);
+  }
+  // Fail-safe: every typed field under the Options page is redacted unless KEEP_IDS names it.
+  var TYPED = { "": 1, text: 1, password: 1, number: 1, email: 1, search: 1, tel: 1, url: 1 };
+  var optionsPage = clone.querySelector("#options");
+  if (optionsPage) {
+    var optFields = optionsPage.querySelectorAll("input, textarea");
+    for (var o = 0; o < optFields.length; o++) {
+      var fld = optFields[o];
+      var otype = fld.tagName === "TEXTAREA" ? "" : String(fld.getAttribute("type") || "").toLowerCase();
+      if (TYPED.hasOwnProperty(otype) && KEEP_IDS.indexOf(fld.id) < 0) redact(fld);
+    }
   }
   for (var s = 0; s < REDACT_SECTIONS.length; s++) {
     var sections = clone.querySelectorAll(REDACT_SECTIONS[s]);

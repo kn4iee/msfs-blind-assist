@@ -117,19 +117,19 @@ function listing(agent) {
   ).join('\n');
 }
 
-// The redaction lists live in capture.js and nowhere else; read them from its text.
+// The lists live in capture.js and nowhere else. Each is a JSON array literal closed by "];" at the
+// end of a line; one that is missing or does not parse throws, naming the list.
 function redactionLists() {
-  const text = fs.readFileSync(CAPTURE, 'utf8');
+  const text = fs.readFileSync(CAPTURE, "utf8");
   function list(name) {
-    const m = new RegExp('var ' + name + ' = \\[([\\s\\S]*?)\\];').exec(text);
-    if (!m) throw new Error(name + ' not found in capture.js');
-    const out = [];
-    const q = /'((?:[^'\\]|\\.)*)'/g;
-    let s;
-    while ((s = q.exec(m[1]))) out.push(s[1]);
-    return out;
+    const m = new RegExp("var " + name + " = (\\[[\\s\\S]*?\\]);").exec(text);
+    if (!m) throw new Error("capture.js: list " + name + " not found");
+    let v;
+    try { v = JSON.parse(m[1]); } catch (e) { throw new Error("capture.js: list " + name + " is not a JSON array: " + e.message); }
+    if (!Array.isArray(v)) throw new Error("capture.js: list " + name + " is not an array");
+    return v;
   }
-  return { ids: list('REDACT_IDS'), sections: list('REDACT_SECTIONS') };
+  return { ids: list("REDACT_IDS"), sections: list("REDACT_SECTIONS"), keep: list("KEEP_IDS"), simvars: list("SIMVARS") };
 }
 
 module.exports = { load, loadHtml, listing, redactionLists, CAPTURE };

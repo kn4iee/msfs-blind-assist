@@ -27,6 +27,12 @@ function unredactedFields(html) {
     if (String(el.getAttribute('type') || '').toLowerCase() === 'password') check(el, 'password field');
     if (LISTS.ids.indexOf(el.id) >= 0) check(el, 'redacted id');
   }
+  // Fail-safe rule: a typed field under #options is redacted unless KEEP_IDS names it.
+  const TYPED = ['', 'text', 'password', 'number', 'email', 'search', 'tel', 'url'];
+  for (const el of doc.querySelectorAll('#options input, #options textarea')) {
+    const type = el.tagName === 'TEXTAREA' ? '' : String(el.getAttribute('type') || '').toLowerCase();
+    if (TYPED.indexOf(type) >= 0 && LISTS.keep.indexOf(el.id) < 0) check(el, 'typed field under #options');
+  }
   for (const sel of LISTS.sections) {
     for (const sec of doc.querySelectorAll(sel)) {
       if (sec.matches('input, textarea')) check(sec, 'redacted section ' + sel);
@@ -68,6 +74,21 @@ test('detector (a): finds a value in a redacted field or password field', () => 
   assert.strictEqual(unredactedFields('<input id="hoppie" value="abc">').length, 1);
   assert.strictEqual(unredactedFields('<input type="password" value="x">').length, 1);
   assert.strictEqual(unredactedFields('<textarea id="simbrief">code</textarea>').length, 1);
+});
+
+test('detector (a): finds a value in a typed #options field that KEEP_IDS does not name', () => {
+  assert.strictEqual(unredactedFields('<div id="options"><input id="whatever" value="abc"></div>').length, 1);
+  assert.strictEqual(unredactedFields('<div id="options"><textarea id="t">abc</textarea></div>').length, 1);
+  assert.strictEqual(unredactedFields('<div id="options"><input type="email" value="x"></div>').length, 1);
+});
+
+test('detector (a): accepts #options fields that are redacted, kept, untyped-by-kind or outside #options', () => {
+  assert.deepStrictEqual(unredactedFields('<div id="options"><input id="a" value="REDACTED"><input id="b"></div>'), []);
+  assert.deepStrictEqual(unredactedFields('<div id="options"><input type="checkbox" value="on"><input type="range" value="7"></div>'), []);
+  assert.deepStrictEqual(unredactedFields('<div id="x"><input id="whatever" value="abc"></div>'), []);
+  LISTS.keep.push('kept');
+  try { assert.deepStrictEqual(unredactedFields('<div id="options"><input id="kept" value="abc"></div>'), []); }
+  finally { LISTS.keep.pop(); }
 });
 
 test('detector (a): accepts REDACTED, empty fields and ordinary fields', () => {

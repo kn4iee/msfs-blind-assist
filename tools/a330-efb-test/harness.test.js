@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { loadHtml } = require('./harness');
+const { loadHtml, redactionLists } = require('./harness');
 
 const PAGE = '<div id="iniEFB" data-simvars=\'{"A:SIM ON GROUND":1}\'><div id="renderer"></div></div>';
 
@@ -29,4 +29,18 @@ test('listing() lists the agent\'s elements, one a line', () => {
   const text = h.listing();
   assert.strictEqual(typeof text, 'string');
   assert.ok(text.length > 0);
+});
+
+test('every list in capture.js parses as the array it should be', () => {
+  const l = redactionLists();
+  assert.deepStrictEqual(l.ids, ['simbrief_ident', 'simbrief', 'hoppie']);
+  assert.ok(Array.isArray(l.sections));
+  assert.ok(Array.isArray(l.keep));
+  assert.strictEqual(l.simvars.length, 8);
+  for (const e of l.simvars) {
+    assert.ok(Array.isArray(e) && e.length === 2 && typeof e[0] === 'string');
+    assert.ok(e[1] === 'number' || e[1] === 'bool');
+  }
+  assert.deepStrictEqual(l.simvars.map(e => e[0]), ['L:IS2024', 'A:SIM ON GROUND', 'A:COVER ON:0', 'A:COVER ON:1',
+    'A:COVER ON:2', 'L:INI_GPU_AVAIL', 'L:INI_CHOCKS_ENABLED', 'L:INI_COVERS_ENABLED']);
 });

@@ -19,12 +19,14 @@ const PAGE =
   '<textarea id="note"></textarea>' +
   '<select id="sel"><option value="1" selected>One</option><option value="2">Two</option></select>' +
   '<div id="secbox"><input id="in_section" type="text"></div>' +
+  '<div id="options"><input id="mystery" type="text"><input id="notype"><input id="keepme" type="text">' +
+  '<input id="opt_chk" type="checkbox"><input id="opt_range" type="range" value="7"><textarea id="opt_note"></textarea></div>' +
   '</div>' +
   '<div id="hiddenWrap" class="hiddenPage" data-vis="0"><button id="nope">Hidden</button></div>' +
   '</div></div>';
 
 // Run capture.js on a live page; sections optionally replaces the (empty) REDACT_SECTIONS list.
-function capture(sections) {
+function capture(sections, keep) {
   const h = loadHtml(PAGE, { autoVis: true });
   const d = h.document;
   d.getElementById('plain').value = 'typed';
@@ -36,9 +38,15 @@ function capture(sections) {
   d.getElementById('note').value = 'pilot wrote this';
   d.getElementById('sel').value = '2';
   d.getElementById('in_section').value = 'third-party-secret';
+  d.getElementById('mystery').value = 'unknown-field-value';
+  d.getElementById('notype').value = 'no-type-value';
+  d.getElementById('keepme').value = 'kept-value';
+  d.getElementById('opt_note').value = 'typed note';
+  d.getElementById('opt_chk').checked = true;
   h.simvars('A:SIM ON GROUND', 1);
   let src = fs.readFileSync(CAPTURE, 'utf8');
   if (sections) src = src.replace(/var REDACT_SECTIONS = \[[\s\S]*?\];/, 'var REDACT_SECTIONS = ' + JSON.stringify(sections) + ';');
+  if (keep) src = src.replace(/var KEEP_IDS = \[[\s\S]*?\];/, 'var KEEP_IDS = ' + JSON.stringify(keep) + ';');
   const before = d.documentElement.outerHTML;
   const props = ['plain', 'simbrief_ident', 'chk', 'chk2', 'note', 'sel'].map(i => d.getElementById(i)).map(e => [e.value, e.checked]);
   const html = h.window.eval(src);
@@ -90,4 +98,22 @@ test('records the sim variables it can read in data-simvars, skipping failed rea
   const snap = JSON.parse(c.getElementById('iniEFB').getAttribute('data-simvars'));
   assert.strictEqual(snap['A:SIM ON GROUND'], 1);
   assert.strictEqual('L:IS2024' in snap, false, 'a variable the page cannot read is left out');
+});
+
+test('every typed field under #options is redacted unless KEEP_IDS names it', () => {
+  const c = capture(null, ['keepme']);
+  assert.strictEqual(c.getElementById('mystery').getAttribute('value'), 'REDACTED');
+  assert.strictEqual(c.getElementById('notype').getAttribute('value'), 'REDACTED');
+  assert.strictEqual(c.getElementById('opt_note').getAttribute('value'), 'REDACTED');
+  assert.strictEqual(c.getElementById('opt_note').textContent, 'REDACTED');
+  assert.strictEqual(c.getElementById('keepme').getAttribute('value'), 'kept-value');
+  assert.strictEqual(c.getElementById('opt_chk').hasAttribute('checked'), true);
+  assert.strictEqual(c.getElementById('opt_range').getAttribute('value'), '7');
+  assert.strictEqual(c.getElementById('plain').getAttribute('value'), 'typed', 'outside #options the rule does not apply');
+});
+
+test('with the shipped (empty) KEEP_IDS an unknown Options field is redacted', () => {
+  const c = capture();
+  assert.strictEqual(c.getElementById('mystery').getAttribute('value'), 'REDACTED');
+  assert.strictEqual(c.getElementById('keepme').getAttribute('value'), 'REDACTED');
 });
