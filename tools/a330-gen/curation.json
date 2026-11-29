@@ -3765,6 +3765,13 @@
    "kind": "button",
    "mode": "push"
   },
+  "AIRLINER_FO_ATC_MSG": {
+   "key": "A330_FO_ATC_MSG",
+   "section": "Glareshield",
+   "panel": "Warnings",
+   "kind": "button",
+   "mode": "push"
+  },
   "A330_AUTOLAND_LT": {
    "key": "A330_AUTOLAND_LT",
    "section": "Glareshield",
@@ -5804,6 +5811,26 @@
    "state": "INI_CPT_TRANSMIT_CHANNEL",
    "selects": 7
   },
+  "AIRLINER_CPT_BTN_SAT1": {
+   "key": "A330_CPT_BTN_SAT1",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "kind": "button",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_CPT_TRANSMIT_CHANNEL",
+   "selects": 8
+  },
+  "AIRLINER_CPT_BTN_SAT2": {
+   "key": "A330_CPT_BTN_SAT2",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "kind": "button",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_CPT_TRANSMIT_CHANNEL",
+   "selects": 9
+  },
   "A330_CPT_TRANSMIT": {
    "key": "A330_CPT_TRANSMIT",
    "section": "Pedestal",
@@ -5859,6 +5886,18 @@
      "input": 7,
      "name": "7",
      "proven": false
+    },
+    {
+     "value": 8,
+     "input": 8,
+     "name": "8",
+     "proven": false
+    },
+    {
+     "value": 9,
+     "input": 9,
+     "name": "9",
+     "proven": false
     }
    ]
   },
@@ -5868,6 +5907,34 @@
    "panel": "Captain Audio",
    "kind": "button",
    "mode": "push"
+  },
+  "AIRLINER_CPT_INTRAD": {
+   "key": "A330_CPT_INT_RAD",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_CPT_INT_RAD_SWITCH",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "name": "2",
+     "proven": false
+    }
+   ]
   },
   "AIRLINER_CPT_VHF1_VOL_BUTTON": {
    "key": "A330_CPT_RX_VHF1",
@@ -6245,6 +6312,278 @@
     "measured": "2026-11-28"
    }
   },
+  "AIRLINER_CPT_VHF1_VOL": {
+   "key": "A330_CPT_VOL_VHF1",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_VHF_1_VOLUME_CPT",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_CPT_VHF2_VOL": {
+   "key": "A330_CPT_VOL_VHF2",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_VHF_2_VOLUME_CPT",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_CPT_VHF3_VOL": {
+   "key": "A330_CPT_VOL_VHF3",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_VHF_3_VOLUME_CPT",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_CPT_HF1_VOL": {
+   "key": "A330_CPT_VOL_HF1",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_HF_1_VOLUME_CPT",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_CPT_HF2_VOL": {
+   "key": "A330_CPT_VOL_HF2",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_HF2_2_VOLUME_CPT",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_CPT_INT_VOL": {
+   "key": "A330_CPT_VOL_INT",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_INT_1_VOLUME_CPT",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_CPT_CAB_VOL": {
+   "key": "A330_CPT_VOL_CAB",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_CAB_1_VOLUME_CPT",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_CPT_PA_VOL": {
+   "key": "A330_CPT_VOL_PA",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_PA_1_VOLUME_CPT",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_CPT_SAT1_VOL": {
+   "key": "A330_CPT_VOL_SAT1",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_SAT_1_VOLUME_CPT",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_CPT_SAT2_VOL": {
+   "key": "A330_CPT_VOL_SAT2",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_SAT_2_VOLUME_CPT",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_CPT_VOR1_VOL": {
+   "key": "A330_CPT_VOL_VOR1",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_VOR_1_VOLUME_CPT",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_CPT_VOR2_VOL": {
+   "key": "A330_CPT_VOL_VOR2",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_VOR_2_VOLUME_CPT",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_CPT_ADF1_VOL": {
+   "key": "A330_CPT_VOL_ADF1",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_ADF_1_VOLUME_CPT",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_CPT_ADF2_VOL": {
+   "key": "A330_CPT_VOL_ADF2",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_ADF_2_VOLUME_CPT",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_CPT_LS_VOL": {
+   "key": "A330_CPT_VOL_LS",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_LS_1_VOLUME_CPT",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_CPT_MKR_VOL": {
+   "key": "A330_CPT_VOL_MKR",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_MKR_1_VOLUME_CPT",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_CPT_LOUDSPEAKER": {
+   "key": "A330_CPT_LOUDSPEAKER",
+   "section": "Pedestal",
+   "panel": "Captain Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "INI_LOUDSPEAKER_1",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
   "AIRLINER_FO_COM_VHF1": {
    "key": "A330_FO_COM_VHF1",
    "state": "INI_SELECTED_RADIO_FO",
@@ -6606,6 +6945,26 @@
    "mode": "push",
    "press": 1
   },
+  "AIRLINER_FO_BTN_SAT1": {
+   "key": "A330_FO_BTN_SAT1",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "button",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_FO_TRANSMIT_CHANNEL",
+   "selects": 8
+  },
+  "AIRLINER_FO_BTN_SAT2": {
+   "key": "A330_FO_BTN_SAT2",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "button",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_FO_TRANSMIT_CHANNEL",
+   "selects": 9
+  },
   "A330_FO_TRANSMIT": {
    "key": "A330_FO_TRANSMIT",
    "section": "Pedestal",
@@ -6660,6 +7019,53 @@
      "value": 7,
      "input": 7,
      "name": "7",
+     "proven": false
+    },
+    {
+     "value": 8,
+     "input": 8,
+     "name": "8",
+     "proven": false
+    },
+    {
+     "value": 9,
+     "input": 9,
+     "name": "9",
+     "proven": false
+    }
+   ]
+  },
+  "AIRLINER_FO_BTN_PA": {
+   "key": "A330_FO_BTN_PA",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "button",
+   "mode": "push"
+  },
+  "AIRLINER_FO_INTRAD": {
+   "key": "A330_FO_INT_RAD",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_FO_INT_RAD_SWITCH",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "name": "2",
      "proven": false
     }
    ]
@@ -7021,6 +7427,278 @@
      "proven": false
     }
    ]
+  },
+  "AIRLINER_FO_VHF1_VOL": {
+   "key": "A330_FO_VOL_VHF1",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_VHF_1_VOLUME_FO",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_FO_VHF2_VOL": {
+   "key": "A330_FO_VOL_VHF2",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_VHF_2_VOLUME_FO",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_FO_VHF3_VOL": {
+   "key": "A330_FO_VOL_VHF3",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_VHF_3_VOLUME_FO",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_FO_HF1_VOL": {
+   "key": "A330_FO_VOL_HF1",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_HF_1_VOLUME_FO",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_FO_HF2_VOL": {
+   "key": "A330_FO_VOL_HF2",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_HF2_2_VOLUME_FO",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_FO_INT_VOL": {
+   "key": "A330_FO_VOL_INT",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_INT_1_VOLUME_FO",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_FO_CAB_VOL": {
+   "key": "A330_FO_VOL_CAB",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_CAB_1_VOLUME_FO",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_FO_PA_VOL": {
+   "key": "A330_FO_VOL_PA",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_PA_1_VOLUME_FO",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_FO_SAT1_VOL": {
+   "key": "A330_FO_VOL_SAT1",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_SAT_1_VOLUME_FO",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_FO_SAT2_VOL": {
+   "key": "A330_FO_VOL_SAT2",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_SAT_2_VOLUME_FO",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_FO_VOR1_VOL": {
+   "key": "A330_FO_VOL_VOR1",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_VOR_1_VOLUME_FO",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_FO_VOR2_VOL": {
+   "key": "A330_FO_VOL_VOR2",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_VOR_2_VOLUME_FO",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_FO_ADF1_VOL": {
+   "key": "A330_FO_VOL_ADF1",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_ADF_1_VOLUME_FO",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_FO_ADF2_VOL": {
+   "key": "A330_FO_VOL_ADF2",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_ADF_2_VOLUME_FO",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_FO_LS_VOL": {
+   "key": "A330_FO_VOL_LS",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_LS_1_VOLUME_FO",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_FO_MKR_VOL": {
+   "key": "A330_FO_VOL_MKR",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "XMLVAR_MKR_1_VOLUME_FO",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_FO_LOUDSPEAKER": {
+   "key": "A330_FO_LOUDSPEAKER",
+   "section": "Pedestal",
+   "panel": "First Officer Audio",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "INI_LOUDSPEAKER_2",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
   },
   "AIRLINER_COM3_COM_VHF1": {
    "key": "A330_COM3_COM_VHF1",
@@ -8789,7 +9467,9 @@
    "WIPER",
    "YELLOW",
    "ZONE",
-   "RADIO"
+   "RADIO",
+   "LOUDSPEAKER",
+   "VOLUME"
   ]
  },
  "name_overrides": {
@@ -10583,6 +11263,16 @@
     "label": "Cabin",
     "aircraft_says": null,
     "why": "the aircraft has no string for it: a read-out's position; today's label, in Title Case"
+   },
+   "8": {
+    "label": "SAT 1",
+    "aircraft_says": null,
+    "why": "the aircraft has no string for it: a read-out's position; in Title Case"
+   },
+   "9": {
+    "label": "SAT 2",
+    "aircraft_says": null,
+    "why": "the aircraft has no string for it: a read-out's position; in Title Case"
    }
   },
   "A330_CPT_RX_VHF1": {
@@ -10928,6 +11618,16 @@
     "label": "Cabin",
     "aircraft_says": null,
     "why": "the aircraft has no string for it: a read-out's position; today's label, in Title Case"
+   },
+   "8": {
+    "label": "SAT 1",
+    "aircraft_says": null,
+    "why": "the aircraft has no string for it: a read-out's position; in Title Case"
+   },
+   "9": {
+    "label": "SAT 2",
+    "aircraft_says": null,
+    "why": "the aircraft has no string for it: a read-out's position; in Title Case"
    }
   },
   "A330_FO_RX_VHF1": {
@@ -11614,39 +12314,19 @@
   "AIRLINER_COCKPIT_DOOR_LOCK",
   "AIRLINER_COM3_COMM_KHZ",
   "AIRLINER_COM3_COMM_MHZ",
-  "AIRLINER_CPT_ADF1_VOL",
-  "AIRLINER_CPT_ADF2_VOL",
   "AIRLINER_CPT_AUTOLAND",
   "AIRLINER_CPT_BARO_SET",
-  "AIRLINER_CPT_BTN_SAT1",
-  "AIRLINER_CPT_BTN_SAT2",
-  "AIRLINER_CPT_CAB_VOL",
   "AIRLINER_CPT_DCDU_BRT",
   "AIRLINER_CPT_EFB_BRT",
   "AIRLINER_CPT_EFB_HOME",
-  "AIRLINER_CPT_HF1_VOL",
-  "AIRLINER_CPT_HF2_VOL",
-  "AIRLINER_CPT_INTRAD",
-  "AIRLINER_CPT_INT_VOL",
   "AIRLINER_CPT_JOY_DISCO",
-  "AIRLINER_CPT_LOUDSPEAKER",
-  "AIRLINER_CPT_LS_VOL",
   "AIRLINER_CPT_LT_TOGGLE",
   "AIRLINER_CPT_MAP_TOGGLE",
-  "AIRLINER_CPT_MKR_VOL",
   "AIRLINER_CPT_OXY_COVER",
   "AIRLINER_CPT_OXY_TEST",
-  "AIRLINER_CPT_PA_VOL",
   "AIRLINER_CPT_READING_LT_KNOB",
-  "AIRLINER_CPT_SAT1_VOL",
-  "AIRLINER_CPT_SAT2_VOL",
   "AIRLINER_CPT_TER_BRT",
   "AIRLINER_CPT_TILLER_DISCO",
-  "AIRLINER_CPT_VHF1_VOL",
-  "AIRLINER_CPT_VHF2_VOL",
-  "AIRLINER_CPT_VHF3_VOL",
-  "AIRLINER_CPT_VOR1_VOL",
-  "AIRLINER_CPT_VOR2_VOL",
   "AIRLINER_ELEVATORTRIM",
   "AIRLINER_EMER_CALL",
   "AIRLINER_EMER_CALL_COVER",
@@ -11661,42 +12341,20 @@
   "AIRLINER_FLOOD_LT_PED_KNOB",
   "AIRLINER_FLOOD_MAIN_PNL_KNOB",
   "AIRLINER_FLT_RESET",
-  "AIRLINER_FO_ADF1_VOL",
-  "AIRLINER_FO_ADF2_VOL",
-  "AIRLINER_FO_ATC_MSG",
   "AIRLINER_FO_AUTOLAND",
   "AIRLINER_FO_BARO_SET",
-  "AIRLINER_FO_BTN_PA",
-  "AIRLINER_FO_BTN_SAT1",
-  "AIRLINER_FO_BTN_SAT2",
-  "AIRLINER_FO_CAB_VOL",
   "AIRLINER_FO_DCDU_BRT",
   "AIRLINER_FO_EFB_BRT",
   "AIRLINER_FO_EFB_HOME",
   "AIRLINER_FO_EFIS_DMC_NORM",
-  "AIRLINER_FO_HF1_VOL",
-  "AIRLINER_FO_HF2_VOL",
-  "AIRLINER_FO_INTRAD",
-  "AIRLINER_FO_INT_VOL",
   "AIRLINER_FO_JOY_DISCO",
-  "AIRLINER_FO_LOUDSPEAKER",
-  "AIRLINER_FO_LS_VOL",
   "AIRLINER_FO_LT_CEILING_TOGGLE",
   "AIRLINER_FO_MAP_TOGGLE",
-  "AIRLINER_FO_MKR_VOL",
   "AIRLINER_FO_OXY_COVER",
   "AIRLINER_FO_OXY_TEST",
-  "AIRLINER_FO_PA_VOL",
   "AIRLINER_FO_READING_LT_KNOB",
-  "AIRLINER_FO_SAT1_VOL",
-  "AIRLINER_FO_SAT2_VOL",
   "AIRLINER_FO_TER_BRT",
   "AIRLINER_FO_TILLER_DISCO",
-  "AIRLINER_FO_VHF1_VOL",
-  "AIRLINER_FO_VHF2_VOL",
-  "AIRLINER_FO_VHF3_VOL",
-  "AIRLINER_FO_VOR1_VOL",
-  "AIRLINER_FO_VOR2_VOL",
   "AIRLINER_FUEL_FEED_TOGGLE",
   "AIRLINER_FUEL_FEED_TOGGLE_GAURD",
   "AIRLINER_GND_HF_DATA",

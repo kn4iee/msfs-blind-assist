@@ -263,9 +263,9 @@ class MapFieldTests(unittest.TestCase):
         withstate = [e for e in curation["controls"].values() if "state" in e]
         # 21, the first officer's five radio selection keys (INI_SELECTED_RADIO_FO), and (2026-11-28) the two chronos, the
         # two AM keys and both sides' seven transmit keys (INI_CPT_ / INI_FO_TRANSMIT_CHANNEL); Task 5 (2026-11-29): the third
-        # radio panel's five radio keys (INI_SELECTED_RADIO_COM3) and the third audio panel's nine transmit keys
-        # (INI_STBY_TRANSMIT_CHANNEL)
-        self.assertEqual(58, len(withstate))
+        # radio panel's five radio keys (INI_SELECTED_RADIO_COM3), the third audio panel's nine transmit keys
+        # (INI_STBY_TRANSMIT_CHANNEL) and both sides' SAT 1 and SAT 2 transmit keys
+        self.assertEqual(62, len(withstate))
         for e in withstate:
             self.assertEqual("button", e["kind"], e["key"])
             self.assertTrue(e["state"].startswith("INI_"), e["key"])
@@ -282,7 +282,7 @@ class MapFieldTests(unittest.TestCase):
         self.assertEqual({"name": "degrees", "min": -15, "max": 15},
                          next(e["unit"] for e in withunit if e["key"] == "A330_WX_TILT"))
         percent = [e for e in withunit if e["key"] != "A330_WX_TILT"]
-        self.assertEqual(16, len(percent))
+        self.assertEqual(50, len(percent))   # three audio panels' 16 volumes, two loudspeakers
         for e in percent:
             self.assertEqual(({"name": "percent", "min": 0, "max": 100}, 0, 100, 10),
                              (e["unit"], e["min"], e["max"], e["step"]), e["key"])
@@ -435,6 +435,8 @@ MEASURED_SET_KEYS = [
     "A330_COM3_BTN_TRANSFER",
     "A330_COM3_BTN_VHF1", "A330_COM3_BTN_VHF2", "A330_COM3_BTN_VHF3", "A330_COM3_BTN_HF1", "A330_COM3_BTN_HF2",
     "A330_COM3_BTN_INT", "A330_COM3_BTN_CAB", "A330_COM3_BTN_SAT1", "A330_COM3_BTN_SAT2",
+    # the same survey: the captain's and first officer's SAT 1 and SAT 2 transmit keys moved their channel to 8 and 9
+    "A330_CPT_BTN_SAT1", "A330_CPT_BTN_SAT2", "A330_FO_BTN_SAT1", "A330_FO_BTN_SAT2",
 ]
 
 
@@ -517,9 +519,11 @@ class TransmitAndChronoTests(unittest.TestCase):
             for key in TRANSMIT:
                 self.assertEqual(lvar, by[f"A330_{side}_BTN_{key}"]["state"], key)
             row = next(c for c in by.values() if c["kind"] == "status" and c.get("read") == lvar)
-            # measured 2026-11-28: VHF 1 to 3, HF 1 and 2, interphone and cabin select 1 to 7; a second set clears to 0
-            self.assertEqual({0: "None", 1: "VHF 1", 2: "VHF 2", 3: "VHF 3", 4: "HF 1", 5: "HF 2", 6: "Interphone", 7: "Cabin"},
-                             {p["value"]: p["label"] for p in row["positions"]})
+            # measured 2026-11-28: VHF 1 to 3, HF 1 and 2, interphone and cabin select 1 to 7; a second set clears to 0;
+            # 2026-11-29: SAT 1 and 2 select 8 and 9
+            self.assertEqual({0: "None", 1: "VHF 1", 2: "VHF 2", 3: "VHF 3", 4: "HF 1", 5: "HF 2", 6: "Interphone", 7: "Cabin",
+                              8: "SAT 1", 9: "SAT 2"}, {p["value"]: p["label"] for p in row["positions"]})
+            self.assertEqual((8, 9), (by[f"A330_{side}_BTN_SAT1"]["selects"], by[f"A330_{side}_BTN_SAT2"]["selects"]))
         # the third audio panel (measured 2026-11-29): the same seven, and SAT 1 and 2 select 8 and 9
         for key, value in list(TRANSMIT.items()) + [("SAT1", 8), ("SAT2", 9)]:
             self.assertEqual(("INI_STBY_TRANSMIT_CHANNEL", value), (by[f"A330_COM3_BTN_{key}"]["state"],
@@ -596,11 +600,17 @@ class ReceptionAndNavKeyTests(unittest.TestCase):
         self.assertEqual(("INI_CPT_RADIO_MODE", "A330_RMP1_NAV_COVER"), (self.by["A330_RMP1_NAV"]["read"], self.by["A330_RMP1_NAV"]["guard"]))
         self.assertEqual(("INI_FO_RADIO_MODE", "A330_RMP2_NAV_COVER"), (self.by["A330_RMP2_NAV"]["read"], self.by["A330_RMP2_NAV"]["guard"]))
 
-    def test_the_volume_knobs_wait_for_their_scale(self):
-        # a set stores 0 to 100 (-1 read 0, 150 read 100) but COM VOLUME did not follow: not offered yet
-        nyo = load_generator().load_curation()["not_yet_offered"]
-        for ev in ["AIRLINER_CPT_VHF1_VOL", "AIRLINER_FO_VHF1_VOL", "AIRLINER_CPT_LOUDSPEAKER"]:
-            self.assertIn(ev, nyo)
+    def test_each_volume_knob_is_offered_in_percent(self):
+        # a set stores 0 to 100 (-1 read 0, 150 read 100, measured 2026-11-28; the survey of 2026-11-29 on every channel):
+        # offered 0 to 100 in steps of 10, said in percent (the controller's ruling, Task 5); what the value does in the
+        # simulator's audio is not known (COM VOLUME did not follow)
+        for side, panel in (("CPT", "Captain Audio"), ("FO", "First Officer Audio"), ("COM3", "Third Audio")):
+            for ev, var in RECEPTION.items():
+                c = self.by[f"A330_{side}_VOL_{ev}"]
+                self.assertEqual(("continuous", "set", f"XMLVAR_{var}_VOLUME_{side}", panel, "percent"),
+                                 (c["kind"], c["mode"], c["read"], c["panel"], c["unit"]["name"]), ev)
+        self.assertEqual("INI_LOUDSPEAKER_1", self.by["A330_CPT_LOUDSPEAKER"]["read"])
+        self.assertEqual("INI_LOUDSPEAKER_2", self.by["A330_FO_LOUDSPEAKER"]["read"])
 
 
 class MeasuredSetKeyTests(unittest.TestCase):

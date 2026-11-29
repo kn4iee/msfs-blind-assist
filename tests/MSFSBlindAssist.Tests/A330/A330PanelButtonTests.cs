@@ -70,6 +70,8 @@ public class A330PanelButtonTests
         "A330_COM3_BTN_TRANSFER",
         "A330_COM3_BTN_VHF1", "A330_COM3_BTN_VHF2", "A330_COM3_BTN_VHF3", "A330_COM3_BTN_HF1", "A330_COM3_BTN_HF2",
         "A330_COM3_BTN_INT", "A330_COM3_BTN_CAB", "A330_COM3_BTN_SAT1", "A330_COM3_BTN_SAT2",
+        // the same survey: the captain's and first officer's SAT keys moved their transmit channel to 8 and 9
+        "A330_CPT_BTN_SAT1", "A330_CPT_BTN_SAT2", "A330_FO_BTN_SAT1", "A330_FO_BTN_SAT2",
     };
 
     [Fact]

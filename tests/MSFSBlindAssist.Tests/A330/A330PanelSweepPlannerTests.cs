@@ -357,7 +357,7 @@ public class A330PanelSweepPlannerTests
         var radios = new[]
         {
             ("INI_SELECTED_RADIO_CPT", 5), ("INI_SELECTED_RADIO_FO", 5), ("INI_SELECTED_RADIO_COM3", 5),
-            ("INI_CPT_TRANSMIT_CHANNEL", 7), ("INI_FO_TRANSMIT_CHANNEL", 7), ("INI_STBY_TRANSMIT_CHANNEL", 9),
+            ("INI_CPT_TRANSMIT_CHANNEL", 9), ("INI_FO_TRANSMIT_CHANNEL", 9), ("INI_STBY_TRANSMIT_CHANNEL", 9),
         };
         Assert.Equal(radios.Select(r => r.Item1).Append("INI_ECAM_ACTIVE_PAGE").OrderBy(k => k, StringComparer.Ordinal),
             families.Select(f => f.Key).OrderBy(k => k, StringComparer.Ordinal).ToArray());

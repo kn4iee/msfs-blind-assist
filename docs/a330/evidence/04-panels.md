@@ -1776,3 +1776,11 @@ The events the map did not offer yet, from the survey of 2026-11-29 (above: "A s
 - INT/RAD (`COM3_INTRAD`): `INI_COM3_INT_RAD_SWITCH` took 0, 1 and 2 by value; positions from the event's own strings (0 RAD, 1 OFF, 2 INT). For the owner: the aircraft's other string set for this switch (`COM3_INT_SWITCH`, "RADIO 3 INT SWITCH", no input event in the catalogue) names the ends the other way round (0 INT, 2 RAD).
 - The reception keys (`COM3_<channel>_VOL_BUTTON`, 16): a set stores the value written in `XMLVAR_<channel>_COM3_SWITCH_DOWN` (HF 2's `HF2_2`), as the first officer's: set by value, 0 Off, 1 On.
 - The volumes (`COM3_<channel>_VOL`, 16): a set stores 0 to 100 in `XMLVAR_<channel>_VOLUME_COM3`: a continuous control 0 to 100 in steps of 10, said in percent (its input is its own percentage).
+
+### Captain Audio, First Officer Audio and Warnings
+
+- The 16 volumes a side (`CPT_<channel>_VOL`, `FO_<channel>_VOL`): a set stores 0 to 100 in `XMLVAR_<channel>_VOLUME_CPT` / `_FO` (HF 2's `HF2_2`): continuous 0 to 100 in steps of 10, said in percent. The loudspeakers (`CPT_LOUDSPEAKER`, `FO_LOUDSPEAKER`) the same on `INI_LOUDSPEAKER_1` / `_2`. What a volume does in the simulator's own audio is not known (COM VOLUME did not follow, 2026-11-28).
+- INT/RAD (`CPT_INTRAD`, `FO_INTRAD`): `INI_CPT_INT_RAD_SWITCH` / `INI_FO_INT_RAD_SWITCH` took 0, 1 and 2 by value; positions from the event's own strings (0 RAD, 1 OFF, 2 INT). For the owner, as the third panel's: the aircraft's other string sets (`CPT_INT_SWITCH`, `FO_INT_SWITCH`, "INT SWITCH", no input event) name the ends the other way round.
+- SAT 1 and SAT 2 transmit keys (`CPT_BTN_SAT1` and so on): a set of 1 moved `INI_CPT_TRANSMIT_CHANNEL` / `INI_FO_TRANSMIT_CHANNEL` to 8 and 9, a second set back to 0: they join each side's family (`selects` 8, 9), and the transmit read-outs gain SAT 1 and SAT 2.
+- The first officer's PA (`FO_BTN_PA`): `_Push` set `INI_PA_FO`, `_Release` cleared it: a momentary key with no `state` (the flag reads 0 again before any read-back), as the captain's.
+- The first officer's ATC MSG (`FO_ATC_MSG`, in Warnings beside the captain's): nothing moved either way: a stateless momentary key.
