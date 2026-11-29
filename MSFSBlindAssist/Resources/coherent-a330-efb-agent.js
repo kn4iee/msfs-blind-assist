@@ -779,6 +779,25 @@
       if (t) els.push(A.el(el, { kind: 'alert', live: 'assertive', text: t, key: 'alert:cgerror' }));
     });
 
+  // The OFP page once a plan is downloaded: #ofp holds three scroll buttons and a PRE with the whole plan as
+  // plain text, a line a row (measured 2026-11-29: 1,020 lines, 40,463 characters, which the generic walk
+  // listed as ONE row). One static row a plan line, runs of spaces collapsed, in the plan's order. An empty
+  // line and a line with no letter or digit (a dashes, equals or plus separator) are not listed. The
+  // scroll buttons are not offered: every line is listed, so scrolling the tablet's view gives nothing.
+  // Key: the line's position in the plan and its text, so an unchanged plan keeps its keys and a line the
+  // plan repeats never shares one (not the scrape idx, FPD-4).
+  A.block('ofp-plan',
+    function (el) { return el.id === 'ofp' && !!el.querySelector('pre'); },
+    function (el, els) {
+      var pre = el.querySelector('pre');
+      var lines = String(pre.textContent || '').split(/\r?\n/);
+      for (var i = 0; i < lines.length; i++) {
+        var t = A.clean(lines[i]);
+        if (!t || !/[0-9A-Za-z]/.test(t)) continue;
+        els.push(A.el(null, { kind: 'static', text: t, key: 'ofp:' + (i + 1) + ':' + t }));
+      }
+    });
+
   // Payload's boarding card: "0:00 FUEL" and "8:52 PAYLOAD" count down. Each is a text row keyed on its
   // caption, so the time updates in place.
   A.block('loading-time',

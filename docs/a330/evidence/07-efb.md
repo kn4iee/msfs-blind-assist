@@ -211,7 +211,7 @@ something named in its note). "Fixed" marks a fail this dispatch (Task 3a) fixed
 | Page | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Dashboard | pass | fixed, note 3 | fixed, note 4 | pending, note 6 | n/a | fixed, note 2 | pass | pass | n/a | fixed, note 5 | n/a | pass | pass |
-| OFP | pass | pending, note 7 | fixed, note 4 | n/a | n/a | fixed, note 2 | pass | pass | pending, note 7 | pending, note 7 | n/a | pass | pending, note 7 |
+| OFP | pass | fixed, note 7 | fixed, note 4 | n/a | n/a | fixed, note 2 | pass | pass | pass, note 7 | pass, note 7 | n/a | pass | pass, note 7 |
 | Ground | pass | pass, note 20 | pass, note 9 | pending, note 6 | n/a | fixed, note 2 | fixed, note 10 | pass | n/a, note 21 | pass, note 22 | n/a | pass | pass, note 23 |
 | Payload | pass | fixed, note 11 | fixed, note 13 | pending, note 6 | n/a | fixed, note 2 | pass | pass | fixed, note 12 | fixed, note 24 | n/a | pass | pass, note 25 |
 | Panel State | pass | pass | fail, note 14 | n/a | n/a | fixed, note 2 | pending, note 15 | pass | n/a | pass | n/a | pass | pending, note 8 |
@@ -248,11 +248,20 @@ Notes:
 6. Point 4: how each typed field commits is Task 4's measurement in the simulator: the Dashboard's METAR box,
    the Ground cabin lights slider, the Payload boxes and sliders, every Take Off box, the Options buffer
    boxes. The Options SimBrief Pilot ID commits on `keyup` (Task 4's walk, 2026-11-20).
-7. OFP with a plan downloaded: not captured yet. On 2026-11-20 the plan showed as one block of about 190,000
-   characters; the page holds it in a `pre` under `#ofp`, which the agent lists as one line if it holds
-   plain text (point 2: it must read in pieces). Its two arrow scroll buttons have no name and their ids sit on the wrapping
-   divs, so they drop out of the listing; "Top" lists as "Top". Points 9 and 10 and the page's point 13 wait
-   for that capture. `ofp-none` is captured and tested.
+7. OFP with a plan downloaded (`ofp-plan`, captured 2026-11-29 after the tablet's own download of a plan,
+   redacted to its first 53 lines: no route, airports or registration). The page holds the plan in a `pre`
+   under `#ofp`, one line a row, with no `<br>`; live it was 1,020 lines and 40,463 characters (the plan
+   listed as one row of 33,371 characters, whitespace collapsed). Point 2 failed: it must read in pieces.
+   Fixed (`ofp.test.js`: `the_ofp_reads_in_pieces`, `lists_the_ofp_with_a_plan_as_the_tablet_shows_it`):
+   one static row a plan line, runs of spaces collapsed, in the plan's order, under the page heading, keyed
+   on the line's position and text (`ofp:<line>:<text>`), so an unchanged plan keeps its keys and a repeated
+   line never shares one. Rulings (controller, 2026-11-29): an empty line and a line made only
+   of punctuation (dashes, equals, plus: the plan's separators) are not listed; the three scroll buttons
+   (`#button_scrolldown`, `#button_scrollup`, `#button_scrolltop`, "Top") are not offered, since every line
+   is listed and scrolling the tablet's view gives a screen-reader pilot nothing. Point 9: the plan's own
+   lines carry their units (KGS), read as the plan writes them; nothing is converted. Point 10: no nameless
+   button or alert remains on the page (the two nameless arrows were already dropped; "Top" is now dropped
+   too). Point 13: `ofp-none` and `ofp-plan` are captured and tested.
 8. Point 13: the page is captured (Ground four ways, Payload in kg and lb, Panel State, Take Off before a
    computation, Options and its throttle panel); its tests come with Task 3b (Ground), 3c (Payload), 3d
    (Panel State, Take Off) and 3e (Options). Still to capture: Take Off after a computation.

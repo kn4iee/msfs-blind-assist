@@ -53,3 +53,65 @@ test('the_download_note_goes_once_the_pilot_id_is_set', () => {
   assert.ok(raw.indexOf(id) < 0, 'the ID is never listed');
   assert.strictEqual(lines(JSON.parse(raw).elements), GOLDEN.filter(l => l !== NOTE).join('\n'));
 });
+
+// ---- With a plan downloaded (ofp-plan: the first 53 lines of the owner's A332 plan, redacted) ----
+
+const planLines = h => h.document.querySelector('#ofp pre').textContent.split('\n').map(l => l.replace(/\s+/g, ' ').trim());
+const isRow = l => /[0-9A-Za-z]/.test(l);           // empty and punctuation-only separator lines are not listed
+const rowsOf = h => { h.agent._dirty = true; return JSON.parse(h.agent.scrape()).elements; };
+
+// The plan, one row a line, in order, under the page heading; the scroll buttons are not offered.
+const PLAN_TOP = [
+  'heading|Pages',
+  'button|Dashboard',
+  'button|OFP (current page)',
+  'button|Ground',
+  'button|Payload',
+  'button|Panel State',
+  'button|Take Off',
+  'button|Options',
+  'heading|OFP'
+];
+const PLAN_BOTTOM = ['static|Local time: 15:30', 'static|Zulu time: 20:30'];
+
+test('lists_the_ofp_with_a_plan_as_the_tablet_shows_it', () => {
+  const h = load('ofp-plan');
+  const want = PLAN_TOP.concat(planLines(h).filter(isRow).map(l => 'static|' + l), PLAN_BOTTOM);
+  const got = h.listing();
+  assert.strictEqual(got, want.join('\n'));
+  assert.ok(got.indexOf('static|[ OFP ]') >= 0);
+  assert.ok(got.indexOf('Top') < 0, 'no scroll button');
+});
+
+test('the_ofp_reads_in_pieces', () => {
+  const h = load('ofp-plan');
+  const base = planLines(h).filter(isRow);
+  const rows = rowsOf(h).filter(e => e.kind === 'static' && !/^(Local|Zulu) time/.test(e.text));
+  assert.strictEqual(rows.length, base.length);
+  rows.forEach(e => assert.ok(e.text.length < 200, 'a row is one plan line: ' + e.text.length));
+
+  // a long plan, built in memory: the lines repeated to about 1,000
+  const raw = h.document.querySelector('#ofp pre').textContent.split('\n');
+  const long = [];
+  while (long.length < 1000) long.push.apply(long, raw);
+  h.document.querySelector('#ofp pre').textContent = long.join('\n');
+  const els = rowsOf(h).filter(e => e.kind === 'static' && !/^(Local|Zulu) time/.test(e.text));
+  assert.strictEqual(els.length, long.filter(l => isRow(l.replace(/\s+/g, ' ').trim())).length);
+  const keys = els.map(e => e.key);
+  assert.ok(keys.every(Boolean));
+  assert.strictEqual(new Set(keys).size, keys.length, 'a repeated line never reuses a key');
+  assert.deepStrictEqual(rowsOf(h).map(e => e.key), rowsOf(h).map(e => e.key), 'keys are stable across scrapes');
+});
+
+test('the_ofp_keys_hold_for_an_unchanged_plan', () => {
+  const h = load('ofp-plan');
+  const k1 = rowsOf(h).map(e => e.key), k2 = rowsOf(h).map(e => e.key);
+  assert.deepStrictEqual(k1, k2);
+});
+
+test('the_ofp_scroll_buttons_and_separators_are_not_listed', () => {
+  const l = load('ofp-plan').listing().split('\n');
+  assert.ok(!l.some(x => /^button\|(Top|Scroll)/i.test(x)));
+  assert.ok(!l.some(x => x.indexOf('static|') === 0 && !/[0-9A-Za-z]/.test(x)));
+  assert.ok(!l.some(x => x === 'static|'));
+});
