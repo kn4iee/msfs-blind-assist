@@ -169,3 +169,41 @@ test('the_chocks_and_covers_press_asks_nothing', () => {
   assert.ok(covers.length > 0);
   covers.forEach(r => { h.agent.clickElement(r.idx); assert.ok(!asks(h)); });
 });
+
+// A press posted from the page listing can reach the agent after the question scrape: its idx must
+// never answer the question.
+test('a_stale_page_idx_clicked_after_the_question_scrape_presses_nothing', () => {
+  const h = load('panel-state');
+  const stale = els(h).filter(e => e.kind === 'button').map(e => e.idx);   // the page listing's idx numbers
+  const c = count(h, 'panelstate_3');
+  h.agent.clickElement(row(h, 'On GPU').idx);
+  els(h);                                                                  // the question scrape
+  stale.forEach(i => assert.strictEqual(h.agent.clickElement(i), false, 'stale idx ' + i));
+  assert.strictEqual(c.n, 0);
+  assert.ok(asks(h), 'the question is still waiting');
+  assert.strictEqual(h.agent.clickElement(row(h, 'Yes').idx), true);
+  assert.strictEqual(c.n, 1);
+});
+
+test('an_earlier_questions_idx_never_answers_a_later_one', () => {
+  const h = load('panel-state');
+  const c = count(h, 'panelstate_3');
+  h.agent.clickElement(row(h, 'On GPU').idx);
+  const yes1 = row(h, 'Yes').idx, no1 = row(h, 'No').idx;
+  h.agent.clickElement(no1);
+  h.agent.clickElement(row(h, 'On GPU').idx);                              // the second question
+  const yes2 = row(h, 'Yes').idx;
+  assert.notStrictEqual(yes2, yes1);
+  assert.strictEqual(h.agent.clickElement(yes1), false);
+  assert.strictEqual(h.agent.clickElement(no1), false);
+  assert.strictEqual(c.n, 0);
+  assert.ok(asks(h));
+});
+
+test('a_virtual_idx_is_beyond_any_stamp_however_long_the_page', () => {
+  const h = load('panel-state');
+  h.agent.clickElement(row(h, 'On GPU').idx);
+  const virtual = els(h).filter(e => /^confirm:(yes|no)$/.test(e.key)).map(e => e.idx);
+  assert.strictEqual(virtual.length, 2);
+  virtual.forEach(i => assert.ok(i >= 1000000000, 'idx ' + i));   // far beyond the stamps of any page
+});

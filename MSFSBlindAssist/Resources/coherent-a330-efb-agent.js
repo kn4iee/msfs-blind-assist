@@ -196,7 +196,9 @@
     pb_right: 'Start the pushback to the right?',
     pb_aft: 'Start the pushback straight?'
   };
-  A._ask = null;        // { id, page, text }: the press waiting for Yes or No
+  A._ask = null;        // { id, page, text, seq }: the press waiting for Yes or No
+  A._askSeq = 0;        // bumped with every question, so each has its own Yes and No idx
+  A.VIRTUAL_BASE = 1000000000;   // far beyond any stamp (a stamp counts the elements of one listing)
   A._virtual = {};      // idx -> 'yes' | 'no', rebuilt by every collect; no element on the page
   A.panelCaption = function (el) {
     var h = el.querySelector('h1, h2, h3, h4, h5, h6');
@@ -1199,8 +1201,11 @@
       if (!A.askStillValid()) A._ask = null;
       else {
         els.push(A.el(null, { kind: 'alert', live: 'assertive', text: A._ask.text, key: 'confirm:question' }));
-        var yes = A.el(null, { kind: 'button', clickable: true, text: 'Yes', key: 'confirm:yes' });
-        var no = A.el(null, { kind: 'button', clickable: true, text: 'No', key: 'confirm:no' });
+        // idx numbers no page stamp can reach, unique per question: a click posted from an older listing
+        // (a stale page idx, or an earlier question's Yes) never answers this one.
+        var vb = A.VIRTUAL_BASE + 2 * A._ask.seq;
+        var yes = A.el(null, { kind: 'button', clickable: true, text: 'Yes', key: 'confirm:yes', idx: vb });
+        var no = A.el(null, { kind: 'button', clickable: true, text: 'No', key: 'confirm:no', idx: vb + 1 });
         A._virtual[yes.idx] = 'yes';
         A._virtual[no.idx] = 'no';
         els.push(yes, no);
@@ -1342,7 +1347,7 @@
     try {
       var gt = A.guardText(el);
       if (gt) {                                  // asks first: nothing is pressed until Yes
-        A._ask = { id: el.id, page: A.currentPage(), text: gt };
+        A._ask = { id: el.id, page: A.currentPage(), text: gt, seq: ++A._askSeq };
         A._dirty = true;
         return true;
       }
