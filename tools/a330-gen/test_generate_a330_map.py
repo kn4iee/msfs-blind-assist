@@ -407,6 +407,8 @@ MEASURED_TOGGLES = [
     # measured 2026-11-29 (A330-300), the survey: one set of 1 flipped the read, the same set again flipped it back
     # (the third radio panel's AM, NAV, VOR, LS, ADF and BFO keys: INI_COMM_<key>_COM3, INI_COMM_NAV_COM3_COMMAND)
     "A330_COM3_COM_AM", "A330_RMP3_NAV", "A330_COM3_COM_VOR", "A330_COM3_COM_LS", "A330_COM3_COM_ADF", "A330_COM3_COM_BFO",
+    # the same survey: either EFB power key flipped INI_EFB_STATE, and the same set again flipped it back
+    "A330_CPT_EFB_POWER", "A330_FO_EFB_POWER",
 ]
 
 
@@ -740,7 +742,7 @@ class ChronoCycleTests(unittest.TestCase):
 
 class MeasuredToggleTests(unittest.TestCase):
     def test_the_measured_toggles_are_pressed(self):
-        self.assertEqual(105, len(set(MEASURED_TOGGLES)))
+        self.assertEqual(107, len(set(MEASURED_TOGGLES)))
         gen = load_generator()
         curation = gen.load_curation()
         by = {c["key"]: c for c in gen.build_controls(curation)}

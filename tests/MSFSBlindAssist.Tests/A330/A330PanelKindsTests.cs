@@ -227,6 +227,30 @@ public class A330PanelKindsTests
     }
 
     [Fact]
+    public void Each_variable_the_embedded_map_reads_twice_is_one_row_and_its_copies()
+    {
+        // the map by key and read only: the first selector reading a variable is its row, every later one a copy
+        var map = A330ControlMap.Embedded;
+        var vars = new IniA330Definition().GetVariables();
+        var covers = map.Controls.Where(c => c.Guard != null).Select(c => c.Guard!).ToHashSet(StringComparer.Ordinal);
+        var shared = map.Controls.Where(c => c.Kind == "select" && c.Read != null && !covers.Contains(c.Key))
+            .GroupBy(c => A330ControlMap.ParseReadKind(c.Read!).name, StringComparer.OrdinalIgnoreCase)
+            .Where(g => g.Count() > 1).ToList();
+        Assert.NotEmpty(shared);
+        foreach (var g in shared)
+        {
+            var first = vars[g.First().Key];
+            Assert.False(first.ExcludeFromBatch, g.Key);
+            Assert.False(first.ExcludeFromMonitorManager, g.Key);
+            foreach (var copy in g.Skip(1))
+            {
+                Assert.True(vars[copy.Key].ExcludeFromBatch, copy.Key);
+                Assert.True(vars[copy.Key].ExcludeFromMonitorManager, copy.Key);
+            }
+        }
+    }
+
+    [Fact]
     public void A_pick_that_sent_nothing_mutes_nothing()
     {
         var io = new A330PanelSetTests.FakeIo();

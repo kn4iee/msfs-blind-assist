@@ -296,3 +296,12 @@ Measured since:
   - A survey of 190 events the map did not offer yet moved other variables the app does not write: the DCDU
     and EFB brightness rockers jump the brightness (DIM to 0, BRT to 100), and the cockpit door lock
     switch left `INI_COCKPIT_DOOR_OPEN` at 1, which no event closed (left as it was).
+- Plan 04 Task 5 offered the survey's events (the list and how each reads: `docs/a330/evidence/04-panels.md`,
+  "Task 5, the rest"). What a pilot should know about some of them:
+  - The DCDU BRT/DIM rockers are by value (0 DIM, 1 NEUTRAL, 2 BRT), but the aircraft acts on the move: DIM
+    drops the DCDU's brightness to 0 and BRT raises it to 100, and NEUTRAL leaves it where it is. So a pick is
+    left on NEUTRAL by the pilot once the DCDU is as bright as wanted. The EFB brightness rockers the same (0 BRT,
+    1 OFF, 2 DIM). All four are in the sweep's deny list.
+  - Two selectors can read one variable: both EFB power keys toggle `INI_EFB_STATE`, both EFB brightness rockers
+    set `INI_EFB_BRIGHTNESS_SWITCH`. The app makes the first the variable's row and the second a silent copy
+    (`IniA330Definition.Panels.cs`), so a change is said once.

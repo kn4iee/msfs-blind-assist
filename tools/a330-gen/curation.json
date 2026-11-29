@@ -5349,6 +5349,164 @@
    "step": 0.1,
    "hint": "the MCDU reader needs it on"
   },
+  "AIRLINER_CPT_DCDU_BRT": {
+   "key": "A330_CPT_DCDU_BRT",
+   "section": "Main Instrument Panel",
+   "panel": "Display Brightness",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_DCDU1_BRIGHTNESS_SWITCH",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "name": "2",
+     "proven": false
+    }
+   ]
+  },
+  "AIRLINER_FO_DCDU_BRT": {
+   "key": "A330_FO_DCDU_BRT",
+   "section": "Main Instrument Panel",
+   "panel": "Display Brightness",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_DCDU2_BRIGHTNESSS_SWITCH",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "name": "2",
+     "proven": false
+    }
+   ]
+  },
+  "AIRLINER_CPT_EFB_BRT": {
+   "key": "A330_CPT_EFB_BRT",
+   "section": "Main Instrument Panel",
+   "panel": "Display Brightness",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_EFB_BRIGHTNESS_SWITCH",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "name": "2",
+     "proven": false
+    }
+   ]
+  },
+  "AIRLINER_FO_EFB_BRT": {
+   "key": "A330_FO_EFB_BRT",
+   "section": "Main Instrument Panel",
+   "panel": "Display Brightness",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_EFB_BRIGHTNESS_SWITCH",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "name": "2",
+     "proven": false
+    }
+   ]
+  },
+  "AIRLINER_CPT_EFB_HOME": {
+   "key": "A330_CPT_EFB_POWER",
+   "section": "Main Instrument Panel",
+   "panel": "Display Brightness",
+   "kind": "select",
+   "mode": "toggle",
+   "read": "INI_EFB_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "ON",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "OFF",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
+  "AIRLINER_FO_EFB_HOME": {
+   "key": "A330_FO_EFB_POWER",
+   "section": "Main Instrument Panel",
+   "panel": "Display Brightness",
+   "kind": "select",
+   "mode": "toggle",
+   "read": "INI_EFB_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "ON",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "OFF",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
   "AIRLINER_ENG1_CUTOFF": {
    "key": "A330_ENG1_MASTER",
    "section": "Pedestal",
@@ -9577,7 +9735,9 @@
    "XFR",
    "INTRAD",
    "RAD",
-   "FCU"
+   "FCU",
+   "DCDU",
+   "EFB"
   ],
   "words": [
    "ADJUST",
@@ -9712,7 +9872,9 @@
    "FLOOD",
    "MAIN",
    "PANEL",
-   "INTEGRAL"
+   "INTEGRAL",
+   "NEUTRAL",
+   "POWER"
   ]
  },
  "name_overrides": {
@@ -9890,6 +10052,36 @@
    "label": "Third Audio Transmit",
    "aircraft_says": null,
    "why": "the aircraft has no string for it: a read-out, not one of the aircraft's controls; in Title Case"
+  },
+  "A330_CPT_DCDU_BRT": {
+   "label": "Captain DCDU Bright/Dim",
+   "aircraft_says": "DCDU BRT/DIM",
+   "why": "two rows would read alike ([VAR-1])"
+  },
+  "A330_FO_DCDU_BRT": {
+   "label": "First Officer DCDU Bright/Dim",
+   "aircraft_says": "DCDU BRT/DIM",
+   "why": "two rows would read alike ([VAR-1])"
+  },
+  "A330_CPT_EFB_BRT": {
+   "label": "Captain EFB Brightness",
+   "aircraft_says": "EFB BRIGHTNESS",
+   "why": "two rows would read alike ([VAR-1])"
+  },
+  "A330_FO_EFB_BRT": {
+   "label": "First Officer EFB Brightness",
+   "aircraft_says": "EFB BRIGHTNESS",
+   "why": "two rows would read alike ([VAR-1])"
+  },
+  "A330_CPT_EFB_POWER": {
+   "label": "Captain Power On/Off",
+   "aircraft_says": "POWER ON/OFF",
+   "why": "two rows would read alike ([VAR-1])"
+  },
+  "A330_FO_EFB_POWER": {
+   "label": "First Officer Power On/Off",
+   "aircraft_says": "POWER ON/OFF",
+   "why": "two rows would read alike ([VAR-1])"
   }
  },
  "position_overrides": {
@@ -12559,9 +12751,6 @@
   "AIRLINER_COM3_COMM_MHZ",
   "AIRLINER_CPT_AUTOLAND",
   "AIRLINER_CPT_BARO_SET",
-  "AIRLINER_CPT_DCDU_BRT",
-  "AIRLINER_CPT_EFB_BRT",
-  "AIRLINER_CPT_EFB_HOME",
   "AIRLINER_CPT_JOY_DISCO",
   "AIRLINER_CPT_OXY_COVER",
   "AIRLINER_CPT_OXY_TEST",
@@ -12580,9 +12769,6 @@
   "AIRLINER_FLT_RESET",
   "AIRLINER_FO_AUTOLAND",
   "AIRLINER_FO_BARO_SET",
-  "AIRLINER_FO_DCDU_BRT",
-  "AIRLINER_FO_EFB_BRT",
-  "AIRLINER_FO_EFB_HOME",
   "AIRLINER_FO_EFIS_DMC_NORM",
   "AIRLINER_FO_JOY_DISCO",
   "AIRLINER_FO_OXY_COVER",

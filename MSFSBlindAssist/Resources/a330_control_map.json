@@ -5810,6 +5810,176 @@
    "step": 0.1
   },
   {
+   "key": "A330_CPT_DCDU_BRT",
+   "section": "Main Instrument Panel",
+   "panel": "Display Brightness",
+   "label": "Captain DCDU Bright/Dim",
+   "kind": "select",
+   "event": "AIRLINER_CPT_DCDU_BRT",
+   "mode": "set",
+   "read": "INI_DCDU1_BRIGHTNESS_SWITCH",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Dim",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Neutral",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "label": "Bright",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_FO_DCDU_BRT",
+   "section": "Main Instrument Panel",
+   "panel": "Display Brightness",
+   "label": "First Officer DCDU Bright/Dim",
+   "kind": "select",
+   "event": "AIRLINER_FO_DCDU_BRT",
+   "mode": "set",
+   "read": "INI_DCDU2_BRIGHTNESSS_SWITCH",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Dim",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Neutral",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "label": "Bright",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_CPT_EFB_BRT",
+   "section": "Main Instrument Panel",
+   "panel": "Display Brightness",
+   "label": "Captain EFB Brightness",
+   "kind": "select",
+   "event": "AIRLINER_CPT_EFB_BRT",
+   "mode": "set",
+   "read": "INI_EFB_BRIGHTNESS_SWITCH",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Bright",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "label": "Dim",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_FO_EFB_BRT",
+   "section": "Main Instrument Panel",
+   "panel": "Display Brightness",
+   "label": "First Officer EFB Brightness",
+   "kind": "select",
+   "event": "AIRLINER_FO_EFB_BRT",
+   "mode": "set",
+   "read": "INI_EFB_BRIGHTNESS_SWITCH",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Bright",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "label": "Dim",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_CPT_EFB_POWER",
+   "section": "Main Instrument Panel",
+   "panel": "Display Brightness",
+   "label": "Captain Power On/Off",
+   "kind": "select",
+   "event": "AIRLINER_CPT_EFB_HOME",
+   "mode": "toggle",
+   "read": "INI_EFB_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
+  {
+   "key": "A330_FO_EFB_POWER",
+   "section": "Main Instrument Panel",
+   "panel": "Display Brightness",
+   "label": "First Officer Power On/Off",
+   "kind": "select",
+   "event": "AIRLINER_FO_EFB_HOME",
+   "mode": "toggle",
+   "read": "INI_EFB_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
+  {
    "key": "A330_ENG1_MASTER",
    "section": "Pedestal",
    "panel": "Engine Masters",
