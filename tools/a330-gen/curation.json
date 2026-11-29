@@ -2800,6 +2800,34 @@
    "kind": "button",
    "mode": "push"
   },
+  "AIRLINER_CARGO_AIR_TEMP_MODE": {
+   "key": "A330_CARGO_AIR_MODE",
+   "section": "Overhead",
+   "panel": "Air Conditioning",
+   "kind": "select",
+   "mode": "set",
+   "read": "B:AIRLINER_CARGO_AIR_TEMP_MODE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "name": "2",
+     "proven": false
+    }
+   ]
+  },
   "AIRLINER_MODE_SEL": {
    "key": "A330_PRESS_MODE",
    "section": "Overhead",
@@ -5917,6 +5945,34 @@
     }
    ]
   },
+  "AIRLINER_FO_EFIS_DMC_NORM": {
+   "key": "A330_FO_EFIS_DMC",
+   "section": "Main Instrument Panel",
+   "panel": "Instrument Switching",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_EFIS_DMC_NORM_STATE_FO",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "name": "2",
+     "proven": false
+    }
+   ]
+  },
   "AIRLINER_NORTH_REF": {
    "key": "A330_NORTH_REF",
    "section": "Main Instrument Panel",
@@ -5945,6 +6001,50 @@
     "when": "1",
     "measured": "2026-11-28"
    }
+  },
+  "AIRLINER_VOR_TOGGLE1": {
+   "key": "A330_DDRMI1",
+   "section": "Main Instrument Panel",
+   "panel": "Instrument Switching",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_VOR_ADF1_RMI_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    }
+   ]
+  },
+  "AIRLINER_VOR_TOGGLE2": {
+   "key": "A330_DDRMI2",
+   "section": "Main Instrument Panel",
+   "panel": "Instrument Switching",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_VOR_ADF2_RMI_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    }
+   ]
   },
   "AIRLINER_CLOCK_CHR": {
    "key": "A330_CLOCK_CHR",
@@ -10371,6 +10471,28 @@
    "max": 30,
    "step": 1
   },
+  "AIRLINER_WX_CTRL": {
+   "key": "A330_WX_CTRL",
+   "section": "Pedestal",
+   "panel": "Weather Radar",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_WX_CTRL_SWITCH",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    }
+   ]
+  },
   "AIRLINER_NWS_BUTTON": {
    "key": "A330_NWS_TOWING",
    "section": "Main Instrument Panel",
@@ -10907,7 +11029,8 @@
    "AIRCOND",
    "PRESEL",
    "N",
-   "AP"
+   "AP",
+   "DDRMI"
   ],
   "words": [
    "ADJUST",
@@ -11080,7 +11203,8 @@
    "AUTOTHROTTLE",
    "TILLER",
    "MINUS",
-   "PLUS"
+   "PLUS",
+   "MAX"
   ]
  },
  "name_overrides": {
@@ -11333,6 +11457,16 @@
    "label": "ISIS Brightness",
    "aircraft_says": null,
    "why": "the aircraft has no string for it: a read-out, not one of the aircraft's controls; in Title Case"
+  },
+  "A330_EFIS_DMC": {
+   "label": "Captain EFIS DMC Selector",
+   "aircraft_says": "EFIS DMC SELECTOR",
+   "why": "two rows would read alike ([VAR-1])"
+  },
+  "A330_FO_EFIS_DMC": {
+   "label": "First Officer EFIS DMC Selector",
+   "aircraft_says": "EFIS DMC SELECTOR",
+   "why": "two rows would read alike ([VAR-1])"
   }
  },
  "position_overrides": {
@@ -14189,7 +14323,6 @@
   "UNKNOWN_WING_RIGHT_CHECKBOX_INNER": "a model part by its name (gear struts and tyres, flight surfaces, the doors, chocks and covers): never written; doors, chocks and covers are the EFB's and GSX's ([INI-9])"
  },
  "not_yet_offered": [
-  "AIRLINER_CARGO_AIR_TEMP_MODE",
   "AIRLINER_CMC1",
   "AIRLINER_CMC1_COVER",
   "AIRLINER_COCKPITDOOR",
@@ -14199,15 +14332,11 @@
   "AIRLINER_CPT_OXY_COVER",
   "AIRLINER_ELEVATORTRIM",
   "AIRLINER_FO_BARO_SET",
-  "AIRLINER_FO_EFIS_DMC_NORM",
   "AIRLINER_FO_OXY_COVER",
   "AIRLINER_HDVS",
   "AIRLINER_ISIS_BARO_OUTER",
   "AIRLINER_NWS_BUTTON_COVER",
   "AIRLINER_RUDDER_TRIM",
-  "AIRLINER_VOR_TOGGLE1",
-  "AIRLINER_VOR_TOGGLE2",
-  "AIRLINER_WX_CTRL",
   "DOOR_LOCK_BACK",
   "DOOR_LOCK_BULK",
   "DOOR_LOCK_FRONT",

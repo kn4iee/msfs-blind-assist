@@ -1864,3 +1864,10 @@ Measured with each guard open (its variable at 1) and closed (0): at 0 the selec
 
 - ISIS minus and plus (`ISIS_MINUS`, `ISIS_PLUS`): `_Push` moved `INI_ISIS_BRIGHTNESS` (1 to 0 on minus, 0 to 1 on plus) and the key's own command flag (`INI_ISIS_MINUS_COMMAND`, `_PLUS_COMMAND`), `_Release` cleared the flag; a set moved nothing. Momentary keys with no `state` (the controller's ruling: no family), each says "pressed".
 - A read-out of `INI_ISIS_BRIGHTNESS` ("ISIS Brightness", no positions: a silent display row, its value as a number); its scale beyond 0 and 1 is not known.
+
+### Instrument Switching, Weather Radar and Air Conditioning: the remaining selectors
+
+- The DDRMI VOR/ADF selectors (`VOR_TOGGLE1`, `VOR_TOGGLE2`): `INI_VOR_ADF1_RMI_STATE` / `INI_VOR_ADF2_RMI_STATE` took 1 and 0 by value: 0 VOR 1 (VOR 2), 1 ADF 1 (ADF 2), the aircraft's strings.
+- The first officer's EFIS DMC selector (`FO_EFIS_DMC_NORM`): `INI_EFIS_DMC_NORM_STATE_FO` took 0, 1 and 2 by value (rests at 2): positions from its own strings, 0 "1", 1 "3", 2 Norm; unproven. It reads alike with the captain's in one panel: both take the side first, so today's `A330_EFIS_DMC` reads "Captain EFIS DMC Selector" (its positions unchanged).
+- The weather radar control side (`WX_CTRL`): `INI_WX_CTRL_SWITCH` took 1 and 0 by value: 0 Off, 1 On (the aircraft's strings; what each side means is not known).
+- The cargo air temperature mode (`CARGO_AIR_TEMP_MODE`): its sets moved nothing: a selector reading its own event, 0 Off, 1 Norm, 2 Max (the aircraft's strings).

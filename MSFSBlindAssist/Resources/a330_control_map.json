@@ -3029,6 +3029,36 @@
    "mode": "push"
   },
   {
+   "key": "A330_CARGO_AIR_MODE",
+   "section": "Overhead",
+   "panel": "Air Conditioning",
+   "label": "Cargo Air Temperature Mode",
+   "kind": "select",
+   "event": "AIRLINER_CARGO_AIR_TEMP_MODE",
+   "mode": "set",
+   "read": "B:AIRLINER_CARGO_AIR_TEMP_MODE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Norm",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "label": "Max",
+     "proven": false
+    }
+   ]
+  },
+  {
    "key": "A330_PRESS_MODE",
    "section": "Overhead",
    "panel": "Pressurization",
@@ -6406,7 +6436,7 @@
    "key": "A330_EFIS_DMC",
    "section": "Main Instrument Panel",
    "panel": "Instrument Switching",
-   "label": "EFIS DMC Selector",
+   "label": "Captain EFIS DMC Selector",
    "kind": "select",
    "event": "AIRLINER_CPT_EFIS_DMC_NORM",
    "mode": "set",
@@ -6428,6 +6458,36 @@
      "value": 2,
      "input": 2,
      "label": "First officer on 3",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_FO_EFIS_DMC",
+   "section": "Main Instrument Panel",
+   "panel": "Instrument Switching",
+   "label": "First Officer EFIS DMC Selector",
+   "kind": "select",
+   "event": "AIRLINER_FO_EFIS_DMC_NORM",
+   "mode": "set",
+   "read": "INI_EFIS_DMC_NORM_STATE_FO",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "1",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "3",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "label": "Norm",
      "proven": false
     }
    ]
@@ -6462,6 +6522,54 @@
     "when": "1",
     "measured": "2026-11-28"
    }
+  },
+  {
+   "key": "A330_DDRMI1",
+   "section": "Main Instrument Panel",
+   "panel": "Instrument Switching",
+   "label": "DDRMI Selector 1",
+   "kind": "select",
+   "event": "AIRLINER_VOR_TOGGLE1",
+   "mode": "set",
+   "read": "INI_VOR_ADF1_RMI_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "VOR 1",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "ADF 1",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_DDRMI2",
+   "section": "Main Instrument Panel",
+   "panel": "Instrument Switching",
+   "label": "DDRMI Selector 2",
+   "kind": "select",
+   "event": "AIRLINER_VOR_TOGGLE2",
+   "mode": "set",
+   "read": "INI_VOR_ADF2_RMI_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "VOR 2",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "ADF 2",
+     "proven": false
+    }
+   ]
   },
   {
    "key": "A330_CLOCK_CHR",
@@ -11382,6 +11490,30 @@
     "min": -15,
     "max": 15
    }
+  },
+  {
+   "key": "A330_WX_CTRL",
+   "section": "Pedestal",
+   "panel": "Weather Radar",
+   "label": "WX CTRL",
+   "kind": "select",
+   "event": "AIRLINER_WX_CTRL",
+   "mode": "set",
+   "read": "INI_WX_CTRL_SWITCH",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
   },
   {
    "key": "A330_NWS_TOWING",
