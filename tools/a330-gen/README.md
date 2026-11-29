@@ -107,8 +107,10 @@ Python 3, standard library only. Every path resolves from the file's own locatio
   reasons the generator allows (`OVERRIDE_REASONS`), any other is refused:
   - "the aircraft has no string" / "the aircraft lists no string": a read-out, or a position with none;
   - "the aircraft's string names the action": PRESS, PUSH, "SET ...", OPEN/CLOSE GUARD;
-  - "two rows would read alike ([VAR-1])", and "the aircraft's titles do not say which compartment
-    ([VAR-1])" (the forward and bulk cargo temperatures, whose titles do not tell them apart);
+  - "two rows would read alike ([VAR-1])", "the aircraft's titles do not say which compartment
+    ([VAR-1])" (the forward and bulk cargo temperatures, whose titles do not tell them apart), and "the
+    aircraft's titles do not say which device ([VAR-1])" (the EFB power keys, both titled POWER ON/OFF:
+    "Captain EFB Power On/Off");
   - "the aircraft's key ...": the aircraft pairs a position otherwise (kept, listed for the sweep);
   - "the aircraft's title names another control or is not a cockpit word" (Claude's ruling,
     2026-11-29): allowed only with a measured basis named in the why ("...; measured <date>: ...").
@@ -162,7 +164,9 @@ tooltip text, written the way the Fenix A320's rows write theirs. A control's la
 2. Each word (a run of letters) is looked up, whatever its case, in one of the `naming` tables:
    `expand` spells it out as the Fenix A320's own row names do (each entry names that row, which must
    be a `DisplayName` of `FenixA320Definition*.cs` and write the word: "BAT" -> "Battery", row
-   "Battery 1 Switch"; by Claude's ruling of 2026-11-29 BRT, STP and HPA cite a Fenix position
+   "Battery 1 Switch"; an `expand` word may join runs of letters with a slash, "F/O", which is then
+   read as one word: the aircraft's F/O is its FO, "First Officer", by Claude's ruling after the
+   whole-plan review; by Claude's ruling of 2026-11-29 BRT, STP and HPA cite a Fenix position
    word instead, "Bright", "Stop", "hPa", and IN/HG, THRT, ABV, BLW and TURB stay as written, the Fenix
    writing no spelled-out word for them); `keep` keeps it as the aircraft writes it (IR, ADIRS, APU,
    ECAM, ...: those the Fenix also keeps in capitals, and those it has no row for); `words` writes it

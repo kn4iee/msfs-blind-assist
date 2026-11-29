@@ -303,8 +303,9 @@ own text, written the way the Fenix A320's rows write theirs. A control's label 
 
 * A space goes between a letter and a digit that follows it ("ADIRS1" is "ADIRS 1").
 * Each word is looked up in one of three `naming` tables: `expand` spells it out as the Fenix's own row
-  names do (52 words), `keep` keeps it as the aircraft writes it (98), `words` writes it in Title Case
-  (172). Never add an expansion the Fenix does not write.
+  names do (53 words; "F/O" is one, read as one word, as "FO": "First Officer"), `keep` keeps it as the
+  aircraft writes it (97), `words` writes it in Title Case (171). Never add an expansion the Fenix does not
+  write.
 * Where two rows of a panel, or two rows of the Ctrl+M list, would read alike, the side comes first
   ("Captain ...", "First Officer ...").
 * A string that names an action ("PRESS", "PULL", "SET ...") is never a label; today's state word stays.

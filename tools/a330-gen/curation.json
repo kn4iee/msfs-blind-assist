@@ -11710,52 +11710,6 @@
    ],
    "press": 1
   },
-  "AIRLINER_GRAVITY_GEAR_LEFT_GAURD": {
-   "key": "A330_GRAVITY_LEFT_GUARD",
-   "section": "Main Instrument Panel",
-   "panel": "Landing Gear",
-   "tier": 3,
-   "kind": "select",
-   "mode": "set",
-   "read": "INI_GRAVITY_GEAR_LEFT_GAURD",
-   "positions": [
-    {
-     "value": 0,
-     "input": 0,
-     "name": "0",
-     "proven": false
-    },
-    {
-     "value": 1,
-     "input": 1,
-     "name": "1",
-     "proven": false
-    }
-   ]
-  },
-  "AIRLINER_GRAVITY_GEAR_RIGHT_GAURD": {
-   "key": "A330_GRAVITY_RIGHT_GUARD",
-   "section": "Main Instrument Panel",
-   "panel": "Landing Gear",
-   "tier": 3,
-   "kind": "select",
-   "mode": "set",
-   "read": "INI_GRAVITY_GEAR_RIGHT_GAURD",
-   "positions": [
-    {
-     "value": 0,
-     "input": 0,
-     "name": "0",
-     "proven": false
-    },
-    {
-     "value": 1,
-     "input": 1,
-     "name": "1",
-     "proven": false
-    }
-   ]
-  },
   "AIRLINER_GRAVITY_GEAR_OUTER_GAURD": {
    "key": "A330_GRAVITY_COVER",
    "section": "Main Instrument Panel",
@@ -11814,6 +11768,52 @@
     }
    ],
    "guard": "A330_GRAVITY_COVER"
+  },
+  "AIRLINER_GRAVITY_GEAR_LEFT_GAURD": {
+   "key": "A330_GRAVITY_LEFT_GUARD",
+   "section": "Main Instrument Panel",
+   "panel": "Landing Gear",
+   "tier": 3,
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_GRAVITY_GEAR_LEFT_GAURD",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    }
+   ]
+  },
+  "AIRLINER_GRAVITY_GEAR_RIGHT_GAURD": {
+   "key": "A330_GRAVITY_RIGHT_GUARD",
+   "section": "Main Instrument Panel",
+   "panel": "Landing Gear",
+   "tier": 3,
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_GRAVITY_GEAR_RIGHT_GAURD",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    }
+   ]
   },
   "AIRLINER_LDG_SYS_TOGGLE_GAURD": {
    "key": "A330_LDG_SYS_COVER",
@@ -11988,6 +11988,10 @@
     "fenix": "External Power"
    },
    "FO": {
+    "word": "First Officer",
+    "fenix": "ATC Message First Officer"
+   },
+   "F/O": {
     "word": "First Officer",
     "fenix": "ATC Message First Officer"
    },
@@ -12174,7 +12178,6 @@
    "ELAC",
    "ELDC",
    "ESS",
-   "F",
    "FADEC",
    "FCTL",
    "FD",
@@ -12379,7 +12382,6 @@
    "PANEL",
    "INTEGRAL",
    "NEUTRAL",
-   "POWER",
    "DATE",
    "LOCK",
    "UNLOCK",
@@ -12616,14 +12618,14 @@
    "why": "two rows would read alike ([VAR-1])"
   },
   "A330_CPT_EFB_POWER": {
-   "label": "Captain Power On/Off",
+   "label": "Captain EFB Power On/Off",
    "aircraft_says": "POWER ON/OFF",
-   "why": "two rows would read alike ([VAR-1])"
+   "why": "the aircraft's titles do not say which device ([VAR-1])"
   },
   "A330_FO_EFB_POWER": {
-   "label": "First Officer Power On/Off",
+   "label": "First Officer EFB Power On/Off",
    "aircraft_says": "POWER ON/OFF",
-   "why": "two rows would read alike ([VAR-1])"
+   "why": "the aircraft's titles do not say which device ([VAR-1])"
   },
   "A330_CPT_OXY_TEST": {
    "label": "Captain Oxygen Mask 100% Test",

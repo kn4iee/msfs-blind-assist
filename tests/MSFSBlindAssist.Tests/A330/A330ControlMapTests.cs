@@ -151,6 +151,14 @@ public class A330ControlMapTests
         Assert.Equal("A330_ENG1_FIRE_COVER", fire[0]);
         Assert.Equal(new[] { "A330_APU_FIRE_TEST", "A330_ENG_FIRE_TEST" }, fire.TakeLast(2));
         Assert.Equal("A330_MASTER_WARN", Map.Controls.First(c => c.Panel == "Warnings").Key);
+        // Landing Gear, the definition's own panel, keeps the curation's order: the gravity gear's outer guard just before
+        // the handle it covers, then the left and right guards behind it (they move only while it is open)
+        var gear = Map.Controls.Where(c => c.Panel == "Landing Gear").Select(c => c.Key).ToList();
+        int outer = gear.IndexOf("A330_GRAVITY_COVER");
+        Assert.Equal(new[] { "A330_GRAVITY_COVER", "A330_GRAVITY_GEAR", "A330_GRAVITY_LEFT_GUARD", "A330_GRAVITY_RIGHT_GUARD" },
+            gear.Skip(outer).Take(4));
+        var walked = panelControls.TryGetValue("Landing Gear", out var g) ? g.Where(gear.Contains).ToList() : new List<string>();
+        Assert.Equal(gear.Where(walked.Contains), walked);
     }
 
     /// <summary>The 73 push-buttons the 2026-11-27 sweep measured as toggles (tools/a330-gen/README.md).</summary>

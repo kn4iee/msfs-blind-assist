@@ -6094,7 +6094,7 @@
    "key": "A330_FO_ATC_MSG",
    "section": "Glareshield",
    "panel": "Warnings",
-   "label": "F/O ATC Message",
+   "label": "First Officer ATC Message",
    "kind": "button",
    "event": "AIRLINER_FO_ATC_MSG",
    "mode": "push"
@@ -6225,54 +6225,6 @@
    "guard": "A330_NWS_TOWING_COVER"
   },
   {
-   "key": "A330_GRAVITY_LEFT_GUARD",
-   "section": "Main Instrument Panel",
-   "panel": "Landing Gear",
-   "label": "Left Gear Extension Guard",
-   "kind": "select",
-   "event": "AIRLINER_GRAVITY_GEAR_LEFT_GAURD",
-   "mode": "set",
-   "read": "INI_GRAVITY_GEAR_LEFT_GAURD",
-   "positions": [
-    {
-     "value": 0,
-     "input": 0,
-     "label": "Closed",
-     "proven": false
-    },
-    {
-     "value": 1,
-     "input": 1,
-     "label": "Open",
-     "proven": false
-    }
-   ]
-  },
-  {
-   "key": "A330_GRAVITY_RIGHT_GUARD",
-   "section": "Main Instrument Panel",
-   "panel": "Landing Gear",
-   "label": "Right Gear Extension Guard",
-   "kind": "select",
-   "event": "AIRLINER_GRAVITY_GEAR_RIGHT_GAURD",
-   "mode": "set",
-   "read": "INI_GRAVITY_GEAR_RIGHT_GAURD",
-   "positions": [
-    {
-     "value": 0,
-     "input": 0,
-     "label": "Closed",
-     "proven": false
-    },
-    {
-     "value": 1,
-     "input": 1,
-     "label": "Open",
-     "proven": false
-    }
-   ]
-  },
-  {
    "key": "A330_GRAVITY_COVER",
    "section": "Main Instrument Panel",
    "panel": "Landing Gear",
@@ -6332,6 +6284,54 @@
     }
    ],
    "guard": "A330_GRAVITY_COVER"
+  },
+  {
+   "key": "A330_GRAVITY_LEFT_GUARD",
+   "section": "Main Instrument Panel",
+   "panel": "Landing Gear",
+   "label": "Left Gear Extension Guard",
+   "kind": "select",
+   "event": "AIRLINER_GRAVITY_GEAR_LEFT_GAURD",
+   "mode": "set",
+   "read": "INI_GRAVITY_GEAR_LEFT_GAURD",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Closed",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Open",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_GRAVITY_RIGHT_GUARD",
+   "section": "Main Instrument Panel",
+   "panel": "Landing Gear",
+   "label": "Right Gear Extension Guard",
+   "kind": "select",
+   "event": "AIRLINER_GRAVITY_GEAR_RIGHT_GAURD",
+   "mode": "set",
+   "read": "INI_GRAVITY_GEAR_RIGHT_GAURD",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Closed",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Open",
+     "proven": false
+    }
+   ]
   },
   {
    "key": "A330_LDG_SYS_COVER",
@@ -6584,7 +6584,7 @@
     {
      "value": 2,
      "input": 2,
-     "label": "F/O On 3",
+     "label": "First Officer On 3",
      "proven": false
     }
    ]
@@ -6614,7 +6614,7 @@
     {
      "value": 2,
      "input": 2,
-     "label": "F/O On 3",
+     "label": "First Officer On 3",
      "proven": false
     }
    ]
@@ -6644,7 +6644,7 @@
     {
      "value": 2,
      "input": 2,
-     "label": "F/O On 3",
+     "label": "First Officer On 3",
      "proven": false
     }
    ]
@@ -6704,7 +6704,7 @@
     {
      "value": 2,
      "input": 2,
-     "label": "F/O",
+     "label": "First Officer",
      "proven": false
     }
    ]
@@ -7247,7 +7247,7 @@
    "key": "A330_CPT_EFB_POWER",
    "section": "Main Instrument Panel",
    "panel": "Display Brightness",
-   "label": "Captain Power On/Off",
+   "label": "Captain EFB Power On/Off",
    "kind": "select",
    "event": "AIRLINER_CPT_EFB_HOME",
    "mode": "toggle",
@@ -7272,7 +7272,7 @@
    "key": "A330_FO_EFB_POWER",
    "section": "Main Instrument Panel",
    "panel": "Display Brightness",
-   "label": "First Officer Power On/Off",
+   "label": "First Officer EFB Power On/Off",
    "kind": "select",
    "event": "AIRLINER_FO_EFB_HOME",
    "mode": "toggle",
@@ -7316,7 +7316,7 @@
    "key": "A330_FO_AP_DISC",
    "section": "Pedestal",
    "panel": "Flight Controls",
-   "label": "F/O AP Disconnect",
+   "label": "First Officer AP Disconnect",
    "kind": "button",
    "event": "AIRLINER_FO_JOY_DISCO",
    "mode": "push",
@@ -9939,7 +9939,7 @@
    "key": "A330_FO_INT_RAD",
    "section": "Pedestal",
    "panel": "First Officer Audio",
-   "label": "F/O INTRAD",
+   "label": "First Officer INTRAD",
    "kind": "select",
    "event": "AIRLINER_FO_INTRAD",
    "mode": "set",

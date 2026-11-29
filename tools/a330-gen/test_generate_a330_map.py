@@ -649,7 +649,7 @@ class ReceptionAndNavKeyTests(unittest.TestCase):
 
     def test_each_volume_knob_is_offered_in_percent(self):
         # a set stores 0 to 100 (-1 read 0, 150 read 100, measured 2026-11-28; the survey of 2026-11-29 on every channel):
-        # offered 0 to 100 in steps of 10, said in percent (the controller's ruling, Task 5); what the value does in the
+        # offered 0 to 100 in steps of 10, said in percent (Claude's ruling, Task 5); what the value does in the
         # simulator's audio is not known (COM VOLUME did not follow)
         for side, panel in (("CPT", "Captain Audio"), ("FO", "First Officer Audio"), ("COM3", "Third Audio")):
             for ev, var in RECEPTION.items():
@@ -778,6 +778,16 @@ class GravityGearGuardTests(unittest.TestCase):
         self.assertEqual(("measured", "2026-11-29"), (cover["proof"]["kind"], cover["proof"]["measured"]))
         self.assertEqual([True, True], [p["proven"] for p in cover["positions"]])
 
+    def test_the_outer_guard_and_the_handle_come_before_the_guards_behind_them(self):
+        # Landing Gear is the definition's own panel, its map controls in the curation's order (the whole-plan review,
+        # 2026-11-29): the outer guard just before the handle it covers, then the left and right guards, which a pilot
+        # reaches only once it is open
+        gen = load_generator()
+        built = [c["key"] for c in gen.build_controls(gen.load_curation()) if c["panel"] == "Landing Gear"]
+        i = built.index("A330_GRAVITY_COVER")
+        self.assertEqual(["A330_GRAVITY_COVER", "A330_GRAVITY_GEAR", "A330_GRAVITY_LEFT_GUARD", "A330_GRAVITY_RIGHT_GUARD"],
+                         built[i:i + 4])
+
 
 class OwnVariableReadTests(unittest.TestCase):
     def test_the_altimeter_units_and_the_wipers_read_the_aircrafts_own_variables(self):
@@ -846,7 +856,8 @@ def small_tables():
     """Naming tables for the in-memory tests, in the curation's shape."""
     return {"expand": {"BAT": {"word": "Battery", "fenix": "Battery 1 Switch"},
                        "CPT": {"word": "Captain", "fenix": "ATC Message Captain"},
-                       "FO": {"word": "First Officer", "fenix": "ATC Message First Officer"}},
+                       "FO": {"word": "First Officer", "fenix": "ATC Message First Officer"},
+                       "F/O": {"word": "First Officer", "fenix": "ATC Message First Officer"}},
             "keep": ["ADIRS", "APU", "IR", "LS", "EFIS"],
             "words": ["DISPLAY", "MODE", "NAV", "OFF", "ON", "ROSE", "SELECT", "SWITCH"]}
 
@@ -914,7 +925,7 @@ def fenix_strings(pattern):
     return found
 
 
-# The words the controller ruled (2026-11-29) may cite a Fenix position word, not only a row: and only where the Fenix
+# The words Claude ruled on (2026-11-29) may cite a Fenix position word, not only a row: and only where the Fenix
 # writes the word (IN/HG, THRT, ABV, BLW and TURB it does not spell out, so they stay as the aircraft writes them).
 POSITION_WORD_EVIDENCE = {"BRT", "STP", "IN", "HG", "HPA", "THRT", "ABV", "BLW", "TURB"}
 
@@ -953,7 +964,7 @@ class NamingRuleTests(unittest.TestCase):
 
     def test_naming_rule_expand_cites_the_fenixs_own_words(self):
         # only an abbreviation the Fenix A320's own row names spell out is spelled out, and the row is named; the
-        # controller's ruling (2026-11-29) lets a few words cite a Fenix position word instead ("Bright", "Stop", "hPa")
+        # Claude's ruling (2026-11-29) lets a few words cite a Fenix position word instead ("Bright", "Stop", "hPa")
         gen = load_generator()
         rows, values = fenix_row_names(), fenix_position_words()
         self.assertGreater(len(rows), 300)
@@ -1068,12 +1079,14 @@ class NamingRuleTests(unittest.TestCase):
 # The doubtful pairings, generated beside unproven.txt (no test reads docs/a330/: the evidence file keeps its list for
 # people).
 PAIRINGS = os.path.join(HERE, "pairings.txt")
-# The reasons an override may give (the plan's global constraint and the controller's fourth, 2026-11-29): the
-# aircraft's string is missing, names an action, two rows would read alike (or the titles do not say which
-# compartment), the aircraft pairs the position otherwise (listed for the sweep), or its title names another control.
+# The reasons an override may give (the plan's global constraint and Claude's fourth, 2026-11-29): the aircraft's
+# string is missing, names an action, two rows would read alike (or the titles do not say which compartment or which
+# device), the aircraft pairs the position otherwise (listed for the sweep), or its title names another control.
 OVERRIDE_REASONS = ("the aircraft has no string", "the aircraft lists no string", "the aircraft's string names the action",
                     "two rows would read alike ([VAR-1])", "the aircraft's titles do not say which compartment ([VAR-1])",
-                    "the aircraft's key ", "the aircraft's title names another control or is not a cockpit word")
+                    "the aircraft's titles do not say which device ([VAR-1])", "the aircraft's key ",
+                    "the aircraft's title names another control or is not a cockpit word")
+DEVICE = "the aircraft's titles do not say which device ([VAR-1])"
 
 
 class AircraftNamesTests(unittest.TestCase):
@@ -1102,7 +1115,7 @@ class AircraftNamesTests(unittest.TestCase):
                 # the fourth reason (the title names another control or is no cockpit word) carries its measured basis after it
                 self.assertTrue(over["why"] in (gen.READ_ALIKE, "the aircraft's string names the action, not the control; "
                                                                 "today's label kept",
-                                                "the aircraft's titles do not say which compartment ([VAR-1])")
+                                                "the aircraft's titles do not say which compartment ([VAR-1])", DEVICE)
                                 or over["why"].startswith(gen.OTHER_CONTROL), e["key"])
         self.assertGreater(taken, 280)
         # every override gives one of the reasons the plan allows; none waits for control_names.json any more
@@ -1217,8 +1230,8 @@ class AircraftNamesTests(unittest.TestCase):
         self.assertNotIn("A330_CPT_LS", gen.build_pairings(c, small_names()))
 
 
-class ControllerRulingTests(unittest.TestCase):
-    """The controller's rulings of 2026-11-29 on the names (the owner's to reverse)."""
+class ClaudeRulingTests(unittest.TestCase):
+    """Claude's rulings of 2026-11-29 on the names (the owner's to reverse)."""
 
     def test_an_override_gives_a_reason_the_rules_allow(self):
         gen = load_generator()
@@ -1293,6 +1306,47 @@ class ControllerRulingTests(unittest.TestCase):
         with self.assertRaisesRegex(gen.CurationError, "A330_CPT_LS's label is .* over the app's 60"):
             gen.check_curation(c, small_names())
         self.assertTrue(all(len(x["label"]) <= 60 for x in gen.build_controls(gen.load_curation())))
+
+    def test_f_slash_o_is_spelled_out_as_fo_is(self):
+        # the whole-plan review (2026-11-29): the aircraft's F/O is the same abbreviation as its FO, so it takes FO's
+        # expand entry, citing the same Fenix row, and "F/O ATC Message" no longer sits beside "Captain ..." rows
+        gen = load_generator()
+        tables = gen.naming_tables({"naming": small_tables()})
+        self.assertEqual("First Officer On 3", gen.apply_naming(tables, "F/O ON 3"))
+        self.assertEqual("First Officer LS", gen.apply_naming(tables, "f/o LS"))
+        self.assertEqual(["F/O", "ON"], gen.words_of("F/O ON 3", tables))
+        self.assertEqual(["F", "O", "ON"], gen.words_of("F/O ON 3"))   # without the table, its letters are words
+        # a slashed word only in expand, and only letters joined by single slashes
+        for table, word in (("keep", "F/O"), ("words", "F/O"), ("expand", "F/"), ("expand", "F//O")):
+            bad = small_tables()
+            if table == "expand":
+                bad["expand"][word] = {"word": "First Officer", "fenix": "ATC Message First Officer"}
+            else:
+                bad[table].append(word)
+            with self.assertRaisesRegex(gen.CurationError, "run of capital letters"):
+                gen.naming_tables({"naming": bad})
+        curation = gen.load_curation()
+        self.assertEqual(curation["naming"]["expand"]["FO"], curation["naming"]["expand"]["F/O"])
+        built = {c["key"]: c for c in gen.build_controls(curation)}
+        self.assertEqual(("First Officer ATC Message", "First Officer AP Disconnect", "First Officer INTRAD"),
+                         tuple(built[k]["label"] for k in ("A330_FO_ATC_MSG", "A330_FO_AP_DISC", "A330_FO_INT_RAD")))
+        self.assertEqual(["Captain On 3", "Norm", "First Officer On 3"], [p["label"] for p in built["A330_ATT_HDG"]["positions"]])
+        self.assertEqual(["Captain", "Norm", "First Officer"], [p["label"] for p in built["A330_ECAM_ND_XFR"]["positions"]])
+        self.assertEqual([], [k for k, c in built.items()
+                              if "F/O" in c["label"] or any("F/O" in p["label"] for p in c.get("positions", []))])
+
+    def test_the_efb_power_rows_say_efb(self):
+        # the aircraft titles both POWER ON/OFF, which does not say which device, the reason the cargo temperatures'
+        # compartment comes first ([VAR-1])
+        gen = load_generator()
+        curation = gen.load_curation()
+        built = {c["key"]: c for c in gen.build_controls(curation)}
+        for key, label in (("A330_CPT_EFB_POWER", "Captain EFB Power On/Off"),
+                           ("A330_FO_EFB_POWER", "First Officer EFB Power On/Off")):
+            self.assertEqual(label, built[key]["label"], key)
+            over = curation["name_overrides"][key]
+            self.assertEqual(("POWER ON/OFF", DEVICE), (over["aircraft_says"], over["why"]), key)
+        self.assertIn(DEVICE, gen.OVERRIDE_REASONS)
 
     def test_two_positions_of_a_control_never_read_alike(self):
         gen = load_generator()

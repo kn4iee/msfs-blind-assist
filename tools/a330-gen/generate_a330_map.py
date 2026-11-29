@@ -90,14 +90,14 @@ ACTION_PREFIX = "SET "
 NAMING_TABLES = ("expand", "keep", "words")
 # The reason an override carries where two rows would read alike: the side (or other part) comes first.
 READ_ALIKE = "two rows would read alike ([VAR-1])"
-# The fourth reason (the controller's ruling, 2026-11-29): allowed only with a measured basis named in the why.
+# The fourth reason (Claude's ruling, 2026-11-29): allowed only with a measured basis named in the why.
 OTHER_CONTROL = "the aircraft's title names another control or is not a cockpit word"
 # The reasons an override may give, as its `why` begins: the aircraft's string is missing, names an action, two
-# rows would read alike (or the titles do not say which compartment), the aircraft pairs the position otherwise
-# (listed for the sweep), or its title names another control.
+# rows would read alike (or the titles do not say which compartment or which device), the aircraft pairs the position
+# otherwise (listed for the sweep), or its title names another control.
 OVERRIDE_REASONS = ("the aircraft has no string", "the aircraft lists no string", "the aircraft's string names the action",
-                    READ_ALIKE, "the aircraft's titles do not say which compartment ([VAR-1])", "the aircraft's key ",
-                    OTHER_CONTROL)
+                    READ_ALIKE, "the aircraft's titles do not say which compartment ([VAR-1])",
+                    "the aircraft's titles do not say which device ([VAR-1])", "the aircraft's key ", OTHER_CONTROL)
 SIDES = {"CPT": "Captain", "FO": "First Officer"}
 # The kinds of proof a control may carry. The sweep's runner reads `lamp` and `simvar` (a variable it can read),
 # needs the display reader for `ewd_memo` and `sd_page`, and does not repeat `measured`: a by-hand result its text
@@ -168,6 +168,19 @@ def control_event(entry_id, entry):
 
 _LETTER_THEN_DIGIT = re.compile(r"(?<=[A-Za-z])(?=[0-9])")
 _WORD = re.compile(r"[A-Za-z]+")
+# An abbreviation the aircraft writes with a slash between its letters ("F/O", as FO): the `expand` table may spell it
+# out as one word, where the plain rule would read its letters as words of their own ("F", "O").
+_SLASHED = re.compile(r"[A-Z]+(?:/[A-Z]+)+")
+
+
+def _word_pattern(tables=None):
+    """Clause 2's words: each slashed abbreviation the `expand` table holds (not inside a longer run of letters), else
+    each run of letters."""
+    slashed = sorted((w for w in (tables or {}).get("expand", {}) if "/" in w), key=len, reverse=True)
+    if not slashed:
+        return _WORD
+    either = "|".join(re.escape(w) for w in slashed)
+    return re.compile(rf"(?<![A-Za-z])(?:{either})(?![A-Za-z])|[A-Za-z]+", re.IGNORECASE)
 
 
 def numbers_apart(text):
@@ -177,10 +190,10 @@ def numbers_apart(text):
     return _LETTER_THEN_DIGIT.sub(" ", " ".join(text.split()))
 
 
-def words_of(text):
-    """Clause 2's words: each run of letters (between spaces, "/", digits or other signs), as the tables hold
-    them, in capitals."""
-    return [w.upper() for w in _WORD.findall(text)]
+def words_of(text, tables=None):
+    """Clause 2's words: each run of letters (between spaces, "/", digits or other signs), or a slashed abbreviation
+    the `expand` table of `tables` holds ("F/O"), as the tables hold them, in capitals."""
+    return [w.upper() for w in _word_pattern(tables).findall(text)]
 
 
 def names_an_action(text):
@@ -202,8 +215,9 @@ def naming_tables(curation):
     seen = {}
     for t, entries in tables.items():
         for w in entries:
-            if not re.fullmatch(r"[A-Z]+", w):
-                raise CurationError(f"naming {t} holds {w!r}: a word is a run of capital letters")
+            if not (re.fullmatch(r"[A-Z]+", w) or (t == "expand" and _SLASHED.fullmatch(w))):
+                raise CurationError(f"naming {t} holds {w!r}: a word is a run of capital letters (an expand word may "
+                                    f"join runs with a slash, as the aircraft's \"F/O\")")
             if w in seen:
                 raise CurationError(f"the word {w} is in naming {seen[w]} and naming {t}: a word is in one table only")
             seen[w] = t
@@ -218,8 +232,8 @@ def naming_tables(curation):
 
 def apply_naming(tables, text):
     """The naming rule on one aircraft string: numbers apart (clause 1), then each word spelled out as the Fenix
-    writes it (`expand`), kept as the aircraft writes it (`keep`) or written in Title Case (`words`). A word in no
-    table is refused, naming it (clause 2's every word classified)."""
+    writes it (`expand`, a slashed abbreviation such as "F/O" as one word), kept as the aircraft writes it (`keep`) or
+    written in Title Case (`words`). A word in no table is refused, naming it (clause 2's every word classified)."""
     def one(m):
         w = m.group(0)
         u = w.upper()
@@ -231,7 +245,7 @@ def apply_naming(tables, text):
             return w[0].upper() + w[1:].lower()
         raise CurationError(f"the word {u} (in the aircraft's string {text!r}) is in no naming table: add it to expand, "
                             f"keep or words")
-    return _WORD.sub(one, numbers_apart(text))
+    return _word_pattern(tables).sub(one, numbers_apart(text))
 
 
 def aircraft_key(entry_id, entry):
