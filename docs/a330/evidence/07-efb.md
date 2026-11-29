@@ -74,7 +74,9 @@ aircraft; every value was put back.
 | METAR search box (`wxsearchquery`) | acts (read on Search) | not tried | not tried | value |
 | SimBrief pilot ID (`simbrief_ident`) | not tried | acts (saved on keyup) | not tried | keyup |
 | Cabin lights slider (`paxLights`) | not tried | not applicable | not applicable | value with mousemove (note 2) |
-| Take Off boxes (TORA, heading, wind, OAT, altimeter, weight) | shown, Calculate says "Missing Data For Calculation" | the same | not tried | pending (note 3) |
+| Take Off boxes (TORA, heading, wind, OAT, altimeter, weight) | with no runway: Calculate says "Missing Data For Calculation"; with a runway: acts (read on Calculate) | the same | not tried | value (note 3) |
+| Options choices (the radio groups) | not applicable | not applicable | not applicable | a click on the radio (note 4) |
+| Throttle buffer boxes (`#throttlePanel`) | acts (saved on change) | not tried | not tried | value with change (note 4) |
 
 1. The three Payload sliders run their handler on `mousemove` only while their own "mouse down" flag is
    set; a value with input, change or mousemove changes nothing the page computes, and with a `mousedown`
@@ -84,8 +86,54 @@ aircraft; every value was put back.
    with no "mouse down" check (read from the handler; the light was not read back).
 3. The Take Off boxes have only focus and blur handlers; Calculate read none of the typed values while the
    runway was unset. The runway picker lists nothing but Cancel with no departure in the FMS (cold and dark,
-   `takeoff-runway-list-empty`; `takeoff-missing-data` holds the notice). Measured once the FMS is
-   programmed (Task 4, Step 2).
+   `takeoff-runway-list-empty`; `takeoff-missing-data` holds the notice). With the FMS programmed (below,
+   "In-sim checks"), the runway list filled, and a take-off weight of 144.2 t typed through BA's window was
+   used by Calculate (flex 72, V1 142, VR 144, V2 145), so the boxes are read when Calculate is pressed.
+4. Through BA's window: "Use ZFW Entry" set to Yes and back to No, the tablet's own radio followed each time
+   and the Payload page switched to its zero fuel weight mode and back. A throttle buffer box set from 5 to 6
+   kept 6 when the panel was closed and opened again, then went back to 5; its `change` handler stores the
+   value divided by 100 and saves it (read from the handler).
+
+### In-sim checks through BA's window (the owner's go-ahead to configure the aircraft and test without them)
+
+Method: a local build of this branch whose announcer also wrote every announcement to a log (a patch built
+to a separate folder and reverted at once, never committed), driven through UI Automation without keys,
+mouse or focus changes (the EFB window opened by posting BA's own hotkey messages; its buttons invoked; its
+boxes set; its choices picked); what BA said read from that log, where focus went from UI Automation's
+focused element, the aircraft read through SimConnect. NVDA's own speech was not recorded.
+
+- Check 3, Panel State: "On GPU" pressed: BA said at once "Load the panel state On GPU? The tablet sets the
+  cockpit at once." and focus went to "No, keep the cockpit as it is"; Yes: BA said at once, once, "Panel
+  State Set - On Ground Power", focus came back to "On GPU", and the aircraft was on external power (main
+  bus 28 V).
+- Check 1, the seven pages walked: no nameless button, box or choice; every weight with its unit (kg,
+  "tonnes"); the Payload sliders absent; the Options choices named by their headings; "SimBrief pilot ID,
+  set".
+- Check 2, the whole chain: the Dashboard import (BA said "SimBrief Plan Requested", a notice of about half
+  a second, then "SimBrief Plan Loaded"; the flight details then showed the flight, the airports and both
+  METARs); the Payload import ("SimBrief Weights Requested", "SimBrief Weights Loaded"; ZFW 132224, fuel
+  12480); Apply Load behind BA's question, then Load instantly ("Payload Applied"; the aircraft then held
+  12,480 kg of fuel and 144,704 kg, the plan's ZFW plus fuel); the FMS programmed by the MCDU's INIT request
+  (FROM/TO, alternate, flight number, cost index 13, FL370; the plan holds no departure runway); on Take
+  Off the runway list then listed the departure's ten runways with their lengths, runway 15L picked, "Sync
+  conditions from METAR" ("Runway Updated"; wind 130/6, 8 °C, 1008 hPa, the weight 0.0 from an empty INIT
+  B), 144.2 t typed, Calculate (flex 72 °C, V1 142, VR 144, V2 145, MTOW 244.3, GW CG 24.4%, trim 5.3 UP,
+  "LIMITATIONS - 2nd Segment - Runway Length"), Send to FMS ("Data sent to FMGS"): the MCDU's PERF TAKE OFF
+  then offered V1 142, VR 144, V2 145 with "CONFIRM TO DATA*", the same numbers BA read (left unconfirmed).
+- Pushback (chocks on, GPU connected): "Pushback left" asked first, focus on "No, do not push back"; Yes:
+  BA said the tablet's "Pushback To Left Started", focus came back to "Pushback left" with "Pushback stop"
+  the next row; Stop two seconds later: "Pushback Stopped". The aircraft did not move (heading and position
+  the same, ground speed 0, the simulator's pushback state 3): the chocks were on.
+- Found and fixed (commit a9ace5f), then checked again live: after Yes on Apply Load the tablet's loading
+  speed dialog was not said and focus went to the page list's "Dashboard", eight rows above the speeds; now
+  BA says "Preparing Aircraft. Select Loading Speed." at once and focus lands on "Load instantly". The Take
+  Off page now says where Sync takes each value, and, beside "Send to FMS", that the MCDU must then
+  confirm (both measured above, both asked by the plan).
+- Left for plan 12 (the frozen shell): the window's own status line reads "Activating <button>" even when
+  the press only opened BA's question; after Load instantly focus landed on "OFP" (the shell's idx rule)
+  rather than back on Apply Load.
+- The aircraft was left as configured, at the owner's word: ground power, the plan in the FMS, its fuel and
+  payload, take-off data sent and not confirmed.
 
 ### The yardstick: what each page shows, top to bottom
 

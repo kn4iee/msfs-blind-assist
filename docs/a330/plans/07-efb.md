@@ -172,7 +172,9 @@ As plan 01's Task 0, with this file's path and `docs(a330): claim plan 07` (`Pla
   - The shell (`Forms/FBWA380/FbwEfbForm.cs`): no change was needed. One limit to weigh: when a notice is still
     held at the moment the pilot answers BA's question, the shell's anchor rule (an alert key in both listings)
     wins over the idx the agent gives the pressed row, so focus goes to the first control (Dashboard) instead of
-    back to the pressed row.
+    back to the pressed row. Measured live too: the shell's status line reads "Activating <button>" even when a
+    press only opened BA's question; and after "Load instantly" focus landed on "OFP" (an idx coincidence),
+    not back on "Apply load".
   - `docs/development.md` and CLAUDE.md's tool notes: `tools/a330-efb-test` is a Node harness (`npm ci`, `npm test`),
     not part of the solution.
 - **For plan 12:** the cover press is untouched; the three rows' fixtures and tests are in `ground.test.js` for its removal task.
@@ -185,12 +187,12 @@ As plan 01's Task 0, with this file's path and `docs(a330): claim plan 07` (`Pla
 
 Kept in this file only, so no other plan's push ever touches it.
 
-- **Status:** waiting on owner: the in-sim checks and the Take Off and Options measurements below (the code is pushed).
+- **Status:** landed; the in-sim checks ran through BA's window on 2026-11-29 and passed after one fix; two checks by ear wait on the owner (below).
 - **Claimed by:** wolfman1360
 - **Worked by:** wolfman1360, with Claude (subagent-driven development: an implementer and a review a task, a whole-plan review)
 - **Started:** 2026-11-29, from 50a060118 (the branch tip, plans 01 to 03 landed, plan 04's Task 5 in progress)
 - **Landed:** 2026-11-29, pushed at the owner's word (every commit up to 8b9259686, and this record).
-- **Tests at landing:** `tools/a330-efb-test` 124 of 124; C# 26,360 of 26,360 (`--filter "FullyQualifiedName!~ClaudeRulesHookTests"`, at c4c5166, before the rebase).
+- **Tests at landing:** `tools/a330-efb-test` 124 of 124, then 132 of 132 after the in-sim fix; C# 26,360 of 26,360 (`--filter "FullyQualifiedName!~ClaudeRulesHookTests"`, at c4c5166; no C# changed since).
 - **Tasks:** all six done, each reviewed, then one whole-plan review and its fix wave (four commits).
   Task 1, the harness and `capture.js` (four fix rounds, three from live captures: the notices outside the root,
   the throttle values, the flight plan's route). Task 2, 21 fixtures captured live (three of them rebuilt with the
@@ -198,21 +200,21 @@ Kept in this file only, so no other plan's push ever touches it.
   held notices; 3b Ground; 3c Payload; 3d Panel State and Take Off; 3e Options; 3f the OFP with a plan). Task 4,
   every field reachable cold and dark measured; its misses fixed in 3c and 3d. Task 5, the question before a
   wholesale press. Task 6, the connection checked and the EFB bullet rewritten.
-- **Waiting on the owner:**
-  - In-sim checks 1 to 3 above, through a build of this branch, and with them: the question is heard in full;
-    focus lands on No; after Yes on "Pushback left", "Pushback stop" is one arrow away; after a flight reload the
-    SimBrief box says "set"; with the FMS programmed, the runway list fills and "No runways listed." goes.
-  - Task 4, Step 1 for the Take Off boxes (Calculate ignored typed values while no runway was set: it needs a
-    departure in the FMS) and the Options choices and buffer boxes; Step 2's whole chain through BA's window;
-    a capture of Take Off after a computation (it shows "Send to FMS"), with the Dashboard's flight details
-    replaced by hand (README).
-  - What the pushback buttons show after a press (never pressed).
+- **Waiting on the owner:** by ear, with NVDA (the run recorded what BA said and where focus went, not NVDA's
+  speech): that BA's question is heard in full before focus moves to No; and, after a flight reload, that the
+  SimBrief box still says "set". A pushback that really moves (with the chocks off) was not tried.
 - **In-sim results:** measured with the owner's go-ahead on 2026-11-29, MSFS 1.9.24.0, cold and dark at the gate
   (`docs/a330/evidence/07-efb.md`): every page captured; a Panel State press loads at once and the tablet asks
   nothing; Apply Load alone empties the aircraft; the SimBrief imports and their notices; how each field takes a
   value. The new agent run live: the full 1,020-line plan listed as 815 rows; the SimBrief ID never in a scrape;
   the question for Cold & Dark offered No first, and No pressed nothing. Everything changed was put back except
-  the CG (27% became 25.5%; the page cannot set it) and the Payload page's zero-fuel-weight mode after its import.
+  the CG (27% became 25.5%; the page cannot set it).
+  Then, the same day, through a build of this branch (`docs/a330/evidence/07-efb.md`, "In-sim checks through
+  BA's window"): checks 1 to 3 passed; the chain from the SimBrief import to the MCDU's take-off speeds matched
+  number for number; the pushback asked first and kept "Pushback stop" one row away; the Take Off boxes and
+  the Options settings proven to take what BA sends. One finding fixed and checked again live (a9ace5f): the
+  loading-speed dialog is now said and focused, and the Take Off page says where Sync takes its values and that
+  the MCDU must confirm. The aircraft was left as configured at the owner's word.
 - **Changed from the plan:**
   - Branched from the branch tip, not the early-plan base (the rebase before a push makes them the same).
   - The Panel State cards became pressable in Task 5, with the question, not in Task 3.
