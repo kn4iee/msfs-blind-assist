@@ -579,6 +579,24 @@ class MeasuredSetKeyTests(unittest.TestCase):
         self.assertEqual(sorted(MEASURED_SET_KEYS), keys)
 
 
+class OwnVariableReadTests(unittest.TestCase):
+    def test_the_altimeter_units_and_the_wipers_read_the_aircrafts_own_variables(self):
+        # measured 2026-11-29 (A330-300): XMLVAR_BARO_SELECTOR_HPA_1 reads 0 at IN/HG and 1 at HPA, CPT_WIPER_SWITCH follows
+        # 0, 1 and 2; the first officer's twins exist (not written). The read was the control's own input event until then.
+        gen = load_generator()
+        by = {c["key"]: c for c in gen.build_controls(gen.load_curation())}
+        self.assertEqual("XMLVAR_BARO_SELECTOR_HPA_1", by["A330_CPT_BARO_UNIT"]["read"])
+        self.assertEqual("XMLVAR_BARO_SELECTOR_HPA_2", by["A330_FO_BARO_UNIT"]["read"])
+        self.assertEqual("CPT_WIPER_SWITCH", by["A330_CPT_WIPER"]["read"])
+        self.assertEqual("FO_WIPER_SWITCH", by["A330_FO_WIPER"]["read"])
+        # values, inputs and labels unchanged
+        for k, n in (("A330_CPT_BARO_UNIT", 2), ("A330_FO_BARO_UNIT", 2), ("A330_CPT_WIPER", 3), ("A330_FO_WIPER", 3)):
+            self.assertEqual([(i, i) for i in range(n)], [(p["value"], p["input"]) for p in by[k]["positions"]], k)
+        # no control reads its own input event any more where the aircraft has a variable for it
+        self.assertEqual([], [k for k in ("A330_CPT_BARO_UNIT", "A330_FO_BARO_UNIT", "A330_CPT_WIPER", "A330_FO_WIPER")
+                              if by[k]["read"].startswith("B:")])
+
+
 class ChronoCycleTests(unittest.TestCase):
     def test_the_chronos_come_back_in_three_presses(self):
         # measured 2026-11-29 (A330-300): each chrono steps 0 Reset, 1 Running, 2 Stopped, 0 again; the sweep's put-back

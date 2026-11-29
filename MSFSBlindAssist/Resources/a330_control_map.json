@@ -3443,7 +3443,7 @@
    "kind": "select",
    "event": "AIRLINER_CPT_WIPER_SWITCH",
    "mode": "set",
-   "read": "B:AIRLINER_CPT_WIPER_SWITCH",
+   "read": "CPT_WIPER_SWITCH",
    "positions": [
     {
      "value": 0,
@@ -3473,7 +3473,7 @@
    "kind": "select",
    "event": "AIRLINER_FO_WIPER_SWITCH",
    "mode": "set",
-   "read": "B:AIRLINER_FO_WIPER_SWITCH",
+   "read": "FO_WIPER_SWITCH",
    "positions": [
     {
      "value": 0,
@@ -4431,7 +4431,7 @@
    "kind": "select",
    "event": "AIRLINER_CPT_BARO_TOGGLE",
    "mode": "set",
-   "read": "B:AIRLINER_CPT_BARO_TOGGLE",
+   "read": "XMLVAR_BARO_SELECTOR_HPA_1",
    "positions": [
     {
      "value": 0,
@@ -4814,7 +4814,7 @@
    "kind": "select",
    "event": "AIRLINER_FO_BARO_TOGGLE",
    "mode": "set",
-   "read": "B:AIRLINER_FO_BARO_TOGGLE",
+   "read": "XMLVAR_BARO_SELECTOR_HPA_2",
    "positions": [
     {
      "value": 0,

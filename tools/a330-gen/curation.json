@@ -3187,7 +3187,7 @@
    "panel": "Wipers",
    "kind": "select",
    "mode": "set",
-   "read": "B:AIRLINER_CPT_WIPER_SWITCH",
+   "read": "CPT_WIPER_SWITCH",
    "positions": [
     {
      "value": 0,
@@ -3215,7 +3215,7 @@
    "panel": "Wipers",
    "kind": "select",
    "mode": "set",
-   "read": "B:AIRLINER_FO_WIPER_SWITCH",
+   "read": "FO_WIPER_SWITCH",
    "positions": [
     {
      "value": 0,
@@ -4089,7 +4089,7 @@
    "panel": "Captain EFIS",
    "kind": "select",
    "mode": "set",
-   "read": "B:AIRLINER_CPT_BARO_TOGGLE",
+   "read": "XMLVAR_BARO_SELECTOR_HPA_1",
    "positions": [
     {
      "value": 0,
@@ -4444,7 +4444,7 @@
    "panel": "First Officer EFIS",
    "kind": "select",
    "mode": "set",
-   "read": "B:AIRLINER_FO_BARO_TOGGLE",
+   "read": "XMLVAR_BARO_SELECTOR_HPA_2",
    "positions": [
     {
      "value": 0,

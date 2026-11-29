@@ -191,6 +191,21 @@ public class A330ControlMapTests
     }
 
     [Fact]
+    public void The_altimeter_units_and_the_wipers_read_the_aircrafts_own_variables()
+    {
+        // measured 2026-11-29 (A330-300): the unit reads 0 at IN/HG and 1 at HPA, the wiper follows 0, 1 and 2; the
+        // read was the control's own input event until then
+        foreach (var (key, read) in new[] { ("A330_CPT_BARO_UNIT", "XMLVAR_BARO_SELECTOR_HPA_1"), ("A330_FO_BARO_UNIT", "XMLVAR_BARO_SELECTOR_HPA_2"),
+                                            ("A330_CPT_WIPER", "CPT_WIPER_SWITCH"), ("A330_FO_WIPER", "FO_WIPER_SWITCH") })
+        {
+            var c = Map.Controls.Single(x => x.Key == key);
+            Assert.Equal(read, c.Read);
+            Assert.Equal(A330ControlMap.ReadKind.LVar, A330ControlMap.ParseReadKind(c.Read!).kind);
+            Assert.All(c.Positions!, p => Assert.Equal(p.Value, p.Input));
+        }
+    }
+
+    [Fact]
     public void The_chronos_come_back_in_three_presses()
     {
         // measured 2026-11-29 (A330-300): each steps 0 Reset, 1 Running, 2 Stopped, 0 again
