@@ -128,7 +128,7 @@ public class A330PanelMapFieldsTests
         // a cover is a control another names as its guard (the map's field), whatever its label says: it is operated on
         // the way to its switch, so it is never narrated and has no Ctrl+M row
         var covers = A330ControlMap.Embedded.Controls.Where(c => c.Guard != null).Select(c => c.Guard!).ToHashSet();
-        Assert.Equal(28, covers.Count);
+        Assert.Equal(29, covers.Count);   // Task 5 (2026-11-29): and the third radio panel's NAV cover
         var def = new MSFSBlindAssist.Aircraft.IniA330Definition();
         var vars = def.GetVariables();
         var rows = MSFSBlindAssist.Services.MonitorRowBuilder.Build(vars).Select(r => r.Key).ToHashSet();

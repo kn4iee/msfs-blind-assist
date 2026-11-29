@@ -61,7 +61,9 @@
     "Captain Radio Panel",
     "Captain Audio",
     "First Officer Radio Panel",
-    "First Officer Audio"
+    "First Officer Audio",
+    "Third Radio Panel",
+    "Third Audio"
    ]
   }
  ],
@@ -7659,6 +7661,1209 @@
      "proven": false
     }
    ]
+  },
+  {
+   "key": "A330_COM3_COM_VHF1",
+   "section": "Pedestal",
+   "panel": "Third Radio Panel",
+   "label": "COM 3 Button VHF 1",
+   "kind": "button",
+   "event": "AIRLINER_COM3_COM_VHF1",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_SELECTED_RADIO_COM3",
+   "selects": 1
+  },
+  {
+   "key": "A330_COM3_COM_VHF2",
+   "section": "Pedestal",
+   "panel": "Third Radio Panel",
+   "label": "COM 3 Button VHF 2",
+   "kind": "button",
+   "event": "AIRLINER_COM3_COM_VHF2",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_SELECTED_RADIO_COM3",
+   "selects": 2
+  },
+  {
+   "key": "A330_COM3_COM_VHF3",
+   "section": "Pedestal",
+   "panel": "Third Radio Panel",
+   "label": "COM 3 Button VHF 3",
+   "kind": "button",
+   "event": "AIRLINER_COM3_COM_VHF3",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_SELECTED_RADIO_COM3",
+   "selects": 3
+  },
+  {
+   "key": "A330_COM3_COM_HF1",
+   "section": "Pedestal",
+   "panel": "Third Radio Panel",
+   "label": "COM 3 Button HF 1",
+   "kind": "button",
+   "event": "AIRLINER_COM3_COM_HF1",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_SELECTED_RADIO_COM3",
+   "selects": 4
+  },
+  {
+   "key": "A330_COM3_COM_HF2",
+   "section": "Pedestal",
+   "panel": "Third Radio Panel",
+   "label": "COM 3 Button HF 2",
+   "kind": "button",
+   "event": "AIRLINER_COM3_COM_HF2",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_SELECTED_RADIO_COM3",
+   "selects": 5
+  },
+  {
+   "key": "A330_COM3_BTN_TRANSFER",
+   "section": "Pedestal",
+   "panel": "Third Radio Panel",
+   "label": "COM 3 Transfer FREQ",
+   "kind": "button",
+   "event": "AIRLINER_COM3_BTN_TRANSFER",
+   "mode": "push",
+   "press": 1
+  },
+  {
+   "key": "A330_RMP3_SELECTED",
+   "section": "Pedestal",
+   "panel": "Third Radio Panel",
+   "label": "Third Radio Panel Selected Radio",
+   "kind": "status",
+   "event": null,
+   "mode": "set",
+   "read": "INI_SELECTED_RADIO_COM3",
+   "positions": [
+    {
+     "value": 1,
+     "input": 1,
+     "label": "VHF 1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "label": "VHF 2",
+     "proven": false
+    },
+    {
+     "value": 3,
+     "input": 3,
+     "label": "VHF 3",
+     "proven": false
+    },
+    {
+     "value": 4,
+     "input": 4,
+     "label": "HF 1",
+     "proven": false
+    },
+    {
+     "value": 5,
+     "input": 5,
+     "label": "HF 2",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_COM3_COM_AM",
+   "section": "Pedestal",
+   "panel": "Third Radio Panel",
+   "label": "COM 3 Button AM",
+   "kind": "select",
+   "event": "AIRLINER_COM3_COM_AM",
+   "mode": "toggle",
+   "read": "INI_COMM_AM_COM3",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
+  {
+   "key": "A330_RMP3_POWER",
+   "section": "Pedestal",
+   "panel": "Third Radio Panel",
+   "label": "COM 3 VHF",
+   "kind": "select",
+   "event": "AIRLINER_COM3_VHF_ONOFF",
+   "mode": "set",
+   "read": "INI_RMP3_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_RMP3_NAV_COVER",
+   "section": "Pedestal",
+   "panel": "Third Radio Panel",
+   "label": "COM 3 COM Nav Guard",
+   "kind": "select",
+   "event": "AIRLINER_COM3_COM_NAV_COVER",
+   "mode": "set",
+   "read": "B:AIRLINER_COM3_COM_NAV_COVER",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Closed",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Open",
+     "proven": false
+    }
+   ],
+   "open": 1
+  },
+  {
+   "key": "A330_RMP3_NAV",
+   "section": "Pedestal",
+   "panel": "Third Radio Panel",
+   "label": "COM 3 COM Nav",
+   "kind": "select",
+   "event": "AIRLINER_COM3_COM_NAV",
+   "mode": "toggle",
+   "read": "INI_COMM_NAV_COM3_COMMAND",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ],
+   "press": 1,
+   "guard": "A330_RMP3_NAV_COVER"
+  },
+  {
+   "key": "A330_COM3_COM_VOR",
+   "section": "Pedestal",
+   "panel": "Third Radio Panel",
+   "label": "COM 3 Button VOR",
+   "kind": "select",
+   "event": "AIRLINER_COM3_COM_VOR",
+   "mode": "toggle",
+   "read": "INI_COMM_VOR_COM3",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
+  {
+   "key": "A330_COM3_COM_LS",
+   "section": "Pedestal",
+   "panel": "Third Radio Panel",
+   "label": "COM 3 Button LS",
+   "kind": "select",
+   "event": "AIRLINER_COM3_COM_LS",
+   "mode": "toggle",
+   "read": "INI_COMM_LS_COM3",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
+  {
+   "key": "A330_COM3_COM_ADF",
+   "section": "Pedestal",
+   "panel": "Third Radio Panel",
+   "label": "COM 3 Button ADF",
+   "kind": "select",
+   "event": "AIRLINER_COM3_COM_ADF",
+   "mode": "toggle",
+   "read": "INI_COMM_ADF_COM3",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
+  {
+   "key": "A330_COM3_COM_BFO",
+   "section": "Pedestal",
+   "panel": "Third Radio Panel",
+   "label": "COM 3 Button BFO",
+   "kind": "select",
+   "event": "AIRLINER_COM3_COM_BFO",
+   "mode": "toggle",
+   "read": "INI_COMM_BFO_COM3",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
+  {
+   "key": "A330_COM3_BTN_VHF1",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 Button VHF 1",
+   "kind": "button",
+   "event": "AIRLINER_COM3_BTN_VHF1",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_STBY_TRANSMIT_CHANNEL",
+   "selects": 1
+  },
+  {
+   "key": "A330_COM3_BTN_VHF2",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 Button VHF 2",
+   "kind": "button",
+   "event": "AIRLINER_COM3_BTN_VHF2",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_STBY_TRANSMIT_CHANNEL",
+   "selects": 2
+  },
+  {
+   "key": "A330_COM3_BTN_VHF3",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 Button VHF 3",
+   "kind": "button",
+   "event": "AIRLINER_COM3_BTN_VHF3",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_STBY_TRANSMIT_CHANNEL",
+   "selects": 3
+  },
+  {
+   "key": "A330_COM3_BTN_HF1",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 Button HF 1",
+   "kind": "button",
+   "event": "AIRLINER_COM3_BTN_HF1",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_STBY_TRANSMIT_CHANNEL",
+   "selects": 4
+  },
+  {
+   "key": "A330_COM3_BTN_HF2",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 Button HF 2",
+   "kind": "button",
+   "event": "AIRLINER_COM3_BTN_HF2",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_STBY_TRANSMIT_CHANNEL",
+   "selects": 5
+  },
+  {
+   "key": "A330_COM3_BTN_INT",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 Button INT",
+   "kind": "button",
+   "event": "AIRLINER_COM3_BTN_INT",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_STBY_TRANSMIT_CHANNEL",
+   "selects": 6
+  },
+  {
+   "key": "A330_COM3_BTN_CAB",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 Button CAB",
+   "kind": "button",
+   "event": "AIRLINER_COM3_BTN_CAB",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_STBY_TRANSMIT_CHANNEL",
+   "selects": 7
+  },
+  {
+   "key": "A330_COM3_BTN_SAT1",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 Button SAT 1",
+   "kind": "button",
+   "event": "AIRLINER_COM3_BTN_SAT1",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_STBY_TRANSMIT_CHANNEL",
+   "selects": 8
+  },
+  {
+   "key": "A330_COM3_BTN_SAT2",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 Button SAT 2",
+   "kind": "button",
+   "event": "AIRLINER_COM3_BTN_SAT2",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_STBY_TRANSMIT_CHANNEL",
+   "selects": 9
+  },
+  {
+   "key": "A330_COM3_TRANSMIT",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "Third Audio Transmit",
+   "kind": "status",
+   "event": null,
+   "mode": "set",
+   "read": "INI_STBY_TRANSMIT_CHANNEL",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "None",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "VHF 1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "label": "VHF 2",
+     "proven": false
+    },
+    {
+     "value": 3,
+     "input": 3,
+     "label": "VHF 3",
+     "proven": false
+    },
+    {
+     "value": 4,
+     "input": 4,
+     "label": "HF 1",
+     "proven": false
+    },
+    {
+     "value": 5,
+     "input": 5,
+     "label": "HF 2",
+     "proven": false
+    },
+    {
+     "value": 6,
+     "input": 6,
+     "label": "Interphone",
+     "proven": false
+    },
+    {
+     "value": 7,
+     "input": 7,
+     "label": "Cabin",
+     "proven": false
+    },
+    {
+     "value": 8,
+     "input": 8,
+     "label": "SAT 1",
+     "proven": false
+    },
+    {
+     "value": 9,
+     "input": 9,
+     "label": "SAT 2",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_COM3_BTN_PA",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 Button PA",
+   "kind": "button",
+   "event": "AIRLINER_COM3_BTN_PA",
+   "mode": "push"
+  },
+  {
+   "key": "A330_COM3_INT_RAD",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 INTRAD",
+   "kind": "select",
+   "event": "AIRLINER_COM3_INTRAD",
+   "mode": "set",
+   "read": "INI_COM3_INT_RAD_SWITCH",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "RAD",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "label": "INT",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_COM3_RX_VHF1",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 VHF 1 Volume Knob",
+   "kind": "select",
+   "event": "AIRLINER_COM3_VHF1_VOL_BUTTON",
+   "mode": "set",
+   "read": "XMLVAR_VHF_1_COM3_SWITCH_DOWN",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_COM3_RX_VHF2",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 VHF 2 Volume Knob",
+   "kind": "select",
+   "event": "AIRLINER_COM3_VHF2_VOL_BUTTON",
+   "mode": "set",
+   "read": "XMLVAR_VHF_2_COM3_SWITCH_DOWN",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_COM3_RX_VHF3",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 VHF 3 Volume Knob",
+   "kind": "select",
+   "event": "AIRLINER_COM3_VHF3_VOL_BUTTON",
+   "mode": "set",
+   "read": "XMLVAR_VHF_3_COM3_SWITCH_DOWN",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_COM3_RX_HF1",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 HF 1 Volume Knob",
+   "kind": "select",
+   "event": "AIRLINER_COM3_HF1_VOL_BUTTON",
+   "mode": "set",
+   "read": "XMLVAR_HF_1_COM3_SWITCH_DOWN",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_COM3_RX_HF2",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 HF 2 Volume Knob",
+   "kind": "select",
+   "event": "AIRLINER_COM3_HF2_VOL_BUTTON",
+   "mode": "set",
+   "read": "XMLVAR_HF2_2_COM3_SWITCH_DOWN",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_COM3_RX_INT",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 INT Volume Knob",
+   "kind": "select",
+   "event": "AIRLINER_COM3_INT_VOL_BUTTON",
+   "mode": "set",
+   "read": "XMLVAR_INT_1_COM3_SWITCH_DOWN",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_COM3_RX_CAB",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 CAB Volume Knob",
+   "kind": "select",
+   "event": "AIRLINER_COM3_CAB_VOL_BUTTON",
+   "mode": "set",
+   "read": "XMLVAR_CAB_1_COM3_SWITCH_DOWN",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_COM3_RX_PA",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 PA Volume Button",
+   "kind": "select",
+   "event": "AIRLINER_COM3_PA_VOL_BUTTON",
+   "mode": "set",
+   "read": "XMLVAR_PA_1_COM3_SWITCH_DOWN",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_COM3_RX_SAT1",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 SAT 1 Volume Knob",
+   "kind": "select",
+   "event": "AIRLINER_COM3_SAT1_VOL_BUTTON",
+   "mode": "set",
+   "read": "XMLVAR_SAT_1_COM3_SWITCH_DOWN",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_COM3_RX_SAT2",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 SAT 2 Volume Knob",
+   "kind": "select",
+   "event": "AIRLINER_COM3_SAT2_VOL_BUTTON",
+   "mode": "set",
+   "read": "XMLVAR_SAT_2_COM3_SWITCH_DOWN",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_COM3_RX_VOR1",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 VOR 1 Volume Knob",
+   "kind": "select",
+   "event": "AIRLINER_COM3_VOR1_VOL_BUTTON",
+   "mode": "set",
+   "read": "XMLVAR_VOR_1_COM3_SWITCH_DOWN",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_COM3_RX_VOR2",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 VOR 2 Volume Knob",
+   "kind": "select",
+   "event": "AIRLINER_COM3_VOR2_VOL_BUTTON",
+   "mode": "set",
+   "read": "XMLVAR_VOR_2_COM3_SWITCH_DOWN",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_COM3_RX_ADF1",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 ADF 1 Volume Knob",
+   "kind": "select",
+   "event": "AIRLINER_COM3_ADF1_VOL_BUTTON",
+   "mode": "set",
+   "read": "XMLVAR_ADF_1_COM3_SWITCH_DOWN",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_COM3_RX_ADF2",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 ADF 2 Volume Knob",
+   "kind": "select",
+   "event": "AIRLINER_COM3_ADF2_VOL_BUTTON",
+   "mode": "set",
+   "read": "XMLVAR_ADF_2_COM3_SWITCH_DOWN",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_COM3_RX_LS",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 LS Volume Knob",
+   "kind": "select",
+   "event": "AIRLINER_COM3_LS_VOL_BUTTON",
+   "mode": "set",
+   "read": "XMLVAR_LS_1_COM3_SWITCH_DOWN",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_COM3_RX_MKR",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 MKR Volume Knob",
+   "kind": "select",
+   "event": "AIRLINER_COM3_MKR_VOL_BUTTON",
+   "mode": "set",
+   "read": "XMLVAR_MKR_1_COM3_SWITCH_DOWN",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_COM3_VOL_VHF1",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 VHF 1 Volume",
+   "kind": "continuous",
+   "event": "AIRLINER_COM3_VHF1_VOL",
+   "mode": "set",
+   "read": "XMLVAR_VHF_1_VOLUME_COM3",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "A330_COM3_VOL_VHF2",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 VHF 2 Volume",
+   "kind": "continuous",
+   "event": "AIRLINER_COM3_VHF2_VOL",
+   "mode": "set",
+   "read": "XMLVAR_VHF_2_VOLUME_COM3",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "A330_COM3_VOL_VHF3",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 VHF 3 Volume",
+   "kind": "continuous",
+   "event": "AIRLINER_COM3_VHF3_VOL",
+   "mode": "set",
+   "read": "XMLVAR_VHF_3_VOLUME_COM3",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "A330_COM3_VOL_HF1",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 HF 1 Volume",
+   "kind": "continuous",
+   "event": "AIRLINER_COM3_HF1_VOL",
+   "mode": "set",
+   "read": "XMLVAR_HF_1_VOLUME_COM3",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "A330_COM3_VOL_HF2",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 HF 2 Volume",
+   "kind": "continuous",
+   "event": "AIRLINER_COM3_HF2_VOL",
+   "mode": "set",
+   "read": "XMLVAR_HF2_2_VOLUME_COM3",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "A330_COM3_VOL_INT",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 INT Volume",
+   "kind": "continuous",
+   "event": "AIRLINER_COM3_INT_VOL",
+   "mode": "set",
+   "read": "XMLVAR_INT_1_VOLUME_COM3",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "A330_COM3_VOL_CAB",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 CAB Volume",
+   "kind": "continuous",
+   "event": "AIRLINER_COM3_CAB_VOL",
+   "mode": "set",
+   "read": "XMLVAR_CAB_1_VOLUME_COM3",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "A330_COM3_VOL_PA",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "Radio 3 PA Volume",
+   "kind": "continuous",
+   "event": "AIRLINER_COM3_PA_VOL",
+   "mode": "set",
+   "read": "XMLVAR_PA_1_VOLUME_COM3",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "A330_COM3_VOL_SAT1",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 SAT 1 Volume",
+   "kind": "continuous",
+   "event": "AIRLINER_COM3_SAT1_VOL",
+   "mode": "set",
+   "read": "XMLVAR_SAT_1_VOLUME_COM3",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "A330_COM3_VOL_SAT2",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 SAT 2 Volume",
+   "kind": "continuous",
+   "event": "AIRLINER_COM3_SAT2_VOL",
+   "mode": "set",
+   "read": "XMLVAR_SAT_2_VOLUME_COM3",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "A330_COM3_VOL_VOR1",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 VOR 1 Volume",
+   "kind": "continuous",
+   "event": "AIRLINER_COM3_VOR1_VOL",
+   "mode": "set",
+   "read": "XMLVAR_VOR_1_VOLUME_COM3",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "A330_COM3_VOL_VOR2",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 VOR 2 Volume",
+   "kind": "continuous",
+   "event": "AIRLINER_COM3_VOR2_VOL",
+   "mode": "set",
+   "read": "XMLVAR_VOR_2_VOLUME_COM3",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "A330_COM3_VOL_ADF1",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 ADF 1 Volume",
+   "kind": "continuous",
+   "event": "AIRLINER_COM3_ADF1_VOL",
+   "mode": "set",
+   "read": "XMLVAR_ADF_1_VOLUME_COM3",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "A330_COM3_VOL_ADF2",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 ADF 2 Volume",
+   "kind": "continuous",
+   "event": "AIRLINER_COM3_ADF2_VOL",
+   "mode": "set",
+   "read": "XMLVAR_ADF_2_VOLUME_COM3",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "A330_COM3_VOL_LS",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 LS Volume",
+   "kind": "continuous",
+   "event": "AIRLINER_COM3_LS_VOL",
+   "mode": "set",
+   "read": "XMLVAR_LS_1_VOLUME_COM3",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "A330_COM3_VOL_MKR",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 MKR Volume",
+   "kind": "continuous",
+   "event": "AIRLINER_COM3_MKR_VOL",
+   "mode": "set",
+   "read": "XMLVAR_MKR_1_VOLUME_COM3",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
   },
   {
    "key": "A330_XPDR_MODE",

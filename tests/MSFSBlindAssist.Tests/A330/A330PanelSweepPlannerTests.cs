@@ -292,6 +292,8 @@ public class A330PanelSweepPlannerTests
         "A330_CALL_ALL", "A330_CALL_FWD", "A330_CALL_MID", "A330_CALL_AFT", "A330_CALL_PURS", "A330_CALL_EXIT", "A330_MECH_CALL",
         "A330_ECAM_EMER_CANC",
         "A330_RMP1_NAV", "A330_CLOCK_RST", "A330_ISIS_RST", "A330_DFDR_EVENT", "A330_CPT_RAIN_RPL",
+        // Task 5 (2026-11-29): the third radio panel's NAV, as the first two
+        "A330_RMP3_NAV",
         // measured 2026-11-29: a press cancels the warning or caution that is lit, and a cancelled light cannot be put back
         "A330_MASTER_WARN", "A330_MASTER_CAUT",
         "A330_GEAR", "A330_FLAPS", "A330_SPDBRK", "A330_SPLR_ARM", "A330_PARKBRK",
@@ -328,10 +330,11 @@ public class A330PanelSweepPlannerTests
         var pageKeys = SweepSession.EcamPageKeys(map);
         var plan = SweepPlanner.Plan(map, starts, denied, pageKeys);
 
-        // every one of the 28 guarded switches is planned with its guard opened and closed, or denied (its own or its guard's);
-        // the 28th (2026-11-28) is the first officer's radio panel NAV key, denied as the captain's
+        // every guarded switch is planned with its guard opened and closed, or denied (its own or its guard's); the 28th
+        // (2026-11-28) is the first officer's radio panel NAV key, denied as the captain's; Task 5 (2026-11-29) adds the
+        // third radio panel's NAV (denied)
         var guarded = map.Where(c => c.Guard != null).ToList();
-        Assert.Equal(28, guarded.Count);
+        Assert.Equal(29, guarded.Count);
         var opened = new List<string>();
         foreach (var c in guarded)
         {
@@ -349,14 +352,19 @@ public class A330PanelSweepPlannerTests
         }
         Assert.Equal(14, opened.Count);
 
-        // the five families (the ECAM pages, each radio panel's selected radio, each side's transmit channel), each planned
+        // the families (the ECAM pages, each radio panel's selected radio, each audio panel's transmit channel), each planned
         // as one unit, the value of every key known but ECAM ALL's (it shows no single page)
-        Assert.Equal(new[] { "INI_CPT_TRANSMIT_CHANNEL", "INI_ECAM_ACTIVE_PAGE", "INI_FO_TRANSMIT_CHANNEL", "INI_SELECTED_RADIO_CPT", "INI_SELECTED_RADIO_FO" },
+        var radios = new[]
+        {
+            ("INI_SELECTED_RADIO_CPT", 5), ("INI_SELECTED_RADIO_FO", 5), ("INI_SELECTED_RADIO_COM3", 5),
+            ("INI_CPT_TRANSMIT_CHANNEL", 7), ("INI_FO_TRANSMIT_CHANNEL", 7), ("INI_STBY_TRANSMIT_CHANNEL", 9),
+        };
+        Assert.Equal(radios.Select(r => r.Item1).Append("INI_ECAM_ACTIVE_PAGE").OrderBy(k => k, StringComparer.Ordinal),
             families.Select(f => f.Key).OrderBy(k => k, StringComparer.Ordinal).ToArray());
         var ecam = families.Single(f => f.Key == "INI_ECAM_ACTIVE_PAGE");
         Assert.Equal(13, ecam.Members.Count);
         Assert.Equal(ecam.Members.Where(m => m != "A330_ECAM_ALL"), ecam.Members.Where(ecam.KnownValues.ContainsKey));
-        foreach (var (key, count) in new[] { ("INI_SELECTED_RADIO_CPT", 5), ("INI_SELECTED_RADIO_FO", 5), ("INI_CPT_TRANSMIT_CHANNEL", 7), ("INI_FO_TRANSMIT_CHANNEL", 7) })
+        foreach (var (key, count) in radios)
         {
             var radio = families.Single(f => f.Key == key);
             Assert.Equal(count, radio.Members.Count);

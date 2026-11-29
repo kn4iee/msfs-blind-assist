@@ -64,6 +64,12 @@ public class A330PanelButtonTests
         "A330_CHRONO", "A330_FO_CHRONO", "A330_CPT_COM_AM", "A330_FO_COM_AM", "A330_CPT_BTN_CAB", "A330_FO_BTN_CAB",
         // the first officer's master warning, measured with the engine fire test the same way; master caution its twin
         "A330_FO_MASTER_WARN", "A330_FO_MASTER_CAUT",
+        // measured 2026-11-29 (A330-300), the survey: _Push and _Release moved nothing, a set of 1 moved
+        // INI_SELECTED_RADIO_COM3, INI_STBY_TRANSMIT_CHANNEL (1 to 9) and INI_COM3_VHF_ACTIVE (the transfer key)
+        "A330_COM3_COM_VHF1", "A330_COM3_COM_VHF2", "A330_COM3_COM_VHF3", "A330_COM3_COM_HF1", "A330_COM3_COM_HF2",
+        "A330_COM3_BTN_TRANSFER",
+        "A330_COM3_BTN_VHF1", "A330_COM3_BTN_VHF2", "A330_COM3_BTN_VHF3", "A330_COM3_BTN_HF1", "A330_COM3_BTN_HF2",
+        "A330_COM3_BTN_INT", "A330_COM3_BTN_CAB", "A330_COM3_BTN_SAT1", "A330_COM3_BTN_SAT2",
     };
 
     [Fact]

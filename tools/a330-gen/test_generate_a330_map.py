@@ -247,7 +247,8 @@ class MapFieldTests(unittest.TestCase):
         labels = {c["key"]: c["label"] for c in gen.build_controls(curation)}   # in memory, never the map's file
         entries = list(curation["controls"].values())
         guarded = [(i, e) for i, e in enumerate(entries) if "guard" in e]
-        self.assertEqual(28, len(guarded))   # 27, and (2026-11-28) the first officer's radio panel NAV key
+        # 27, (2026-11-28) the first officer's radio panel NAV key, and (Task 5, 2026-11-29) the third radio panel's NAV key
+        self.assertEqual(29, len(guarded))
         for i, e in guarded:
             g = entries[i - 1]
             self.assertEqual(g["key"], e["guard"], e["key"])
@@ -261,8 +262,10 @@ class MapFieldTests(unittest.TestCase):
         curation = gen.load_curation()
         withstate = [e for e in curation["controls"].values() if "state" in e]
         # 21, the first officer's five radio selection keys (INI_SELECTED_RADIO_FO), and (2026-11-28) the two chronos, the
-        # two AM keys and both sides' seven transmit keys (INI_CPT_ / INI_FO_TRANSMIT_CHANNEL)
-        self.assertEqual(44, len(withstate))
+        # two AM keys and both sides' seven transmit keys (INI_CPT_ / INI_FO_TRANSMIT_CHANNEL); Task 5 (2026-11-29): the third
+        # radio panel's five radio keys (INI_SELECTED_RADIO_COM3) and the third audio panel's nine transmit keys
+        # (INI_STBY_TRANSMIT_CHANNEL)
+        self.assertEqual(58, len(withstate))
         for e in withstate:
             self.assertEqual("button", e["kind"], e["key"])
             self.assertTrue(e["state"].startswith("INI_"), e["key"])
@@ -271,20 +274,30 @@ class MapFieldTests(unittest.TestCase):
         gen = load_generator()
         curation = gen.load_curation()
         withunit = [e for e in curation["controls"].values() if "unit" in e]
-        self.assertEqual(["A330_WX_TILT"], [e["key"] for e in withunit])
         for e in withunit:
             self.assertEqual("continuous", e["kind"], e["key"])
             self.assertLess(e["unit"]["min"], e["unit"]["max"], e["key"])
+        # the radar tilt in degrees; every other (Task 5, 2026-11-29: the volumes and the potentiometers, whose set
+        # stores 0 to 100) in percent, its input its own percentage
+        self.assertEqual({"name": "degrees", "min": -15, "max": 15},
+                         next(e["unit"] for e in withunit if e["key"] == "A330_WX_TILT"))
+        percent = [e for e in withunit if e["key"] != "A330_WX_TILT"]
+        self.assertEqual(16, len(percent))
+        for e in percent:
+            self.assertEqual(({"name": "percent", "min": 0, "max": 100}, 0, 100, 10),
+                             (e["unit"], e["min"], e["max"], e["step"]), e["key"])
 
     def test_a_label_with_a_unit_carries_no_input_numbers(self):
-        # the control is offered in its unit, so a label's own numbers (once "15 = level") would disagree with it
+        # the control is offered in its unit, so its hint's own numbers (once "15 = level") would disagree with it; a
+        # number that names the control ("VHF 1 Volume") is no input number
         gen = load_generator()
         curation = gen.load_curation()
         labels = {c["key"]: c["label"] for c in gen.build_controls(curation)}   # in memory, never the map's file
-        for key, e in curation["controls"].items():
-            if "unit" in e.keys() or "unit" in curation["controls"][key]:
-                label = labels[e["key"]]
-                self.assertFalse(any(ch.isdigit() for ch in label), label)
+        for e in curation["controls"].values():
+            if "unit" in e:
+                self.assertFalse(any(ch.isdigit() for ch in e.get("hint", "")), e["key"])
+                self.assertNotIn("(", labels[e["key"]], e["key"])
+        self.assertFalse(any(ch.isdigit() for ch in labels["A330_WX_TILT"]))
 
     def test_the_map_carries_guard_state_unit_and_proven(self):
         gen = load_generator()
@@ -304,7 +317,8 @@ class MapFieldTests(unittest.TestCase):
         curation = gen.load_curation()
         fams = gen.families(curation)
         self.assertEqual(["INI_CPT_TRANSMIT_CHANNEL", "INI_ECAM_ACTIVE_PAGE", "INI_FO_TRANSMIT_CHANNEL",
-                          "INI_SELECTED_RADIO_CPT", "INI_SELECTED_RADIO_FO"], sorted(fams))
+                          "INI_SELECTED_RADIO_COM3", "INI_SELECTED_RADIO_CPT", "INI_SELECTED_RADIO_FO",
+                          "INI_STBY_TRANSMIT_CHANNEL"], sorted(fams))
         nulls = []
         for state, (keys, row) in fams.items():
             self.assertIsNotNone(row, state)
@@ -340,7 +354,7 @@ class MapFieldTests(unittest.TestCase):
         gen = load_generator()
         curation = gen.load_curation()
         covers = gen.guard_keys(curation)
-        self.assertEqual(28, len(covers))
+        self.assertEqual(29, len(covers))
         built = {c["key"]: c for c in gen.build_controls(curation)}
         for k in covers:
             self.assertIn(built[k]["open"], [p["value"] for p in built[k]["positions"]], k)
@@ -389,6 +403,9 @@ MEASURED_TOGGLES = [
     "A330_APU_MASTER",
     # measured 2026-11-29 (A330-300), the full sweep: one write flipped the read, the same write again flipped it back
     "A330_NORTH_REF", "A330_ISIS_BARO_STD", "A330_NWS_TOWING",
+    # measured 2026-11-29 (A330-300), the survey: one set of 1 flipped the read, the same set again flipped it back
+    # (the third radio panel's AM, NAV, VOR, LS, ADF and BFO keys: INI_COMM_<key>_COM3, INI_COMM_NAV_COM3_COMMAND)
+    "A330_COM3_COM_AM", "A330_RMP3_NAV", "A330_COM3_COM_VOR", "A330_COM3_COM_LS", "A330_COM3_COM_ADF", "A330_COM3_COM_BFO",
 ]
 
 
@@ -411,6 +428,13 @@ MEASURED_SET_KEYS = [
     "A330_CHRONO", "A330_FO_CHRONO", "A330_CPT_COM_AM", "A330_FO_COM_AM", "A330_CPT_BTN_CAB", "A330_FO_BTN_CAB",
     # the first officer's master warning, measured with the engine fire test the same way; master caution its twin
     "A330_FO_MASTER_WARN", "A330_FO_MASTER_CAUT",
+    # measured 2026-11-29 (A330-300), the survey: _Push / _Release moved nothing, a set of 1 moved INI_SELECTED_RADIO_COM3
+    # (the third radio panel's radio keys), INI_STBY_TRANSMIT_CHANNEL 1 to 9 (the third audio panel's transmit keys,
+    # a second set back to 0) and INI_COM3_VHF_ACTIVE (its transfer key)
+    "A330_COM3_COM_VHF1", "A330_COM3_COM_VHF2", "A330_COM3_COM_VHF3", "A330_COM3_COM_HF1", "A330_COM3_COM_HF2",
+    "A330_COM3_BTN_TRANSFER",
+    "A330_COM3_BTN_VHF1", "A330_COM3_BTN_VHF2", "A330_COM3_BTN_VHF3", "A330_COM3_BTN_HF1", "A330_COM3_BTN_HF2",
+    "A330_COM3_BTN_INT", "A330_COM3_BTN_CAB", "A330_COM3_BTN_SAT1", "A330_COM3_BTN_SAT2",
 ]
 
 
@@ -496,6 +520,12 @@ class TransmitAndChronoTests(unittest.TestCase):
             # measured 2026-11-28: VHF 1 to 3, HF 1 and 2, interphone and cabin select 1 to 7; a second set clears to 0
             self.assertEqual({0: "None", 1: "VHF 1", 2: "VHF 2", 3: "VHF 3", 4: "HF 1", 5: "HF 2", 6: "Interphone", 7: "Cabin"},
                              {p["value"]: p["label"] for p in row["positions"]})
+        # the third audio panel (measured 2026-11-29): the same seven, and SAT 1 and 2 select 8 and 9
+        for key, value in list(TRANSMIT.items()) + [("SAT1", 8), ("SAT2", 9)]:
+            self.assertEqual(("INI_STBY_TRANSMIT_CHANNEL", value), (by[f"A330_COM3_BTN_{key}"]["state"],
+                                                                    by[f"A330_COM3_BTN_{key}"]["selects"]), key)
+        self.assertEqual({0: "None", 1: "VHF 1", 2: "VHF 2", 3: "VHF 3", 4: "HF 1", 5: "HF 2", 6: "Interphone", 7: "Cabin",
+                          8: "SAT 1", 9: "SAT 2"}, {p["value"]: p["label"] for p in by["A330_COM3_TRANSMIT"]["positions"]})
 
     def test_the_chronos_and_am_keys_read_back_their_state(self):
         gen = load_generator()
@@ -515,6 +545,8 @@ class FirstOfficerRadioTests(unittest.TestCase):
         order = gen.load_curation()["panel_order"]["Pedestal"]
         i = order.index("Captain Audio")
         self.assertEqual(["First Officer Radio Panel", "First Officer Audio"], order[i + 1:i + 3])
+        # the third radio and audio panels follow the first officer's (Task 5, 2026-11-29)
+        self.assertEqual(["Third Radio Panel", "Third Audio"], order[i + 3:i + 5])
 
     def test_the_tuning_knobs_and_the_keypad_are_left_out_with_reasons(self):
         # the typed COM fields and the squawk field replace them (stock events, measured 2026-11-28)
@@ -539,7 +571,8 @@ class ReceptionAndNavKeyTests(unittest.TestCase):
 
     def test_each_reception_key_is_set_by_value_and_reads_its_own_switch(self):
         # a set of 1, then 0, moved only XMLVAR_<channel>_<side>_SWITCH_DOWN (HF 2's is named HF2_2)
-        for side, panel in (("CPT", "Captain Audio"), ("FO", "First Officer Audio")):
+        # the third audio panel's the same (measured 2026-11-29: a set stores the value written)
+        for side, panel in (("CPT", "Captain Audio"), ("FO", "First Officer Audio"), ("COM3", "Third Audio")):
             for ev, var in RECEPTION.items():
                 c = self.by[f"A330_{side}_RX_{ev}"]
                 self.assertEqual(("select", "set", f"XMLVAR_{var}_{side}_SWITCH_DOWN", panel),
@@ -554,9 +587,12 @@ class ReceptionAndNavKeyTests(unittest.TestCase):
                          proven)
 
     def test_the_radio_panels_nav_keys_read_their_own_state(self):
-        for side in ("CPT", "FO"):
+        for side in ("CPT", "FO", "COM3"):
             for key in ("VOR", "LS", "ADF", "BFO"):
                 self.assertEqual(f"INI_COMM_{key}_{side}", self.by[f"A330_{side}_COM_{key}"]["read"], key)
+        # the third radio panel's NAV key (measured 2026-11-29) and AM, a toggle there
+        self.assertEqual(("INI_COMM_NAV_COM3_COMMAND", "A330_RMP3_NAV_COVER"), (self.by["A330_RMP3_NAV"]["read"], self.by["A330_RMP3_NAV"]["guard"]))
+        self.assertEqual(("INI_COMM_AM_COM3", "toggle"), (self.by["A330_COM3_COM_AM"]["read"], self.by["A330_COM3_COM_AM"]["mode"]))
         self.assertEqual(("INI_CPT_RADIO_MODE", "A330_RMP1_NAV_COVER"), (self.by["A330_RMP1_NAV"]["read"], self.by["A330_RMP1_NAV"]["guard"]))
         self.assertEqual(("INI_FO_RADIO_MODE", "A330_RMP2_NAV_COVER"), (self.by["A330_RMP2_NAV"]["read"], self.by["A330_RMP2_NAV"]["guard"]))
 
@@ -693,7 +729,7 @@ class ChronoCycleTests(unittest.TestCase):
 
 class MeasuredToggleTests(unittest.TestCase):
     def test_the_measured_toggles_are_pressed(self):
-        self.assertEqual(99, len(set(MEASURED_TOGGLES)))
+        self.assertEqual(105, len(set(MEASURED_TOGGLES)))
         gen = load_generator()
         curation = gen.load_curation()
         by = {c["key"]: c for c in gen.build_controls(curation)}
@@ -1152,7 +1188,7 @@ class ControllerRulingTests(unittest.TestCase):
                 for w in text.replace("-", " ").split():
                     self.assertFalse(w[:1].islower(), (e["key"], text))
             checked += 1
-        self.assertEqual(17, checked)
+        self.assertEqual(19, checked)   # 17, and (Task 5) the third radio panel's selected radio and transmit read-outs
 
     def test_a_label_stays_within_the_apps_width(self):
         gen = load_generator()
