@@ -115,3 +115,124 @@ caption: Dashboard, OFP, Ground, Payload, Panel State, Take Off, Options, the op
 - Button "Close".
 - The throttle track: MAX REV, IDLE REV, IDLE, CLB, FLX/MCT, TOGA, and "50%" "50%" (the two levers).
 - The Settings section stays in the page below the panel.
+
+### Task 3: the pages against the EFB checklist
+
+Each cell holds one checklist point (spec section 4, points 1 to 13) for one page, judged from the agent's
+listing of that page's fixtures (`listing()`, before Task 3's changes) read against the yardstick above.
+A cell says pass, fail, n/a (the point has nothing to apply to on that page) or pending (it waits for
+something named in its note). "Fixed" marks a fail this dispatch (Task 3a) fixed, test first. Points 1 and
+12 are the C# side, judged by reading the code (note 1).
+
+| Page | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Dashboard | pass | fixed, note 3 | fixed, note 4 | pending, note 6 | n/a | fixed, note 2 | pass | pass | n/a | fixed, note 5 | n/a | pass | pass |
+| OFP | pass | pending, note 7 | fixed, note 4 | n/a | n/a | fixed, note 2 | pass | pass | pending, note 7 | pending, note 7 | n/a | pass | pending, note 7 |
+| Ground | pass | pass | pass, note 9 | pending, note 6 | n/a | fixed, note 2 | fail, note 10 | pass | n/a | pass | n/a | pass | pending, note 8 |
+| Payload | pass | fail, note 11 | pending, note 13 | pending, note 6 | n/a | fixed, note 2 | pass | pass | fail, note 12 | pass | n/a | pass | pending, note 8 |
+| Panel State | pass | pass | fail, note 14 | n/a | n/a | fixed, note 2 | pending, note 15 | pass | n/a | pass | n/a | pass | pending, note 8 |
+| Take Off | pass | pass | pass | pending, note 6 | n/a, note 16 | fixed, note 2 | pass | pass | pass, note 16 | pass | n/a | pass | pending, note 8 |
+| Options | pass | fail, note 17 | pass | pending, note 6 | n/a | fixed, note 2 | pass | pass | n/a | fail, note 18 | fail, note 19 | pass | pending, note 8 |
+
+Notes:
+
+1. Points 1 and 12, read from `Aircraft/IniA330Definition.Efb.cs` (not changed): `ShowEfb` opens the shared
+   shell, `FbwEfbForm`, over one `CoherentPmdgEfbClient.ForIniA330()` and disposes any earlier client before
+   it starts one; the window's visibility drives `SetActive`, closing the window disposes its client, and
+   `CloseEfb` (the aircraft switched away) disposes it. One connection a view, closed when the aircraft goes.
+2. Point 6, every page: notices were read only at scrape time. notie shows one for as little as half a
+   second ("SimBrief Plan Requested", measured 2026-11-29; the error "Incorrect Aircraft Type in SimBrief
+   Plan" about 3.3 s), shorter than BA's poll (600 ms, 1500 ms idle), so a notice could come and go
+   unheard. Fixed in `fix(a330-efb): the tablet's notices are held until read`: the observer copies each
+   notice as the page adds it, and a scrape lists it while shown and for 4 s after, one alert per
+   appearance (`notices.test.js`). "GPU Available" in `ground-gpu-on-notice` still lists as before. Errors
+   found by structure: the Dashboard's warning card (note 5); no other page shows one in its captures.
+3. Dashboard point 2: the seven value boxes (flight number, alternate, departure, arrival, the two weather
+   boxes, the METAR search result) each read "----" as a row of its own, apart from its caption, so they
+   shared one content key and told apart only by order; a plan import would rebuild each. Fixed: each value
+   reads with its caption ("Flight Number: ----", "Departure weather: ----") under a key of its own.
+4. Dashboard and OFP point 3: with the SimBrief Pilot ID box on the Options page empty, the Dashboard's
+   import seemed to do nothing in BA's window (2026-11-20); its handler and the OFP page's download run the
+   same code, which reads the ID the page saved and stops after a short error notice when it is empty (read
+   2026-11-29; that notice's text is not captured). Fixed: while the box is empty, a line right after the
+   button says "Needs the SimBrief Pilot ID, which is empty on the Options page." The button stays a button,
+   not marked unavailable: the handler reads the page's saved ID, not the box, so a button blocked on the box
+   alone could stop an import that would run. The ID's value is never listed (tested with a synthetic ID).
+5. Dashboard point 10: the red WARNING card (`#assistWarn`, hidden in every capture) that the page shows
+   while a simulator assistance function is on would read as a heading and a line, not said at once. Fixed:
+   one alert, its bullet list read as a comma list (tested by showing the card in memory).
+6. Point 4: how each typed field commits is Task 4's measurement in the simulator: the Dashboard's METAR box,
+   the Ground cabin lights slider, the Payload boxes and sliders, every Take Off box, the Options buffer
+   boxes. The Options SimBrief Pilot ID commits on `keyup` (Task 4's walk, 2026-11-20).
+7. OFP with a plan downloaded: not captured yet. On 2026-11-20 the plan showed as one block of about 190,000
+   characters; the page holds it in a `pre` under `#ofp`, which the agent lists as one line if it holds
+   plain text (point 2: it must read in pieces). Its two arrow scroll buttons have no name and their ids sit on the wrapping
+   divs, so they drop out of the listing; "Top" lists as "Top". Points 9 and 10 and the page's point 13 wait
+   for that capture. `ofp-none` is captured and tested.
+8. Point 13: the page is captured (Ground four ways, Payload in kg and lb, Panel State, Take Off before a
+   computation, Options and its throttle panel); its tests come with Task 3b (Ground), 3c (Payload), 3d
+   (Panel State, Take Off) and 3e (Options). Still to capture: Take Off after a computation.
+9. Ground point 3: Chocks, Engine Covers and Pitot Covers are buttons only through the temporary press
+   ([INI-9], untouched here); the GPU, doors, configs, jetway, catering, luggage and pushback buttons each act.
+10. Ground point 7: a GPU press is confirmed twice: the row's new state ("GPU: not connected", flagged
+    `announceChange`) and the page's own notice ("GPU Removed" / "GPU Available"), both spoken. The
+    temporary cover press did the same on 2026-11-20 ("Covers Removed"); the cover press itself is not
+    touched ([INI-9]).
+11. Payload point 2: the Load Sheet and Planned Weight values are rows apart from their captions ("Live
+    Gross Weight", then "170588 kg"), keyed on the value itself, so each change rebuilds the row and the
+    pilot cannot tell which number is which without the line before it.
+12. Payload point 9: the Fuel and Cargo sliders are 0 to 100 and read a bare position ("Fuel=49.999") next to
+    the box in kg or lb. The boxes, maxima and Load Sheet carry the page's unit in both captures (pass).
+13. Payload point 3: the page has its own "Import from SimBrief" (`simbriefDlButton`); whether it reads the
+    same saved ID was not read, so it has no empty-ID line yet. Captures that landed during Task 3a,
+    untracked and not in the yardstick: `payload-boarding` lists the two loading timers as headings ("0:00
+    FUEL", "8:52 PAYLOAD"), and `payload-load-dialog` lists "Preparing Aircraft", "Select Loading Speed"
+    and its three buttons above the page behind it.
+14. Panel State point 3: "the four states read as headings; pressable in Task 5 with its confirmation"
+    (controller's ruling, plan ruling P3): never pressable unconfirmed.
+15. Panel State point 7 waits for Task 5 (a load is confirmed once, from the state read back). The capture
+    `panel-state-set-notice` (untracked, landed during Task 3a) holds no notice.
+16. Take Off point 5: the greyed Performance boxes are read-outs, listed as text ("V1: ---"), not controls.
+    Point 9: TORA (m), heading (degrees), temperature (°C), altimeter (hPa) and weight (T) come from the
+    page's own unit cells; no capture in pounds shows whether the weight box follows the Options unit. After
+    a computation (not captured): "Send to FMS", the speeds and any error notice.
+17. Options point 2: the twelve buffer boxes all read "Field", told apart only by order, and the two lever
+    readings "50%" are keyed on their value, so they rebuild as a lever moves.
+18. Options point 10: the seven Settings choices are named by their radio group ids ("weight", "irs", "li",
+    "nws", "atd", "zfw", "tred") with each heading listed as a line of its own; the buffer boxes read
+    "Field"; the two "50%" readings say nothing of which lever. "Reverse On Axis" is named right.
+19. Options point 11: the SimBrief Pilot ID box is a plain text field: once an ID is typed, the listing
+    shows its value (`a_credential_field_is_masked`).
+
+Pictures (Step 2), judged on these two pages and the frame:
+
+- The Dashboard's aircraft picture (`#acicon`) on the bar between departure and arrival: decoration (the
+  controller's ruling); nothing listed. Its position is set in its style (`left: 330px` with no plan), so it
+  may move along the bar in flight; a capture with a plan in flight would tell.
+- The SimBrief logo in the Dashboard's and OFP's SimBrief buttons and the icon in each UPDATE button:
+  decoration, the button carries its name.
+- The frame: each side bar page icon sits beside its caption, the iniBuilds logo is a word, and the battery
+  picture (`#charge-state`) shows a full battery in every capture: decoration, not listed. A battery that
+  drains (never seen) would make that picture information.
+- Left to their pages: the Ground door map (each door's state is already in its button), the Payload CG
+  picture (its figure "27% - 4.0UP" is listed as text), the Take Off runway picture (after a computation).
+
+The frame, as listed on every page: a "Pages" heading (the agent's, the side bar has no caption) over the
+seven page buttons, the open one "(current page)"; the clocks last, "Local time: 14:28" and "Zulu time:
+19:28" (the tablet's 1428 LOCAL, 1928 ZULU, read as times).
+
+Names that differ from the tablet's captions, kept as they are in Task 3a, for a ruling (the agent's own
+names stand for controls with no caption):
+
+- Dashboard: "SimBrief" lists as "Import from SimBrief", the two "UPDATE" as "Update departure weather" and
+  "Update arrival weather", "Search" as "Search METAR".
+- OFP: "Download From SimBrief" lists as "Download OFP from SimBrief".
+- Ground: "Front Cargo", "Rear Cargo", "Rear Bulk" as "Forward cargo door", "Aft cargo door", "Bulk cargo
+  door"; "Close All", "Loading Config" as "Close all doors", "Doors to loading configuration"; "LEFT",
+  "STOP", "RIGHT", "AFT" as "Pushback left", "stop", "right", "straight".
+- Payload: "PAX" as "Passengers", "Enter ZFW" as "Enter zero fuel weight". Take Off: "SYNC" as "Sync
+  conditions from METAR", "CALCULATE >>" as "Calculate". Options: "Reset Calibration" as "Reset throttle
+  calibration".
+
+The yardstick's Dashboard line "three '----' boxes with an aircraft picture between departure and arrival"
+counts one box too many: the departure and arrival boxes are two; the next "----" is the departure weather.
