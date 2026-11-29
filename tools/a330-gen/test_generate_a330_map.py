@@ -450,6 +450,9 @@ MEASURED_SET_KEYS = [
     "A330_COM3_BTN_INT", "A330_COM3_BTN_CAB", "A330_COM3_BTN_SAT1", "A330_COM3_BTN_SAT2",
     # the same survey: the captain's and first officer's SAT 1 and SAT 2 transmit keys moved their channel to 8 and 9
     "A330_CPT_BTN_SAT1", "A330_CPT_BTN_SAT2", "A330_FO_BTN_SAT1", "A330_FO_BTN_SAT2",
+    # the same survey: the sidesticks' AP disconnects: a set moved INI_SIDESTICK_DISCO_SOUND_LEFT / _RIGHT (a latched sound
+    # flag, not a state), their _Push / _Release nothing: the set is the route that reaches the aircraft
+    "A330_CPT_AP_DISC", "A330_FO_AP_DISC",
 ]
 
 

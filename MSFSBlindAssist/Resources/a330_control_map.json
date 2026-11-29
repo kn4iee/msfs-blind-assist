@@ -11553,6 +11553,62 @@
    "kind": "button",
    "event": "AIRLINER_TRIM_RESET",
    "mode": "push"
+  },
+  {
+   "key": "A330_CPT_AP_DISC",
+   "section": "Pedestal",
+   "panel": "Flight Controls",
+   "label": "Captain AP Disconnect",
+   "kind": "button",
+   "event": "AIRLINER_CPT_JOY_DISCO",
+   "mode": "push",
+   "press": 1
+  },
+  {
+   "key": "A330_FO_AP_DISC",
+   "section": "Pedestal",
+   "panel": "Flight Controls",
+   "label": "F/O AP Disconnect",
+   "kind": "button",
+   "event": "AIRLINER_FO_JOY_DISCO",
+   "mode": "push",
+   "press": 1
+  },
+  {
+   "key": "A330_ATHR_DISC1",
+   "section": "Pedestal",
+   "panel": "Flight Controls",
+   "label": "Engine 1 Autothrottle Disconnect",
+   "kind": "button",
+   "event": "AIRLINER_ENG1_ATDISCO",
+   "mode": "push"
+  },
+  {
+   "key": "A330_ATHR_DISC2",
+   "section": "Pedestal",
+   "panel": "Flight Controls",
+   "label": "Engine 2 Autothrottle Disconnect",
+   "kind": "button",
+   "event": "AIRLINER_ENG2_ATDISCO",
+   "mode": "push"
+  },
+  {
+   "key": "A330_CPT_TILLER_DISC",
+   "section": "Pedestal",
+   "panel": "Flight Controls",
+   "label": "Captain Tiller Disconnect",
+   "kind": "button",
+   "event": "AIRLINER_CPT_TILLER_DISCO",
+   "mode": "push"
+  },
+  {
+   "key": "A330_FO_TILLER_DISC",
+   "section": "Pedestal",
+   "panel": "Flight Controls",
+   "label": "First Officer Tiller Disconnect",
+   "kind": "button",
+   "event": "AIRLINER_FO_TILLER_DISCO",
+   "mode": "push"
   }
  ]
 }

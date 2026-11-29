@@ -305,6 +305,8 @@ public class A330PanelSweepPlannerTests
         "A330_EMER_GEN_TEST", "A330_EMER_MAN_ON", "A330_EMER_CALL", "A330_EVAC_COMMAND", "A330_EVAC_HORN",
         // the gravity gear extension handle: it lowers the gear by gravity (never written)
         "A330_GRAVITY_GEAR",
+        // the sidesticks' AP disconnects: a press latches a sound flag that no write cleared
+        "A330_CPT_AP_DISC", "A330_FO_AP_DISC",
         "A330_GEAR", "A330_FLAPS", "A330_SPDBRK", "A330_SPLR_ARM", "A330_PARKBRK",
     };
 

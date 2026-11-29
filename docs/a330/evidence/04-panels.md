@@ -1853,3 +1853,9 @@ Measured with each guard open (its variable at 1) and closed (0): at 0 the selec
 ### Warnings: the autoland light test
 
 - The captain's and first officer's autoland keys (`CPT_AUTOLAND`, `FO_AUTOLAND`): either set of 1 flipped `INI_AUTOLAND_LIGHT_TEST`, the same set flipped it back: toggles, 0 Off, 1 On, one variable for both sides: the captain's is its row, the first officer's a silent copy (Step 4's kind). Beside today's "Autoland Warning" read-out (`INI_AUTOLAND_LIGHT`).
+
+### Flight Controls: the disconnects
+
+- The sidesticks' AP disconnects (`CPT_JOY_DISCO`, `FO_JOY_DISCO`): `_Push` and `_Release` moved nothing; one set of 1 set `INI_SIDESTICK_DISCO_SOUND_LEFT` / `_RIGHT` to 1, a latched sound flag that no write cleared (nothing was engaged): not a state. Keys pressed by one set (the route that reached the aircraft), stateless ("pressed"). In the sweep's deny list (the controller's ruling: the latched flag).
+- The thrust levers' A/THR disconnects (`ENG1_ATDISCO`, `ENG2_ATDISCO`): nothing moved either way (nothing engaged): stateless momentary keys. Both titled "AUTOTHROTTLE DISCONNECT": the event's own word first ("Engine 1", "Engine 2"). Not denied (the controller's ruling).
+- The tiller disconnects (`CPT_TILLER_DISCO`, `FO_TILLER_DISCO`): nothing moved: stateless momentary keys.

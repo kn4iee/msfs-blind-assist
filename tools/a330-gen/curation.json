@@ -10531,6 +10531,50 @@
    "panel": "Flight Controls",
    "kind": "button",
    "mode": "push"
+  },
+  "AIRLINER_CPT_JOY_DISCO": {
+   "key": "A330_CPT_AP_DISC",
+   "section": "Pedestal",
+   "panel": "Flight Controls",
+   "kind": "button",
+   "mode": "push",
+   "press": 1
+  },
+  "AIRLINER_FO_JOY_DISCO": {
+   "key": "A330_FO_AP_DISC",
+   "section": "Pedestal",
+   "panel": "Flight Controls",
+   "kind": "button",
+   "mode": "push",
+   "press": 1
+  },
+  "AIRLINER_ENG1_ATDISCO": {
+   "key": "A330_ATHR_DISC1",
+   "section": "Pedestal",
+   "panel": "Flight Controls",
+   "kind": "button",
+   "mode": "push"
+  },
+  "AIRLINER_ENG2_ATDISCO": {
+   "key": "A330_ATHR_DISC2",
+   "section": "Pedestal",
+   "panel": "Flight Controls",
+   "kind": "button",
+   "mode": "push"
+  },
+  "AIRLINER_CPT_TILLER_DISCO": {
+   "key": "A330_CPT_TILLER_DISC",
+   "section": "Pedestal",
+   "panel": "Flight Controls",
+   "kind": "button",
+   "mode": "push"
+  },
+  "AIRLINER_FO_TILLER_DISCO": {
+   "key": "A330_FO_TILLER_DISC",
+   "section": "Pedestal",
+   "panel": "Flight Controls",
+   "kind": "button",
+   "mode": "push"
   }
  },
  "naming": {
@@ -10840,7 +10884,8 @@
    "ACMS",
    "AIRCOND",
    "PRESEL",
-   "N"
+   "N",
+   "AP"
   ],
   "words": [
    "ADJUST",
@@ -11008,7 +11053,10 @@
    "PAPER",
    "ALARM",
    "PRINT",
-   "AUTOLAND"
+   "AUTOLAND",
+   "DISCONNECT",
+   "AUTOTHROTTLE",
+   "TILLER"
   ]
  },
  "name_overrides": {
@@ -11246,6 +11294,16 @@
    "label": "Emergency Call Guard",
    "aircraft_says": null,
    "why": "the aircraft has no string for it: its cover has no tooltip; named as the guard of its call key"
+  },
+  "A330_ATHR_DISC1": {
+   "label": "Engine 1 Autothrottle Disconnect",
+   "aircraft_says": "AUTOTHROTTLE DISCONNECT",
+   "why": "two rows would read alike ([VAR-1])"
+  },
+  "A330_ATHR_DISC2": {
+   "label": "Engine 2 Autothrottle Disconnect",
+   "aircraft_says": "AUTOTHROTTLE DISCONNECT",
+   "why": "two rows would read alike ([VAR-1])"
   }
  },
  "position_overrides": {
@@ -14109,17 +14167,11 @@
   "AIRLINER_COM3_COMM_KHZ",
   "AIRLINER_COM3_COMM_MHZ",
   "AIRLINER_CPT_BARO_SET",
-  "AIRLINER_CPT_JOY_DISCO",
   "AIRLINER_CPT_OXY_COVER",
-  "AIRLINER_CPT_TILLER_DISCO",
   "AIRLINER_ELEVATORTRIM",
-  "AIRLINER_ENG1_ATDISCO",
-  "AIRLINER_ENG2_ATDISCO",
   "AIRLINER_FO_BARO_SET",
   "AIRLINER_FO_EFIS_DMC_NORM",
-  "AIRLINER_FO_JOY_DISCO",
   "AIRLINER_FO_OXY_COVER",
-  "AIRLINER_FO_TILLER_DISCO",
   "AIRLINER_HDVS",
   "AIRLINER_ISIS_BARO_OUTER",
   "AIRLINER_ISIS_MINUS",

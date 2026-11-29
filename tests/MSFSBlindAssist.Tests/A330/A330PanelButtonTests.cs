@@ -72,6 +72,8 @@ public class A330PanelButtonTests
         "A330_COM3_BTN_INT", "A330_COM3_BTN_CAB", "A330_COM3_BTN_SAT1", "A330_COM3_BTN_SAT2",
         // the same survey: the captain's and first officer's SAT keys moved their transmit channel to 8 and 9
         "A330_CPT_BTN_SAT1", "A330_CPT_BTN_SAT2", "A330_FO_BTN_SAT1", "A330_FO_BTN_SAT2",
+        // the sidesticks' AP disconnects: a set moved a latched sound flag, their _Push and _Release nothing
+        "A330_CPT_AP_DISC", "A330_FO_AP_DISC",
     };
 
     [Fact]

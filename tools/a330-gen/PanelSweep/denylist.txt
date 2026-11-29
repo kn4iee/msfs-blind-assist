@@ -79,6 +79,8 @@ A330_CPT_DCDU_BRT	a pick jumps the captain's DCDU brightness (DIM to 0, BRT to 1
 A330_FO_DCDU_BRT	a pick jumps the first officer's DCDU brightness (DIM to 0, BRT to 100), and NEUTRAL does not restore it (measured 2026-11-29)
 A330_CPT_EFB_BRT	a pick jumps the EFB's brightness to 0 or 100, and the rocker's rest position does not restore it (measured 2026-11-29)
 A330_FO_EFB_BRT	a pick jumps the EFB's brightness to 0 or 100, and the rocker's rest position does not restore it (measured 2026-11-29)
+A330_CPT_AP_DISC	a press latches INI_SIDESTICK_DISCO_SOUND_LEFT at 1, which no write cleared (measured 2026-11-29)
+A330_FO_AP_DISC	a press latches INI_SIDESTICK_DISCO_SOUND_RIGHT at 1, which no write cleared (measured 2026-11-29)
 A330_CKPT_DOOR_LOCK	its LOCK left the cockpit door open (INI_COCKPIT_DOOR_OPEN 1), and no write closed it (measured 2026-11-29)
 A330_MASTER_WARN	a press cancels the warning or caution that is lit, and a cancelled light cannot be put back
 A330_MASTER_CAUT	a press cancels the warning or caution that is lit, and a cancelled light cannot be put back (measured 2026-11-29: the sweep's press cleared the FCMC 2 FAULT caution's light)
