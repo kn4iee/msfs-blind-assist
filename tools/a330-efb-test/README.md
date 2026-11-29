@@ -15,7 +15,11 @@ capture keeps only the plan's first 53 lines (header, weights, fuel; the route c
 committing, replace the flight number (XXX0000, and the ATC callsign form XXX000), the departure and
 arrival ICAO and IATA codes (DDDD/DDD, AAAA/AAA), the airport names (DEPARTURE AIRPORT-ARRIVAL AIRPORT)
 and the registration (REG), and drop the dispatcher line and everything after it. `secrets.test.js`
-checks the length and that the flight line starts with XXX0000.
+checks the length and that the flight line starts with XXX0000, nothing else. The 53-line cut assumes
+SimBrief's default OFP layout: check by hand that no route line is left.
+
+Once the FMS is programmed, the Dashboard's Flight Details show the departure, arrival, alternate and
+flight number in every capture: replace those by hand too before committing it.
 
 `capture.js` redacts the third-party fields (its `REDACT_IDS` and `REDACT_SECTIONS` lists, the only copy),
 and `secrets.test.js` fails on any fixture holding a credential, a key-like run or an e-mail address.

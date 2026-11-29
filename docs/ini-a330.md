@@ -133,8 +133,9 @@ different aircraft built on the FlyByWire A32NX.
   flight plan to the destination, then the alternate, then back to the origin.
 * **EFB** (plan 07): the tablet is the Coherent view "iniEfbA330", read and driven by
   `Resources/coherent-a330-efb-agent.js` through `CoherentPmdgEfbClient.ForIniA330()` and shown in the shared
-  shell, `FbwEfbForm`. One inspector connection a view: it is released when the window hides (`SetActive(false)`)
-  and closed on an aircraft switch (`CloseEfb`). The agent lists what the page shows, from the page itself.
+  shell, `FbwEfbForm`. One inspector connection a view: hiding the window only pauses polling (`SetActive(false)`);
+  the socket stays open until the window is disposed or the aircraft is switched (`CloseEfb`), so close MSFSBA
+  before a capture. The agent lists what the page shows, from the page itself.
   - **Pages** (the seven side-bar buttons, the open one marked "(current page)", then the two clocks as times):
     Dashboard (SimBrief import, flight details, the departure and arrival weather updates, METAR search); OFP
     (the downloaded plan, one row a line, separator lines and the scroll buttons dropped); Ground (eleven
@@ -154,29 +155,36 @@ different aircraft built on the FlyByWire A32NX.
     departure. Options choices are a click on the radio; no capture proves a changed setting.
   - **Notices** are notie toasts appended to `<body>`, outside the tablet root, on screen for about 0.5 to
     3.5 s against BA's 600 ms poll (1,500 ms idle). The agent copies each as the page adds it and lists it as
-    an alert while shown and for 4 s after, once per appearance.
+    an alert while shown and for 4 s after, once per appearance. One gone more than 9 s after it first came is
+    dropped even if no scrape saw it go (the window hidden), so a reopened window does not read them all at once.
   - **Pictures:** the aircraft on the Dashboard bar, the SimBrief and update icons, the side-bar icons, the
     logo, the battery, the CG marker, the door map and the runway picture are decoration and are not
     listed; the state or figure they sit beside is a text row (each door's own button, "27% - 4.0UP"). The
     runway picture after a computation and a draining battery have not been seen.
-  - **Units** are the page's own (kg or lb, m or ft, hPa or inHg, "T" or "lb x1000" for the take-off weight),
-    read beside each box, never converted. When planned ZFW plus fuel passes the page's Max Weight, one row says
+  - **Units** are the page's own (kg or lb, m or ft, hPa or inHg, "T", read "tonnes", or "lb x1000" for the
+    take-off weight), read beside each box, never converted. When planned ZFW plus fuel passes the page's Max Weight, one row says
     so in the page's unit.
   - **The SimBrief ID box** is masked like a password box ("SimBrief pilot ID, set" or "not set"; the value is
-    never listed); typing into it still saves. While it is empty, the Dashboard and Payload imports carry a
+    never listed), as are the `simbrief` and `hoppie` boxes (no capture shows them); typing into it still saves. While it is empty, the Dashboard and Payload imports carry a
     line saying so (the tablet's handlers read the saved ID, so the buttons stay buttons).
   - **Wholesale presses ask first.** The tablet asks nothing: one press of a Panel State card loads the cockpit,
     and Apply Load empties the aircraft (fuel 500 kg) before the loading speed is chosen. BA's listing
     therefore answers a press of a Panel State card, Apply Load, or pushback left, right or aft with one
-    alert question and virtual "Yes" and "No" buttons (no element on the page; keys `confirm:*`). Yes
-    presses the original control once, No drops it. Not asked: pushback STOP, the three loading speeds,
-    chocks and covers ([INI-9]). A tablet's own `#confirm-box` is answered as before.
+    alert question, then virtual No and Yes buttons (no element on the page; keys `confirm:*`). No comes first,
+    as the shell's focus falls on the first button, and each says what it does ("No, keep the cockpit as it
+    is" / "Yes, load Cold & Dark"; "No, do not apply the load" / "Yes, apply the load"; "No, do not push back" /
+    "Yes, start the pushback to the left"). Yes presses the original control once (never a greyed-out one), No
+    drops it; either way the next listing stamps that control with the answered button's idx, so the focus
+    comes back to it. Not asked: pushback STOP, the three loading speeds, chocks and covers ([INI-9]). BA asks
+    for the Panel State cards in every case; a tablet that then shows its own `#confirm-box` has it read and
+    answered as before, so there the pilot answers twice.
   - **Harness:** `tools/a330-efb-test` (jsdom, the real agent over captured pages). `npm ci`, then `npm test`.
     Capture a fixture with MSFSBA closed (one inspector connection a view) using `tools/coherent-eval.ps1`
     with the agent and `capture.js`; the steps and the redaction rules are in the folder's README. Redaction:
     the credential fields and every typed Options field outside the throttle panel are blanked by
-    `capture.js`; a downloaded plan is cut to its first 53 lines with placeholders for the flight, airports
-    and registration; `secrets.test.js` fails on any fixture holding one.
+    `capture.js`, which also cuts a downloaded plan to its first 53 lines; the placeholders for the flight,
+    airports and registration are put in by hand before committing. `secrets.test.js` fails on a credential,
+    and for a plan checks only its length and that its flight line starts with the placeholder.
   - **Door and equipment state** read from the `door-open`/`door-transit` class or the tile's gradient, the
     GPU from `INI_GPU_AVAIL`. The Chocks, Engine Covers and Pitot Covers buttons read what the EFB's own code
     reads: in MSFS 2024 (`L:IS2024` = 1) the SIMULATOR's chocks and covers, `COVER ON:0`, `:1` and `:2` (see

@@ -45,7 +45,7 @@ iniBuilds A330-200 (GE CF6-80E), at the gate, cold and dark (battery off), MSFSB
 
 ### The SimBrief import (the owner's ID typed by the owner in BA's EFB window)
 
-- The ID box then holds 6 characters (never read here). Both SimBrief buttons on the Dashboard and the OFP
+- The ID box then held the owner's ID (never read here). Both SimBrief buttons on the Dashboard and the OFP
   page, and the Payload page's own, read the ID the tablet saved (its DataStore, written by the box's
   `keyup`), not the box.
 - Payload's handler, as written in the page: an empty saved ID shows the notice "SimBrief Pilot ID Not Set.
@@ -229,7 +229,11 @@ Notes:
    Plan" about 3.3 s), shorter than BA's poll (600 ms, 1500 ms idle), so a notice could come and go
    unheard. Fixed in `fix(a330-efb): the tablet's notices are held until read`: the observer copies each
    notice as the page adds it, and a scrape lists it while shown and for 4 s after, one alert per
-   appearance (`notices.test.js`). "GPU Available" in `ground-gpu-on-notice` still lists as before. Errors
+   appearance (`notices.test.js`). Final review: while the window is hidden nothing scrapes, so no gone
+   time was recorded and every notice of that time was read at once on reopen; a notice that has gone is
+   now also dropped 9 s after the agent first saw it (`NOTICE_HOLD_MS` plus `NOTICE_SHOWN_MAX_MS`, 5 s
+   against the longest measured, about 3.3 s), one still on screen never. "GPU Available" in
+   `ground-gpu-on-notice` still lists as before. Errors
    found by structure: the Dashboard's warning card (note 5); no other page shows one in its captures.
 3. Dashboard point 2: the seven value boxes (flight number, alternate, departure, arrival, the two weather
    boxes, the METAR search result) each read "----" as a row of its own, apart from its caption, so they
@@ -337,7 +341,8 @@ Notes:
     pending the owner's in-sim check; the choices are set by a click on the radio, the way the EFB's own
     touch press reaches it, but no capture proves a changed setting.
 19. Options point 11, fixed (Task 3e): the SimBrief Pilot ID box (a type=text box) is masked like the
-    password boxes, through the same branch (`A.CREDENTIALS`, today only `simbrief_ident`): "SimBrief pilot
+    password boxes, through the same branch (`A.CREDENTIALS`: `simbrief_ident`, and since the final review
+    `simbrief` and `hoppie`, the ids `capture.js` redacts, which no capture shows): "SimBrief pilot
     ID, set" or "SimBrief pilot ID, not set", the value never in the scrape; `setValue` still types into it
     and fires keyup, which saves it (`a_credential_field_is_masked`, `a_credential_field_still_takes_typing`).
 20. Ground point 2: the Engine Covers and Pitot Covers buttons share one element id (`groundEquip_COVERS`);
@@ -379,14 +384,40 @@ Notes:
     weight is in thousands: the kg box reads 170.6 T for 170,588 kg). A line of its own would be skipped in
     forms mode, so the unit reader takes the multiplier the page shows beside any box (a shown `small`
     "x<number>" right after the box's input group) as part of the unit: "Takeoff weight (lb x1000)", in kg
-    "(T)" with no multiplier, and no separate row (`units_follow_the_pages_unit_setting`; fixed after
-    review). No other capture moved: every other page's "x1000" is hidden. Still pending, named in note 6, note 8 and Task 4: typed values
+    "(tonnes)" with no multiplier (the page's "T", which read as the letter until the final review), and no
+    separate row (`units_follow_the_pages_unit_setting`; fixed after review). No other capture moved: every other page's "x1000" is hidden. Still pending, named in note 6, note 8 and Task 4: typed values
     (Calculate ignored them with the runway unset; waits for the FMS programmed), the page after a
     computation, and "Send to FMS" (shown only after one); each waits for an owner session with the
     aircraft powered. Names kept, predating plan 07: "SYNC" as "Sync conditions from METAR", "CALCULATE
     >>" as "Calculate", the runway "SELECT" as "Runway: SELECT, choose". Picture: the runway picture marked
     V1, VR, V2 (`#diagram`) sits beside the speed boxes that give the values as text ("V1: ---"):
     decoration, nothing listed; only its message line is read ("Performance messages").
+30. Task 5, the rulings (controller, 2026-11-29): which presses ask Yes or No in BA's window first: the four
+    Panel State cards, Apply load, and pushback LEFT, RIGHT and AFT; not STOP, not the three loading
+    speeds after Apply load (one action, one question), not the chocks and covers rows ([INI-9]). The
+    shell is frozen, so the question is in the agent's listing: the press does not click; the next
+    scrape lists ONLY the question (modal, after any held notice): one assertive alert ("Load the panel
+    state On GPU? The tablet sets the cockpit at once.", "Apply the load? The tablet first empties the
+    aircraft, then asks the loading speed.", "Start the pushback to the left?" / "to the right?" /
+    "straight?"), then No and Yes, keyed `confirm:question`, `confirm:no`, `confirm:yes`. Yes and No
+    are virtual (no element on the tablet's page; the agent resolves their idx before looking for an
+    element). Yes presses the original element once, through the normal click path; No drops it; when
+    the page the press came from is no longer showing or the element is gone, Yes presses nothing and
+    the question is dropped. BA asks for the Panel State cards in every case; a tablet that then shows
+    its own `#confirm-box` (an older tablet; no fixture) has it read and answered as before, so on such a
+    tablet the pilot answers twice. What the pushback buttons show after a press is not measured. Tests:
+    `confirm.test.js`. Listings checked before and after on all 21 fixtures: only `panel-state` moved
+    (headings to buttons).
+    The final review's rulings (controller, 2026-11-29): the question replaces the page, so the shell's
+    focus falls on its first button and NVDA can cut the alert off on that move; Yes came first. No now
+    comes first and each answer names its action ("No, keep the cockpit as it is" / "Yes, load Cold &
+    Dark"; "No, do not apply the load" / "Yes, apply the load"; "No, do not push back" / "Yes, start the
+    pushback to the left", "to the right", "straight"). After either answer the focus fell to Dashboard,
+    as no row of the page stayed; the first listing after an answer now stamps the pressed element with
+    the answered button's idx, which the shell's rule for a control rebuilt in place follows (the
+    browser shell's render, `FbwEfbForm.FocusRowAfterRebuild` in list mode), and a press of it only asks
+    again. Yes refuses an element greyed out since the question. No fixture's listing moved (the
+    labels show only after a press).
 
 Pictures (Step 2), judged on these two pages and the frame:
 
@@ -423,19 +454,3 @@ names stand for controls with no caption):
 
 The yardstick's Dashboard line "three '----' boxes with an aircraft picture between departure and arrival"
 counts one box too many: the departure and arrival boxes are two; the next "----" is the departure weather.
-
-30. Task 5, the rulings (controller, 2026-11-29): which presses ask Yes or No in BA's window first: the four
-    Panel State cards, Apply load, and pushback LEFT, RIGHT and AFT; not STOP, not the three loading
-    speeds after Apply load (one action, one question), not the chocks and covers rows ([INI-9]). The
-    shell is frozen, so the question is in the agent's listing: the press does not click; the next
-    scrape lists ONLY the question (modal, after any held notice): one assertive alert ("Load the panel
-    state On GPU? The tablet sets the cockpit at once.", "Apply the load? The tablet first empties the
-    aircraft, then asks the loading speed.", "Start the pushback to the left?" / "to the right?" /
-    "straight?"), then "Yes" and "No", keyed `confirm:question`, `confirm:yes`, `confirm:no`. Yes and No
-    are virtual (no element on the tablet's page; the agent resolves their idx before looking for an
-    element). Yes presses the original element once, through the normal click path; No drops it; when
-    the page the press came from is no longer showing or the element is gone, Yes presses nothing and
-    the question is dropped. The tablet's own `#confirm-box` (an older tablet; no fixture) is read and
-    answered as before and BA asks nothing of its own. What the pushback buttons show after a press is
-    not measured. Tests: `confirm.test.js`. Listings checked before and after on all 21 fixtures: only
-    `panel-state` moved (headings to buttons).
