@@ -114,6 +114,39 @@ public class A330ControlMapTests
         Assert.True(gone.Count == 0, "keys gone from the map: " + string.Join(", ", gone));
     }
 
+    [Fact]
+    public void Every_panels_controls_come_out_in_the_curations_order()
+    {
+        // Plan 04 Task 6: inside a panel, what the simulator's own procedures move comes first, in the order they first
+        // use it; the curation's control_order holds each panel's order (by key). The map and the panel the pilot walks
+        // (after the definition's own rows, which come first) follow it.
+        string gen = Path.Combine(RepoRoot(), "tools", "a330-gen");
+        using var curation = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(gen, "curation.json")));
+        var panelControls = Def.GetPanelControls();
+        var panelDisplays = Def.GetPanelDisplayVariables();
+        int panels = 0, keys = 0;
+        foreach (var section in curation.RootElement.GetProperty("control_order").EnumerateObject())
+            foreach (var panel in section.Value.EnumerateObject())
+            {
+                var want = panel.Value.EnumerateArray().Select(k => k.GetString()!).ToList();
+                var map = Map.Controls.Where(c => c.Section == section.Name && c.Panel == panel.Name).Select(c => c.Key).ToList();
+                Assert.True(want.SequenceEqual(map), $"{section.Name}/{panel.Name}: the map has {string.Join(", ", map)}");
+                var mine = new HashSet<string>(map, StringComparer.Ordinal);
+                foreach (var shown in new[] { panelControls, panelDisplays })
+                {
+                    var rows = shown.TryGetValue(panel.Name, out var r) ? r.Where(mine.Contains).ToList() : new List<string>();
+                    Assert.True(want.Where(rows.Contains).SequenceEqual(rows), $"{panel.Name}: the panel shows {string.Join(", ", rows)}");
+                }
+                panels++;
+                keys += want.Count;
+            }
+        Assert.True(panels >= 45, $"control_order orders only {panels} panels");
+        Assert.Equal(Map.Controls.Count(c => c.Panel != "Landing Gear"), keys);   // every control but an own panel's
+        // the first rows of a cold and dark cockpit: the batteries, then external power (PRELIMINARY COCKPIT PREP)
+        Assert.Equal(new[] { "A330_BAT1", "A330_BAT2", "A330_APU_BAT", "A330_EXT_B", "A330_EXT_A" },
+            Map.Controls.Where(c => c.Panel == "Electrical").Select(c => c.Key).Take(5));
+    }
+
     /// <summary>The 73 push-buttons the 2026-11-27 sweep measured as toggles (tools/a330-gen/README.md).</summary>
     private static readonly string[] MeasuredToggles =
     {

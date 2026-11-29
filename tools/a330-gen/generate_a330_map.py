@@ -35,6 +35,10 @@ alike, the aircraft pairs a position otherwise, or (with a measured basis) its t
 the aircraft's own string beside it and the reason (OVERRIDE_REASONS). A control's `hint` is appended to its label
 in parentheses.
 
+Order (plan 04 Task 6): the map holds the sections and panels in panel_order's order and each panel's controls in its
+control_order (check_order, ordered_entries): what the simulator's own procedures move first, in the order they first
+use it (data/procedure_order.json), then what is set once, then the non-normal controls, by each control's `tier`.
+
 Run:  python tools/a330-gen/generate_a330_map.py
 """
 import json
@@ -53,9 +57,13 @@ UNPROVEN = os.path.join(HERE, "unproven.txt")
 # Fields of a curation control the map carries after every other field, in this order, when present.
 EMITTED_LAST = ("guard", "state", "selects", "open", "unit", "pressesToCycle", "proof")
 # Fields the generator places itself, in the map's order; every other field of a control follows them. `names`
-# (the control's key in control_names.json, where it is not its input event's) is the curation's alone, and `hint`
-# goes into the label ("Label (hint)").
-STRUCTURAL = {"key", "section", "panel", "kind", "mode", "read", "positions", "names", "hint"} | set(EMITTED_LAST)
+# (the control's key in control_names.json, where it is not its input event's) and `tier` (its place in the panel's
+# order, below) are the curation's alone, and `hint` goes into the label ("Label (hint)").
+STRUCTURAL = {"key", "section", "panel", "tier", "kind", "mode", "read", "positions", "names", "hint"} | set(EMITTED_LAST)
+# A control's tier (plan 04 Task 6): 1, what the simulator's own procedures move (data/procedure_order.json), in the
+# order they first use it; 2, what is set once or as needed, tests, display options and read-outs; 3, the non-normal,
+# emergency and maintenance controls. A panel's control_order lists tier 1, then 2, then 3.
+TIERS = (1, 2, 3)
 
 # An aircraft string that names what the pilot does, never a state: it is never a position's label.
 ACTION_STRINGS = ("PRESS", "PUSH", "PULL", "TURN", "OPEN/CLOSE GUARD")
@@ -551,12 +559,88 @@ def check_curation(curation, names=None):
     for section, panel in sorted(used):
         if panel not in sections.get(section, []):
             raise CurationError(f"a control sits in {section}/{panel}, which panel_order does not list")
+    check_order(curation)
+
+
+def check_order(curation):
+    """Every control has a tier, and every panel but the definition's own lists each of its controls once in its
+    `control_order` (section to panel to keys): tier 1, then 2, then 3, each guard just before its switch and in its
+    switch's tier. An own panel is not ordered here; its controls keep the curation's order."""
+    controls = curation["controls"]
+    sections = curation["panel_order"]
+    own = set(curation.get("own_panels", []))
+    order = curation.get("control_order", {})
+    by_key = {e["key"]: e for e in controls.values()}
+    for e in controls.values():
+        if isinstance(e.get("tier"), bool) or e.get("tier") not in TIERS:
+            raise CurationError(f"control {e['key']} has no tier (1, 2 or 3): {e.get('tier')!r}")
+    for section, panels in order.items():
+        for panel in panels:
+            if panel not in sections.get(section, []):
+                raise CurationError(f"control_order orders {section}/{panel}, which panel_order does not list")
+            if panel in own:
+                raise CurationError(f"control_order orders {section}/{panel}, an own panel: the definition fills it, and "
+                                    f"its controls keep the curation's order")
+    for section, panels in sections.items():
+        for panel in panels:
+            if panel in own:
+                continue
+            have = [e["key"] for e in controls.values() if (e["section"], e["panel"]) == (section, panel)]
+            if panel not in order.get(section, {}):
+                raise CurationError(f"{section}/{panel} has no control_order")
+            keys = order[section][panel]
+            repeated = sorted({k for k in keys if keys.count(k) > 1})
+            if repeated:
+                raise CurationError(f"{', '.join(repeated)} listed more than once in {section}/{panel}'s control_order")
+            for k in keys:
+                if k not in have:
+                    raise CurationError(f"{k} is in {section}/{panel}'s control_order but is no control of that panel")
+            for k in have:
+                if k not in keys:
+                    raise CurationError(f"{k} sits in {section}/{panel} but is not in its control_order")
+            for i, k in enumerate(keys):
+                guard = by_key[k].get("guard")
+                if guard is None:
+                    continue
+                if i == 0 or keys[i - 1] != guard:
+                    raise CurationError(f"{k}'s guard {guard} is not just before it in {section}/{panel}'s control_order")
+                if by_key[guard]["tier"] != by_key[k]["tier"]:
+                    raise CurationError(f"{guard} is tier {by_key[guard]['tier']} but the switch it guards, {k}, is tier "
+                                        f"{by_key[k]['tier']}: a guard takes its switch's tier")
+            for before, k in zip(keys, keys[1:]):
+                if by_key[k]["tier"] < by_key[before]["tier"]:
+                    raise CurationError(f"{k} (tier {by_key[k]['tier']}) comes after {before} (tier "
+                                        f"{by_key[before]['tier']}) in {section}/{panel}'s control_order: tier 1, then 2, "
+                                        f"then 3")
+
+
+def ordered_entries(curation):
+    """The controls in the map's order: the sections and panels of panel_order, each panel's controls in its
+    control_order (an own panel's, which the definition fills, in the curation's order). A control the order would leave
+    out is refused, never dropped from the map."""
+    controls = curation["controls"]
+    by_key = {e["key"]: (entry_id, e) for entry_id, e in controls.items()}
+    own = set(curation.get("own_panels", []))
+    order = curation.get("control_order", {})
+    out = []
+    for section, panels in curation["panel_order"].items():
+        for panel in panels:
+            if panel in own:
+                out += [(i, e) for i, e in controls.items() if (e["section"], e["panel"]) == (section, panel)]
+            else:
+                out += [by_key[k] for k in order.get(section, {}).get(panel, []) if k in by_key]
+    placed = [e["key"] for _, e in out]
+    lost = [e["key"] for e in controls.values() if e["key"] not in placed]
+    if lost or len(placed) != len(set(placed)):
+        raise CurationError(f"the panels' order leaves out or repeats controls ({', '.join(lost) or 'a repeat'}): every "
+                            f"control is in its panel's control_order once")
+    return out
 
 
 def build_controls(curation, names=None):
     labels = resolve_labels(curation, names)
     out = []
-    for entry_id, e in curation["controls"].items():
+    for entry_id, e in ordered_entries(curation):
         k = e["key"]
         label, plabels = labels[k]
         c = {"key": k, "section": e["section"], "panel": e["panel"], "label": label,

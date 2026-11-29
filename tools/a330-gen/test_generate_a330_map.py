@@ -26,12 +26,13 @@ def small_curation():
         "version": 1,
         "panel_order": {"Overhead": ["Demo"]},
         "own_panels": [],
+        "control_order": {"Overhead": {"Demo": ["A330_DEMO", "A330_DEMO_LT"]}},
         "controls": {
-            "AIRLINER_DEMO": {"key": "A330_DEMO", "section": "Overhead", "panel": "Demo", "kind": "select", "mode": "set",
-                              "read": "INI_DEMO",
+            "AIRLINER_DEMO": {"key": "A330_DEMO", "section": "Overhead", "panel": "Demo", "tier": 1, "kind": "select",
+                              "mode": "set", "read": "INI_DEMO",
                               "positions": [{"value": 0, "input": 0, "name": "0", "proven": False},
                                             {"value": 1, "input": 1, "name": "1", "proven": False}]},
-            "A330_DEMO_LT": {"key": "A330_DEMO_LT", "section": "Overhead", "panel": "Demo", "kind": "status",
+            "A330_DEMO_LT": {"key": "A330_DEMO_LT", "section": "Overhead", "panel": "Demo", "tier": 2, "kind": "status",
                              "mode": "set", "read": "INI_DEMO_LT"},
         },
         "name_overrides": {"A330_DEMO": {"label": "Demo", "aircraft_says": None, "why": NO_STRING},
@@ -840,13 +841,16 @@ def two_side_curation():
     whose two strings are PRESS. Its strings are small_names()'s."""
     c = small_curation()
     c["panel_order"] = {"Glareshield": ["Captain EFIS", "First Officer EFIS"]}
+    c["control_order"] = {"Glareshield": {"Captain EFIS": ["A330_CPT_ND_MODE", "A330_CPT_LS"],
+                                          "First Officer EFIS": ["A330_FO_ND_MODE"]}}
     c["naming"] = small_tables()
-    sel = {"kind": "select", "mode": "set", "positions": [{"value": 0, "input": 0, "name": "0", "proven": False},
-                                                          {"value": 1, "input": 1, "name": "1", "proven": False}]}
+    sel = {"tier": 1, "kind": "select", "mode": "set",
+           "positions": [{"value": 0, "input": 0, "name": "0", "proven": False},
+                         {"value": 1, "input": 1, "name": "1", "proven": False}]}
     c["controls"] = {
         "AIRLINER_EFIS_CPT_MODE": dict(sel, key="A330_CPT_ND_MODE", section="Glareshield", panel="Captain EFIS", read="INI_A"),
-        "AIRLINER_CPT_LS": {"key": "A330_CPT_LS", "section": "Glareshield", "panel": "Captain EFIS", "kind": "select",
-                            "mode": "toggle", "read": "INI_B",
+        "AIRLINER_CPT_LS": {"key": "A330_CPT_LS", "section": "Glareshield", "panel": "Captain EFIS", "tier": 1,
+                            "kind": "select", "mode": "toggle", "read": "INI_B",
                             "positions": [{"value": 0, "input": 0, "name": "OFF", "proven": False},
                                           {"value": 1, "input": 1, "name": "ON", "proven": False}]},
         "AIRLINER_EFIS_FO_MODE": dict(sel, key="A330_FO_ND_MODE", section="Glareshield", panel="First Officer EFIS", read="INI_C"),
@@ -1271,6 +1275,162 @@ class ControllerRulingTests(unittest.TestCase):
         c["position_overrides"]["A330_CPT_LS"]["ON"]["label"] = "Off"
         with self.assertRaisesRegex(gen.CurationError, "A330_CPT_LS's positions 'OFF' and 'ON' read alike"):
             gen.check_curation(c, small_names())
+
+
+PROCEDURE_ORDER = os.path.join(HERE, "data", "procedure_order.json")
+
+
+def procedure_first_use():
+    """Each key's first use in the simulator's own procedures (data/procedure_order.json): (procedure, place in it), in
+    the order a flight meets them."""
+    with open(PROCEDURE_ORDER, encoding="utf-8") as f:
+        procedures = json.load(f)["procedures"]
+    first = {}
+    for i, procedure in enumerate(procedures):
+        for j, key in enumerate(procedure["controls"]):
+            first.setdefault(key, (i, j))
+    return first
+
+
+def guarded_curation():
+    """small_curation with a cover over its selector: the cover, the selector and the read-out, in that order."""
+    c = small_curation()
+    cover = {"key": "A330_DEMO_COVER", "section": "Overhead", "panel": "Demo", "tier": 1, "kind": "select", "mode": "set",
+             "read": "B:AIRLINER_DEMO_COVER", "open": 1,
+             "positions": [{"value": 0, "input": 0, "name": "0", "proven": False},
+                           {"value": 1, "input": 1, "name": "1", "proven": False}]}
+    c["controls"] = {"AIRLINER_DEMO_COVER": cover, **c["controls"]}
+    c["controls"]["AIRLINER_DEMO"]["guard"] = "A330_DEMO_COVER"
+    c["name_overrides"]["A330_DEMO_COVER"] = {"label": "Demo guard", "aircraft_says": None, "why": NO_STRING}
+    c["position_overrides"]["A330_DEMO_COVER"] = {"0": {"label": "Closed", "aircraft_says": None, "why": NO_STRING},
+                                                  "1": {"label": "Open", "aircraft_says": None, "why": NO_STRING}}
+    c["control_order"]["Overhead"]["Demo"] = ["A330_DEMO_COVER", "A330_DEMO", "A330_DEMO_LT"]
+    return c
+
+
+class ControlOrderTests(unittest.TestCase):
+    """Plan 04 Task 6: inside a panel, what a procedure moves comes first, in the order the simulator's own procedures
+    first use it (tier 1); then what is set once or as needed, tests, display options and read-outs (tier 2); then the
+    non-normal, emergency and maintenance controls (tier 3). Each panel's order is the curation's `control_order`."""
+
+    def test_every_control_of_a_panel_is_in_its_control_order_once(self):
+        gen = load_generator()
+        curation = gen.load_curation()
+        own = set(curation["own_panels"])
+        order = curation["control_order"]
+        listed = 0
+        for section, panels in curation["panel_order"].items():
+            for panel in panels:
+                keys = [e["key"] for e in curation["controls"].values() if (e["section"], e["panel"]) == (section, panel)]
+                if panel in own:
+                    # the definition's own panels are not ordered here (the Landing Gear's map controls keep their order)
+                    self.assertNotIn(panel, order.get(section, {}), panel)
+                    continue
+                got = order[section][panel]
+                self.assertEqual(len(got), len(set(got)), panel)
+                self.assertEqual(sorted(keys), sorted(got), panel)
+                listed += len(got)
+        # every control but the Landing Gear's 8, an own panel's; none of a panel panel_order lacks
+        self.assertEqual(len(curation["controls"]) - 8, listed)
+        self.assertEqual(sum(len(p) for p in order.values()),
+                         sum(1 for ps in curation["panel_order"].values() for p in ps if p not in own))
+        for e in curation["controls"].values():
+            self.assertIn(e.get("tier"), (1, 2, 3), e["key"])
+        gen.check_curation(small_curation())
+        # refused, naming the control or the panel at fault
+        for change, why in (
+                (lambda c: c["control_order"]["Overhead"]["Demo"].remove("A330_DEMO_LT"), "A330_DEMO_LT.*control_order"),
+                (lambda c: c["control_order"]["Overhead"]["Demo"].append("A330_DEMO"), "A330_DEMO.*more than once"),
+                (lambda c: c["control_order"]["Overhead"]["Demo"].append("A330_NOBODY"), "A330_NOBODY.*Overhead/Demo"),
+                (lambda c: c["control_order"]["Overhead"].pop("Demo"), "Overhead/Demo has no control_order"),
+                (lambda c: c["control_order"]["Overhead"].update({"Ghost": []}), "Overhead/Ghost.*panel_order"),
+                (lambda c: c["own_panels"].append("Demo"), "Demo.*own panel"),
+                (lambda c: c["controls"]["AIRLINER_DEMO"].pop("tier"), "A330_DEMO has no tier"),
+                (lambda c: c["controls"]["AIRLINER_DEMO"].update({"tier": 4}), "A330_DEMO has no tier"),
+                (lambda c: c["controls"]["AIRLINER_DEMO"].update({"tier": 3}), "A330_DEMO_LT.*tier 2.*after.*tier 3")):
+            c = small_curation()
+            change(c)
+            with self.assertRaisesRegex(gen.CurationError, why):
+                gen.check_curation(c)
+
+    def test_a_guard_sits_just_before_its_switch(self):
+        gen = load_generator()
+        curation = gen.load_curation()
+        built = gen.build_controls(curation)   # in the map's order, in memory
+        tiers = {e["key"]: e["tier"] for e in curation["controls"].values()}
+        guarded = [(i, c) for i, c in enumerate(built) if "guard" in c]
+        self.assertEqual(41, len(guarded))
+        for i, c in guarded:
+            self.assertEqual(c["guard"], built[i - 1]["key"], c["key"])
+            self.assertEqual(c["panel"], built[i - 1]["panel"], c["key"])
+            self.assertEqual(tiers[c["key"]], tiers[c["guard"]], c["key"])   # a guard takes its switch's tier
+        gen.check_curation(guarded_curation())
+        self.assertEqual(["A330_DEMO_COVER", "A330_DEMO", "A330_DEMO_LT"],
+                         [c["key"] for c in gen.build_controls(guarded_curation())])
+        c = guarded_curation()
+        c["control_order"]["Overhead"]["Demo"] = ["A330_DEMO", "A330_DEMO_COVER", "A330_DEMO_LT"]
+        with self.assertRaisesRegex(gen.CurationError, "A330_DEMO's guard A330_DEMO_COVER is not just before it"):
+            gen.check_curation(c)
+        c = guarded_curation()
+        c["controls"]["AIRLINER_DEMO_COVER"]["tier"] = 2
+        with self.assertRaisesRegex(gen.CurationError, "A330_DEMO_COVER.*tier 2.*A330_DEMO.*tier 1"):
+            gen.check_curation(c)
+
+    def test_tier_one_follows_the_procedures_order(self):
+        gen = load_generator()
+        curation = gen.load_curation()
+        first = procedure_first_use()
+        by_key = {e["key"]: e for e in curation["controls"].values()}
+        guarded = {e["guard"]: k for k, e in by_key.items() if e.get("guard")}
+        # tier 1 is what a procedure moves, with the guard over a guarded one; nothing else
+        moved = set(first) | {by_key[k]["guard"] for k in first if by_key[k].get("guard")}
+        self.assertEqual(moved, {k for k, e in by_key.items() if e["tier"] == 1})
+
+        def place(k):   # a guard just before its switch
+            return first[k] + (1,) if k in first else first[guarded[k]] + (0,)
+        listed = list(by_key)   # the curation's own order, the panels' order before Task 6
+        for section, panels in curation["control_order"].items():
+            for panel, keys in panels.items():
+                tiers = [by_key[k]["tier"] for k in keys]
+                self.assertEqual(sorted(tiers), tiers, panel)   # tier 1, then 2, then 3
+                one = [k for k in keys if by_key[k]["tier"] == 1]
+                self.assertEqual(sorted(one, key=place), one, panel)
+                for t in (2, 3):   # in the order the panel had, unless a reason is written
+                    rest = [k for k in keys if by_key[k]["tier"] == t]
+                    self.assertEqual(sorted(rest, key=listed.index), rest, (panel, t))
+        order = curation["control_order"]
+        # the first rows of a cold and dark cockpit: the batteries, then external power B and A (PRELIMINARY COCKPIT PREP)
+        self.assertEqual(["A330_BAT1", "A330_BAT2", "A330_APU_BAT", "A330_EXT_B", "A330_EXT_A"],
+                         order["Overhead"]["Electrical"][:5])
+        # one item's left and right, or 1, 2 and 3, side by side
+        self.assertEqual(["A330_IRS1_MODE", "A330_IRS2_MODE", "A330_IRS3_MODE"], order["Overhead"]["ADIRS"][:3])
+        self.assertEqual(["A330_ENG1_ANTI_ICE", "A330_ENG2_ANTI_ICE", "A330_WING_ANTI_ICE", "A330_PROBE_HEAT"],
+                         order["Overhead"]["Anti-Ice"])
+        # a guarded switch a procedure moves: its guard just before it, in tier 1
+        self.assertEqual(["A330_FUEL_TRIM_MODE", "A330_TRIM_TANK_FEED_COVER", "A330_TRIM_TANK_FEED"],
+                         order["Overhead"]["Fuel"][8:11])
+        # the Fire panel's tests are what a procedure presses; the handles and agents follow (tier 3)
+        self.assertEqual(["A330_APU_FIRE_TEST", "A330_ENG_FIRE_TEST", "A330_ENG1_FIRE_COVER"], order["Overhead"]["Fire"][:3])
+
+    def test_the_map_follows_the_control_order(self):
+        gen = load_generator()
+        curation = gen.load_curation()
+        built = [c["key"] for c in gen.build_controls(curation)]
+        expected = []
+        for section, panels in curation["panel_order"].items():
+            for panel in panels:
+                if panel in curation["own_panels"]:   # the definition fills it; its map controls in the curation's order
+                    expected += [e["key"] for e in curation["controls"].values() if (e["section"], e["panel"]) == (section, panel)]
+                else:
+                    expected += curation["control_order"][section][panel]
+        self.assertEqual(expected, built)
+        # the tier is the curation's alone, never a field of the map
+        self.assertTrue(all("tier" not in c for c in gen.build_controls(curation)))
+        # a control the order loses is refused, never dropped from the map
+        c = small_curation()
+        c["control_order"]["Overhead"]["Demo"].remove("A330_DEMO_LT")
+        with self.assertRaisesRegex(gen.CurationError, "A330_DEMO_LT"):
+            gen.build_controls(c)
 
 
 class HardeningTests(unittest.TestCase):

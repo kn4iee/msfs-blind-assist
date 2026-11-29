@@ -1932,6 +1932,12 @@ squawk) is matched there and not listed in the file, which holds only the map's 
   132. No control: 267. Missing control: 28.
 - `tools/a330-gen/data/procedure_order.json`: the 37 procedures with an id, in the capture's order, each with the
   map keys its items act on, in the items' order, each once a procedure; 151 keys in all.
+- Tiers (the curation's `tier`): 1, what a procedure moves (155, with the guards of the guarded ones); 2, set once or as
+  needed, tests, display options and read-outs (238); 3, non-normal (a control that rests where a normal flight leaves
+  it, moved only by a non-normal procedure), emergency and maintenance (153). Each non-own panel's `control_order` lists
+  tier 1 by first use, then tier 2, then tier 3, each of the last two in the panel's order before this task; a guard
+  just before its switch. Nothing but the order changed in the map: every key, label, value,
+  input, read and proven flag is as it was (checked by script before the commit).
 
 ### The procedures, in the capture's order
 
@@ -1976,9 +1982,9 @@ squawk) is matched there and not listed in the file, which holds only the map's 
 | 37 | SECURING AIRCRAFT | `SECUREAIRCRAFTPROC` | 10 | 9 | 0 | 1 | 0 |
 | 38 | SECURING AIRCRAFT CHECKLIST | `SECUREAIRCRAFTCHKLIST` | 6 | 6 | 0 | 0 | 0 |
 
-- 1, the walk-around, has no id in the procedures' export and no control: 75 exterior checks, and "CHOCKS: REMOVED.
-  Remove chocks", the EFB's ground services. It is not in the file.
-- The export's untitled entry `BEFOREENGSTART` holds 6's DOORS item and its WINDOWS AND DOORS heading: it belongs to 6.
+- 1, the walk-around, has no procedure id and no control: 75 exterior checks, and "CHOCKS: REMOVED. Remove chocks",
+  the EFB's ground services. It is not in the file.
+- The untitled procedure id `BEFOREENGSTART` holds 6's DOORS item and its WINDOWS AND DOORS heading: it belongs to 6.
 - A procedure whose items act on no map control is in the file with an empty list, so the file keeps the flight's
   sequence: 17 (CLIMB (TO LINE)), 19 (CLIMB (BELOW LINE)) and 31 (LANDING).
 - The reading: the clue decides. CHECK, CHECKED, VERIFY, CONFIRM, MONITOR, ANNOUNCE, OBTAIN, REVIEW of a memo, COMPLETED,
@@ -2050,3 +2056,275 @@ These name controls an earlier item already placed, so the match changes no plac
 - `A330_WING_LT`, `A330_NAV_LOGO` at 33.5 (OTHER EXTERIOR LIGHTS: AS REQUIRED): 'other exterior lights' read as the wing and nav/logo lights.
 - `A330_WING_LT`, `A330_NAV_LOGO` at 35.9 (OTHER EXTERIOR LIGHTS: AS REQUIRED): 'other exterior lights' read as the wing and nav/logo lights.
 - `A330_STROBE`, `A330_BEACON`, `A330_WING_LT`, `A330_NAV_LOGO`, `A330_RWY_TURNOFF`, `A330_LANDING_LT`, `A330_NOSE_LT` at 36.4 (EXTERIOR LIGHTS: AS REQUIRED): 'exterior lights: as required' read as all of them.
+
+### Judgment calls the order shows (for the owner)
+
+- The fire tests come first on the Fire panel (2.14 and 3.27 press them on every flight), before the fire
+  handles and agents (tier 3). The BlueBird 757 lists its fire handles before its tests on purpose, so a key pressed on the
+  panel's first control during a fire rings no test bell; the A330 follows the tier rule here.
+- The flight directors are last of tier 1 on each EFIS panel: every cockpit-preparation and taxi item on them is CHECK ON,
+  and the first item that moves them is RNAV APPROACH's FLIGHT DIRECTOR: OFF (29.13). If CHECK ON counted, FD would come first.
+- The weather radar's gain and mode come before its system switch (2.5 and 2.6 set them; RADAR (SYS): OFF, 2.3, is a
+  check; TAXI OUT's RADAR: ON, 11.20, is the switch's first use).
+- External power B comes before A (2.10 and 2.11, in that order).
+- The ECAM page keys follow the pages the procedures call: Door, HYD, Engine (2), ELDC, PRESS, STS (3), T.O. CONFIG
+  (11), then Bleed, ELAC, COND, FCTL, Fuel (21, the cruise review) and Wheel (27).
+- Warnings: the chronometers (15.12, CHRONO: START) come first, master warning and caution last (tier 3: pressed when a
+  warning sounds).
+- The EFB power keys and the radio panels' power switches stay tier 2: PRELIMINARY COCKPIT PREP's EFB: ON and COCKPIT
+  PREPARATION's CPT RMP / FO RMP: ON are CHECK items. If they counted, the EFB power keys would lead Display Brightness and
+  the panel power switch each radio panel.
+- Probe heat (CHECK AUTO), the north reference, the DMC selector, the man valve selector and the wipers are checks in the
+  procedures, so they keep tier 2 or 3 by what they are.
+- Interior Lights: by 2.25's reading every light is tier 1, in the panel's order; the annunciator light switch (TEST, BRT,
+  DIM) moves to the end, tier 2.
+- The radio panels have no tier 1 map control: 3.43 and 3.47 tune the COM frequencies, which are the definition's own
+  typed rows and already come first. The audio panels open with what 3.48 to 3.51 and 3.95 set (each side's INT and VHF
+  reception and volume, the loudspeaker).
+- The gravity gear handle and its outer guard are tier 1 (3.38 sets the handle OFF), but Landing Gear is the definition's
+  own panel: its order is unchanged.
+
+### Each panel: tier, and the procedure and place that put it there
+
+Each panel's controls in their new order, by tier. Tier 1 names the item that first moves each control (procedure and item number, as above, with its words); tiers 2 and 3 say why, and keep the panel's order before this task. A guard is listed just before its switch, with its switch's tier and reason. The definition's own panels (FCU, Flight Modes, Landing Gear, Flaps and Speedbrake, Parking Brake) are not ordered here: Landing Gear's map controls keep their order, with their tiers marked. The definition's own rows (the typed COM frequencies and squawk, the autobrake) still come first in their panels.
+
+#### Overhead / Electrical
+
+- Tier 1: `A330_BAT1`, `A330_BAT2`, `A330_APU_BAT` at 2.9 (BATTERY 1, 2 & APU BATTERY PUSH BUTTON SWITCH: CHECK; unsure); `A330_EXT_B` at 2.10 (EXT B: AUTO); `A330_EXT_A` at 2.11 (EXT A: ON).
+- Tier 2: `A330_BAT_DISPLAY` (a display option).
+- Tier 3: `A330_GEN1`, `A330_GEN2`, `A330_APU_GEN`, `A330_BUS_TIE`, `A330_AC_ESS_COVER`, `A330_AC_ESS`, `A330_GALLEY`, `A330_COMMERCIAL` (non-normal); `A330_IDG1_COVER`, `A330_IDG1`, `A330_IDG2_COVER`, `A330_IDG2` (emergency); `A330_EMER_GEN_TEST_COVER`, `A330_EMER_GEN_TEST` (maintenance); `A330_EMER_MAN_ON_COVER`, `A330_EMER_MAN_ON` (emergency).
+
+#### Overhead / ADIRS
+
+- Tier 1: `A330_IRS1_MODE`, `A330_IRS2_MODE`, `A330_IRS3_MODE` at 3.3 (ADIRS ALL IR MODE: NAV).
+- Tier 2: `A330_IRS1_ALIGNED`, `A330_IRS2_ALIGNED`, `A330_IRS3_ALIGNED` (a read-out).
+- Tier 3: `A330_IR1`, `A330_IR2`, `A330_IR3`, `A330_ADR1`, `A330_ADR2`, `A330_ADR3` (non-normal).
+
+#### Overhead / APU (order unchanged)
+
+- Tier 1: `A330_APU_MASTER` at 2.15 (APU MASTER SWITCH: ON); `A330_APU_START` at 2.16 (APU START: PRESS).
+
+#### Overhead / Oxygen
+
+- Tier 1: `A330_CREW_OXY` at 37.2 (OXYGEN CREW SUPPLY PUSH BUTTON: OFF).
+- Tier 2: `A330_CPT_OXY_TEST`, `A330_FO_OXY_TEST`, `A330_STBY_OXY_TEST`, `A330_CPT_OXY_TEST_BLACK`, `A330_CPT_OXY_TEST_RED`, `A330_FO_OXY_TEST_BLACK`, `A330_FO_OXY_TEST_RED`, `A330_OXY_TEST_BLACK`, `A330_OXY_TEST_RED` (a test no procedure runs).
+- Tier 3: `A330_MASK_MAN_COVER`, `A330_MASK_MAN` (emergency); `A330_OXY_TMR_RESET` (maintenance).
+
+#### Overhead / Fire
+
+- Tier 1: `A330_APU_FIRE_TEST` at 2.14 (APU FIRE TEST: PRESS AND HOLD); `A330_ENG_FIRE_TEST` at 3.27 (ENG TEST: PRESS AND HOLD).
+- Tier 3: `A330_ENG1_FIRE_COVER`, `A330_ENG1_FIRE`, `A330_ENG1_AGENT1`, `A330_ENG1_AGENT2`, `A330_APU_FIRE_COVER`, `A330_APU_FIRE`, `A330_APU_AGENT`, `A330_ENG2_FIRE_COVER`, `A330_ENG2_FIRE`, `A330_ENG2_AGENT1`, `A330_ENG2_AGENT2` (emergency).
+
+#### Overhead / Hydraulics (order unchanged)
+
+- Tier 3: `A330_HYD_GREEN_COVER`, `A330_HYD_GREEN`, `A330_HYD_GREEN_ENG2_COVER`, `A330_HYD_GREEN_ENG2`, `A330_HYD_BLUE_COVER`, `A330_HYD_BLUE`, `A330_HYD_YELLOW_COVER`, `A330_HYD_YELLOW`, `A330_HYD_GREEN_ELEC_OFF`, `A330_HYD_GREEN_ELEC_COVER`, `A330_HYD_GREEN_ELEC_ON`, `A330_HYD_BLUE_ELEC_OFF`, `A330_HYD_BLUE_ELEC_COVER`, `A330_HYD_BLUE_ELEC_ON`, `A330_HYD_YELLOW_ELEC_OFF`, `A330_HYD_YELLOW_ELEC_COVER`, `A330_HYD_YELLOW_ELEC_ON` (non-normal); `A330_RAT_COVER`, `A330_RAT` (emergency).
+
+#### Overhead / Fuel
+
+- Tier 1: `A330_FUEL1L1`, `A330_FUEL1L2`, `A330_FUEL1LSTBY`, `A330_FUEL2R1`, `A330_FUEL2R2`, `A330_FUEL2RSTBY`, `A330_FUEL_CTR_L`, `A330_FUEL_CTR_R` at 3.4 (FUEL PUMPS: ON); `A330_FUEL_TRIM_MODE` at 3.23 (TRIM TANK MODE: AUTO); `A330_TRIM_TANK_FEED_COVER`, `A330_TRIM_TANK_FEED` at 3.24 (TRIM TANK FEED: AUTO).
+- Tier 3: `A330_FUEL_CTR_XFR`, `A330_FUEL_XFEED`, `A330_FUEL_TK_XFR_COVER`, `A330_FUEL_TK_XFR`, `A330_INR_TK_L_COVER`, `A330_INR_TK_L`, `A330_INR_TK_R_COVER`, `A330_INR_TK_R` (non-normal).
+
+#### Overhead / Air Conditioning
+
+- Tier 1: `A330_PACK1`, `A330_PACK2`, `A330_HOT_AIR1`, `A330_HOT_AIR2` at 2.20 (ALL WHITE LIGHTS: OFF; unsure); `A330_CKPT_TEMP`, `A330_CABIN_TEMP` at 2.22 (COCKPIT & CABIN TEMP: AS REQUIRED); `A330_FWD_CARGO_TEMP`, `A330_BULK_TEMP` at 2.23 (TEMPERATURE: AS REQUIRED; unsure); `A330_PACK_FLOW` at 3.18 (PACK FLOW: AS REQUIRED).
+- Tier 2: `A330_CARGO_TEMP_PRESEL`, `A330_CARGO_AIR_MODE` (set once or as needed).
+- Tier 3: `A330_CARGO_HOT_AIR` (non-normal); `A330_RAM_AIR_COVER`, `A330_RAM_AIR` (emergency).
+
+#### Overhead / Bleed Air
+
+- Tier 1: `A330_APU_BLEED` at 2.19 (APU BLEED: ON); `A330_ENG1_BLEED`, `A330_ENG2_BLEED` at 2.20 (ALL WHITE LIGHTS: OFF; unsure); `A330_XBLEED` at 2.21 (X-BLEED: AUTO).
+
+#### Overhead / Pressurization
+
+- Tier 1: `A330_LDG_ELEV` at 3.16 (LDG ELEV: AUTO).
+- Tier 2: `A330_LDG_ELEV_FT` (a read-out).
+- Tier 3: `A330_PRESS_MODE` (non-normal); `A330_DITCHING_COVER`, `A330_DITCHING` (emergency); `A330_PRESS_VALVE_SEL_COVER`, `A330_PRESS_VALVE_SEL`, `A330_PRESS_MAN_VS` (non-normal).
+
+#### Overhead / Ventilation (order unchanged)
+
+- Tier 3: `A330_CAB_FANS`, `A330_EXTRACT` (non-normal); `A330_GND_COOL` (maintenance).
+
+#### Overhead / Anti-Ice
+
+- Tier 1: `A330_ENG1_ANTI_ICE`, `A330_ENG2_ANTI_ICE` at 9.3 (ENG ANTI-ICE: AS REQUIRED); `A330_WING_ANTI_ICE` at 9.4 (WING ANTI-ICE: AS REQUIRED).
+- Tier 2: `A330_PROBE_HEAT` (set once or as needed).
+
+#### Overhead / Wipers (order unchanged)
+
+- Tier 2: `A330_CPT_WIPER`, `A330_FO_WIPER`, `A330_CPT_RAIN_RPL`, `A330_FO_RAIN_RPL` (set once or as needed).
+
+#### Overhead / Signs (order unchanged)
+
+- Tier 1: `A330_SEAT_BELTS` at 3.12 (SEAT BELTS: ON); `A330_NO_SMOKING` at 3.13 (NO SMOKING: AUTO); `A330_EMER_EXIT_LT` at 3.14 (EMER EXIT LT: ARM).
+
+#### Overhead / Interior Lights
+
+- Tier 1: `A330_DOME`, `A330_STBY_COMPASS_LT`, `A330_CPT_CONSOLE_LT`, `A330_FO_CONSOLE_LT`, `A330_STORM_LT`, `A330_CPT_OVHD_LT`, `A330_CPT_MAP_LT`, `A330_FO_OVHD_LT`, `A330_FO_MAP_LT`, `A330_CPT_READING_LT`, `A330_FO_READING_LT`, `A330_PED_FLOOD_LT`, `A330_MAIN_PNL_FLOOD_LT`, `A330_INTEG_LT`, `A330_FCU_INTEG_LT` at 2.25 (COCKPIT LIGHTS: AS REQUIRED; unsure).
+- Tier 2: `A330_ANN_LT` (set once or as needed).
+
+#### Overhead / Exterior Lights (order unchanged)
+
+- Tier 1: `A330_STROBE` at 3.5 (STROBE: AUTO); `A330_BEACON` at 3.6 (BEACON: OFF); `A330_WING_LT` at 3.7 (WING: OFF); `A330_NAV_LOGO` at 3.8 (NAV & LOGO: LT 1); `A330_RWY_TURNOFF` at 3.9 (RWY TURN OFF: OFF); `A330_LANDING_LT` at 3.10 (LAND: OFF); `A330_NOSE_LT` at 3.11 (NOSE: OFF).
+
+#### Overhead / Calls
+
+- Tier 1: `A330_CALL_FWD` at 11.25 (CALLS FWD: PRESS).
+- Tier 2: `A330_CALL_ALL`, `A330_CALL_MID`, `A330_CALL_AFT`, `A330_CALL_PURS`, `A330_CALL_EXIT`, `A330_MECH_CALL` (set once or as needed).
+- Tier 3: `A330_EMER_CALL_COVER`, `A330_EMER_CALL` (emergency).
+
+#### Overhead / GPWS (order unchanged)
+
+- Tier 3: `A330_GPWS_SYS`, `A330_GPWS_TERR`, `A330_GPWS_GS`, `A330_GPWS_FLAP`, `A330_LAND_RECOVERY` (non-normal).
+
+#### Overhead / Flight Control Computers (order unchanged)
+
+- Tier 3: `A330_PRIM1`, `A330_PRIM2`, `A330_PRIM3`, `A330_SEC1`, `A330_SEC2` (non-normal).
+
+#### Overhead / Cockpit Door (order unchanged)
+
+- Tier 2: `A330_CKPT_DOOR_LOCK`, `A330_CKPT_DOOR_VIDEO`, `A330_ECAM_VIDEO` (set once or as needed).
+
+#### Overhead / Evacuation (order unchanged)
+
+- Tier 1: `A330_EVAC_CAPT_PURS` at 3.2 (EVAC CAPT & PURS/CAPT SWITCH: AS REQUIRED).
+- Tier 3: `A330_EVAC_COMMAND_COVER`, `A330_EVAC_COMMAND`, `A330_EVAC_HORN` (emergency).
+
+#### Overhead / Cargo Smoke (order unchanged)
+
+- Tier 2: `A330_CARGO_SMOKE_TEST` (a test no procedure runs).
+- Tier 3: `A330_FWD_CARGO_AGENT_COVER`, `A330_FWD_CARGO_AGENT`, `A330_AFT_CARGO_AGENT_COVER`, `A330_AFT_CARGO_AGENT` (emergency); `A330_FWD_ISO`, `A330_AFT_ISO`, `A330_BULK_ISO` (non-normal).
+
+#### Overhead / Recorders (order unchanged)
+
+- Tier 1: `A330_CVR_GND_CTL` at 3.1 (RCDR GND CTL: ON).
+- Tier 2: `A330_DFDR_EVENT` (set once or as needed).
+
+#### Overhead / Engine Start
+
+- Tier 1: `A330_ENG_MODE` at 2.2 (ENGINE START SELECTOR: NORM); `A330_FADEC1_COVER`, `A330_FADEC1`, `A330_FADEC2_COVER`, `A330_FADEC2` at 2.37 (ENGINE 1, 2 FADEC GROUND POWER: OFF).
+- Tier 3: `A330_MAN_START1_COVER`, `A330_MAN_START1`, `A330_MAN_START2_COVER`, `A330_MAN_START2`, `A330_N1_MODE1_COVER`, `A330_N1_MODE1`, `A330_N1_MODE2_COVER`, `A330_N1_MODE2` (non-normal).
+
+#### Overhead / Maintenance (order unchanged)
+
+- Tier 3: `A330_GND_HF_DATALINK`, `A330_IFEC`, `A330_PAX_SYS`, `A330_SVCE_INT_OVRD`, `A330_TURB_DAMP`, `A330_WASTE`, `A330_APU_EXTING_RESET`, `A330_CAB_REST`, `A330_FLT_RESET`, `A330_AIRCOND_RESET` (maintenance).
+
+#### Glareshield / Captain EFIS
+
+- Tier 1: `A330_CPT_LS` at 3.98 (LS 1/2: AS REQUIRED); `A330_CPT_ND_MODE`, `A330_CPT_ND_RANGE` at 3.99 (ND MODE/RANGE: AS REQUIRED); `A330_CPT_ND_NAV1`, `A330_CPT_ND_NAV2` at 3.100 (ADF/VOR SELECTOR: AS REQUIRED); `A330_CPT_TERR_ON_ND` at 11.23 (TERR ON ND: AS REQUIRED); `A330_CPT_ND_CSTR`, `A330_CPT_ND_WPT`, `A330_CPT_ND_VOR`, `A330_CPT_ND_NDB`, `A330_CPT_ND_ARPT` at 20.3 (EFIS OPTION: AS REQUIRED); `A330_CPT_FD` at 29.13 (FLIGHT DIRECTOR: OFF).
+- Tier 2: `A330_CPT_BARO_UNIT` (a display option).
+- Tier 3: `A330_CPT_PFD_ND_XFR` (non-normal).
+
+#### Glareshield / First Officer EFIS
+
+- Tier 1: `A330_FO_LS` at 3.98 (LS 1/2: AS REQUIRED); `A330_FO_ND_MODE`, `A330_FO_ND_RANGE` at 3.99 (ND MODE/RANGE: AS REQUIRED); `A330_FO_ND_NAV1`, `A330_FO_ND_NAV2` at 3.100 (ADF/VOR SELECTOR: AS REQUIRED); `A330_FO_TERR_ON_ND` at 11.23 (TERR ON ND: AS REQUIRED); `A330_FO_ND_CSTR`, `A330_FO_ND_WPT`, `A330_FO_ND_VOR`, `A330_FO_ND_NDB`, `A330_FO_ND_ARPT` at 20.3 (EFIS OPTION: AS REQUIRED); `A330_FO_FD` at 29.13 (FLIGHT DIRECTOR: OFF).
+- Tier 2: `A330_FO_BARO_UNIT` (a display option).
+- Tier 3: `A330_FO_PFD_ND_XFR` (non-normal).
+
+#### Glareshield / Warnings
+
+- Tier 1: `A330_CHRONO`, `A330_FO_CHRONO` at 15.12 (CHRONO: START; unsure).
+- Tier 2: `A330_MASTER_WARN_LT`, `A330_MASTER_CAUT_LT`, `A330_CPT_CHRONO_STATE`, `A330_FO_CHRONO_STATE` (a read-out); `A330_ATC_MSG`, `A330_FO_ATC_MSG` (set once or as needed); `A330_AUTOLAND_LT` (a read-out); `A330_CPT_AUTOLAND`, `A330_FO_AUTOLAND` (set once or as needed).
+- Tier 3: `A330_MASTER_WARN`, `A330_MASTER_CAUT`, `A330_FO_MASTER_WARN`, `A330_FO_MASTER_CAUT` (emergency).
+
+#### Main Instrument Panel / Landing Gear (the definition's own panel: not ordered here)
+
+- Tier 1: `A330_GRAVITY_COVER`, `A330_GRAVITY_GEAR` at 3.38 (LDG GEAR GRVTY EXTN SELECTOR: OFF).
+- Tier 3: `A330_NWS_TOWING_COVER`, `A330_NWS_TOWING` (maintenance); `A330_GRAVITY_LEFT_GUARD`, `A330_GRAVITY_RIGHT_GUARD` (emergency); `A330_LDG_SYS_COVER`, `A330_LDG_SYS` (non-normal).
+
+#### Main Instrument Panel / Brakes (order unchanged)
+
+- Tier 1: `A330_ANTISKID` at 3.39 (A/SKID & N/W STEERING SWITCH: ON); `A330_BRAKE_FAN` at 33.16 (BRAKE FANS: AS REQUIRED).
+- Tier 2: `A330_BRAKE_SYSTEM` (a read-out).
+
+#### Main Instrument Panel / Standby Instrument
+
+- Tier 1: `A330_ISIS_MINUS`, `A330_ISIS_PLUS` at 3.31 (BRIGHTNESS: ADJUST); `A330_ISIS_RST` at 3.33 (ATTITUDE: RESET); `A330_ISIS_BARO_STD` at 3.96 (BAROMETRIC REFERENCE: SET ALL; unsure).
+- Tier 2: `A330_ISIS_LS`, `A330_ISIS_BUGS` (a display option); `A330_ISIS_BRIGHTNESS` (a read-out).
+
+#### Main Instrument Panel / Instrument Switching
+
+- Tier 1: `A330_ATT_HDG`, `A330_AIR_DATA`, `A330_AUDIO_SW`, `A330_FM_SW`, `A330_ECAM_ND_XFR`, `A330_EFIS_DMC`, `A330_FO_EFIS_DMC` at 3.56 (SWITCHING PANEL: NORM; unsure).
+- Tier 2: `A330_NORTH_REF`, `A330_DDRMI1`, `A330_DDRMI2` (a display option).
+- Tier 3: `A330_ECAM_DMC` (non-normal).
+
+#### Main Instrument Panel / Clocks
+
+- Tier 1: `A330_CLOCK_GPS` at 3.37 (CLOCK: SET; unsure).
+- Tier 2: `A330_CLOCK_CHR`, `A330_CLOCK_RST`, `A330_CLOCK_ET`, `A330_CLOCK_DATE` (set once or as needed).
+
+#### Main Instrument Panel / Display Brightness (order unchanged)
+
+- Tier 2: `A330_CPT_PFD_BRT`, `A330_CPT_ND_BRT`, `A330_CPT_TERR_BRT`, `A330_FO_PFD_BRT`, `A330_FO_ND_BRT`, `A330_FO_TERR_BRT`, `A330_ECAM_UPPER_BRT`, `A330_ECAM_LOWER_BRT`, `A330_FCU_BRT`, `A330_CPT_MCDU_BRT`, `A330_FO_MCDU_BRT`, `A330_CPT_DCDU_BRT`, `A330_FO_DCDU_BRT`, `A330_CPT_EFB_BRT`, `A330_FO_EFB_BRT` (a display option); `A330_CPT_EFB_POWER`, `A330_FO_EFB_POWER` (set once or as needed).
+
+#### Pedestal / Flight Controls
+
+- Tier 1: `A330_RUD_TRIM_RESET` at 9.8 (RESET PUSH BUTTON: PRESS); `A330_CPT_AP_DISC`, `A330_FO_AP_DISC` at 28.11 (AUTO PILOT: AS REQUIRED; unsure).
+- Tier 2: `A330_ATHR_DISC1`, `A330_ATHR_DISC2` (set once or as needed).
+- Tier 3: `A330_RUD_TRIM` (non-normal); `A330_CPT_TILLER_DISC`, `A330_FO_TILLER_DISC` (maintenance).
+
+#### Pedestal / Engine Masters (order unchanged)
+
+- Tier 1: `A330_ENG1_MASTER`, `A330_ENG2_MASTER` at 2.1 (ENGINE MASTER 1 & 2: OFF).
+
+#### Pedestal / ECAM
+
+- Tier 1: `A330_ECAM_DOOR` at 2.34 (DOOR SD PAGE: CHECK; unsure); `A330_ECAM_HYD` at 2.35 (HYD SD PAGE: CHECK; unsure); `A330_ECAM_ENG` at 2.36 (ENG SD PAGE: CHECK; unsure); `A330_ECAM_ELDC` at 3.19 (EL/DC SD PAGE: PRESS); `A330_ECAM_PRESS` at 3.109 (PRESS SD PAGE: CHECK; unsure); `A330_ECAM_STS` at 3.110 (INOP SYS DISPLAY: CHECK; unsure); `A330_TO_CONFIG` at 11.26 (T.O CONFIG: TEST); `A330_ECAM_BLEED` at 21.3 (BLEED: REVIEW; unsure); `A330_ECAM_ELAC` at 21.4 (ELEC: REVIEW; unsure); `A330_ECAM_COND` at 21.6 (COND: REVIEW; unsure); `A330_ECAM_FCTL` at 21.8 (FLT CTL: REVIEW; unsure); `A330_ECAM_FUEL` at 21.9 (FUEL: REVIEW; unsure); `A330_ECAM_WHEEL` at 27.14 (ECAM WHEEL SD PAGE: CHECK; unsure).
+- Tier 2: `A330_ECAM_CB`, `A330_ECAM_APU`, `A330_ECAM_ALL`, `A330_ECAM_RCL` (a display option); `A330_ECAM_PAGE` (a read-out).
+- Tier 3: `A330_ECAM_CLR`, `A330_ECAM_CLR1` (non-normal); `A330_ECAM_EMER_CANC_COVER`, `A330_ECAM_EMER_CANC` (emergency).
+
+#### Pedestal / Weather Radar
+
+- Tier 1: `A330_WX_GAIN` at 2.5 (GAIN KNOB: AS REQUIRED); `A330_WX_MODE` at 2.6 (MODE SELECTOR: AS REQUIRED); `A330_WX_SYS` at 11.20 (RADAR: ON); `A330_WX_PWS` at 11.21 (PREDICTIVE WINDSHEAR SYSTEM: AUTO); `A330_WX_TILT` at 21.13 (RADAR TILT: ADJUST).
+- Tier 2: `A330_WX_CTRL` (set once or as needed).
+
+#### Pedestal / Transponder and TCAS
+
+- Tier 1: `A330_XPDR_MODE` at 3.61 (ATC MODE SELECTOR: STBY); `A330_XPDR_ALT_RPTG` at 3.62 (ALT RPTG: ON); `A330_XPDR_SYSTEM` at 3.63 (XPDR SELECTOR: SYS 1); `A330_TCAS_MODE` at 13.4 (TCAS: TA/RA).
+- Tier 2: `A330_TCAS_TRAFFIC` (a display option); `A330_XPDR_IDENT` (set once or as needed).
+
+#### Pedestal / Captain Radio Panel (order unchanged)
+
+- Tier 2: `A330_RMP1_POWER`, `A330_CPT_COM_VHF1`, `A330_CPT_COM_VHF2`, `A330_CPT_COM_VHF3`, `A330_CPT_COM_HF1`, `A330_CPT_COM_HF2`, `A330_CPT_COM_AM` (set once or as needed); `A330_CPT_AM_STATE` (a read-out); `A330_CPT_BTN_TRANSFER` (set once or as needed); `A330_RMP1_SELECTED` (a read-out).
+- Tier 3: `A330_RMP1_NAV_COVER`, `A330_RMP1_NAV`, `A330_CPT_COM_VOR`, `A330_CPT_COM_LS`, `A330_CPT_COM_ADF`, `A330_CPT_COM_BFO` (non-normal).
+
+#### Pedestal / Captain Audio
+
+- Tier 1: `A330_CPT_RX_INT`, `A330_CPT_VOL_INT` at 3.48 (CPT INT KNOB: CHECK); `A330_CPT_RX_VHF1`, `A330_CPT_VOL_VHF1` at 3.49 (CPT VHF KNOB: CHECK); `A330_CPT_LOUDSPEAKER` at 3.95 (LOUDSPEAKER: SET).
+- Tier 2: `A330_CPT_BTN_VHF1`, `A330_CPT_BTN_VHF2`, `A330_CPT_BTN_VHF3`, `A330_CPT_BTN_HF1`, `A330_CPT_BTN_HF2`, `A330_CPT_BTN_INT`, `A330_CPT_BTN_CAB`, `A330_CPT_BTN_SAT1`, `A330_CPT_BTN_SAT2` (set once or as needed); `A330_CPT_TRANSMIT` (a read-out); `A330_CPT_BTN_PA`, `A330_CPT_INT_RAD`, `A330_CPT_RX_VHF2`, `A330_CPT_RX_VHF3`, `A330_CPT_RX_HF1`, `A330_CPT_RX_HF2`, `A330_CPT_RX_CAB`, `A330_CPT_RX_PA`, `A330_CPT_RX_SAT1`, `A330_CPT_RX_SAT2`, `A330_CPT_RX_VOR1`, `A330_CPT_RX_VOR2`, `A330_CPT_RX_ADF1`, `A330_CPT_RX_ADF2`, `A330_CPT_RX_LS`, `A330_CPT_RX_MKR`, `A330_CPT_VOL_VHF2`, `A330_CPT_VOL_VHF3`, `A330_CPT_VOL_HF1`, `A330_CPT_VOL_HF2`, `A330_CPT_VOL_CAB`, `A330_CPT_VOL_PA`, `A330_CPT_VOL_SAT1`, `A330_CPT_VOL_SAT2`, `A330_CPT_VOL_VOR1`, `A330_CPT_VOL_VOR2`, `A330_CPT_VOL_ADF1`, `A330_CPT_VOL_ADF2`, `A330_CPT_VOL_LS`, `A330_CPT_VOL_MKR` (set once or as needed).
+
+#### Pedestal / First Officer Radio Panel (order unchanged)
+
+- Tier 2: `A330_FO_COM_VHF1`, `A330_FO_COM_VHF2`, `A330_FO_COM_VHF3`, `A330_FO_COM_HF1`, `A330_FO_COM_HF2`, `A330_FO_BTN_TRANSFER` (set once or as needed); `A330_RMP2_SELECTED` (a read-out); `A330_FO_COM_AM` (set once or as needed); `A330_FO_AM_STATE` (a read-out); `A330_RMP2_POWER` (set once or as needed).
+- Tier 3: `A330_RMP2_NAV_COVER`, `A330_RMP2_NAV`, `A330_FO_COM_VOR`, `A330_FO_COM_LS`, `A330_FO_COM_ADF`, `A330_FO_COM_BFO` (non-normal).
+
+#### Pedestal / First Officer Audio
+
+- Tier 1: `A330_FO_RX_INT`, `A330_FO_VOL_INT` at 3.50 (FO INT KNOB: CHECK); `A330_FO_RX_VHF2`, `A330_FO_VOL_VHF2` at 3.51 (FO VHF KNOB: CHECK); `A330_FO_LOUDSPEAKER` at 3.95 (LOUDSPEAKER: SET).
+- Tier 2: `A330_FO_BTN_VHF1`, `A330_FO_BTN_VHF2`, `A330_FO_BTN_VHF3`, `A330_FO_BTN_HF1`, `A330_FO_BTN_HF2`, `A330_FO_BTN_INT`, `A330_FO_BTN_CAB`, `A330_FO_BTN_SAT1`, `A330_FO_BTN_SAT2` (set once or as needed); `A330_FO_TRANSMIT` (a read-out); `A330_FO_BTN_PA`, `A330_FO_INT_RAD`, `A330_FO_RX_VHF1`, `A330_FO_RX_VHF3`, `A330_FO_RX_HF1`, `A330_FO_RX_HF2`, `A330_FO_RX_CAB`, `A330_FO_RX_PA`, `A330_FO_RX_SAT1`, `A330_FO_RX_SAT2`, `A330_FO_RX_VOR1`, `A330_FO_RX_VOR2`, `A330_FO_RX_ADF1`, `A330_FO_RX_ADF2`, `A330_FO_RX_LS`, `A330_FO_RX_MKR`, `A330_FO_VOL_VHF1`, `A330_FO_VOL_VHF3`, `A330_FO_VOL_HF1`, `A330_FO_VOL_HF2`, `A330_FO_VOL_CAB`, `A330_FO_VOL_PA`, `A330_FO_VOL_SAT1`, `A330_FO_VOL_SAT2`, `A330_FO_VOL_VOR1`, `A330_FO_VOL_VOR2`, `A330_FO_VOL_ADF1`, `A330_FO_VOL_ADF2`, `A330_FO_VOL_LS`, `A330_FO_VOL_MKR` (set once or as needed).
+
+#### Pedestal / Third Radio Panel (order unchanged)
+
+- Tier 2: `A330_COM3_COM_VHF1`, `A330_COM3_COM_VHF2`, `A330_COM3_COM_VHF3`, `A330_COM3_COM_HF1`, `A330_COM3_COM_HF2`, `A330_COM3_BTN_TRANSFER` (set once or as needed); `A330_RMP3_SELECTED` (a read-out); `A330_COM3_COM_AM`, `A330_RMP3_POWER` (set once or as needed).
+- Tier 3: `A330_RMP3_NAV_COVER`, `A330_RMP3_NAV`, `A330_COM3_COM_VOR`, `A330_COM3_COM_LS`, `A330_COM3_COM_ADF`, `A330_COM3_COM_BFO` (non-normal).
+
+#### Pedestal / Third Audio
+
+- Tier 1: `A330_COM3_RX_PA`, `A330_COM3_VOL_PA` at 3.30 (COM 3: RECEPT; unsure).
+- Tier 2: `A330_COM3_BTN_VHF1`, `A330_COM3_BTN_VHF2`, `A330_COM3_BTN_VHF3`, `A330_COM3_BTN_HF1`, `A330_COM3_BTN_HF2`, `A330_COM3_BTN_INT`, `A330_COM3_BTN_CAB`, `A330_COM3_BTN_SAT1`, `A330_COM3_BTN_SAT2` (set once or as needed); `A330_COM3_TRANSMIT` (a read-out); `A330_COM3_BTN_PA`, `A330_COM3_INT_RAD`, `A330_COM3_RX_VHF1`, `A330_COM3_RX_VHF2`, `A330_COM3_RX_VHF3`, `A330_COM3_RX_HF1`, `A330_COM3_RX_HF2`, `A330_COM3_RX_INT`, `A330_COM3_RX_CAB`, `A330_COM3_RX_SAT1`, `A330_COM3_RX_SAT2`, `A330_COM3_RX_VOR1`, `A330_COM3_RX_VOR2`, `A330_COM3_RX_ADF1`, `A330_COM3_RX_ADF2`, `A330_COM3_RX_LS`, `A330_COM3_RX_MKR`, `A330_COM3_VOL_VHF1`, `A330_COM3_VOL_VHF2`, `A330_COM3_VOL_VHF3`, `A330_COM3_VOL_HF1`, `A330_COM3_VOL_HF2`, `A330_COM3_VOL_INT`, `A330_COM3_VOL_CAB`, `A330_COM3_VOL_SAT1`, `A330_COM3_VOL_SAT2`, `A330_COM3_VOL_VOR1`, `A330_COM3_VOL_VOR2`, `A330_COM3_VOL_ADF1`, `A330_COM3_VOL_ADF2`, `A330_COM3_VOL_LS`, `A330_COM3_VOL_MKR` (set once or as needed).
+
+#### Pedestal / Printer (order unchanged)
+
+- Tier 2: `A330_PRINTER_OFF`, `A330_PRINTER_SLEW` (set once or as needed); `A330_PRINTER_TEST` (a test no procedure runs); `A330_PAPER_ALARM`, `A330_ACMS_PRINT` (set once or as needed).
+
+### Panels inside a section by the procedures' first use (recorded, not applied)
+
+Task 6 Step 2's rule for panels, recorded as the order it would give; `panel_order` keeps the A32NX/Fenix order ([INI-2], the owner's Fenix parity; the ruling of 2026-11-29, the owner's to reverse). A panel's place is the first item that acts on one of its map controls (the definition's own rows, such as the FCU, the flap lever, the parking brake and the typed COM frequencies, are not counted); panels no item reaches that way follow in today's order.
+
+- Overhead: Engine Start, Electrical, Fire, APU, Bleed Air, Air Conditioning, Interior Lights, Recorders, Evacuation, ADIRS, Fuel, Exterior Lights, Signs, Pressurization, Anti-Ice, Calls, Oxygen; then Hydraulics, Ventilation, Wipers, GPWS, Flight Control Computers, Cockpit Door, Cargo Smoke, Maintenance.
+  Today: Electrical, ADIRS, APU, Oxygen, Fire, Hydraulics, Fuel, Air Conditioning, Bleed Air, Pressurization, Ventilation, Anti-Ice, Wipers, Signs, Interior Lights, Exterior Lights, Calls, GPWS, Flight Control Computers, Cockpit Door, Evacuation, Cargo Smoke, Recorders, Engine Start, Maintenance.
+- Glareshield: Captain EFIS, First Officer EFIS, Warnings; then FCU, Flight Modes.
+  Today: FCU, Flight Modes, Captain EFIS, First Officer EFIS, Warnings.
+- Main Instrument Panel: Standby Instrument, Clocks, Landing Gear, Brakes, Instrument Switching; then Display Brightness.
+  Today: Landing Gear, Brakes, Standby Instrument, Instrument Switching, Clocks, Display Brightness.
+- Pedestal: Engine Masters, Weather Radar, ECAM, Third Audio, Captain Audio, First Officer Audio, Transponder and TCAS, Flight Controls; then Flaps and Speedbrake, Parking Brake, Captain Radio Panel, First Officer Radio Panel, Third Radio Panel, Printer.
+  Today: Flaps and Speedbrake, Parking Brake, Flight Controls, Engine Masters, ECAM, Weather Radar, Transponder and TCAS, Captain Radio Panel, Captain Audio, First Officer Radio Panel, First Officer Audio, Third Radio Panel, Third Audio, Printer.

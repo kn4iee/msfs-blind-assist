@@ -11,7 +11,7 @@ Python 3, standard library only. Every path resolves from the file's own locatio
 
 ## Files
 
-- `curation.json`: every control, in the map's order, and everything the checks need.
+- `curation.json`: every control, the map's order, and everything the checks need.
 - `keys.txt`: every key the map has ever had, one a line. A key never disappears (see below).
 - `data/input_events.tsv`: the simulator's input-event catalogue (captured 2026-11-27, plan 04 Task 1
   Step 2). First line: the capture's date and the simulator's version. Then one `name<TAB>hash` line
@@ -25,7 +25,7 @@ Python 3, standard library only. Every path resolves from the file's own locatio
   id and the map's keys its items act on, in the items' order, each once a procedure. No item text: how each item was
   matched, the items with no control, the missing controls and the unsure matches are in
   `docs/a330/evidence/04-panels.md` ("Order"). `test_data_files.py` checks its shape and that every key is in
-  `keys.txt`.
+  `keys.txt`; each panel's tier 1 follows it (`control_order`, below).
 - `unproven.txt`: GENERATED on every run, never hand-edited: one line per offered position whose
   `proven` is false, `key<TAB>value<TAB>label`, sorted by key then value, under a `#` header. A test
   checks that the committed file equals what the curation implies.
@@ -39,9 +39,21 @@ Python 3, standard library only. Every path resolves from the file's own locatio
 - `own_panels`: panels the definition fills itself (the FCU, the flight modes, the flap, gear and
   parking brake controls). They are listed in `panel_order` and may be empty; any other panel with no
   control is an error.
-- `controls`: an object in the map's order. Its id is the control's input event, as the simulator
-  names it (`AIRLINER_...`); a control with no event (a read-out) uses its own key as the id. Fields:
-  `key` (never changes), `section`, `panel`, `kind` (`select`, `button`, `continuous`, `status`),
+- `control_order` (plan 04 Task 6): section to panel to the keys of its controls, in the map's order
+  inside that panel; every panel but an own panel has one, listing each of its controls once (an own
+  panel's map controls, the Landing Gear's, keep the order of `controls`). The map holds the sections
+  and panels in `panel_order`'s order, each panel's controls in this order. Inside a panel: tier 1, in
+  the order the simulator's own procedures first use them (`data/procedure_order.json`), one item's left
+  and right, or 1 and 2, together; then tier 2, then tier 3, each in the order of `controls` (a test
+  checks); a guard just before the switch it covers, in its switch's tier. The rule is the
+  BlueBird 757's; each control's tier and the item that placed it are in `docs/a330/evidence/04-panels.md`
+  ("Order"). `panel_order` does not follow the procedures (the A32NX/Fenix order stays, [INI-2]).
+- `controls`: an object of every control; a guard's entry sits just before its switch's. Its id is the
+  control's input event, as the simulator names it (`AIRLINER_...`); a control with no event (a
+  read-out) uses its own key as the id. Fields:
+  `key` (never changes), `section`, `panel`, `tier` (1, 2 or 3, never written to the map: 1, what a
+  procedure moves, with the guard of a guarded one; 2, what is set once or as needed, tests, display
+  options and read-outs; 3, non-normal, emergency and maintenance), `kind` (`select`, `button`, `continuous`, `status`),
   `mode` (`set`, `push`, `toggle`, `rpn`), `read`, `positions`, and any extra the map carries
   (`press`, `lamps`, `holdMs`, `rpn`, `notes`, `min`, `max`, `step`), written to the map in the
   curation's order.
@@ -120,6 +132,11 @@ the list again is refused.
   label, a hint with parentheses, and two rows reading alike are refused.
 - Fields: a family key without `selects` (or with a value its read-out does not name), a cover without
   `open`, and either field on any other control are refused.
+- Order: a control without a tier (1, 2 or 3); a panel but an own panel without its `control_order`;
+  one that misses, repeats or names a control not in it; a `control_order` for an own panel or for a
+  panel `panel_order` does not list; a guard not just before its switch or of another tier; and a tier
+  after a higher one are refused. The tests also check that tier 1 is what `data/procedure_order.json`
+  names (and the guards over those), in its first-use order.
 
 ## Names
 
@@ -166,12 +183,14 @@ to another value to make it agree.
 
 ## Adding a control
 
-Add its entry to `controls` at its place in the map's order (with `names` if the aircraft writes it
-under another key, and each position's `name` its key in the aircraft's strings), add any new word
+Add its entry to `controls` with its panel's others (with `names` if the aircraft writes it
+under another key, its `tier`, and each position's `name` its key in the aircraft's strings), add its
+key to its panel's `control_order` at its place (by its tier; tier 1 where the procedures first use it,
+and in `data/procedure_order.json`), add any new word
 to a `naming` table, add an override only where the rules above allow one, add its key to `keys.txt`,
-regenerate, and run the tests. The event must be in the catalogue. `keys.txt`'s guard and the
-toggles' press also have C# tests (`A330ControlMapTests`), since CI runs the C# suite and not these
-Python tests.
+regenerate, and run the tests. The event must be in the catalogue. `keys.txt`'s guard, the
+toggles' press and the panels' order also have C# tests (`A330ControlMapTests`), since CI runs the C#
+suite and not these Python tests.
 
 ## Measurement history
 
