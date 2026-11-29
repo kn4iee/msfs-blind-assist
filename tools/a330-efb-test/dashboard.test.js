@@ -69,8 +69,9 @@ test('a_value_row_keeps_its_key_when_the_value_changes', () => {
   assert.strictEqual(after[2].text, 'Departure: EGLL');
 });
 
-// Point 3: with the SimBrief Pilot ID box empty the import does nothing and shows nothing (measured
-// 2026-11-20), so the window says why, right after the button.
+// Point 3: with the SimBrief Pilot ID box empty the import seemed to do nothing in BA's window
+// (2026-11-20; its handler, read 2026-11-29, stops after a short error notice), so the window says
+// why, right after the button, before the press.
 test('the_import_says_why_it_cannot_run', () => {
   const listed = load('dashboard').listing().split('\n');
   const at = listed.indexOf('button|Import from SimBrief');

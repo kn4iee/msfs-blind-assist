@@ -147,10 +147,12 @@
   A.WX_VALUES = { refreshDeparture: 'Departure weather', refreshArrival: 'Arrival weather', wxsearch: 'Search result' };
 
   // SimBrief fetches with the SimBrief Pilot ID typed on the Options page (#simbrief_ident, its only
-  // SimBrief field). With that box empty the Dashboard's import does nothing and shows nothing (measured
-  // 2026-11-20), so the reader says why right after the button. The Payload page's import is left to
+  // SimBrief field). With that box empty a press of the Dashboard's import seemed to do nothing in BA's
+  // window (2026-11-20); its handler and the OFP page's download, which run the same code (read
+  // 2026-11-29), read the ID the page saved and, when it is empty, stop after a short error notice. So
+  // the reader says why right after the button, before the press. The Payload page's import is left to
   // that page's own check. The ID itself is never read out.
-  A.SIMBRIEF_FETCH = { simbriefDlButtonDash: 1 };
+  A.SIMBRIEF_FETCH = { simbriefDlButtonDash: 1, simbriefDlButtonOFP: 1 };
   A.SIMBRIEF_ID_NOTE = 'Needs the SimBrief Pilot ID, which is empty on the Options page.';
 
   A.GAUGES = { APU_OIL_val: 'APU oil', ENG1_OIL_val: 'Engine 1 oil', ENG2_OIL_val: 'Engine 2 oil',
