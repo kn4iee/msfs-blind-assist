@@ -46,11 +46,12 @@ Python 3, standard library only. Every path resolves from the file's own locatio
   the order the simulator's own procedures first use them (`data/procedure_order.json`), one item's left
   and right, or 1 and 2, together; then tier 2, then tier 3, each in the order of `controls` (a test
   checks); a guard just before the switch it covers, in its switch's tier. The rule is the
-  BlueBird 757's, with its one exception (the generator's `TIER_THREE_FIRST`, a test pins it; the
-  ruling of 2026-11-29, the owner's to reverse): the Fire panel lists its fire handles (each just after
-  its guard) and agents before the fire tests, and Warnings its master warning and master caution keys
-  first, so tier 3, then 1, then 2 there, "so a key pressed on the panel's first control during a fire
-  is no test bell" (`docs/b757.md`). A match that rests on recall, never seen in the sim, places
+  BlueBird 757's, with its one exception (the generator's `TIER_THREE_FIRST`, a test pins it;
+  the ruling of 2026-11-29, the owner's to reverse): the Fire panel lists its fire handles
+  (each just after its guard) and agents before the fire tests, and Warnings its master warning
+  and master caution keys first, so tier 3, then 1, then 2 there, "so a key pressed on the
+  panel's first control during a fire is no test bell" (`docs/b757.md`). A match that rests
+  on recall, never seen in the sim, places
   nothing: the item is a question for the owner. Each control's tier and the item that placed it are
   in `docs/a330/evidence/04-panels.md` ("Order"). `panel_order` does not follow the procedures (the
   A32NX/Fenix order stays, [INI-2]).
@@ -104,7 +105,7 @@ Python 3, standard library only. Every path resolves from the file's own locatio
   - "two rows would read alike ([VAR-1])", and "the aircraft's titles do not say which compartment
     ([VAR-1])" (the forward and bulk cargo temperatures, whose titles do not tell them apart);
   - "the aircraft's key ...": the aircraft pairs a position otherwise (kept, listed for the sweep);
-  - "the aircraft's title names another control or is not a cockpit word" (the controller's ruling,
+  - "the aircraft's title names another control or is not a cockpit word" (Claude's ruling,
     2026-11-29): allowed only with a measured basis named in the why ("...; measured <date>: ...").
 - `position_overrides`: key to position name to `{ "label", "aircraft_says", "why" }`, the same way:
   allowed where the aircraft has no string for the position, where its string names an action
@@ -155,7 +156,7 @@ tooltip text, written the way the Fenix A320's rows write theirs. A control's la
 2. Each word (a run of letters) is looked up, whatever its case, in one of the `naming` tables:
    `expand` spells it out as the Fenix A320's own row names do (each entry names that row, which must
    be a `DisplayName` of `FenixA320Definition*.cs` and write the word: "BAT" -> "Battery", row
-   "Battery 1 Switch"; by the controller's ruling of 2026-11-29 BRT, STP and HPA cite a Fenix position
+   "Battery 1 Switch"; by Claude's ruling of 2026-11-29 BRT, STP and HPA cite a Fenix position
    word instead, "Bright", "Stop", "hPa", and IN/HG, THRT, ABV, BLW and TURB stay as written, the Fenix
    writing no spelled-out word for them); `keep` keeps it as the aircraft writes it (IR, ADIRS, APU,
    ECAM, ...: those the Fenix also keeps in capitals, and those it has no row for); `words` writes it
@@ -315,7 +316,7 @@ Measured since:
     INR TK L, the green electric pump and FADEC 1 each moved and came back with one press each with the
     cover at 0, and AC ESS FEED and RAM AIR also with it at 1: the aircraft has no interlock on these.
     Nothing tells which cover value is closed (its own strings say OFF = open, ON = closed; the map's
-    position 0 is Closed). Ruling (the controller's, the owner's to reverse): BA does not refuse a write
+    position 0 is Closed). Ruling (Claude's, the owner's to reverse): BA does not refuse a write
     while a guard reads closed, because the refusal would rest on an unproven pairing and could refuse an
     open guard. The plan's guarded-switch refusal ("<name>: guard closed") is not built. Three guarded
     selectors do interlock: with the guard's variable at 0 the selector moved nothing, with it at 1 it moved
@@ -336,8 +337,9 @@ Measured since:
     drops the DCDU's brightness to 0 and BRT raises it to 100, and NEUTRAL leaves it where it is. So a pick is
     left on NEUTRAL by the pilot once the DCDU is as bright as wanted. The EFB brightness rockers the same (0 BRT,
     1 OFF, 2 DIM). All four are in the sweep's deny list.
-  - Two selectors can read one variable: both EFB power keys toggle `INI_EFB_STATE`, both EFB brightness rockers
-    set `INI_EFB_BRIGHTNESS_SWITCH`. The app makes the first the variable's row and the second a silent copy
+  - Two selectors can read one variable. Three pairs do: both EFB power keys toggle `INI_EFB_STATE`, both EFB
+    brightness rockers set `INI_EFB_BRIGHTNESS_SWITCH`, and both autoland keys toggle
+    `INI_AUTOLAND_LIGHT_TEST`. The app makes the first the variable's row and the second a silent copy
     (`IniA330Definition.Panels.cs`), so a change is said once.
   - The rudder trim knob (`A330_RUD_TRIM`, NOSE LEFT, CENTER, NOSE RIGHT) is spring-loaded in the aircraft: a pick
     away from CENTER keeps trimming the rudder until CENTER is picked. It was never written (it reads its own
