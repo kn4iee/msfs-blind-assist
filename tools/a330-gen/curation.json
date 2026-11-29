@@ -3641,7 +3641,8 @@
    "kind": "button",
    "mode": "push",
    "press": 1,
-   "state": "INI_CPT_CHONO_STATE"
+   "state": "INI_CPT_CHONO_STATE",
+   "pressesToCycle": 3
   },
   "AIRLINER_FO_CHRONO": {
    "key": "A330_FO_CHRONO",
@@ -3650,7 +3651,8 @@
    "panel": "Warnings",
    "kind": "button",
    "mode": "push",
-   "press": 1
+   "press": 1,
+   "pressesToCycle": 3
   },
   "A330_CPT_CHRONO_STATE": {
    "key": "A330_CPT_CHRONO_STATE",

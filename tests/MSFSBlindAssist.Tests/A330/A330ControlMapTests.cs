@@ -191,6 +191,15 @@ public class A330ControlMapTests
     }
 
     [Fact]
+    public void The_chronos_come_back_in_three_presses()
+    {
+        // measured 2026-11-29 (A330-300): each steps 0 Reset, 1 Running, 2 Stopped, 0 again
+        Assert.Equal(new[] { "A330_CHRONO", "A330_FO_CHRONO" },
+            Map.Controls.Where(c => c.PressesToCycle != null).Select(c => c.Key).OrderBy(k => k, StringComparer.Ordinal));
+        Assert.All(new[] { "A330_CHRONO", "A330_FO_CHRONO" }, k => Assert.Equal(3, Map.Controls.Single(c => c.Key == k).PressesToCycle));
+    }
+
+    [Fact]
     public void The_measured_toggles_are_pressed_in_the_embedded_map()
     {
         Assert.Equal(99, MeasuredToggles.Distinct(StringComparer.Ordinal).Count());

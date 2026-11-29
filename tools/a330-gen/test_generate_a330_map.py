@@ -579,6 +579,17 @@ class MeasuredSetKeyTests(unittest.TestCase):
         self.assertEqual(sorted(MEASURED_SET_KEYS), keys)
 
 
+class ChronoCycleTests(unittest.TestCase):
+    def test_the_chronos_come_back_in_three_presses(self):
+        # measured 2026-11-29 (A330-300): each chrono steps 0 Reset, 1 Running, 2 Stopped, 0 again; the sweep's put-back
+        # pressed once and stopped at 2 without the field
+        gen = load_generator()
+        by = {c["key"]: c for c in gen.build_controls(gen.load_curation())}
+        for k in ("A330_CHRONO", "A330_FO_CHRONO"):
+            self.assertEqual(3, by[k]["pressesToCycle"], k)
+        self.assertEqual(["A330_CHRONO", "A330_FO_CHRONO"], sorted(k for k, c in by.items() if "pressesToCycle" in c))
+
+
 class MeasuredToggleTests(unittest.TestCase):
     def test_the_measured_toggles_are_pressed(self):
         self.assertEqual(99, len(set(MEASURED_TOGGLES)))
