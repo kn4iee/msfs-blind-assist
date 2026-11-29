@@ -447,9 +447,18 @@ def check_fields(curation):
             raise CurationError(f"control {k} has `open` but is no cover (no control names it as its guard)")
 
 
+def ecam_page_values(curation):
+    """The pages the ECAM page keys select: the `selects` values (as text) of the keys sharing INI_ECAM_ACTIVE_PAGE."""
+    return {str(e["selects"]) for e in curation["controls"].values()
+            if e["kind"] == "button" and e.get("state") and state_name(e["state"]) == "INI_ECAM_ACTIVE_PAGE"
+            and e.get("selects") is not None}
+
+
 def check_proofs(curation):
     """A control's `proof` (README.md): a known kind, the text a by-hand reader needs, the date it was measured, a
-    lamp's variable, and a `when` that is one of the control's own positions."""
+    lamp's variable, an `sd_page` naming a page one of the ECAM page keys selects (the runner presses that key first),
+    and a `when` that is one of the control's own positions."""
+    pages = ecam_page_values(curation)
     for e in curation["controls"].values():
         proof = e.get("proof")
         if proof is None:
@@ -462,6 +471,9 @@ def check_proofs(curation):
             raise CurationError(f"control {k}'s {kind} proof gives no text (what showed)")
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(proof.get("measured", ""))):
             raise CurationError(f"control {k}'s proof gives no date it was measured (\"measured\": \"YYYY-MM-DD\")")
+        if kind == "sd_page" and str(proof.get("page")) not in pages:
+            raise CurationError(f"control {k}'s sd_page proof names the page {proof.get('page')!r}, which no ECAM page key "
+                                f"selects ({sorted(pages, key=int)})")
         if kind == "lamp" and not proof.get("read"):
             raise CurationError(f"control {k}'s lamp proof names no variable to read (`read`)")
         if "when" in proof and proof["when"] not in {invariant_number(p["value"]) for p in e.get("positions", [])}:

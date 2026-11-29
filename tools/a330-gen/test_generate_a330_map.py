@@ -605,6 +605,19 @@ class ProofKindTests(unittest.TestCase):
             with self.assertRaisesRegex(gen.CurationError, "A330_DEMO.*" + why):
                 gen.check_proofs(self._with(proof))
 
+    def test_an_sd_page_proof_names_a_page_an_ecam_page_key_selects(self):
+        gen = load_generator()
+        curation = gen.load_curation()
+        pages = gen.ecam_page_values(curation)
+        self.assertEqual({str(n) for n in range(1, 13)}, pages)   # the twelve keys' values: 1 to 12
+        c = copy.deepcopy(curation)
+        c["controls"]["AIRLINER_WX_PWS"]["proof"] = {"kind": "sd_page", "page": "8", "text": "PUMP", "when": "1",
+                                                     "measured": "2026-11-29"}
+        gen.check_proofs(c)   # the FUEL page, key A330_ECAM_FUEL
+        c["controls"]["AIRLINER_WX_PWS"]["proof"]["page"] = "99"
+        with self.assertRaisesRegex(gen.CurationError, "A330_WX_PWS's sd_page proof names the page '99', which no ECAM page key selects"):
+            gen.check_proofs(c)
+
     def test_every_proof_in_the_curation_is_checked_and_its_proven_positions_have_one(self):
         gen = load_generator()
         curation = gen.load_curation()
@@ -972,9 +985,11 @@ class AircraftNamesTests(unittest.TestCase):
                 self.assertEqual(gen.apply_naming(tables, title) + hint, built[e["key"]]["label"], e["key"])
                 taken += 1
             elif title is not None:
-                self.assertIn(over["why"], (gen.READ_ALIKE, "the aircraft's string names the action, not the control; "
-                                                            "today's label kept",
-                                            "the aircraft's titles do not say which compartment ([VAR-1])"), e["key"])
+                # the fourth reason (the title names another control or is no cockpit word) carries its measured basis after it
+                self.assertTrue(over["why"] in (gen.READ_ALIKE, "the aircraft's string names the action, not the control; "
+                                                                "today's label kept",
+                                                "the aircraft's titles do not say which compartment ([VAR-1])")
+                                or over["why"].startswith(gen.OTHER_CONTROL), e["key"])
         self.assertGreater(taken, 280)
         # every override gives one of the reasons the plan allows; none waits for control_names.json any more
         self.assertEqual(OVERRIDE_REASONS, gen.OVERRIDE_REASONS)

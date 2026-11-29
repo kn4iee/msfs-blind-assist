@@ -67,7 +67,7 @@ Python 3, standard library only. Every path resolves from the file's own locatio
   it is not its input event without `AIRLINER_` (the 27 covers the aircraft writes under another key,
   e.g. `ELEC_IDG1_GAURD`, `CPT_NAV_GLASS`). A `names` the file lacks is refused.
   `hint` (optional, never a field of the map): a short note the generator appends to the label in
-  parentheses, "Label (hint)": a continuous control's scale ("0 cold, 50 middle, 100 hot"), a note
+  parentheses, "Label (hint)": a continuous control's scale ("0 cold, 50 mid, 100 hot", as shipped), a note
   ("the MCDU reader needs it on", "silence"), a read-out's unit ("feet").
 - `naming`: the naming rule's three tables (see "Names"): `expand` (word to `{ "word", "fenix" }`),
   `keep` and `words` (lists of words in capitals).

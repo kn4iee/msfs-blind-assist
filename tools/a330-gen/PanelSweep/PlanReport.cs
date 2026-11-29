@@ -56,9 +56,13 @@ internal static class PlanReport
             if (!cp.IsPlanned) { w.WriteLine($"    skipped: {cp.SkipReason}"); continue; }
             foreach (var s in cp.Steps) w.WriteLine($"    {s.Text}");
             if (cp.Family == null && c.Proof is { } proof)
-                w.WriteLine(proof.Kind is "ewd_memo" or "sd_page"
-                    ? $"    proof: {proof.Text ?? proof.Page} ({proof.Kind}): needs the display reader; the owner checks it by ear"
-                    : $"    proof: {proof.Read} ({proof.Kind}), read by the runner");
+                w.WriteLine(proof.Kind switch
+                {
+                    "ewd_memo" or "sd_page" => $"    proof: {proof.Text ?? proof.Page} ({proof.Kind}): needs the display reader; the owner checks it by ear",
+                    "measured" => $"    proof: {proof.Text} (measured on {proof.Measured}, not repeated by the runner)",
+                    _ when RunnerReads(proof) => $"    proof: {proof.Read} ({proof.Kind}), read by the runner",
+                    _ => $"    proof: {proof.Text} ({proof.Kind}), no variable named, so none read by the runner",
+                });
             if (BlanksTheMcdu.Contains(cp.Key, StringComparer.Ordinal))
                 w.WriteLine("    NOTE: its minimum blanks this MCDU; the journal puts it back.");
         }
@@ -94,15 +98,20 @@ internal static class PlanReport
                 : $"Family {u.Key} ({u.Label}): skipped, {u.SkipReason}.");
         w.WriteLine(string.Create(CultureInfo.InvariantCulture,
             $"Rough running time: about {Math.Ceiling(seconds / 60)} minutes, plus about a minute to read the starts; each write that moves nothing waits {SweepTiming.LimitMs / 1000} s more."));
-        var proofs = planned.Where(c => c.Family == null).Select(c => controls.First(x => x.Key == c.Key).Proof?.Kind).ToList();
-        int display = proofs.Count(k => k is "ewd_memo" or "sd_page");
-        int variable = proofs.Count(k => k is "lamp" or "simvar");
-        w.WriteLine($"Proofs: {variable} read by the runner, {display} needing the display reader (checked by ear), {planned.Count - variable - display} with none (read-only at best).");
+        var proofs = planned.Where(c => c.Family == null).Select(c => controls.First(x => x.Key == c.Key).Proof).ToList();
+        int display = proofs.Count(p => p?.Kind is "ewd_memo" or "sd_page");
+        int variable = proofs.Count(p => p != null && RunnerReads(p));
+        int measured = proofs.Count(p => p?.Kind == "measured");
+        w.WriteLine($"Proofs: {variable} read by the runner, {display} needing the display reader (checked by ear), {measured} measured by hand (not repeated), "
+            + $"{planned.Count - variable - display - measured} with none (read-only at best).");
         w.WriteLine($"Snapshot: {SweepSnapshot.Names(controls, Array.Empty<string>()).Count} INI_* variables before and after each write.");
         w.WriteLine($"System state with each row: {string.Join(", ", SweepSnapshot.SystemStateKeys)}.");
         w.WriteLine($"MCDU brightness (its minimum blanks the MCDU; journaled and put back): {string.Join(", ", BlanksTheMcdu.Where(k => planned.Any(p => p.Key == k)))}.");
         w.WriteLine($"The --pass apu-bleed sweep: {string.Join(", ", SweepSnapshot.ApuBleedPassKeys)}, with {SweepSnapshot.ApuBleedKey} on.");
     }
+
+    /// <summary>A proof the runner reads itself: a lamp or simvar that names the variable to read.</summary>
+    private static bool RunnerReads(MSFSBlindAssist.Aircraft.A330.A330ControlMap.ProofInfo p) => p.Kind is "lamp" or "simvar" && !string.IsNullOrWhiteSpace(p.Read);
 
     /// <summary>A skip reason without its particulars, for the counts ("denied: ..." groups as "denied").</summary>
     private static string Reason(string why)

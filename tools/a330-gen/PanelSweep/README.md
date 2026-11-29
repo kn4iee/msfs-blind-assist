@@ -200,11 +200,21 @@ variable can read back exactly what was written while the aircraft ignored it. T
 proof's `when`). It judges the proof against both the position the control was in and the one written: the name is
 proven only when the proof moved into the state the written position should show. Between two positions the proof
 cannot tell apart (a memo off at both), it says nothing and the read decides; a proof that should have changed and
-did not makes the write dead; a proof not read before the write is never counted as having moved. A proof of kind `ewd_memo` or `sd_page` needs the display reader, which this tool does not
-reach: its row says `needs the display reader`, its verdict is taken from the read alone and is never `proven`,
-and **the owner checks that proof by ear in the session**. Today only predictive windshear (`A330_WX_PWS`, the
-PRED W/S OFF memo) has a proof, of that kind. Wiring the display reader in is a follow-up, once Step 0's proof
-table exists.
+did not makes the write dead; a proof not read before the write is never counted as having moved. A proof of kind
+`ewd_memo` or `sd_page` needs the display reader, which this tool does not reach: its row says
+`needs the display reader`, its verdict is taken from the read alone and is never `proven`, and **the owner checks
+that proof by ear in the session**. A proof of kind `measured` is a by-hand result (what showed, and the day), for
+a proof that takes more than one value or a display: the runner neither reads nor repeats it, its rows carry no
+proof and its verdict is taken from the read alone, and the dry run prints it as "measured on <date>, not repeated
+by the runner". A `simvar` or `lamp` proof the runner reads names its variable in `read`; a `simvar` proof with no
+`read` (a sim variable the by-hand measurement named in its text) is read by nobody here either.
+
+Which kinds the map holds today: `lamp` on the TCAS selector and the left outer fuel pump (the runner reads these);
+`ewd_memo` on predictive windshear, seat belts and no smoking; `simvar` with no `read` on the landing lights, the
+strobe, the north reference, the standby baro and five audio reception keys; `measured` on the nose light, the
+transponder, weather radar system, the captain's wiper, the crossbleed and the storm lights. No control has an
+`sd_page` proof yet. A position is `proven` in the map only where one of these told it apart from the control's
+other positions. Wiring the display reader in is a follow-up.
 
 ## Verdicts
 
