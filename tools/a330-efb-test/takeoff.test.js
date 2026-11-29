@@ -61,8 +61,7 @@ const BEFORE_LB = FRAME_TOP.concat([
   '/text|Outside air temperature (°C)',
   '/text|Altimeter (inHg)',
   'heading|Config',
-  '/text|Takeoff weight (lb)',
-  'static|x1000',
+  '/text|Takeoff weight (lb x1000)',
   'button|Flaps/slats: CONF 1+F',
   'button|Air conditioning: ON',
   'button|Anti-ice: OFF',
@@ -125,10 +124,12 @@ test('units_follow_the_pages_unit_setting', () => {
   const kg = load('takeoff-before').listing().split('\n');
   ['/text|TORA (m)', '/text|Altimeter (hPa)', '/text|Takeoff weight (T)'].forEach(l => assert.ok(kg.indexOf(l) >= 0, l));
   const lb = load('takeoff-before-lb').listing().split('\n');
-  ['/text|TORA (ft)', '/text|Altimeter (inHg)', '/text|Takeoff weight (lb)'].forEach(l => assert.ok(lb.indexOf(l) >= 0, l));
-  // the page's own "x1000" note (weight in thousands) is shown only in pounds, and is listed
-  assert.ok(lb.indexOf('static|x1000') === lb.indexOf('/text|Takeoff weight (lb)') + 1);
+  ['/text|TORA (ft)', '/text|Altimeter (inHg)', '/text|Takeoff weight (lb x1000)'].forEach(l => assert.ok(lb.indexOf(l) >= 0, l));
+  // the page's own "x1000" (the weight is typed in thousands) is shown only in pounds, and is part of the
+  // weight's name; in kg the name stays "(T)", and no row of its own lists the multiplier
+  assert.ok(lb.indexOf('static|x1000') < 0);
   assert.ok(kg.indexOf('static|x1000') < 0);
+  assert.ok(kg.every(l => !/x1000/.test(l)));
 });
 
 // The picker with nothing but Cancel says so, in words that invent no cause; with runways it does not.

@@ -357,8 +357,11 @@ Notes:
     the page's own, in `takeoff-before` (m, hPa, T) and `takeoff-before-lb` (ft, inHg, lb), never assumed
     or converted (`units_follow_the_pages_unit_setting`): this answers note 16's open question, the
     weight does follow the Options unit. In pounds the page also shows "x1000" beside the weight (the
-    weight is in thousands: the kg box reads 170.6 T for 170,588 kg); it is listed as the line right after
-    the weight box, as the page draws it. Still pending, named in note 6, note 8 and Task 4: typed values
+    weight is in thousands: the kg box reads 170.6 T for 170,588 kg). A line of its own would be skipped in
+    forms mode, so the unit reader takes the multiplier the page shows beside any box (a shown `small`
+    "x<number>" right after the box's input group) as part of the unit: "Takeoff weight (lb x1000)", in kg
+    "(T)" with no multiplier, and no separate row (`units_follow_the_pages_unit_setting`; fixed after
+    review). No other capture moved: every other page's "x1000" is hidden. Still pending, named in note 6, note 8 and Task 4: typed values
     (Calculate ignored them with the runway unset; waits for the FMS programmed), the page after a
     computation, and "Send to FMS" (shown only after one); each waits for an owner session with the
     aircraft powered. Names kept, predating plan 07: "SYNC" as "Sync conditions from METAR", "CALCULATE

@@ -248,8 +248,18 @@
     var n = input.nextElementSibling;
     if (!n || !A.hasClass(n, 'input-group-text')) return '';
     var u = A.txt(n);
-    if (A.UNITS.hasOwnProperty(u)) return A.UNITS[u];
-    return u.replace(/�/g, '°');
+    u = A.UNITS.hasOwnProperty(u) ? A.UNITS[u] : u.replace(/�/g, '°');
+    var m = A.multiplierEl(input);
+    return m ? u + ' ' + A.clean(A.txt(m)) : u;
+  };
+
+  // The scale word the page shows beside a box ("x1000": the Take Off weight in pounds is typed in
+  // thousands), a small note right after the box's input group. Only while shown. It is part of the box's
+  // unit, so the pilot typing into the field hears the scale in its name.
+  A.multiplierEl = function (input) {
+    var g = input.parentElement, s = g ? g.nextElementSibling : null;
+    if (!s || s.tagName !== 'SMALL' || A.isHidden(s)) return null;
+    return /^x\s*\d+$/i.test(A.clean(A.txt(s))) ? s : null;
   };
 
   // The caption of a field: the label cell in its Bootstrap row (".flight-value-title" on the
@@ -314,6 +324,8 @@
       if (l) l.setAttribute(A.CLAIM, '1');
       var u = ins[i].nextElementSibling;
       if (u && A.hasClass(u, 'input-group-text')) u.setAttribute(A.CLAIM, '1');
+      var mu = A.multiplierEl(ins[i]);
+      if (mu) mu.setAttribute(A.CLAIM, '1');
     }
     var rg = A.root().querySelectorAll('input[type="range"]');
     for (var r = 0; r < rg.length; r++) {
