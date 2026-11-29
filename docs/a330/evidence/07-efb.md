@@ -214,8 +214,8 @@ something named in its note). "Fixed" marks a fail this dispatch (Task 3a) fixed
 | OFP | pass | fixed, note 7 | fixed, note 4 | n/a | n/a | fixed, note 2 | pass | pass | pass, note 7 | pass, note 7 | n/a | pass | pass, note 7 |
 | Ground | pass | pass, note 20 | pass, note 9 | pending, note 6 | n/a | fixed, note 2 | fixed, note 10 | pass | n/a, note 21 | pass, note 22 | n/a | pass | pass, note 23 |
 | Payload | pass | fixed, note 11 | fixed, note 13 | pending, note 6 | n/a | fixed, note 2 | pass | pass | fixed, note 12 | fixed, note 24 | n/a | pass | pass, note 25 |
-| Panel State | pass | pass | fail, note 14 | n/a | n/a | fixed, note 2 | pending, note 15 | pass | n/a | pass | n/a | pass | pending, note 8 |
-| Take Off | pass | pass | pass | pending, note 6 | n/a, note 16 | fixed, note 2 | pass | pass | pass, note 16 | pass | n/a | pass | pending, note 8 |
+| Panel State | pass | pass | fail, note 14 | n/a | n/a | fixed, note 2 | pending, note 15 | pass | n/a | pass | n/a | pass | pass, note 27 |
+| Take Off | pass | pass, note 26 | pass | pending, note 6 | n/a, note 16 | fixed, note 2 | pass, note 28 | pass | pass, note 16 | fixed, note 26 | n/a | pass | pass, note 29; after a computation pending, note 8 |
 | Options | pass | fail, note 17 | pass | pending, note 6 | n/a | fixed, note 2 | pass | pass | n/a | fail, note 18 | fail, note 19 | pass | pending, note 8 |
 
 Notes:
@@ -338,6 +338,33 @@ Notes:
 25. Payload point 13: the six captures (kg, lb, the dialog, boarding, Enter a ZFW, and `payload-imported`,
     the page in zero fuel weight mode after its own SimBrief import) are tested whole (`payload.test.js`).
     Nothing waits on a capture except the over-the-max note after a real import (note 12).
+
+26. Take Off points 2 and 10: the runway picker (`#runwayPanel`) lists nothing but Cancel when the FMS holds
+    no departure (`takeoff-runway-list-empty`), which read as a heading and a lone button. Fixed (Task
+    3d, controller's ruling): one static row "No runways listed." after Cancel, naming no cause, none when
+    the list holds a runway (`an_empty_runway_list_says_so`, tested with a runway built in memory). The
+    landing page's own picker is not captured and keeps its behaviour. The five cycle toggles (surface,
+    flaps, air conditioning, anti-ice, force TOGA) already carry `announceChange` (their label shows the new
+    value, [MD11-26]) under a key that does not move with the value
+    (`a_cycle_toggle_confirms_its_new_value_under_a_stable_key`); the runway button opens a list and does
+    not announce.
+27. Panel State point 13: `panel-state` is tested whole (`panel-state.test.js`). Point 3 stays fail: the
+    four states are headings until Task 5 makes them pressable together with BA's confirmation (never
+    unconfirmed); the agent is unchanged for this page.
+28. Take Off point 7: nothing on the page is confirmed twice; the tablet's own notice ("Missing Data For
+    Calculation", `takeoff-missing-data`) lists once as an alert, held by the notice holder (note 2).
+29. Take Off point 13 and 9: the four captures are tested whole (`takeoff.test.js`). Units (point 9) are
+    the page's own, in `takeoff-before` (m, hPa, T) and `takeoff-before-lb` (ft, inHg, lb), never assumed
+    or converted (`units_follow_the_pages_unit_setting`): this answers note 16's open question, the
+    weight does follow the Options unit. In pounds the page also shows "x1000" beside the weight (the
+    weight is in thousands: the kg box reads 170.6 T for 170,588 kg); it is listed as the line right after
+    the weight box, as the page draws it. Still pending, named in note 6, note 8 and Task 4: typed values
+    (Calculate ignored them with the runway unset; waits for the FMS programmed), the page after a
+    computation, and "Send to FMS" (shown only after one); each waits for an owner session with the
+    aircraft powered. Names kept, predating plan 07: "SYNC" as "Sync conditions from METAR", "CALCULATE
+    >>" as "Calculate", the runway "SELECT" as "Runway: SELECT, choose". Picture: the runway picture marked
+    V1, VR, V2 (`#diagram`) sits beside the speed boxes that give the values as text ("V1: ---"):
+    decoration, nothing listed; only its message line is read ("Performance messages").
 
 Pictures (Step 2), judged on these two pages and the frame:
 

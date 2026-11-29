@@ -1070,6 +1070,11 @@
         return;
       }
       A.walkInto(ov, els, pageName);              // the runway list
+      // The picker lists nothing but Cancel when the FMS holds no departure (measured 2026-11-29): say so,
+      // in words that name no cause. Take Off's list only; the landing list is not captured.
+      if (ov.id === 'runwayPanel' && !ov.querySelector('.rwy-select')) {
+        els.push(A.el(null, { kind: 'static', text: 'No runways listed.' }));
+      }
       return;
     }
 
