@@ -6073,6 +6073,28 @@
     "measured": "2026-11-28"
    }
   },
+  "AIRLINER_ISIS_MINUS": {
+   "key": "A330_ISIS_MINUS",
+   "section": "Main Instrument Panel",
+   "panel": "Standby Instrument",
+   "kind": "button",
+   "mode": "push"
+  },
+  "AIRLINER_ISIS_PLUS": {
+   "key": "A330_ISIS_PLUS",
+   "section": "Main Instrument Panel",
+   "panel": "Standby Instrument",
+   "kind": "button",
+   "mode": "push"
+  },
+  "A330_ISIS_BRIGHTNESS": {
+   "key": "A330_ISIS_BRIGHTNESS",
+   "section": "Main Instrument Panel",
+   "panel": "Standby Instrument",
+   "kind": "status",
+   "mode": "set",
+   "read": "INI_ISIS_BRIGHTNESS"
+  },
   "AIRLINER_CPT_PFD_BRT": {
    "key": "A330_CPT_PFD_BRT",
    "section": "Main Instrument Panel",
@@ -11056,7 +11078,9 @@
    "AUTOLAND",
    "DISCONNECT",
    "AUTOTHROTTLE",
-   "TILLER"
+   "TILLER",
+   "MINUS",
+   "PLUS"
   ]
  },
  "name_overrides": {
@@ -11304,6 +11328,11 @@
    "label": "Engine 2 Autothrottle Disconnect",
    "aircraft_says": "AUTOTHROTTLE DISCONNECT",
    "why": "two rows would read alike ([VAR-1])"
+  },
+  "A330_ISIS_BRIGHTNESS": {
+   "label": "ISIS Brightness",
+   "aircraft_says": null,
+   "why": "the aircraft has no string for it: a read-out, not one of the aircraft's controls; in Title Case"
   }
  },
  "position_overrides": {
@@ -14174,8 +14203,6 @@
   "AIRLINER_FO_OXY_COVER",
   "AIRLINER_HDVS",
   "AIRLINER_ISIS_BARO_OUTER",
-  "AIRLINER_ISIS_MINUS",
-  "AIRLINER_ISIS_PLUS",
   "AIRLINER_NWS_BUTTON_COVER",
   "AIRLINER_RUDDER_TRIM",
   "AIRLINER_VOR_TOGGLE1",

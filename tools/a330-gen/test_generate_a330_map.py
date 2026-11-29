@@ -1219,8 +1219,9 @@ class ControllerRulingTests(unittest.TestCase):
                 for w in text.replace("-", " ").split():
                     self.assertFalse(w[:1].islower(), (e["key"], text))
             checked += 1
-        # 17, and (Task 5) the third radio panel's selected radio and transmit read-outs, and the emergency call cover
-        self.assertEqual(20, checked)
+        # 17, and (Task 5) the third radio panel's selected radio and transmit read-outs, the emergency call cover and the
+        # ISIS brightness read-out
+        self.assertEqual(21, checked)
 
     def test_a_label_stays_within_the_apps_width(self):
         gen = load_generator()

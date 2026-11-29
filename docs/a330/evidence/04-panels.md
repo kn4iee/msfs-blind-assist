@@ -1859,3 +1859,8 @@ Measured with each guard open (its variable at 1) and closed (0): at 0 the selec
 - The sidesticks' AP disconnects (`CPT_JOY_DISCO`, `FO_JOY_DISCO`): `_Push` and `_Release` moved nothing; one set of 1 set `INI_SIDESTICK_DISCO_SOUND_LEFT` / `_RIGHT` to 1, a latched sound flag that no write cleared (nothing was engaged): not a state. Keys pressed by one set (the route that reached the aircraft), stateless ("pressed"). In the sweep's deny list (the controller's ruling: the latched flag).
 - The thrust levers' A/THR disconnects (`ENG1_ATDISCO`, `ENG2_ATDISCO`): nothing moved either way (nothing engaged): stateless momentary keys. Both titled "AUTOTHROTTLE DISCONNECT": the event's own word first ("Engine 1", "Engine 2"). Not denied (the controller's ruling).
 - The tiller disconnects (`CPT_TILLER_DISCO`, `FO_TILLER_DISCO`): nothing moved: stateless momentary keys.
+
+### Standby Instrument: the ISIS brightness
+
+- ISIS minus and plus (`ISIS_MINUS`, `ISIS_PLUS`): `_Push` moved `INI_ISIS_BRIGHTNESS` (1 to 0 on minus, 0 to 1 on plus) and the key's own command flag (`INI_ISIS_MINUS_COMMAND`, `_PLUS_COMMAND`), `_Release` cleared the flag; a set moved nothing. Momentary keys with no `state` (the controller's ruling: no family), each says "pressed".
+- A read-out of `INI_ISIS_BRIGHTNESS` ("ISIS Brightness", no positions: a silent display row, its value as a number); its scale beyond 0 and 1 is not known.

@@ -6609,6 +6609,34 @@
    }
   },
   {
+   "key": "A330_ISIS_MINUS",
+   "section": "Main Instrument Panel",
+   "panel": "Standby Instrument",
+   "label": "ISIS Minus",
+   "kind": "button",
+   "event": "AIRLINER_ISIS_MINUS",
+   "mode": "push"
+  },
+  {
+   "key": "A330_ISIS_PLUS",
+   "section": "Main Instrument Panel",
+   "panel": "Standby Instrument",
+   "label": "ISIS Plus",
+   "kind": "button",
+   "event": "AIRLINER_ISIS_PLUS",
+   "mode": "push"
+  },
+  {
+   "key": "A330_ISIS_BRIGHTNESS",
+   "section": "Main Instrument Panel",
+   "panel": "Standby Instrument",
+   "label": "ISIS Brightness",
+   "kind": "status",
+   "event": null,
+   "mode": "set",
+   "read": "INI_ISIS_BRIGHTNESS"
+  },
+  {
    "key": "A330_CPT_PFD_BRT",
    "section": "Main Instrument Panel",
    "panel": "Display Brightness",
