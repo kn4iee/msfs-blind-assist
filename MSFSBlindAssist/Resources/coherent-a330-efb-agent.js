@@ -184,6 +184,32 @@
   };
   A._pendingPanel = '';
 
+  // Presses that change the aircraft wholesale (measured live 2026-11-29): a Panel State card loads that
+  // state at once and the tablet asks nothing; Apply Load empties the aircraft before it asks a speed;
+  // the pushback starts were not pressed. BA asks Yes or No first, in its own listing (the shell is
+  // frozen): a guarded press does not click, the next scrape lists ONLY the question, and Yes performs
+  // the press once. The speed buttons after Apply Load, STOP and the cover rows ask nothing.
+  A.PANEL_CARD = /^panelstate_[0-3]$/;
+  A.GUARDED = {
+    applyLoadButton: 'Apply the load? The tablet first empties the aircraft, then asks the loading speed.',
+    pb_left: 'Start the pushback to the left?',
+    pb_right: 'Start the pushback to the right?',
+    pb_aft: 'Start the pushback straight?'
+  };
+  A._ask = null;        // { id, page, text }: the press waiting for Yes or No
+  A._virtual = {};      // idx -> 'yes' | 'no', rebuilt by every collect; no element on the page
+  A.panelCaption = function (el) {
+    var h = el.querySelector('h1, h2, h3, h4, h5, h6');
+    return (h ? A.txt(h) : '') || A.PANEL_STATES[el.id] || 'Panel state';
+  };
+  A.guardText = function (el) {
+    if (!el || !el.id) return '';
+    if (A.PANEL_CARD.test(el.id)) {
+      return 'Load the panel state ' + A.panelCaption(el) + '? The tablet sets the cockpit at once.';
+    }
+    return A.GUARDED.hasOwnProperty(el.id) ? A.GUARDED[el.id] : '';
+  };
+
   A.MAINT_MODES = { maint_disabled: 'DISABLED', maint_real: 'REALISTIC', maint_fast: 'FAST' };
 
   // ---------------------------------------------------------------------------------
@@ -657,6 +683,13 @@
     function (el, els) {
       var t = A.txt(el.querySelector('.home-button-text')) || A.txt(el) || el.getAttribute('rel') || 'Page';
       els.push(A.button(el, t, { disabled: A.hasClass(el, 'disabled') }));
+    });
+
+  // A Panel State card is a button named by its caption ("Cold & Dark"); a press goes through the question.
+  A.block('panelcard',
+    function (el) { return el.tagName === 'DIV' && A.PANEL_CARD.test(el.id || '') && A.hasClass(el, 'panelstate'); },
+    function (el, els) {
+      els.push(A.button(el, A.panelCaption(el), { key: 'panelstate:' + el.id }));
     });
 
   // The door column has no caption of its own.
@@ -1159,6 +1192,22 @@
       return els;
     }
 
+    A._virtual = {};
+    if (A._ask) {
+      // Dropped, and nothing pressed, when the page the press came from is no longer on screen or the
+      // pressed element is gone.
+      if (!A.askStillValid()) A._ask = null;
+      else {
+        els.push(A.el(null, { kind: 'alert', live: 'assertive', text: A._ask.text, key: 'confirm:question' }));
+        var yes = A.el(null, { kind: 'button', clickable: true, text: 'Yes', key: 'confirm:yes' });
+        var no = A.el(null, { kind: 'button', clickable: true, text: 'No', key: 'confirm:no' });
+        A._virtual[yes.idx] = 'yes';
+        A._virtual[no.idx] = 'no';
+        els.push(yes, no);
+        return els;
+      }
+    }
+
     if (A.overlayShown('confirm-box')) {
       var cb = A.byId('confirm-box');
       els.push(A.el(null, { kind: 'heading', level: 1, text: 'Confirm New Panel State' }));
@@ -1262,15 +1311,42 @@
     else A.fire(el, 'click', window.MouseEvent);
   };
 
+  // The pressed element is still there, shown, and on the page the press came from.
+  A.askShows = function (q) {
+    var el = A.byId(q.id);
+    return !!el && document.documentElement.contains(el) && A.shownChain(el) && A.currentPage() === q.page;
+  };
+  A.askStillValid = function () { return !!A._ask && A.askShows(A._ask); };
+
+  // The press itself: the EFB's own chock/cover press, or one click of the tablet's element.
+  A.press = function (el) {
+    if (A.coverPress(el)) return;                // the EFB's own chock/cover press does nothing
+    if (A.PANEL_STATES[el.id]) A._pendingPanel = A.PANEL_STATES[el.id];
+    A.click(el);
+  };
+
   A.clickElement = function (idx) {
+    if (A._virtual[idx]) {                       // Yes or No: no element on the tablet's page
+      var answer = A._virtual[idx], q = A._ask;
+      A._virtual = {};
+      A._ask = null;
+      A._dirty = true;
+      if (answer !== 'yes' || !q) return true;   // No drops the press
+      if (!A.askShows(q)) return false;          // the page or the element has gone: press nothing
+      try { A.press(A.byId(q.id)); return true; } catch (e) { return false; }
+    }
     var el = A.find(idx);
     if (!el) return false;
     if (el.disabled || A.hasClass(el, 'disabled')) return false;   // greyed out: refuse, never claim a press
     if (A.isChoiceGroup(el)) return false;                          // a dropdown is set, not pressed
     try {
-      if (A.coverPress(el)) { A._dirty = true; return true; }   // the EFB's own chock/cover press does nothing
-      if (A.PANEL_STATES[el.id]) A._pendingPanel = A.PANEL_STATES[el.id];
-      A.click(el);
+      var gt = A.guardText(el);
+      if (gt) {                                  // asks first: nothing is pressed until Yes
+        A._ask = { id: el.id, page: A.currentPage(), text: gt };
+        A._dirty = true;
+        return true;
+      }
+      A.press(el);
       A._dirty = true;
       return true;
     } catch (e) { return false; }

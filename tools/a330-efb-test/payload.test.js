@@ -221,10 +221,10 @@ test('says_nothing_when_the_planned_weight_is_within_the_max_weight', () => {
   assert.deepStrictEqual(rows(h).filter(e => /over the Max Weight/.test(e.text)), []);
 });
 
-// Pressing is untouched here: Apply load, the speeds and the ZFW buttons only click the tablet's own
-// buttons (their confirmation is Task 5's).
+// The speeds and the ZFW button only click the tablet's own buttons and ask nothing (Apply load asks
+// first: confirm.test.js).
 test('the_load_buttons_click_the_tablets_own_buttons', () => {
-  [['payload-empty-kg', 'Apply load'], ['payload-load-dialog', 'Load instantly'],
+  [['payload-load-dialog', 'Load instantly'],
    ['payload-load-dialog', 'Load fast (up to 5 minutes)'], ['payload-enter-zfw', 'Set zero fuel weight']].forEach(([f, text]) => {
     const h = load(f);
     const r = row(h, text);

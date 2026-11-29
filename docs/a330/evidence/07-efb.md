@@ -214,7 +214,7 @@ something named in its note). "Fixed" marks a fail this dispatch (Task 3a) fixed
 | OFP | pass | fixed, note 7 | fixed, note 4 | n/a | n/a | fixed, note 2 | pass | pass | pass, note 7 | pass, note 7 | n/a | pass | pass, note 7 |
 | Ground | pass | pass, note 20 | pass, note 9 | pending, note 6 | n/a | fixed, note 2 | fixed, note 10 | pass | n/a, note 21 | pass, note 22 | n/a | pass | pass, note 23 |
 | Payload | pass | fixed, note 11 | fixed, note 13 | pending, note 6 | n/a | fixed, note 2 | pass | pass | fixed, note 12 | fixed, note 24 | n/a | pass | pass, note 25 |
-| Panel State | pass | pass | fail, note 14 | n/a | n/a | fixed, note 2 | pending, note 15 | pass | n/a | pass | n/a | pass | pass, note 27 |
+| Panel State | pass | pass | fixed, note 14 | n/a | n/a | fixed, note 2 | pass, note 15 | pass | n/a | pass | n/a | pass | pass, note 27 |
 | Take Off | pass | pass, note 26 | pass | pending, note 6 | n/a, note 16 | fixed, note 2 | pass, note 28 | pass | pass, note 16 | fixed, note 26 | n/a | pass | pass, note 29; after a computation pending, note 8 |
 | Options | pass | fixed, note 17 | pass | pending, note 6 and 18 | n/a | fixed, note 2 | pass | pass | n/a | fixed, note 18 | fixed, note 19 | pass | pending, note 8 |
 
@@ -298,17 +298,19 @@ Notes:
 13. Payload point 3: the page has its own "Import from SimBrief" (`simbriefDlButton`). Its handler reads the
     same saved ID as the Dashboard's and shows "SimBrief Pilot ID Not Set. Check Options Page." when it is
     empty (read 2026-11-29), so it has the same empty-ID line as the Dashboard's, gone once the ID is set,
-    the ID never listed (`the_payload_import_says_why_it_cannot_run`). Apply load, the three loading speeds
-    and the ZFW buttons only click the tablet's own buttons; their confirmation is Task 5's. Two boxes the
+    the ID never listed (`the_payload_import_says_why_it_cannot_run`). Apply load asks Yes or No first (Task 5, note 30);
+    the three loading speeds and the ZFW buttons only click the tablet's own buttons and ask nothing. Two boxes the
     size of the whole screen (the DOM: `#applyingLoad` and `#enterZFWForm`, each 0,0 to the screen's corner
     in its capture) cover the page, so each is listed alone like the runway list: "Preparing Aircraft",
     "Select Loading Speed" and its three buttons; "Enter a ZFW" with its box ("Zero fuel weight (kg)"), "Set
     zero fuel weight" and "Close zero fuel weight entry" for the X. The boarding card (`#isLoading`) is a
     card in the page's flow, so the page stays under it.
-14. Panel State point 3: "the four states read as headings; pressable in Task 5 with its confirmation"
-    (controller's ruling, plan ruling P3): never pressable unconfirmed.
-15. Panel State point 7 waits for Task 5 (a load is confirmed once, from the state read back). The capture
-    `panel-state-set-notice` (untracked, landed during Task 3a) holds no notice.
+14. Panel State point 3 (fixed in Task 5): the four cards (`DIV#panelstate_0` to `_3`) are buttons named by
+    their caption as the tablet writes it, "Cold & Dark", "On GPU", "On APU", "Ready for Takeoff", keyed
+    `panelstate:<id>`, and every press of one goes through BA's question (note 30), never unconfirmed.
+15. Panel State point 7 (Task 5): the card carries no `announceChange`; BA says nothing after Yes. The
+    confirmation is what reads back: the tablet's notice "Panel State Set - <state>" (listed as an alert,
+    held, as every notice). The capture `panel-state-set-notice` (untracked) holds no notice.
 16. Take Off point 5: the greyed Performance boxes are read-outs, listed as text ("V1: ---"), not controls.
     Point 9: TORA (m), heading (degrees), temperature (°C), altimeter (hPa) and weight (T) come from the
     page's own unit cells; no capture in pounds shows whether the weight box follows the Options unit. After
@@ -366,9 +368,8 @@ Notes:
     value, [MD11-26]) under a key that does not move with the value
     (`a_cycle_toggle_confirms_its_new_value_under_a_stable_key`); the runway button opens a list and does
     not announce.
-27. Panel State point 13: `panel-state` is tested whole (`panel-state.test.js`). Point 3 stays fail: the
-    four states are headings until Task 5 makes them pressable together with BA's confirmation (never
-    unconfirmed); the agent is unchanged for this page.
+27. Panel State point 13: `panel-state` is tested whole (`panel-state.test.js`); in Task 5 its four state
+    lines moved from headings to buttons (point 3, note 14); no other fixture's listing moved.
 28. Take Off point 7: nothing on the page is confirmed twice; the tablet's own notice ("Missing Data For
     Calculation", `takeoff-missing-data`) lists once as an alert, held by the notice holder (note 2).
 29. Take Off point 13 and 9: the four captures are tested whole (`takeoff.test.js`). Units (point 9) are
@@ -422,3 +423,19 @@ names stand for controls with no caption):
 
 The yardstick's Dashboard line "three '----' boxes with an aircraft picture between departure and arrival"
 counts one box too many: the departure and arrival boxes are two; the next "----" is the departure weather.
+
+30. Task 5, the rulings (controller, 2026-11-29): which presses ask Yes or No in BA's window first: the four
+    Panel State cards, Apply load, and pushback LEFT, RIGHT and AFT; not STOP, not the three loading
+    speeds after Apply load (one action, one question), not the chocks and covers rows ([INI-9]). The
+    shell is frozen, so the question is in the agent's listing: the press does not click; the next
+    scrape lists ONLY the question (modal, after any held notice): one assertive alert ("Load the panel
+    state On GPU? The tablet sets the cockpit at once.", "Apply the load? The tablet first empties the
+    aircraft, then asks the loading speed.", "Start the pushback to the left?" / "to the right?" /
+    "straight?"), then "Yes" and "No", keyed `confirm:question`, `confirm:yes`, `confirm:no`. Yes and No
+    are virtual (no element on the tablet's page; the agent resolves their idx before looking for an
+    element). Yes presses the original element once, through the normal click path; No drops it; when
+    the page the press came from is no longer showing or the element is gone, Yes presses nothing and
+    the question is dropped. The tablet's own `#confirm-box` (an older tablet; no fixture) is read and
+    answered as before and BA asks nothing of its own. What the pushback buttons show after a press is
+    not measured. Tests: `confirm.test.js`. Listings checked before and after on all 21 fixtures: only
+    `panel-state` moved (headings to buttons).
