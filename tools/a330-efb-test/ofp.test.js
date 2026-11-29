@@ -79,6 +79,12 @@ test('lists_the_ofp_with_a_plan_as_the_tablet_shows_it', () => {
   const want = PLAN_TOP.concat(planLines(h).filter(isRow).map(l => 'static|' + l), PLAN_BOTTOM);
   const got = h.listing();
   assert.strictEqual(got, want.join('\n'));
+  // Literal checks, so the golden is not only derived from the same text the agent reads: the first plan
+  // row, a fuel row as listed (spaces collapsed), and how many plan rows there are.
+  const plan = got.split('\n').slice(PLAN_TOP.length, -PLAN_BOTTOM.length);
+  assert.strictEqual(plan[0], 'static|[ OFP ]');
+  assert.strictEqual(plan.filter(l => l === 'static|BLOCK FUEL DDD 12480').length, 1);
+  assert.strictEqual(plan.length, 38);
   assert.ok(got.indexOf('static|[ OFP ]') >= 0);
   assert.ok(got.indexOf('Top') < 0, 'no scroll button');
 });

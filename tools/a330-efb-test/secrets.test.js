@@ -138,13 +138,15 @@ test('detector (c): ignores things that only look like one', () => {
 // first OFP_MAX_LINES lines; keep it equal to OFP_MAX_LINES in capture.js), and a plan kept in a
 // fixture must have its flight line redacted by hand: it starts with XXX0000.
 const OFP_MAX_LINES = 53;
+// The pre elements capture.js cuts (its cutPlan), every one of them and no other.
+const OFP_PRES = '#OFPViewer pre, #ofp_viewer pre, #ofp pre';
 function ofpProblems(html) {
   const doc = new JSDOM(html).window.document;
   const found = [];
-  for (const pre of doc.querySelectorAll('#ofp pre, #ofp_viewer pre')) {
+  for (const pre of doc.querySelectorAll(OFP_PRES)) {
     const lines = pre.textContent.replace(/\n$/, '').split('\n');
     if (lines.length > OFP_MAX_LINES) found.push('OFP has ' + lines.length + ' lines');
-    const flight = lines.find(l => l.trim() !== '' && !/^-+$/.test(l.trim()) && l.trim() !== '[ OFP ]');
+    const flight = lines.map(l => l.trim()).find(l => l !== '' && !/^-+$/.test(l) && l !== '[ OFP ]');
     if (flight !== undefined && !flight.startsWith('XXX0000')) found.push('OFP flight line not redacted: ' + flight.slice(0, 12));
   }
   return found;
@@ -152,6 +154,18 @@ function ofpProblems(html) {
 
 test('capture.js cuts the OFP at the same line count as the detector', () => {
   assert.ok(fs.readFileSync(path.join(__dirname, 'capture.js'), 'utf8').indexOf('var OFP_MAX_LINES = ' + OFP_MAX_LINES + ';') >= 0);
+});
+
+test('capture.js cuts the same pre elements as the detector reads', () => {
+  assert.ok(fs.readFileSync(path.join(__dirname, 'capture.js'), 'utf8').indexOf("querySelectorAll('" + OFP_PRES + "')") >= 0);
+});
+
+test('detector (d): reads a plan under #OFPViewer, and a flight line set in by spaces', () => {
+  const long = Array.from({ length: 54 }, () => 'x').join('\n');
+  assert.strictEqual(ofpProblems('<div id="OFPViewer"><pre>XXX0000 DDDD-AAAA\n' + long + '</pre></div>').length, 1);
+  assert.strictEqual(ofpProblems('<div id="OFPViewer"><pre>[ OFP ]\nABC1234   29NOV2026\n</pre></div>').length, 1);
+  assert.strictEqual(ofpProblems('<div id="ofp"><pre>[ OFP ]\n   ABC1234   29NOV2026\n</pre></div>').length, 1);
+  assert.deepStrictEqual(ofpProblems('<div id="ofp"><pre>[ OFP ]\n   XXX0000   29NOV2026\n</pre></div>'), []);
 });
 
 test('detector (d): finds a plan that is too long or whose flight line is not redacted', () => {

@@ -191,7 +191,7 @@ test('the_payload_import_note_goes_once_the_pilot_id_is_set', () => {
   h.document.getElementById('simbrief_ident').value = id;
   const raw = h.agent.scrape();
   assert.ok(raw.indexOf(id) < 0, 'the ID is never listed');
-  assert.strictEqual(h.listing ? JSON.parse(raw).elements.filter(e => /Pilot ID/.test(e.text)).length : 0, 0);
+  assert.strictEqual(JSON.parse(raw).elements.filter(e => /Pilot ID/.test(e.text)).length, 0);
 });
 
 // The owner's ruling of 2026-11-20: the window never converts or changes the unit; when the planned

@@ -3,7 +3,7 @@
 // Two captures: Settings, and the throttle settings panel open over it.
 const test = require('node:test');
 const assert = require('node:assert');
-const { load } = require('./harness');
+const { load, loadHtml } = require('./harness');
 
 const FRAME_TOP = [
   'heading|Pages',
@@ -153,6 +153,21 @@ test('a_credential_field_is_masked', () => {
   box.value = '';
   assert.strictEqual(rows(h).filter(e => e.text === 'SimBrief pilot ID, not set').length, 1);
   assert.strictEqual(rows(h).filter(e => e.text === 'SimBrief pilot ID, set').length, 0);
+});
+
+// The two other ids the agent names and capture.js redacts (no capture shows either box): the Hoppie
+// logon code and the second SimBrief box are masked the same way.
+test('the_hoppie_code_and_the_other_simbrief_box_are_masked_too', () => {
+  const page = '<div id="iniEFB"><div id="renderer"><div class="visiblePage"><div id="options">' +
+    '<input id="hoppie" type="text" value="SECRET-HOPPIE"><input id="simbrief" type="text" value="SECRET-SIMBRIEF">' +
+    '</div></div></div></div>';
+  const h = loadHtml(page, { autoVis: true });
+  assert.ok(rawScrape(h).indexOf('SECRET') < 0, 'no value anywhere in the scrape');
+  const boxes = () => rows(h).filter(e => e.controlType === 'text').map(e => e.text + '=' + e.value);
+  assert.deepStrictEqual(boxes(), ['Hoppie logon code, set=', 'SimBrief pilot ID, set=']);
+  h.document.getElementById('hoppie').value = '';
+  h.document.getElementById('simbrief').value = '';
+  assert.deepStrictEqual(boxes(), ['Hoppie logon code, not set=', 'SimBrief pilot ID, not set=']);
 });
 
 // setValue still types into it, and fires keyup, which saves it (measured).

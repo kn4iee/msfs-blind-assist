@@ -174,7 +174,9 @@
               HYD_BLU_val: 'Blue hydraulic quantity', HYD_GRE_val: 'Green hydraulic quantity',
               HYD_YEL_val: 'Yellow hydraulic quantity' };
 
-  A.UNITS = { 'M': 'm', 'hpa': 'hPa', 'Kts': 'knots', '°': 'degrees', 'kg': 'kg', 'lb': 'lb', 'lbs': 'lb' };
+  // 'T': the Take Off weight in kg mode is typed in tonnes (170.6 for 170,588 kg); a bare "T" reads as the
+  // letter. Only that box's unit cell reads "T" in the captures.
+  A.UNITS = { 'M': 'm', 'hpa': 'hPa', 'Kts': 'knots', '°': 'degrees', 'kg': 'kg', 'lb': 'lb', 'lbs': 'lb', 'T': 'tonnes' };
 
   // Panel states (the gear menu). The confirm box does not say WHICH state it confirms — that
   // lives only in the EFB's JS — so the reader remembers the one the pilot just pressed.
@@ -478,8 +480,9 @@
   };
 
   // Boxes that hold a credential though they are plain text boxes: listed as set or not set, never by
-  // value (the SimBrief pilot ID is the Options page's only one; a password box is masked by its type).
-  A.CREDENTIALS = { simbrief_ident: 1 };
+  // value (a password box is masked by its type). The SimBrief pilot ID is the Options page's only one in
+  // the captures; simbrief and hoppie are the other ids A.FIELDS names and capture.js redacts.
+  A.CREDENTIALS = { simbrief_ident: 1, simbrief: 1, hoppie: 1 };
 
   // The throttle calibration's buffer boxes carry no id or caption: each is named by the button of its
   // row ("Set TOGA") and its side, left box first (the page's "Buffer L/R %"), read from the row itself.
@@ -1031,9 +1034,14 @@
   // lists it from that held list while it is on screen and for A.NOTICE_HOLD_MS after it goes. One
   // appearance is ONE alert under its own key (notice:<n>), so the shell speaks it once; the same
   // words shown again later are a new notice, spoken again, and replace the old one.
+  // While BA's window is hidden nothing scrapes, so a notice's going is never seen: one that has gone is
+  // also let go once A.NOTICE_HOLD_MS + A.NOTICE_SHOWN_MAX_MS after the agent first saw it (the longest
+  // measured stayed about 3.3 s, shown 295 ms to 3,588 ms after its press), so a reopened window does not
+  // read every notice of the time it was hidden at once. One still on screen stays, however old.
   A.NOTICE_HOLD_MS = 4000;
+  A.NOTICE_SHOWN_MAX_MS = 5000;
   A.NOTICE_MAX = 10;
-  A._notices = [];      // { id, node, text, gone }  gone: when it was first seen off screen, else 0
+  A._notices = [];      // { id, node, text, seen, gone }  seen: when first seen; gone: first seen off screen, else 0
   A._noticeSeq = 0;
 
   A.isNotice = function (n) { return !!n && n.nodeType === 1 && A.hasClass(n, 'notie-container'); };
@@ -1046,7 +1054,7 @@
     n.__msfsbaA330Notice = true;
     var keep = [];
     for (var i = 0; i < A._notices.length; i++) if (A._notices[i].text !== text) keep.push(A._notices[i]);
-    keep.push({ id: ++A._noticeSeq, node: n, text: text, gone: 0 });
+    keep.push({ id: ++A._noticeSeq, node: n, text: text, seen: Date.now(), gone: 0 });
     while (keep.length > A.NOTICE_MAX) keep.shift();
     A._notices = keep;
     A._dirty = true;
@@ -1072,9 +1080,10 @@
     for (var j = 0; j < A._notices.length; j++) {
       var n = A._notices[j];
       var shown = document.documentElement.contains(n.node) && A.shownChain(n.node);
+      if (!n.seen) n.seen = now;                    // taken over from an agent that did not stamp it
       if (shown) n.gone = 0;
       else if (!n.gone) n.gone = now;
-      if (n.gone && now - n.gone > A.NOTICE_HOLD_MS) continue;
+      if (!shown && (now - n.gone > A.NOTICE_HOLD_MS || now - n.seen > A.NOTICE_HOLD_MS + A.NOTICE_SHOWN_MAX_MS)) continue;
       keep.push(n);
       els.push(A.el(null, { kind: 'alert', live: 'assertive', text: n.text, key: 'notice:' + n.id }));
       if (!shown) continue;                         // a notice that has gone has no button to press

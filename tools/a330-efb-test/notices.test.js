@@ -88,3 +88,73 @@ test('the_same_notice_shown_again_is_read_again', async () => {
   assert.strictEqual(alertKeys(els).length, 1);
   assert.notStrictEqual(alertKeys(els)[0], first[0], 'a new appearance is a new notice');
 });
+
+// While BA's window is hidden nothing scrapes, so a notice's gone time is never recorded and every notice
+// seen meanwhile would be read at once on reopen. Each notice is stamped when the agent first sees it and
+// let go once older than the hold plus the longest a notie toast stays up (measured about 3.3 s; the
+// agent's NOTICE_HOLD_MS + NOTICE_SHOWN_MAX_MS), gone time seen or not; one still on screen stays.
+function fakeClock(start) {
+  const real = Date.now;
+  const c = { now: start, restore: () => { Date.now = real; } };
+  Date.now = () => c.now;
+  return c;
+}
+
+test('notices_that_came_and_went_while_the_window_was_hidden_are_not_read_on_reopen', async () => {
+  const t = fakeClock(5000000);
+  try {
+    const h = loadHtml(PAGE, { autoVis: true });
+    assert.strictEqual(lines(scrape(h)), BASE.join('\n'));
+    const a = showNotice(h.document, 'GPU Removed');              // the window hidden: no scrape from here
+    await tick();
+    t.now += 3000; a.remove(); await tick();
+    const b = showNotice(h.document, 'GPU Available');
+    await tick();
+    t.now += 3000; b.remove(); await tick();
+    t.now += 20000;                                                // the window shown again
+    assert.strictEqual(lines(scrape(h)), BASE.join('\n'));
+  } finally { t.restore(); }
+});
+
+test('a_notice_still_on_screen_stays_however_long_it_has_been_up', async () => {
+  const t = fakeClock(5000000);
+  try {
+    const h = loadHtml(PAGE, { autoVis: true });
+    showNotice(h.document, 'GPU Removed');
+    await tick();
+    t.now += 60000;
+    assert.strictEqual(lines(scrape(h)), ['alert|GPU Removed'].concat(BASE).join('\n'));
+  } finally { t.restore(); }
+});
+
+test('a_notice_seen_going_is_held_after_it_goes_and_let_go_by_its_age', async () => {
+  const t = fakeClock(5000000);
+  try {
+    const h = loadHtml(PAGE, { autoVis: true });
+    const held = ['alert|SimBrief Plan Requested'].concat(BASE).join('\n');
+    const n = showNotice(h.document, 'SimBrief Plan Requested');
+    await tick();
+    assert.strictEqual(lines(scrape(h)), held, 'on screen');
+    t.now += 3000; n.remove(); await tick();
+    t.now += 500;
+    assert.strictEqual(lines(scrape(h)), held, 'seen gone at 3.5 s');
+    t.now += 3000;
+    assert.strictEqual(lines(scrape(h)), held, '3 s after it went: still held');
+    t.now += 1500;
+    assert.strictEqual(lines(scrape(h)), BASE.join('\n'), 'let go 4 s after it went');
+  } finally { t.restore(); }
+});
+
+test('a_notice_up_long_is_let_go_by_its_age_before_its_hold_ends', async () => {
+  const t = fakeClock(5000000);
+  try {
+    const h = loadHtml(PAGE, { autoVis: true });
+    const n = showNotice(h.document, 'GPU Removed');
+    await tick();
+    scrape(h);
+    t.now += 7000; n.remove(); await tick();                      // up 7 s, longer than a toast stays
+    assert.strictEqual(lines(scrape(h)), ['alert|GPU Removed'].concat(BASE).join('\n'), 'just gone: held');
+    t.now += 2500;                                                 // 9.5 s after it came, 2.5 s after it went
+    assert.strictEqual(lines(scrape(h)), BASE.join('\n'));
+  } finally { t.restore(); }
+});
