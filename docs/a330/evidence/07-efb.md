@@ -213,7 +213,7 @@ something named in its note). "Fixed" marks a fail this dispatch (Task 3a) fixed
 | Dashboard | pass | fixed, note 3 | fixed, note 4 | pending, note 6 | n/a | fixed, note 2 | pass | pass | n/a | fixed, note 5 | n/a | pass | pass |
 | OFP | pass | pending, note 7 | fixed, note 4 | n/a | n/a | fixed, note 2 | pass | pass | pending, note 7 | pending, note 7 | n/a | pass | pending, note 7 |
 | Ground | pass | pass, note 20 | pass, note 9 | pending, note 6 | n/a | fixed, note 2 | fixed, note 10 | pass | n/a, note 21 | pass, note 22 | n/a | pass | pass, note 23 |
-| Payload | pass | fixed, note 11 | fixed, note 13 | pending, note 6 | n/a | fixed, note 2 | pass | pass | fixed, note 12 | pass, note 24 | n/a | pass | pass, note 25 |
+| Payload | pass | fixed, note 11 | fixed, note 13 | pending, note 6 | n/a | fixed, note 2 | pass | pass | fixed, note 12 | fixed, note 24 | n/a | pass | pass, note 25 |
 | Panel State | pass | pass | fail, note 14 | n/a | n/a | fixed, note 2 | pending, note 15 | pass | n/a | pass | n/a | pass | pending, note 8 |
 | Take Off | pass | pass | pass | pending, note 6 | n/a, note 16 | fixed, note 2 | pass | pass | pass, note 16 | pass | n/a | pass | pending, note 8 |
 | Options | pass | fail, note 17 | pass | pending, note 6 | n/a | fixed, note 2 | pass | pass | n/a | fail, note 18 | fail, note 19 | pass | pending, note 8 |
@@ -278,11 +278,14 @@ Notes:
     only while their own mouse-down flag is set), and the box beside each takes the value with its unit, so
     the three sliders (`pax`, `zfw`, `fuel`) are no longer offered (`a_slider_with_no_set_path_is_not_offered`;
     the Ground cabin lights slider stays). The boxes, maxima and Load Sheet carry the page's unit in both
-    captures, read from the page, never converted (`weights_carry_the_pages_unit`). Not measured: the
-    hidden `zfwDirect` slider (shown once a ZFW is entered) is likely the same handler but is still offered.
+    captures, read from the page, never converted (`weights_carry_the_pages_unit`). The ZFW-mode slider
+    (`zfwDirect`, shown after the page's own SimBrief import) was measured live 2026-11-29 with the same
+    `mousemove` guard, so it is dropped too; the four are dropped only under `#payloadViewer`, a range
+    elsewhere with one of those ids stays (`the_four_payload_sliders_are_dropped_and_a_range_elsewhere_is_kept`).
     The owner's max-weight note is built: when planned ZFW plus Fuel Wgt passes the page's Max Weight, one
     row says so in the page's unit ("Planned weight 274796 kg is over the Max Weight 230000 kg"), none
-    otherwise (tested from a changed copy in kg and lb). Pending: it has not run on an imported plan.
+    otherwise (tested from a changed copy in kg and lb, and absent on `payload-imported`: 132224 + 12480 is
+    under 230000). The over-the-max case after a real import is not captured.
 13. Payload point 3: the page has its own "Import from SimBrief" (`simbriefDlButton`). Its handler reads the
     same saved ID as the Dashboard's and shows "SimBrief Pilot ID Not Set. Check Options Page." when it is
     empty (read 2026-11-29), so it has the same empty-ID line as the Dashboard's, gone once the ID is set,
@@ -318,11 +321,14 @@ Notes:
     as "Close all doors"; "Loading Config" as "Doors to loading configuration"; "Front Cargo", "Rear
     Cargo", "Rear Bulk" read with the word "door" like the other doors. All predate plan 07.
 23. Ground point 13: the four captures are tested whole (`ground.test.js`).
-24. Payload point 10: no error or warning notice appears in the five captures; the page's "CG OUT OF LIMITS"
-    line (`#cgerror`, hidden in every capture) would list as plain text when shown, not as an alert. Not
-    captured shown.
-25. Payload point 13: the five captures are tested whole (`payload.test.js`). Still pending, and not
-    captured: the page with a SimBrief plan imported.
+24. Payload point 10: the page's "CG OUT OF LIMITS" line (`#cgerror`, hidden in every capture) would have
+    listed as plain text. Fixed (controller's ruling): when shown it is one assertive alert, key
+    `alert:cgerror`, spoken once while it stays (`cg_out_of_limits_is_an_alert_when_shown`, tested by
+    showing it in memory; no capture shows it). The tablet's own notices after the import ("SimBrief Weights
+    Requested", "SimBrief Weights Loaded") list as alerts by the notice holder (note 2).
+25. Payload point 13: the six captures (kg, lb, the dialog, boarding, Enter a ZFW, and `payload-imported`,
+    the page in zero fuel weight mode after its own SimBrief import) are tested whole (`payload.test.js`).
+    Nothing waits on a capture except the over-the-max note after a real import (note 12).
 
 Pictures (Step 2), judged on these two pages and the frame:
 

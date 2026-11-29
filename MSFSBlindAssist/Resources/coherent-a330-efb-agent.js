@@ -126,7 +126,13 @@
   // position (measured live 2026-11-29). The box beside each takes the same value with its unit and
   // commits on keyup, so the sliders are not offered. (The Ground page's cabin lights slider commits on
   // mousemove and stays.)
-  A.NO_SET_PATH = { pax: 1, zfw: 1, fuel: 1 };
+  // zfwDirect, the slider of the page's zero fuel weight mode, has the same guard (measured live
+  // 2026-11-29 after the page's own SimBrief import). Only ranges under #payloadViewer are dropped.
+  A.NO_SET_PATH = { pax: 1, zfw: 1, fuel: 1, zfwDirect: 1 };
+  A.noSetPath = function (el) {
+    var p = A.byId('payloadViewer');
+    return !!A.NO_SET_PATH[el.id] && !!p && p.contains(el);
+  };
 
   A.BUTTONS = {
     simbriefDlButtonDash: 'Import from SimBrief', simbriefDlButtonOFP: 'Download OFP from SimBrief', simbriefDlButton: 'Import from SimBrief',
@@ -474,7 +480,7 @@
                         value: el.checked ? 'true' : 'false', disabled: !!el.disabled });
     }
     if (ty === 'range') {
-      if (A.NO_SET_PATH[id]) return null;
+      if (A.noSetPath(el)) return null;
       var rname = A.FIELDS[id] || A.rangeName(el);
       if (id === 'lights_cargo') {
         // The same slider is the CABIN lights on a passenger airframe; the EFB says which in #lighting_title.
@@ -762,6 +768,15 @@
       var w = A.weightRowParts(el);
       els.push(A.el(w.valueEl, { kind: 'static', text: w.cap + ': ' + w.val, key: 'readout:weight:' + w.cap }));
       if (w.cap === 'Fuel Wgt') A.maxWeightNote(el, els);
+    });
+
+  // Payload's "CG OUT OF LIMITS" (#cgerror), hidden until the CG leaves the limits: one alert, said at
+  // once (checklist point 10), under a key of its own so the shell speaks it once while it stays.
+  A.block('cg-error',
+    function (el) { return el.id === 'cgerror'; },
+    function (el, els) {
+      var t = A.txt(el);
+      if (t) els.push(A.el(el, { kind: 'alert', live: 'assertive', text: t, key: 'alert:cgerror' }));
     });
 
   // Payload's boarding card: "0:00 FUEL" and "8:52 PAYLOAD" count down. Each is a text row keyed on its

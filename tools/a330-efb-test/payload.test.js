@@ -236,3 +236,55 @@ test('the_load_buttons_click_the_tablets_own_buttons', () => {
     assert.ok(!r.announceChange, text + ' announces nothing');
   });
 });
+
+// Zero fuel weight mode, as captured live after the page's own SimBrief import (the tablet's notices
+// "SimBrief Weights Requested", then "SimBrief Weights Loaded", were on screen only for a moment; the
+// capture holds the second). The ZFW slider has the same dead handler, so it is not offered either.
+const IMPORTED = ['alert|SimBrief Weights Loaded'].concat(PAGES, [
+  'heading|Payload', 'button|Import from SimBrief', 'heading|Payload',
+  'static|ZFW Max 168000 kg',
+  '/text|Zero fuel weight (kg)=132224',
+  'static|Fuel Max 109176 kg',
+  '/text|Fuel (kg)=12480',
+  'button|Apply load'],
+  sheet('kg', 170587, 116000, 230000, 132224, 12480, '25.5% - 4.8UP', ['static|ZFWCG 25.5%']),
+  clocks('15:32', '20:32'));
+
+test('lists_the_payload_page_after_its_simbrief_import', () => {
+  assert.strictEqual(load('payload-imported').listing(), IMPORTED.join('\n'));
+});
+
+test('no_max_weight_note_after_the_import_when_within_the_max_weight', () => {
+  // 132224 + 12480 = 144704, under the page's Max Weight 230000
+  assert.deepStrictEqual(rows(load('payload-imported')).filter(e => e.key === 'note:max-weight'), []);
+});
+
+test('the_four_payload_sliders_are_dropped_and_a_range_elsewhere_is_kept', () => {
+  const h = load('payload-imported');
+  assert.deepStrictEqual(rows(h).filter(e => e.controlType === 'range'), [], 'zfwDirect is not offered');
+  ['pax', 'zfw', 'fuel', 'zfwDirect'].forEach(id =>
+    assert.ok(h.document.querySelector('#payloadViewer #' + id), id + ' is in the page'));
+  const wrap = h.document.getElementById('payloadViewer').parentElement;
+  const extra = h.document.createElement('div');
+  extra.setAttribute('data-vis', '1');
+  extra.innerHTML = '<input type="range" id="fuel" min="0" max="100" value="40" data-vis="1">';
+  wrap.appendChild(extra);
+  const ranges = rows(h).filter(e => e.controlType === 'range');
+  assert.strictEqual(ranges.length, 1, 'the range outside #payloadViewer is kept');
+  assert.strictEqual(ranges[0].value, '40');
+});
+
+// Checklist point 10: the page's "CG OUT OF LIMITS" is an alert when shown (no capture shows it).
+test('cg_out_of_limits_is_an_alert_when_shown', () => {
+  const h = load('payload-empty-kg');
+  assert.deepStrictEqual(rows(h).filter(e => e.kind === 'alert'), [], 'hidden: no alert');
+  const box = h.document.getElementById('cgerror');
+  box.style.display = 'block';
+  box.setAttribute('data-vis', '1');
+  const a = rows(h).filter(e => e.kind === 'alert');
+  assert.strictEqual(a.length, 1);
+  assert.strictEqual(a[0].text, 'CG OUT OF LIMITS');
+  assert.strictEqual(a[0].live, 'assertive');
+  assert.strictEqual(a[0].key, 'alert:cgerror');
+  assert.strictEqual(rows(h).filter(e => e.kind === 'alert')[0].key, 'alert:cgerror', 'the key is stable');
+});
