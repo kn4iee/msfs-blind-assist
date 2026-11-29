@@ -27,7 +27,65 @@ iniBuilds A330-200 (GE CF6-80E), at the gate, cold and dark (battery off), MSFSB
   `#options` unless it sits in `#throttlePanel`.
 - The Panel State page's four states are `DIV#panelstate_0` (Cold & Dark), `_3` (On GPU), `_2` (On APU),
   `_1` (Ready for Takeoff), class `card panelstate`, each with an `onclick`; the caption is an `H3` inside.
-  None was pressed.
+
+### Presses that change the aircraft wholesale (the owner's go-ahead, 2026-11-29)
+
+- **A panel state loads on one press; the tablet asks nothing.** Cold & Dark pressed once (14:39, the
+  aircraft already cold and dark): at once the notice "Panel State Set - Cold and Dark"; no question, no
+  cancel. Read back after: GPU available, the three covers on, battery off, fuel 54,588 kg, door 1L closed,
+  as before. BA has to ask before any panel state load (Task 5).
+- **Apply Load empties the aircraft before a speed is chosen.** With 150 passengers typed (14:40): pressing
+  "Apply Load" alone set the fuel to 500 kg and the total weight to 116,500 kg, and opened "Preparing
+  Aircraft", "Select Loading Speed" with three buttons and no cancel (`payload-load-dialog`). "Load
+  realistically" then put the fuel back at once and boarded: "Aircraft Loading", "0:00 FUEL", "9:03 PAYLOAD"
+  counting down (`payload-boarding`). So BA's question goes before Apply Load itself (Task 5).
+- Put back (14:41): passengers 0, Apply Load, Load instantly: fuel 54,587 kg, total 170,587 kg (start
+  170,588). The CG then read "25.5% - 4.8UP" where it read "27% - 4.0UP" at the start; the page offers no way
+  to set the CG, so it could not be put back.
+
+### The SimBrief import (the owner's ID typed by the owner in BA's EFB window)
+
+- The ID box then holds 6 characters (never read here). Both SimBrief buttons on the Dashboard and the OFP
+  page, and the Payload page's own, read the ID the tablet saved (its DataStore, written by the box's
+  `keyup`), not the box.
+- Payload's handler, as written in the page: an empty saved ID shows the notice "SimBrief Pilot ID Not Set.
+  Check Options Page." and stops; otherwise "SimBrief Weights Requested", then the fetch. The Dashboard's and
+  the OFP page's handlers show an error notice the same way (their text is obfuscated in the page; not read
+  live), otherwise "SimBrief Plan Requested".
+- Timed every 50 ms on the OFP page's download (15:0x): "SimBrief Plan Requested" from 70 ms to about 600 ms,
+  "Incorrect Aircraft Type in SimBrief Plan" from 295 ms to 3,588 ms. The owner's latest SimBrief plan was
+  for another aircraft type, so the OFP stayed "OFP Not Downloaded" and the Dashboard showed nothing new.
+- BA's window polls the agent every 600 ms (1,500 ms idle), so a notice this short can fall between two
+  polls: the agent now holds each notice it sees for a few seconds (Task 3a).
+
+### How each field takes a value (Task 4, Step 1)
+
+Each set three ways through the agent, MSFSBA closed, and judged by what the page does with it (the
+dependent value or the computation), never by the value showing in the box. Nothing was applied to the
+aircraft; every value was put back.
+
+| Field | Value with input and change | Value with keyup | Key events, a character, then Enter | Used by BA |
+| --- | --- | --- | --- | --- |
+| Payload passengers box (`paxText`) | shown, ignored | acts | acts | keyup (the agent's set) |
+| Payload cargo box (`zfwText`) | shown, ignored | acts | acts | keyup |
+| Payload fuel box (`fuelText`) | shown, ignored | acts | acts | keyup |
+| Payload sliders (`pax`, `zfw`, `fuel`) | moves, ignored | not applicable | not applicable | none works (note 1) |
+| Enter a ZFW box (`enterZFWText`) | acts (read on Set) | not tried | not tried | value |
+| METAR search box (`wxsearchquery`) | acts (read on Search) | not tried | not tried | value |
+| SimBrief pilot ID (`simbrief_ident`) | not tried | acts (saved on keyup) | not tried | keyup |
+| Cabin lights slider (`paxLights`) | not tried | not applicable | not applicable | value with mousemove (note 2) |
+| Take Off boxes (TORA, heading, wind, OAT, altimeter, weight) | shown, Calculate says "Missing Data For Calculation" | the same | not tried | pending (note 3) |
+
+1. The three Payload sliders run their handler on `mousemove` only while their own "mouse down" flag is
+   set; a value with input, change or mousemove changes nothing the page computes, and with a `mousedown`
+   first the slider takes the (synthetic) pointer's position instead (it jumped to 0). The box beside each
+   slider takes the same value, with its unit.
+2. The cabin lights slider's `mousemove` handler writes the aircraft's variable from the slider's value
+   with no "mouse down" check (read from the handler; the light was not read back).
+3. The Take Off boxes have only focus and blur handlers; Calculate read none of the typed values while the
+   runway was unset. The runway picker lists nothing but Cancel with no departure in the FMS (cold and dark,
+   `takeoff-runway-list-empty`; `takeoff-missing-data` holds the notice). Measured once the FMS is
+   programmed (Task 4, Step 2).
 
 ### The yardstick: what each page shows, top to bottom
 
@@ -115,6 +173,32 @@ caption: Dashboard, OFP, Ground, Payload, Panel State, Take Off, Options, the op
 - Button "Close".
 - The throttle track: MAX REV, IDLE REV, IDLE, CLB, FLX/MCT, TOGA, and "50%" "50%" (the two levers).
 - The Settings section stays in the page below the panel.
+
+**Ground, the GPU removed** (`ground-gpu-off-notice`)
+- As `ground-gpu-off` (door 1L closed), with the notice "GPU Removed".
+
+**Payload, Apply Load pressed** (`payload-load-dialog`, 150 passengers typed)
+- Over the page, first: heading "Preparing Aircraft", heading "Select Loading Speed", buttons "Instant",
+  "Fast - upto 5 mins", "Realistic - upto 40 mins". The page below as before, with the box 150, the slider
+  at 150, "Live Gross Weight" 116500 kg (the aircraft was just emptied), planned "ZFW" 128750 kg, CG
+  "25.2% - 4.9UP".
+
+**Payload, boarding** (`payload-boarding`)
+- Over the page, first: heading "Aircraft Loading", heading "0:00 FUEL", heading "8:52 PAYLOAD" (time left
+  for each, counting down). The page below as before, "Live Gross Weight" 171116 kg, CG "25.5% - 4.8UP",
+  then "ZFWCG 25.3%".
+
+**Payload, Enter ZFW open** (`payload-enter-zfw`)
+- Under the "Enter ZFW" button: a button "X" (close), heading "Enter a ZFW", a box (empty), "kg", button
+  "Set ZFW". The page below as in `payload-empty-kg`, with CG "25.5% - 4.8UP" and "ZFWCG 25.5%".
+
+**Take Off, the runway list open** (`takeoff-runway-list-empty`; values typed for the test)
+- Heading "Select Runway" and nothing else in the list (no departure in the FMS); the page below shows TORA
+  3000, HDG 270, WIND 270/10, OAT 15, ALTIMETER 1013, WEIGHT 170.6, the Performance boxes empty, message
+  "----".
+
+**Take Off, Calculate with no runway** (`takeoff-missing-data`)
+- The same values; the notice "Missing Data For Calculation".
 
 ### Task 3: the pages against the EFB checklist
 
