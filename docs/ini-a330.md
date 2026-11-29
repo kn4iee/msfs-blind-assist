@@ -307,7 +307,8 @@ own text, written the way the Fenix A320's rows write theirs. A control's label 
   its label the same way.
 * Pairings the aircraft's strings put in doubt (the dome light, the FM selector, the EFIS DMC selectors,
   the cockpit door lock, the INT/RAD switches) keep their labels and are listed in
-  `docs/a330/evidence/04-panels.md` for a look in the cockpit.
+  `docs/a330/evidence/04-panels.md` for a look in the cockpit; those whose label the aircraft's position
+  string does not say are also in the generated `tools/a330-gen/pairings.txt`.
 
 **The order rule** (the BlueBird 757's, [INI-2]): inside a panel the map lists three tiers.
 

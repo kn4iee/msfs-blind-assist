@@ -31,7 +31,8 @@ data/control_names.json (the aircraft's own strings), and a position's label is 
 position, each written by the naming rule (apply_naming): numbers set apart from the letters before them, and
 each word spelled out, kept or Title-cased by the `naming` tables in the curation file. An override in the
 curation replaces a label only where the aircraft's string is missing, names an action, two rows would read
-alike, the aircraft pairs a position otherwise, or (with a measured basis) its title names another control, with
+alike, the aircraft pairs a position otherwise (listed in pairings.txt), or (with a measured basis) its title names
+another control, with
 the aircraft's own string beside it and the reason (OVERRIDE_REASONS). A control's `hint` is appended to its label
 in parentheses.
 
@@ -54,6 +55,10 @@ CONTROL_NAMES = os.path.join(HERE, "data", "control_names.json")
 OUT = os.path.join(HERE, "..", "..", "MSFSBlindAssist", "Resources", "a330_control_map.json")
 
 UNPROVEN = os.path.join(HERE, "unproven.txt")
+PAIRINGS = os.path.join(HERE, "pairings.txt")
+# The end of a position override's `why` where the aircraft pairs the position otherwise: today's label is kept and the
+# pairing is listed in pairings.txt for a look in the sim.
+LISTED_FOR_THE_SWEEP = "listed for the sweep"
 
 # Fields of a curation control the map carries after every other field, in this order, when present.
 EMITTED_LAST = ("guard", "state", "selects", "open", "unit", "pressesToCycle", "proof")
@@ -696,6 +701,24 @@ def build_unproven(curation, names=None):
     return head + "".join(f"{k}\t{invariant_number(v)}\t{lab}\n" for k, v, lab in rows)
 
 
+def build_pairings(curation, names=None):
+    """The positions whose label the aircraft's own string for that position does not say (a position override whose
+    `why` ends LISTED_FOR_THE_SWEEP), one line each: key, value, label, proven or unproven, the aircraft's string."""
+    labels = resolve_labels(curation, names)
+    rows = []
+    for e in curation["controls"].values():
+        for p in e.get("positions", []):
+            over = curation.get("position_overrides", {}).get(e["key"], {}).get(p["name"])
+            if over and over["why"].endswith(LISTED_FOR_THE_SWEEP):
+                rows.append((e["key"], p["value"], labels[e["key"]][1][p["name"]],
+                             "proven" if p["proven"] else "unproven", over["aircraft_says"]))
+    rows.sort(key=lambda r: (r[0], r[1]))
+    head = ("# Positions whose label the aircraft's own string for that position does not say, kept and listed for a look "
+            "in the sim (generated from curation.json by generate_a330_map.py; do not edit): "
+            "key<TAB>value<TAB>label<TAB>proven or unproven<TAB>the aircraft's string\n")
+    return head + "".join(f"{k}\t{invariant_number(v)}\t{lab}\t{proven}\t{says}\n" for k, v, lab, proven, says in rows)
+
+
 def build_doc(curation, names=None):
     sections = [{"name": n, "panels": p} for n, p in curation["panel_order"].items()]
     return {"version": 1, "sections": sections, "controls": build_controls(curation, names)}
@@ -713,6 +736,8 @@ def main():
         f.write("\n")
     with open(UNPROVEN, "w", encoding="utf-8", newline="\n") as f:
         f.write(build_unproven(curation, names))
+    with open(PAIRINGS, "w", encoding="utf-8", newline="\n") as f:
+        f.write(build_pairings(curation, names))
     print(f"wrote {len(doc['controls'])} controls to {os.path.normpath(OUT)}")
 
 

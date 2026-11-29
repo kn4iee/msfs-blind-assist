@@ -100,10 +100,12 @@ class CatalogueTests(unittest.TestCase):
             gen.CATALOGUE = os.path.join(d, "input_events.tsv")
             gen.OUT = os.path.join(d, "a330_control_map.json")
             gen.UNPROVEN = os.path.join(d, "unproven.txt")
+            gen.PAIRINGS = os.path.join(d, "pairings.txt")
             with self.assertRaises(gen.CurationError):
                 gen.main()
             self.assertFalse(os.path.exists(gen.OUT))
             self.assertFalse(os.path.exists(gen.UNPROVEN))
+            self.assertFalse(os.path.exists(gen.PAIRINGS))
 
     def test_an_unaccounted_event_is_refused_naming_it(self):
         gen = load_generator()
@@ -1050,21 +1052,15 @@ class NamingRuleTests(unittest.TestCase):
         self.assertEqual({"OFF": "Off", "ON": "On"}, positions)
 
 
-EVIDENCE = os.path.join(HERE, "..", "..", "docs", "a330", "evidence", "04-panels.md")
+# The doubtful pairings, generated beside unproven.txt (no test reads docs/a330/: the evidence file keeps its list for
+# people).
+PAIRINGS = os.path.join(HERE, "pairings.txt")
 # The reasons an override may give (the plan's global constraint and the controller's fourth, 2026-11-29): the
 # aircraft's string is missing, names an action, two rows would read alike (or the titles do not say which
 # compartment), the aircraft pairs the position otherwise (listed for the sweep), or its title names another control.
 OVERRIDE_REASONS = ("the aircraft has no string", "the aircraft lists no string", "the aircraft's string names the action",
                     "two rows would read alike ([VAR-1])", "the aircraft's titles do not say which compartment ([VAR-1])",
                     "the aircraft's key ", "the aircraft's title names another control or is not a cockpit word")
-
-
-def evidence_section(title):
-    with open(EVIDENCE, encoding="utf-8") as f:
-        text = f.read()
-    start = text.index(title)
-    end = text.find("\n#", start + len(title))
-    return text[start:] if end < 0 else text[start:end]
 
 
 class AircraftNamesTests(unittest.TestCase):
@@ -1177,19 +1173,35 @@ class AircraftNamesTests(unittest.TestCase):
         self.assertIn("A330_CPT_ND_MODE\t0\tRose LS\n", unproven)
         self.assertIn("A330_CPT_LS\t1\tOn\n", unproven)
         # where the aircraft pairs a position otherwise, today's label stays by override and the pairing is listed
-        # for the sweep in the evidence file, by key and value
-        section = evidence_section("### Pairings to check in the sim")
+        # for the sweep in pairings.txt (generated beside unproven.txt), by key and value, with its label, whether it
+        # is proven and the aircraft's own string
         curation = gen.load_curation()
+        labels = gen.resolve_labels(curation)
+        with open(PAIRINGS, "rb") as f:
+            committed = f.read().decode("utf-8").replace("\r\n", "\n")
+        self.assertEqual(gen.build_pairings(curation), committed)
+        rows = {tuple(line.split("\t")[:2]): line.split("\t")[2:]
+                for line in committed.splitlines() if line and not line.startswith("#")}
         listed = 0
         for e in curation["controls"].values():
             for p in e.get("positions", []):
                 over = curation["position_overrides"].get(e["key"], {}).get(p["name"])
-                if over and over["why"].endswith("listed for the sweep"):
-                    self.assertIn(f"`{e['key']}` value {gen.invariant_number(p['value'])}:", section)
+                if over and over["why"].endswith(gen.LISTED_FOR_THE_SWEEP):
+                    row = rows[(e["key"], gen.invariant_number(p["value"]))]
+                    self.assertEqual([labels[e["key"]][1][p["name"]], "proven" if p["proven"] else "unproven",
+                                      over["aircraft_says"]], row, e["key"])
                     if not p["proven"]:
                         self.assertIn("unproven", over["why"], e["key"])
                     listed += 1
         self.assertGreater(listed, 5)
+        self.assertEqual(listed, len(rows))   # nothing else is listed
+        # in memory: a pairing the aircraft's string puts in doubt is listed; one whose label is the aircraft's is not
+        c = side_first(two_side_curation())
+        c["position_overrides"]["A330_CPT_ND_MODE"] = {"1": {"label": "Rose VOR", "aircraft_says": "ROSE NAV",
+                                                             "why": "the aircraft's key 1 says ROSE NAV; unproven, "
+                                                                    "listed for the sweep"}}
+        self.assertTrue(gen.build_pairings(c, small_names()).endswith("A330_CPT_ND_MODE\t1\tRose VOR\tunproven\tROSE NAV\n"))
+        self.assertNotIn("A330_CPT_LS", gen.build_pairings(c, small_names()))
 
 
 class ControllerRulingTests(unittest.TestCase):

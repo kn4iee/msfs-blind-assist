@@ -29,6 +29,11 @@ Python 3, standard library only. Every path resolves from the file's own locatio
 - `unproven.txt`: GENERATED on every run, never hand-edited: one line per offered position whose
   `proven` is false, `key<TAB>value<TAB>label`, sorted by key then value, under a `#` header. A test
   checks that the committed file equals what the curation implies.
+- `pairings.txt`: GENERATED on every run, never hand-edited: one line per offered position whose label the
+  aircraft's own string for that position does not say (a position override whose reason ends "listed for the
+  sweep", see "Names"), `key<TAB>value<TAB>label<TAB>proven or unproven<TAB>the aircraft's string`, sorted by key
+  then value, under a `#` header. A test checks that the committed file equals what the curation implies; no test
+  reads `docs/a330/`, whose evidence file keeps the same list for people.
 - `generate_a330_map.py`, `test_generate_a330_map.py`.
 
 ## curation.json
@@ -184,9 +189,9 @@ A position's `name` was paired by meaning with its label when the strings arrive
 Auto is "ON", Closed is "ON" for a cover as the aircraft's other covers write it, else value 1 is
 "ON"). Where the aircraft's string for a position says something else (its key 0 says "TRUE" where
 the app's value 0 is Magnetic), or the app offers a position the aircraft does not list, the label is
-kept by an override whose reason ends "listed for the sweep", and the pairing is listed in
-`docs/a330/evidence/04-panels.md` ("Pairings to check in the sim"), a test checks. Never move a label
-to another value to make it agree.
+kept by an override whose reason ends "listed for the sweep", and the pairing is listed in the
+generated `pairings.txt`, a test checks (and, for people, in `docs/a330/evidence/04-panels.md`,
+"Pairings to check in the sim"). Never move a label to another value to make it agree.
 
 ## Adding a control
 

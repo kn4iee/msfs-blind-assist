@@ -1725,7 +1725,7 @@ Position labels, "the aircraft lists no string for this position; it moves nothi
 
 ### Pairings to check in the sim
 
-Where the aircraft's string for a position does not say what today's label says, the label stays and the pairing waits for a live check. Each line is the key, the app's value and label, then the aircraft's key and string.
+Where the aircraft's string for a position does not say what today's label says, the label stays and the pairing waits for a live check. Each line is the key, the app's value and label, then the aircraft's key and string. The generator writes the same list to `tools/a330-gen/pairings.txt`, which a test checks against the curation.
 
 - `A330_FM_SW` value 0: the app's Both on 1 (unproven); the aircraft's key 0 says BOTH ON 2.
 - `A330_FM_SW` value 2: the app's Both on 2 (unproven); the aircraft's key 2 says BOTH ON 1.
