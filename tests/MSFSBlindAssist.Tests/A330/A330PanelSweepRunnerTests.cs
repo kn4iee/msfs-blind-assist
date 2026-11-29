@@ -550,6 +550,29 @@ public class A330PanelSweepRunnerTests
         return c;
     }
 
+    // ---------------- a proof measured by hand ----------------
+
+    [Fact]
+    public void A_measured_proof_is_no_proof_the_runner_reads_or_repeats()
+    {
+        // `measured`: a by-hand result the runner does not re-check, so its rows carry no proof and are never "proven"
+        var sel = Select("SEL", P(0, 0, "Off"), P(1, 1, "On"));
+        sel.Proof = new A330ControlMap.ProofInfo { Kind = "measured", Text = "the display shows it at 1", Measured = "2026-11-29" };
+        var aircraft = new FakeAircraft();
+        aircraft.Add(sel, 0);
+
+        var (outcome, rows, _) = Sweep(aircraft, sel);
+
+        Assert.Null(outcome.StopReason);
+        Assert.All(rows.Where(r => r.Key == "SEL"), r =>
+        {
+            Assert.NotEqual("proven", r.Verdict);
+            Assert.Equal("", r.ProofBefore ?? "");
+            Assert.Equal("", r.ProofAfter ?? "");
+        });
+        Assert.DoesNotContain(rows, r => r.Note?.Contains("proof", StringComparison.OrdinalIgnoreCase) == true);
+    }
+
     // ---------------- push-buttons that toggle ----------------
 
     [Fact]

@@ -28,6 +28,23 @@ public class A330PanelMapFieldsTests
     }
 
     [Fact]
+    public void A_measured_proof_parses()
+    {
+        var map = A330ControlMap.Parse("""
+            { "version": 1, "sections": [], "controls": [
+              { "key": "K_NOSE", "kind": "select", "event": "E", "positions": [
+                  { "value": 2, "input": 2, "label": "Off", "proven": true } ],
+                "proof": { "kind": "measured", "text": "LIGHT TAXI reads 1 at T.O. and Taxi, 0 at Off", "measured": "2026-11-29" } } ] }
+            """);
+        var proof = map.Controls.Single().Proof!;
+        Assert.Equal("measured", proof.Kind);
+        Assert.Equal("LIGHT TAXI reads 1 at T.O. and Taxi, 0 at Off", proof.Text);
+        Assert.Equal("2026-11-29", proof.Measured);
+        Assert.Null(proof.Read);
+        Assert.Null(proof.When);
+    }
+
+    [Fact]
     public void A_guard_state_unit_and_proof_parse()
     {
         var map = A330ControlMap.Parse("""

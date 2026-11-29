@@ -579,6 +579,40 @@ class MeasuredSetKeyTests(unittest.TestCase):
         self.assertEqual(sorted(MEASURED_SET_KEYS), keys)
 
 
+class ProofKindTests(unittest.TestCase):
+    def _with(self, proof):
+        c = small_curation()
+        c["controls"]["AIRLINER_DEMO"]["proof"] = proof
+        return c
+
+    def test_the_measured_kind_is_a_by_hand_result_with_its_text_and_date(self):
+        gen = load_generator()
+        proof = {"kind": "measured", "text": "the ND shows WX at 0 and 2", "measured": "2026-11-29"}
+        gen.check_proofs(self._with(proof))
+        built = {c["key"]: c for c in gen.build_controls(self._with(proof))}
+        self.assertEqual(proof, built["A330_DEMO"]["proof"])
+        self.assertEqual(("measured",), gen.PROOF_KINDS[-1:])
+
+    def test_a_proof_of_another_kind_or_without_its_basis_is_refused(self):
+        gen = load_generator()
+        for proof, why in (
+                ({"kind": "guess", "text": "x", "measured": "2026-11-29"}, "is of kind 'guess'"),
+                ({"kind": "measured", "measured": "2026-11-29"}, "gives no text"),
+                ({"kind": "measured", "text": "x"}, "gives no date"),
+                ({"kind": "lamp", "text": "x", "when": "1", "measured": "2026-11-29"}, "names no variable to read"),
+                ({"kind": "ewd_memo", "text": "X", "when": "7", "measured": "2026-11-29"}, "none of its positions")):
+            with self.assertRaisesRegex(gen.CurationError, "A330_DEMO.*" + why):
+                gen.check_proofs(self._with(proof))
+
+    def test_every_proof_in_the_curation_is_checked_and_its_proven_positions_have_one(self):
+        gen = load_generator()
+        curation = gen.load_curation()
+        gen.check_proofs(curation)
+        for e in curation["controls"].values():
+            if any(p["proven"] for p in e.get("positions", [])):
+                self.assertIn("proof", e, f"{e['key']} has a proven position and no proof")
+
+
 class OwnVariableReadTests(unittest.TestCase):
     def test_the_altimeter_units_and_the_wipers_read_the_aircrafts_own_variables(self):
         # measured 2026-11-29 (A330-300): XMLVAR_BARO_SELECTOR_HPA_1 reads 0 at IN/HG and 1 at HPA, CPT_WIPER_SWITCH follows

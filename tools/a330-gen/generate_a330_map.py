@@ -78,6 +78,10 @@ OVERRIDE_REASONS = ("the aircraft has no string", "the aircraft lists no string"
                     READ_ALIKE, "the aircraft's titles do not say which compartment ([VAR-1])", "the aircraft's key ",
                     OTHER_CONTROL)
 SIDES = {"CPT": "Captain", "FO": "First Officer"}
+# The kinds of proof a control may carry. The sweep's runner reads `lamp` and `simvar` (a variable it can read),
+# needs the display reader for `ewd_memo` and `sd_page`, and does not repeat `measured`: a by-hand result its text
+# describes, for a proof that takes more than one value or a display.
+PROOF_KINDS = ("ewd_memo", "sd_page", "lamp", "simvar", "measured")
 # The longest panel label the app's label column takes (VarNameCollisionTests.Panel_labels_stay_within_a_sane_width).
 MAX_LABEL = 60
 
@@ -443,6 +447,27 @@ def check_fields(curation):
             raise CurationError(f"control {k} has `open` but is no cover (no control names it as its guard)")
 
 
+def check_proofs(curation):
+    """A control's `proof` (README.md): a known kind, the text a by-hand reader needs, the date it was measured, a
+    lamp's variable, and a `when` that is one of the control's own positions."""
+    for e in curation["controls"].values():
+        proof = e.get("proof")
+        if proof is None:
+            continue
+        k = e["key"]
+        kind = proof.get("kind")
+        if kind not in PROOF_KINDS:
+            raise CurationError(f"control {k}'s proof is of kind {kind!r}: the kinds are {', '.join(PROOF_KINDS)}")
+        if kind in ("ewd_memo", "measured") and not str(proof.get("text", "")).strip():
+            raise CurationError(f"control {k}'s {kind} proof gives no text (what showed)")
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(proof.get("measured", ""))):
+            raise CurationError(f"control {k}'s proof gives no date it was measured (\"measured\": \"YYYY-MM-DD\")")
+        if kind == "lamp" and not proof.get("read"):
+            raise CurationError(f"control {k}'s lamp proof names no variable to read (`read`)")
+        if "when" in proof and proof["when"] not in {invariant_number(p["value"]) for p in e.get("positions", [])}:
+            raise CurationError(f"control {k}'s proof shows `when` {proof['when']!r}, which is none of its positions' values")
+
+
 def check_override(what, over, says):
     """An override carries the aircraft's own string beside its label (`aircraft_says`; null only where the
     aircraft has none) and the reason it replaces it (`why`), one of OVERRIDE_REASONS; the reason that the
@@ -511,6 +536,7 @@ def check_curation(curation, names=None):
             check_override(f"control {k} position {n!r}", over, strings.get(n))
     check_labels_apart(curation, resolve_labels(curation, names))
     check_fields(curation)
+    check_proofs(curation)
     sections = curation["panel_order"]
     own = set(curation.get("own_panels", []))
     used = {(e["section"], e["panel"]) for e in controls.values()}
