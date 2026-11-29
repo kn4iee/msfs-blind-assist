@@ -5258,7 +5258,7 @@
    "label": "North REF",
    "kind": "select",
    "event": "AIRLINER_NORTH_REF",
-   "mode": "set",
+   "mode": "toggle",
    "read": "INI_NORTH_REF_STATE",
    "positions": [
     {
@@ -5274,6 +5274,7 @@
      "proven": true
     }
    ],
+   "press": 1,
    "proof": {
     "kind": "simvar",
     "text": "INI_RMI_HEADING takes the true heading (PLANE HEADING DEGREES TRUE) at 1, the magnetic at 0",
@@ -5363,7 +5364,7 @@
    "label": "ISIS Baro Inner",
    "kind": "select",
    "event": "AIRLINER_ISIS_BARO_INNER",
-   "mode": "set",
+   "mode": "toggle",
    "read": "XMLVAR_Baro3_Mode",
    "positions": [
     {
@@ -5379,6 +5380,7 @@
      "proven": true
     }
    ],
+   "press": 1,
    "proof": {
     "kind": "simvar",
     "text": "INI_BARO3_PRESSURE takes 16212 at 1: 1013.25 hPa at 16 a hPa",
@@ -7898,7 +7900,7 @@
    "label": "NWS Towing",
    "kind": "select",
    "event": "AIRLINER_NWS_BUTTON",
-   "mode": "set",
+   "mode": "toggle",
    "read": "INI_NWS_TOWING_STATE",
    "positions": [
     {
@@ -7913,7 +7915,8 @@
      "label": "Towing",
      "proven": false
     }
-   ]
+   ],
+   "press": 1
   }
  ]
 }

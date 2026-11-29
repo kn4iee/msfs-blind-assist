@@ -386,6 +386,8 @@ MEASURED_TOGGLES = [
     # identical write flipped it back (the batteries from cold, the read settled in 2.1 to 2.3 s)
     "A330_BAT1", "A330_BAT2", "A330_APU_BAT", "A330_EXT_A", "A330_EXT_B", "A330_IR1", "A330_IR2", "A330_IR3",
     "A330_APU_MASTER",
+    # measured 2026-11-29 (A330-300), the full sweep: one write flipped the read, the same write again flipped it back
+    "A330_NORTH_REF", "A330_ISIS_BARO_STD", "A330_NWS_TOWING",
 ]
 
 
@@ -420,7 +422,8 @@ class SurveyControlTests(unittest.TestCase):
 
     def test_north_reference_is_proven_by_the_rmi_heading(self):
         c = self.by["A330_NORTH_REF"]
-        self.assertEqual(("select", "set", "INI_NORTH_REF_STATE"), (c["kind"], c["mode"], c["read"]))
+        # measured 2026-11-29: one write flipped the read and the same write again flipped it back, so it toggles
+        self.assertEqual(("select", "toggle", "INI_NORTH_REF_STATE"), (c["kind"], c["mode"], c["read"]))
         # INI_RMI_HEADING went from the magnetic heading (201.1) to the true heading (204.6) at 1
         self.assertEqual({0: "Magnetic", 1: "True"}, {p["value"]: p["label"] for p in c["positions"]})
         self.assertEqual([True, True], [p["proven"] for p in c["positions"]])
@@ -428,7 +431,8 @@ class SurveyControlTests(unittest.TestCase):
 
     def test_the_standby_baro_is_proven_by_standard_pressure(self):
         c = self.by["A330_ISIS_BARO_STD"]
-        self.assertEqual(("select", "set", "XMLVAR_Baro3_Mode"), (c["kind"], c["mode"], c["read"]))
+        # measured 2026-11-29: one write flipped the read and the same write again flipped it back, so it toggles
+        self.assertEqual(("select", "toggle", "XMLVAR_Baro3_Mode"), (c["kind"], c["mode"], c["read"]))
         # INI_BARO3_PRESSURE took 16212 at 1: 1013.25 hPa at 16 a hPa
         self.assertEqual({0: "QNH", 1: "STD"}, {p["value"]: p["label"] for p in c["positions"]})
         self.assertEqual([True, True], [p["proven"] for p in c["positions"]])
@@ -448,8 +452,10 @@ class SurveyControlTests(unittest.TestCase):
         self.assertEqual(gen.apply_naming(tables, own["title"]), storm["label"])   # the title is the aircraft's, by the rule
         self.assertEqual([gen.apply_naming(tables, own["positions"][str(v)]) for v in (0, 1, 2)],
                          [p["label"] for p in storm["positions"]])
-        self.assertEqual(("INI_NWS_TOWING_STATE", {0: "Normal", 1: "Towing"}),
-                         (self.by["A330_NWS_TOWING"]["read"], {p["value"]: p["label"] for p in self.by["A330_NWS_TOWING"]["positions"]}))
+        # the towing switch toggles (below): one write flipped its read, the same write again flipped it back
+        self.assertEqual(("INI_NWS_TOWING_STATE", "toggle", {0: "Normal", 1: "Towing"}),
+                         (self.by["A330_NWS_TOWING"]["read"], self.by["A330_NWS_TOWING"]["mode"],
+                          {p["value"]: p["label"] for p in self.by["A330_NWS_TOWING"]["positions"]}))
 
     def test_the_dome_light_takes_the_aircrafts_strings_and_its_third_value_is_kept(self):
         # measured 2026-11-29: its three values move only INI_DOME_LIGHT_SWITCH, so nothing supports another name than
@@ -575,7 +581,7 @@ class MeasuredSetKeyTests(unittest.TestCase):
 
 class MeasuredToggleTests(unittest.TestCase):
     def test_the_measured_toggles_are_pressed(self):
-        self.assertEqual(96, len(set(MEASURED_TOGGLES)))
+        self.assertEqual(99, len(set(MEASURED_TOGGLES)))
         gen = load_generator()
         curation = gen.load_curation()
         by = {c["key"]: c for c in gen.build_controls(curation)}
@@ -588,7 +594,7 @@ class MeasuredToggleTests(unittest.TestCase):
             self.assertNotIn("rpn", c, k)
             # still a two-position selector read by its own variable: the combo and its names are unchanged
             self.assertEqual("select", c["kind"], k)
-            self.assertTrue(c["read"].startswith("INI_"), k)
+            self.assertTrue(c["read"].startswith(("INI_", "XMLVAR_")), k)
             self.assertEqual(2, len(c["positions"]), k)
         # no other toggle is pressed by one set: the engine masters stay toggles by their Set's value
         pressed = sorted(c["key"] for c in by.values() if "press" in c and c["mode"] == "toggle")

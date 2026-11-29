@@ -144,6 +144,8 @@ public class A330ControlMapTests
         // identical write flipped it back (the batteries from cold, the read settled in 2.1 to 2.3 s)
         "A330_BAT1", "A330_BAT2", "A330_APU_BAT", "A330_EXT_A", "A330_EXT_B", "A330_IR1", "A330_IR2", "A330_IR3",
         "A330_APU_MASTER",
+        // measured 2026-11-29 (A330-300), the full sweep: one write flipped the read, the same write again flipped it back
+        "A330_NORTH_REF", "A330_ISIS_BARO_STD", "A330_NWS_TOWING",
     };
 
     [Fact]
@@ -191,7 +193,7 @@ public class A330ControlMapTests
     [Fact]
     public void The_measured_toggles_are_pressed_in_the_embedded_map()
     {
-        Assert.Equal(96, MeasuredToggles.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(99, MeasuredToggles.Distinct(StringComparer.Ordinal).Count());
         foreach (string key in MeasuredToggles)
         {
             var c = Map.Controls.Single(x => x.Key == key);
