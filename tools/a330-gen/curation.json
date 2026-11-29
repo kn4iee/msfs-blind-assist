@@ -1022,6 +1022,68 @@
    ],
    "press": 1
   },
+  "AIRLINER_FUEL_FEED_TOGGLE_GAURD": {
+   "key": "A330_TRIM_TANK_FEED_COVER",
+   "section": "Overhead",
+   "panel": "Fuel",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_TRIM_TANK_SELECTOR_GUARD",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": true
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": true
+    }
+   ],
+   "open": 1,
+   "proof": {
+    "kind": "measured",
+    "text": "with the guard's variable at 0 the trim tank feed selector moved nothing; at 1 it moved (the switch refuses with its guard closed)",
+    "measured": "2026-11-29"
+   }
+  },
+  "AIRLINER_FUEL_FEED_TOGGLE": {
+   "key": "A330_TRIM_TANK_FEED",
+   "section": "Overhead",
+   "panel": "Fuel",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_TRIM_TANK_SELECTOR",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": true
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "name": "2",
+     "proven": true
+    }
+   ],
+   "guard": "A330_TRIM_TANK_FEED_COVER",
+   "proof": {
+    "kind": "measured",
+    "text": "INI_TRIM_TANK_ISOL_VALVE read 0 at ISOL and 1 at OPEN, with the guard open",
+    "measured": "2026-11-29"
+   }
+  },
   "AIRLINER_ELEC_BAT1": {
    "key": "A330_BAT1",
    "section": "Overhead",
@@ -2815,6 +2877,91 @@
      "value": 1,
      "input": 1,
      "name": "ON",
+     "proven": false
+    }
+   ]
+  },
+  "AIRLINER_VALVE_SEL_GAURD": {
+   "key": "A330_PRESS_VALVE_SEL_COVER",
+   "section": "Overhead",
+   "panel": "Pressurization",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_CAB_PRESS_VALVE_SEL_SWITCH_GUARD",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": true
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": true
+    }
+   ],
+   "open": 1,
+   "proof": {
+    "kind": "measured",
+    "text": "with the guard's variable at 0 the manual valve selector moved nothing; at 1 it moved (the switch refuses with its guard closed)",
+    "measured": "2026-11-29"
+   }
+  },
+  "AIRLINER_VALVE_SEL": {
+   "key": "A330_PRESS_VALVE_SEL",
+   "section": "Overhead",
+   "panel": "Pressurization",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_CAB_PRESS_VALVE_SEL_SWITCH",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "name": "2",
+     "proven": false
+    }
+   ],
+   "guard": "A330_PRESS_VALVE_SEL_COVER"
+  },
+  "AIRLINER_VS_CTL": {
+   "key": "A330_PRESS_MAN_VS",
+   "section": "Overhead",
+   "panel": "Pressurization",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_MAN_VS_CONTROL_SWITCH",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "name": "2",
      "proven": false
     }
    ]
@@ -10000,6 +10147,63 @@
     }
    ],
    "guard": "A330_GRAVITY_COVER"
+  },
+  "AIRLINER_LDG_SYS_TOGGLE_GAURD": {
+   "key": "A330_LDG_SYS_COVER",
+   "section": "Main Instrument Panel",
+   "panel": "Landing Gear",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_LDG_SYS_SWITCH_GUARD",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "ON",
+     "proven": true
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "OFF",
+     "proven": true
+    }
+   ],
+   "open": 1,
+   "proof": {
+    "kind": "measured",
+    "text": "with the guard's variable at 0 the landing gear system switch moved nothing; at 1 it moved (the switch refuses with its guard closed)",
+    "measured": "2026-11-29"
+   }
+  },
+  "AIRLINER_LDG_SYS_TOGGLE": {
+   "key": "A330_LDG_SYS",
+   "section": "Main Instrument Panel",
+   "panel": "Landing Gear",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_LDG_SYS_SWITCH",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "name": "2",
+     "proven": false
+    }
+   ],
+   "guard": "A330_LDG_SYS_COVER"
   }
  },
  "naming": {
@@ -10191,6 +10395,10 @@
    "EXTN": {
     "word": "Extension",
     "fenix": "Gravity Gear Extension"
+   },
+   "ISOL": {
+    "word": "Isolation",
+    "fenix": "Cargo Aft Isolation Valve"
    }
   },
   "keep": [
@@ -10280,7 +10488,11 @@
    "FCU",
    "DCDU",
    "EFB",
-   "GPS"
+   "GPS",
+   "BK",
+   "V",
+   "S",
+   "CTRL"
   ],
   "words": [
    "ADJUST",
@@ -10434,7 +10646,11 @@
    "HANDLE",
    "LEFT",
    "RIGHT",
-   "DOWN"
+   "DOWN",
+   "TANK",
+   "TRIM",
+   "BOTH",
+   "UP"
   ]
  },
  "name_overrides": {
@@ -13458,16 +13674,12 @@
   "AIRLINER_FO_JOY_DISCO",
   "AIRLINER_FO_OXY_COVER",
   "AIRLINER_FO_TILLER_DISCO",
-  "AIRLINER_FUEL_FEED_TOGGLE",
-  "AIRLINER_FUEL_FEED_TOGGLE_GAURD",
   "AIRLINER_GND_HF_DATA",
   "AIRLINER_HDVS",
   "AIRLINER_IFEC",
   "AIRLINER_ISIS_BARO_OUTER",
   "AIRLINER_ISIS_MINUS",
   "AIRLINER_ISIS_PLUS",
-  "AIRLINER_LDG_SYS_TOGGLE",
-  "AIRLINER_LDG_SYS_TOGGLE_GAURD",
   "AIRLINER_N1_MODE_1",
   "AIRLINER_N1_MODE_1_COVER",
   "AIRLINER_N1_MODE_2",
@@ -13482,11 +13694,8 @@
   "AIRLINER_SVCE_OVRD",
   "AIRLINER_TRIM_RESET",
   "AIRLINER_TURB_DAMP",
-  "AIRLINER_VALVE_SEL",
-  "AIRLINER_VALVE_SEL_GAURD",
   "AIRLINER_VOR_TOGGLE1",
   "AIRLINER_VOR_TOGGLE2",
-  "AIRLINER_VS_CTL",
   "AIRLINER_WASTE_FO",
   "AIRLINER_WX_CTRL",
   "DOOR_LOCK_BACK",

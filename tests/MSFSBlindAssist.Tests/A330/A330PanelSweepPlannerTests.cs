@@ -343,7 +343,7 @@ public class A330PanelSweepPlannerTests
         // (2026-11-28) is the first officer's radio panel NAV key, denied as the captain's; Task 5 (2026-11-29) adds the
         // third radio panel's NAV (denied)
         var guarded = map.Where(c => c.Guard != null).ToList();
-        Assert.Equal(35, guarded.Count);
+        Assert.Equal(38, guarded.Count);
         var opened = new List<string>();
         foreach (var c in guarded)
         {
@@ -359,7 +359,9 @@ public class A330PanelSweepPlannerTests
             Assert.Equal(SweepStepKind.CloseGuard, cp.Steps[^1].Kind);
             opened.Add(c.Key);
         }
-        Assert.Equal(14, opened.Count);
+        // 14, and (Task 5) the three selectors the aircraft interlocks with their guards: trim tank feed, landing gear
+        // system, the pressurization manual valve selector
+        Assert.Equal(17, opened.Count);
 
         // the families (the ECAM pages, each radio panel's selected radio, each audio panel's transmit channel), each planned
         // as one unit, the value of every key known but ECAM ALL's (it shows no single page)

@@ -248,7 +248,7 @@ class MapFieldTests(unittest.TestCase):
         entries = list(curation["controls"].values())
         guarded = [(i, e) for i, e in enumerate(entries) if "guard" in e]
         # 27, (2026-11-28) the first officer's radio panel NAV key, and (Task 5, 2026-11-29) the third radio panel's NAV key
-        self.assertEqual(35, len(guarded))
+        self.assertEqual(38, len(guarded))
         for i, e in guarded:
             g = entries[i - 1]
             self.assertEqual(g["key"], e["guard"], e["key"])
@@ -355,7 +355,7 @@ class MapFieldTests(unittest.TestCase):
         gen = load_generator()
         curation = gen.load_curation()
         covers = gen.guard_keys(curation)
-        self.assertEqual(35, len(covers))
+        self.assertEqual(38, len(covers))
         built = {c["key"]: c for c in gen.build_controls(curation)}
         for k in covers:
             self.assertIn(built[k]["open"], [p["value"] for p in built[k]["positions"]], k)
@@ -696,6 +696,11 @@ PROOFS_2026_11_29 = {
     "A330_CPT_WIPER": ("measured", None, {0}),             # slow and fast not told apart
     "A330_FUEL1L1": ("lamp", "1", {0, 1}),
     "A330_XBLEED": ("measured", None, {0}),                # with the APU bleed alone
+    # Task 5: the guards the aircraft interlocks (the switch refuses at 0) and the trim tank feed's valve
+    "A330_TRIM_TANK_FEED_COVER": ("measured", None, {0, 1}),
+    "A330_LDG_SYS_COVER": ("measured", None, {0, 1}),
+    "A330_PRESS_VALVE_SEL_COVER": ("measured", None, {0, 1}),
+    "A330_TRIM_TANK_FEED": ("measured", None, {0, 2}),     # INI_TRIM_TANK_ISOL_VALVE 0 at ISOL, 1 at OPEN; Auto not told apart
 }
 
 

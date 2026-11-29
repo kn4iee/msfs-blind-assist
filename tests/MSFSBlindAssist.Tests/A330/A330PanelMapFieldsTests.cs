@@ -42,6 +42,9 @@ public class A330PanelMapFieldsTests
             ["A330_STROBE"] = new double[] { 0 }, ["A330_NOSE_LT"] = new double[] { 2 }, ["A330_XPDR_MODE"] = new double[] { 0, 1, 2 },
             ["A330_TCAS_MODE"] = new double[] { 0, 1, 2 }, ["A330_WX_SYS"] = new double[] { 1 }, ["A330_CPT_WIPER"] = new double[] { 0 },
             ["A330_FUEL1L1"] = new double[] { 0, 1 }, ["A330_XBLEED"] = new double[] { 0 },
+            // Task 5: the guards the aircraft interlocks (the switch refuses at 0), the trim tank feed by its valve
+            ["A330_TRIM_TANK_FEED_COVER"] = new double[] { 0, 1 }, ["A330_LDG_SYS_COVER"] = new double[] { 0, 1 },
+            ["A330_PRESS_VALVE_SEL_COVER"] = new double[] { 0, 1 }, ["A330_TRIM_TANK_FEED"] = new double[] { 0, 2 },
         };
         foreach (var (key, values) in expected)
         {
@@ -128,7 +131,7 @@ public class A330PanelMapFieldsTests
         // a cover is a control another names as its guard (the map's field), whatever its label says: it is operated on
         // the way to its switch, so it is never narrated and has no Ctrl+M row
         var covers = A330ControlMap.Embedded.Controls.Where(c => c.Guard != null).Select(c => c.Guard!).ToHashSet();
-        Assert.Equal(35, covers.Count);   // Task 5 (2026-11-29): and the third radio panel's NAV cover
+        Assert.Equal(38, covers.Count);   // Task 5 (2026-11-29): and the third radio panel's NAV cover
         var def = new MSFSBlindAssist.Aircraft.IniA330Definition();
         var vars = def.GetVariables();
         var rows = MSFSBlindAssist.Services.MonitorRowBuilder.Build(vars).Select(r => r.Key).ToHashSet();

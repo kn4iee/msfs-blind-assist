@@ -1830,3 +1830,13 @@ The events the map did not offer yet, from the survey of 2026-11-29 (above: "A s
 - The handle (`GRAVITY_GEAR_TOGGLE`, "LDG GEAR GRAVITY EXTN HANDLE"): never written (it would lower the gear by gravity): a selector reading its own event, 0 Reset, 1 Off, 2 Down (the aircraft's strings), in the sweep's deny list.
 - Its outer guard (`GRAVITY_GEAR_OUTER_GAURD`): `INI_GRAVITY_GEAR_OUTER_GAURD` took 1 and 0 by value: the handle's cover (its row just before the handle), 0 Closed, 1 Open (the aircraft's string is OPEN/CLOSE GUARD, an action: the covers' state words), open at 1.
 - The left and right gear extension guards (`GRAVITY_GEAR_LEFT_GAURD`, `_RIGHT_GAURD`): their sets moved nothing: selectors reading their own event, Closed and Open, before the outer guard. The map names one guard a switch (`guard`), so these two are plain rows, not covers.
+
+### Fuel, Landing Gear and Pressurization: the guarded selectors the aircraft interlocks
+
+Measured with each guard open (its variable at 1) and closed (0): at 0 the selector moved nothing, at 1 it moved. So each guard's 0 is Closed and 1 Open, both proven (proof `measured`, the switch's refusal), and the guard is the selector's cover (`guard`, its row just before it, open at 1).
+
+- Trim tank feed (`FUEL_FEED_TOGGLE`, Fuel): `INI_TRIM_TANK_SELECTOR` by value, 0 Isolation, 1 Auto, 2 Open (the aircraft's ISOL, AUTO, OPEN; ISOL spells out as the Fenix's "Cargo Aft Isolation Valve" writes it). `INI_TRIM_TANK_ISOL_VALVE` read 0 at ISOL and 1 at OPEN: those two proven (proof `measured`), Auto not told apart. Its guard (`FUEL_FEED_TOGGLE_GAURD`): `INI_TRIM_TANK_SELECTOR_GUARD`.
+- Landing gear system (`LDG_SYS_TOGGLE`, Landing Gear): `INI_LDG_SYS_SWITCH` by value, 0 Off, 1 BK Up, 2 Norm (rests at 2); unproven. Its guard (`LDG_SYS_TOGGLE_GAURD`): `INI_LDG_SYS_SWITCH_GUARD` (the aircraft's strings ON CLOSED, OFF OPEN).
+- Pressurization manual valve selector (`VALVE_SEL`, Pressurization): `INI_CAB_PRESS_VALVE_SEL_SWITCH` by value, 0 Aft, 1 Both, 2 Forward (rests at 1); unproven. Its guard (`VALVE_SEL_GAURD`): `INI_CAB_PRESS_VALVE_SEL_SWITCH_GUARD`.
+- The pressurization manual V/S switch (`VS_CTL`, Pressurization, not guarded): `INI_MAN_VS_CONTROL_SWITCH` took 0, 1 and 2 by value (0 Up, 1 Neutral, 2 Down, rests at 1); unproven.
+- The sweep plans the three with their guards opened and closed (17 guarded switches opened, from 14).
