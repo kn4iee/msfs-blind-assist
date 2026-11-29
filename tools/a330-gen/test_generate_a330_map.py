@@ -159,6 +159,19 @@ class CatalogueTests(unittest.TestCase):
                          ("DOOR_LOCK_LEFT", "door locks"), ("DOOR_LOCK_RIGHT", "door locks")):
             self.assertIn(says, left[ev], ev)
 
+    def test_the_rudder_trim_knob_is_left_out_until_measured(self):
+        # the whole-plan review (2026-11-29): the knob is spring-loaded, so a selector that stays where it is put would
+        # keep trimming the rudder with nothing to hear; its key is retired with its reason, never silently dropped
+        gen = load_generator()
+        curation = gen.load_curation()
+        self.assertIn("spring-loaded", curation["left_out"]["AIRLINER_RUDDER_TRIM"])
+        self.assertIn("no trim read-out", curation["left_out"]["AIRLINER_RUDDER_TRIM"])
+        keys = {e["key"] for e in curation["controls"].values()}
+        self.assertNotIn("A330_RUD_TRIM", keys)
+        self.assertIn("A330_RUD_TRIM", gen.load_keys())
+        self.assertIn("left out until measured", curation["retired_keys"]["A330_RUD_TRIM"])
+        self.assertIn("A330_RUD_TRIM_RESET", keys)   # its reset key stays: a stateless push
+
     def test_the_catalogue_parser_reads_the_header_and_the_names(self):
         import tempfile
         gen = load_generator()

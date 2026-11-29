@@ -32,7 +32,7 @@ different aircraft built on the FlyByWire A32NX.
   numbered from the TOP (0 = top), a 2-position switch has 1 = top. Never assume the L:var value
   equals the input value — use `A330ControlMap.InputFor`.
 * **The panel map is GENERATED** — `tools/a330-gen/generate_a330_map.py` →
-  `Resources/a330_control_map.json` (546 controls), from a differential probe that fired every
+  `Resources/a330_control_map.json` (545 controls), from a differential probe that fired every
   input event and diffed all 1,936 L:vars. Regenerate it; never hand-edit. A control's `read` is
   an L:var, a stock SimVar (`A:NAME, unit`), or — where no L:var moves — its own input event
   (`B:NAME`).
@@ -180,7 +180,7 @@ different aircraft built on the FlyByWire A32NX.
 
 Where the panels come from: `tools/a330-gen/curation.json` is read by the generator
 (`tools/a330-gen/generate_a330_map.py`), which writes `MSFSBlindAssist/Resources/a330_control_map.json`
-(546 controls in 50 panels). Never hand-edit the map ([INI-2]). The curation file holds every control's
+(545 controls in 50 panels). Never hand-edit the map ([INI-2]). The curation file holds every control's
 kind, panel, tier, guard, state read and proof, the panel order, each panel's control order, the naming
 tables and overrides, and what is left out and why. `tools/a330-gen/README.md` describes every field and
 every check. The generator has three data inputs, all in the repository:
@@ -215,13 +215,14 @@ in each of the captain's and first officer's radio panels (`K:COM_STBY_RADIO_SET
 aircraft follows all of them (measured 2026-11-28). COM 3, the data radio, follows none, so the Third
 Radio Panel has no typed field. Everything else comes from the map.
 
-**Controls.** Of the 546 controls, 308 are selectors, 144 are buttons, 74 are continuous controls and 20
-are status read-outs. By write mode: 280 set a position by value, 143 are momentary keys, 122 are
+**Controls.** Of the 545 controls, 307 are selectors, 144 are buttons, 74 are continuous controls and 20
+are status read-outs. By write mode: 279 set a position by value, 143 are momentary keys, 122 are
 toggles (120 of them push-buttons the aircraft toggles, pressed by one input-event set) and one is the
 APU START line. Every control's id is its input event, as the simulator names it. A read-out with no
-event uses its own key. Keys are listed in `tools/a330-gen/keys.txt` (546, below).
+event uses its own key. Keys are listed in `tools/a330-gen/keys.txt` (546: every control's, and one
+retired, below).
 
-**What is left out, and why.** The curation's `left_out` holds 123 input events, each with its reason.
+**What is left out, and why.** The curation's `left_out` holds 124 input events, each with its reason.
 Every other event in the catalogue is a control. By group:
 
 * The FCU window's own buttons, knobs and dials: 22. The window drives them through press flags, dial
@@ -243,6 +244,10 @@ Every other event in the catalogue is a control. By group:
   trim wheel (moved nothing measurable), the cockpit door's own key (its effect is not known), the two
   oxygen mask stowage doors, the maintenance computer's key and its cover (the key may start a
   maintenance test), and the five door locks (not the cockpit's controls).
+* The rudder trim knob: 1, until it is measured. It is spring-loaded: a set away from CENTER keeps
+  trimming, and the aircraft gives no trim read-out, so a selector that stays where a pick puts it would
+  keep trimming with nothing to hear (Claude's ruling after the whole-plan review, 2026-11-29). Its key,
+  `A330_RUD_TRIM`, is retired; the reset key stays.
 
 **Guards.** 41 controls are covers: each is named as `guard` by the switch it covers, sits just before
 that switch, and carries `open`, the value of its open position. The app finds a cover by these fields,
@@ -271,15 +276,16 @@ loudspeakers are not offered: a set stores 0 to 100, but the simulator's COM vol
 pairs of keys read one variable (both EFB power keys, both EFB brightness rockers, both autoland keys):
 the first is the variable's row and the second a silent copy.
 
-**`keys.txt`.** `tools/a330-gen/keys.txt` is the committed list of every control's key (546). A key never
-changes or disappears: Ctrl+M settings, the First Officer (`IniAirbusKeys`), the FCU plan and the display
-windows hold them. A test fails when a regenerated map lacks one. A control that must go is listed in
-`retired_keys` with its commit and reason (none so far).
+**`keys.txt`.** `tools/a330-gen/keys.txt` is the committed list of every key the map has ever had (546).
+A key never changes or disappears: Ctrl+M settings, the First Officer (`IniAirbusKeys`), the FCU plan and
+the display windows hold them. A test fails when a regenerated map lacks one. A control that must go is
+listed in `retired_keys` with its commit and reason (one so far: `A330_RUD_TRIM`, the rudder trim knob,
+left out above).
 
 **`unproven.txt`.** `tools/a330-gen/unproven.txt` lists every position (key, value, label) not yet proven
 by an indication the control does not write itself (an E/WD memo, a lower ECAM page, a lamp, or a
 simulator variable the aircraft drives). A control's own read proves nothing here: it reads back what was
-written. The map has 769 positions; 45 are proven and 724 are listed. Proven so far, by control:
+written. The map has 766 positions; 45 are proven and 721 are listed. Proven so far, by control:
 
 * Predictive windshear (2026-11-22, in flight: the E/WD memo PRED W/S OFF).
 * 2026-11-28: north reference (the RMI heading), the standby baro (standard pressure at STD) and five
@@ -298,7 +304,7 @@ own text, written the way the Fenix A320's rows write theirs. A control's label 
 * A space goes between a letter and a digit that follows it ("ADIRS1" is "ADIRS 1").
 * Each word is looked up in one of three `naming` tables: `expand` spells it out as the Fenix's own row
   names do (52 words), `keep` keeps it as the aircraft writes it (98), `words` writes it in Title Case
-  (174). Never add an expansion the Fenix does not write.
+  (172). Never add an expansion the Fenix does not write.
 * Where two rows of a panel, or two rows of the Ctrl+M list, would read alike, the side comes first
   ("Captain ...", "First Officer ...").
 * A string that names an action ("PRESS", "PULL", "SET ...") is never a label; today's state word stays.
@@ -315,7 +321,7 @@ own text, written the way the Fenix A320's rows write theirs. A control's label 
 * Tier 1 (140 controls), what a procedure of the simulator's own moves, in the order the procedures first
   use them. A switch's left and right (or 1 and 2) sit together.
 * Tier 2 (249), what is set once or as needed: tests, display options and read-outs.
-* Tier 3 (157), non-normal, emergency and maintenance controls.
+* Tier 3 (156), non-normal, emergency and maintenance controls.
 
 A guard sits just before its switch, in its switch's tier. One exception, the ruling of 2026-11-29 (the
 owner's to reverse): in Fire, the fire handles (each just after its guard) and the agents come before the
@@ -388,7 +394,7 @@ displays itself; the app only receives frames (`Aircraft/A330/Display/`, measure
 * Parking brake direction: measured on 2026-11-29 (input 0 sets it, 1 releases it; the PARK BRK memo
   followed), so no longer open. The dome light's pairing is still open: the switch moves only its own
   variable, and the aircraft's strings name only 0 and 1.
-* 724 of the map's 769 positions are unproven (`tools/a330-gen/unproven.txt`). The 2026-11-27 sweep proved
+* 721 of the map's 766 positions are unproven (`tools/a330-gen/unproven.txt`). The 2026-11-27 sweep proved
   none by an independent indication; the 2026-11-29 measurements and the earlier ones proved 45 (the
   list under `unproven.txt` above). Every other pairing of a position's name with its value stands on the
   aircraft's own strings and the probe, and is not seen in the cockpit.

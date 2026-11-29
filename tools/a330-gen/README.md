@@ -119,9 +119,10 @@ Python 3, standard library only. Every path resolves from the file's own locatio
 - `left_out`: input event to the reason the map does not offer it: the events the definition's own
   code presses (the FCU window, the baro knobs, the autobrake levels, the parking brake), those a
   typed field or a lever row replaces, cockpit furniture and model parts by name, and the ones the
-  2026-11-29 survey found doing nothing a pilot uses (plan 04 Task 5). The MCDU keys' events are added
-  when the catalogue gives their names.
-- `retired_keys`: key to the short commit that removed it and the reason. None so far.
+  2026-11-29 survey found doing nothing a pilot uses (plan 04 Task 5), and the rudder trim knob until
+  it is measured (below). The MCDU keys' events are added when the catalogue gives their names.
+- `retired_keys`: key to the commit that removed it (by its subject: a commit cannot name its own hash) and
+  the reason. One so far: `A330_RUD_TRIM`, the rudder trim knob (2026-11-29, below).
 
 Plan 04's `not_yet_offered` list (events no control or `left_out` entry accounted for yet) and its
 allowance in the generator are gone: Task 5 offered or left out every one of them. A curation that holds
@@ -346,6 +347,8 @@ Measured since:
     brightness rockers set `INI_EFB_BRIGHTNESS_SWITCH`, and both autoland keys toggle
     `INI_AUTOLAND_LIGHT_TEST`. The app makes the first the variable's row and the second a silent copy
     (`IniA330Definition.Panels.cs`), so a change is said once.
-  - The rudder trim knob (`A330_RUD_TRIM`, NOSE LEFT, CENTER, NOSE RIGHT) is spring-loaded in the aircraft: a pick
-    away from CENTER keeps trimming the rudder until CENTER is picked. It was never written (it reads its own
-    input event) and is in the sweep's deny list.
+  - The rudder trim knob (`AIRLINER_RUDDER_TRIM`, NOSE LEFT, CENTER, NOSE RIGHT) is spring-loaded in the aircraft:
+    a set away from CENTER keeps trimming the rudder, and the aircraft gives no trim read-out. Offered first as a
+    selector (`A330_RUD_TRIM`, never written), it would have stayed where a pick put it, trimming with nothing to
+    hear, so after the whole-plan review (2026-11-29) it is in `left_out` and its key is retired, until a momentary
+    press and a read-out are measured. Its reset key (`A330_RUD_TRIM_RESET`) stays.

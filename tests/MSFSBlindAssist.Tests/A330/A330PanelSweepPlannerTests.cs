@@ -307,8 +307,6 @@ public class A330PanelSweepPlannerTests
         "A330_GRAVITY_GEAR",
         // the sidesticks' AP disconnects: a press latches a sound flag that no write cleared
         "A330_CPT_AP_DISC", "A330_FO_AP_DISC",
-        // the rudder trim knob: spring-loaded, it keeps trimming until CENTER is picked (never written)
-        "A330_RUD_TRIM",
         "A330_GEAR", "A330_FLAPS", "A330_SPDBRK", "A330_SPLR_ARM", "A330_PARKBRK",
     };
 

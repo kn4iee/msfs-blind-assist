@@ -7341,36 +7341,6 @@
    "mode": "push"
   },
   {
-   "key": "A330_RUD_TRIM",
-   "section": "Pedestal",
-   "panel": "Flight Controls",
-   "label": "Rudder Trim",
-   "kind": "select",
-   "event": "AIRLINER_RUDDER_TRIM",
-   "mode": "set",
-   "read": "B:AIRLINER_RUDDER_TRIM",
-   "positions": [
-    {
-     "value": 0,
-     "input": 0,
-     "label": "Nose Left",
-     "proven": false
-    },
-    {
-     "value": 1,
-     "input": 1,
-     "label": "Center",
-     "proven": false
-    },
-    {
-     "value": 2,
-     "input": 2,
-     "label": "Nose Right",
-     "proven": false
-    }
-   ]
-  },
-  {
    "key": "A330_CPT_TILLER_DISC",
    "section": "Pedestal",
    "panel": "Flight Controls",

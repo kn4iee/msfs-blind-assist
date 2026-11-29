@@ -455,7 +455,6 @@
     "A330_FO_AP_DISC",
     "A330_ATHR_DISC1",
     "A330_ATHR_DISC2",
-    "A330_RUD_TRIM",
     "A330_CPT_TILLER_DISC",
     "A330_FO_TILLER_DISC"
    ],
@@ -11875,35 +11874,6 @@
    ],
    "guard": "A330_LDG_SYS_COVER"
   },
-  "AIRLINER_RUDDER_TRIM": {
-   "key": "A330_RUD_TRIM",
-   "section": "Pedestal",
-   "panel": "Flight Controls",
-   "tier": 3,
-   "kind": "select",
-   "mode": "set",
-   "read": "B:AIRLINER_RUDDER_TRIM",
-   "positions": [
-    {
-     "value": 0,
-     "input": 0,
-     "name": "0",
-     "proven": false
-    },
-    {
-     "value": 1,
-     "input": 1,
-     "name": "1",
-     "proven": false
-    },
-    {
-     "value": 2,
-     "input": 2,
-     "name": "2",
-     "proven": false
-    }
-   ]
-  },
   "AIRLINER_TRIM_RESET": {
    "key": "A330_RUD_TRIM_RESET",
    "section": "Pedestal",
@@ -12446,9 +12416,7 @@
    "TILLER",
    "MINUS",
    "PLUS",
-   "MAX",
-   "RUDDER",
-   "CENTER"
+   "MAX"
   ]
  },
  "name_overrides": {
@@ -15581,7 +15549,10 @@
   "DOOR_LOCK_BULK": "not the cockpit's controls: no aircraft string, not written (door locks)",
   "DOOR_LOCK_FRONT": "not the cockpit's controls: no aircraft string, not written (door locks)",
   "DOOR_LOCK_LEFT": "not the cockpit's controls: no aircraft string, not written (door locks)",
-  "DOOR_LOCK_RIGHT": "not the cockpit's controls: no aircraft string, not written (door locks)"
+  "DOOR_LOCK_RIGHT": "not the cockpit's controls: no aircraft string, not written (door locks)",
+  "AIRLINER_RUDDER_TRIM": "the rudder trim knob is spring-loaded: a set away from CENTER keeps trimming, and the aircraft gives no trim read-out; left out until a momentary press and a read-out are measured (2026-11-29)"
  },
- "retired_keys": {}
+ "retired_keys": {
+  "A330_RUD_TRIM": "fix(a330): the rudder trim knob is left out until measured (2026-11-29): the knob is spring-loaded, so a set away from CENTER keeps trimming, and the aircraft gives no trim read-out; its event, AIRLINER_RUDDER_TRIM, is in left_out until a momentary press and a read-out are measured"
+ }
 }

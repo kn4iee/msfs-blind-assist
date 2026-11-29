@@ -95,8 +95,7 @@ A330_CALL_EXIT	calls the cabin crew to the exit
 A330_MECH_CALL	calls the ground mechanic
 A330_EMER_CALL	makes an emergency call to the cabin crew (never written)
 
-# The definition's own controls (not in the map), and the rudder trim knob: they move the aircraft or its surfaces
-A330_RUD_TRIM	trims the rudder; the knob is spring-loaded, so a pick away from CENTER keeps trimming until CENTER is picked (never written)
+# The definition's own controls (not in the map): they move the aircraft or its surfaces
 A330_GEAR	moves the landing gear
 A330_FLAPS	moves the flaps and slats
 A330_SPDBRK	moves the speedbrake lever

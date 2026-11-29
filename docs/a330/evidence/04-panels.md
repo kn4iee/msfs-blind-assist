@@ -1875,6 +1875,7 @@ Measured with each guard open (its variable at 1) and closed (0): at 0 the selec
 ### Flight Controls: the rudder trim
 
 - The rudder trim knob (`RUDDER_TRIM`): never written (it would trim the rudder): a selector reading its own event, 0 Nose Left, 1 Center, 2 Nose Right (the aircraft's strings), first in Flight Controls, beside its reset. It is spring-loaded in the aircraft, so a pick away from CENTER keeps trimming until CENTER is picked (the README says so); in the sweep's deny list.
+- Left out after the whole-plan review (2026-11-29, Claude's ruling, the owner's to reverse): a selector stays where a pick puts it, so a pilot who picked Nose Left to trim a little would get trim that keeps running, and the aircraft gives no trim read-out to hear it by. `AIRLINER_RUDDER_TRIM` is in `left_out` until a momentary press and a read-out are measured; the key `A330_RUD_TRIM` is retired (`retired_keys`), and its deny-list line is gone with it. The reset key (`TRIM_RESET`) stays. The cost: for now a pilot cannot trim the rudder from BA's panels.
 
 ### Landing Gear: the nose wheel towing cover
 
@@ -1896,6 +1897,7 @@ Measured with each guard open (its variable at 1) and closed (0): at 0 the selec
 - `AIRLINER_CPT_OXY_COVER`, `AIRLINER_FO_OXY_COVER`: an oxygen mask's stowage door: moves only its own variable.
 - `AIRLINER_CMC1`, `AIRLINER_CMC1_COVER`: the maintenance computer's key: not written (it may start a maintenance test); its cover moves nothing.
 - `DOOR_LOCK_BACK`, `DOOR_LOCK_BULK`, `DOOR_LOCK_FRONT`, `DOOR_LOCK_LEFT`, `DOOR_LOCK_RIGHT`: not the cockpit's controls: no aircraft string, not written (door locks).
+- `AIRLINER_RUDDER_TRIM` (after the whole-plan review, 2026-11-29): the rudder trim knob is spring-loaded: a set away from CENTER keeps trimming, and the aircraft gives no trim read-out; left out until a momentary press and a read-out are measured ("Flight Controls: the rudder trim", above).
 
 With these, every catalogued event is a control or in `left_out`: the `not_yet_offered` list and the generator's allowance for it (`PLAN_04_OPEN`) are gone, and a curation that holds the list again is refused.
 
@@ -1911,6 +1913,7 @@ Claude's rulings of 2026-11-29 on this section, each the owner's to reverse:
 - Ruling (Claude's, the owner's to reverse): the ISIS brightness keys are no family: two push keys with no state (each says "pressed"), and a read-out of `INI_ISIS_BRIGHTNESS` with no positions.
 - Ruling (Claude's, the owner's to reverse): accepted as proposed: the momentary keys whose flag clears on release carry no `state`; the sidestick disconnects are pressed by one set; the third radio panel's AM is a toggle; the unit-label test checks the hint, not the label's own numbers ("VHF 1 Volume"); both EFIS DMC selectors take the side first; a PRESS string's position override gives the established reason; the pinned counts follow the map.
 - Ruling (Claude's, the owner's to reverse): a copy's pick arms the first row's echo only when the announcer is not suppressed (a First Officer write said nothing, so it mutes nothing).
+- Ruling (Claude's, after the whole-plan review, the owner's to reverse): the rudder trim knob, denied in the sweep above, is left out and its key retired until a momentary press and a read-out are measured ("Flight Controls: the rudder trim"); the cost if wrong: for now a pilot cannot trim the rudder from BA's panels.
 
 ### Labels the rule gives that read oddly (kept as the rule writes them, for the owner)
 
@@ -1934,7 +1937,8 @@ squawk) is matched there and not listed in the file, which holds only the map's 
   map keys its items act on, in the items' order, each once a procedure; 136 keys in all.
 - Tiers (the curation's `tier`): 1, what a procedure moves (140, with the guards of the guarded ones); 2, set once or as
   needed, tests, display options and read-outs (249); 3, non-normal (a control that rests where a normal flight leaves
-  it, moved only by a non-normal procedure), emergency and maintenance (157). Each non-own panel's `control_order` lists
+  it, moved only by a non-normal procedure), emergency and maintenance (157 at this task; 156 since the rudder trim
+  knob was left out after the whole-plan review). Each non-own panel's `control_order` lists
   tier 1 by first use, then tier 2, then tier 3, each of the last two in the panel's order before this task; a guard
   just before its switch. One exception, the BlueBird 757's: the Fire and Warnings panels list tier 3 first (below).
   Nothing but the order changed in the map: every key, label, value, input, read and proven flag is as it was (checked
@@ -2272,7 +2276,7 @@ Each panel's controls in their new order, by tier. Tier 1 names the item that fi
 
 - Tier 1: `A330_RUD_TRIM_RESET` at 9.8 (RESET PUSH BUTTON: PRESS); `A330_CPT_AP_DISC`, `A330_FO_AP_DISC` at 28.11 (AUTO PILOT: AS REQUIRED; unsure).
 - Tier 2: `A330_ATHR_DISC1`, `A330_ATHR_DISC2` (set once or as needed).
-- Tier 3: `A330_RUD_TRIM` (non-normal); `A330_CPT_TILLER_DISC`, `A330_FO_TILLER_DISC` (maintenance).
+- Tier 3: `A330_CPT_TILLER_DISC`, `A330_FO_TILLER_DISC` (maintenance). The rudder trim knob, `A330_RUD_TRIM`, was tier 3 (non-normal) until it was left out after the whole-plan review ("Flight Controls: the rudder trim", above).
 
 #### Pedestal / Engine Masters (order unchanged)
 
