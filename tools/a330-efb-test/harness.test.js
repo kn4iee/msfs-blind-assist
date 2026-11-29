@@ -46,6 +46,7 @@ test('every list in capture.js parses as the array it should be', () => {
   assert.deepStrictEqual(l.ids, ['simbrief_ident', 'simbrief', 'hoppie']);
   assert.ok(Array.isArray(l.sections));
   assert.ok(Array.isArray(l.keep));
+  assert.deepStrictEqual(l.keepSections, ['#throttlePanel']);
   assert.strictEqual(l.simvars.length, 8);
   for (const e of l.simvars) {
     assert.ok(Array.isArray(e) && e.length === 2 && typeof e[0] === 'string');

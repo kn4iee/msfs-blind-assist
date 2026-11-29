@@ -20,7 +20,8 @@ const PAGE =
   '<select id="sel"><option value="1" selected>One</option><option value="2">Two</option></select>' +
   '<div id="secbox"><input id="in_section" type="text"></div>' +
   '<div id="options"><input id="mystery" type="text"><input id="notype"><input id="keepme" type="text">' +
-  '<input id="opt_chk" type="checkbox"><input id="opt_range" type="range" value="7"><textarea id="opt_note"></textarea></div>' +
+  '<input id="opt_chk" type="checkbox"><input id="opt_range" type="range" value="7"><textarea id="opt_note"></textarea>' +
+  '<div id="throttlePanel"><input type="number" id="buffer_l"><input type="number"><input id="simbrief" type="text"></div></div>' +
   '</div>' +
   '<div id="hiddenWrap" class="hiddenPage" data-vis="0"><button id="nope">Hidden</button></div>' +
   '</div></div>' +
@@ -44,6 +45,9 @@ function capture(sections, keep) {
   d.getElementById('keepme').value = 'kept-value';
   d.getElementById('opt_note').value = 'typed note';
   d.getElementById('opt_chk').checked = true;
+  d.getElementById('buffer_l').value = '12';
+  d.querySelector('#throttlePanel input:nth-child(2)').value = '30';
+  d.getElementById('simbrief').value = 'pilot-id-9';
   h.simvars('A:SIM ON GROUND', 1);
   let src = fs.readFileSync(CAPTURE, 'utf8');
   if (sections) src = src.replace(/var REDACT_SECTIONS = \[[\s\S]*?\];/, 'var REDACT_SECTIONS = ' + JSON.stringify(sections) + ';');
@@ -124,6 +128,14 @@ test('keeps the notie toast outside the root, after the root, stamped like the r
   assert.strictEqual(inner.getAttribute('data-vis'), '1');
   assert.strictEqual(inner.getAttribute('data-rect'), '0,0,100,20');
   assert.strictEqual(c.querySelectorAll('.notie-container').length, 1);
+});
+
+test('fields under the KEEP_SECTIONS match keep their values, but REDACT_IDS still wins there', () => {
+  const c = capture();
+  assert.strictEqual(c.getElementById('buffer_l').getAttribute('value'), '12');
+  assert.strictEqual(c.querySelector('#throttlePanel input:nth-child(2)').getAttribute('value'), '30');
+  assert.strictEqual(c.getElementById('simbrief').getAttribute('value'), 'REDACTED');
+  assert.strictEqual(c.getElementById('mystery').getAttribute('value'), 'REDACTED', 'outside the kept section');
 });
 
 test('with the shipped (empty) KEEP_IDS an unknown Options field is redacted', () => {

@@ -31,7 +31,8 @@ function unredactedFields(html) {
   const TYPED = ['', 'text', 'password', 'number', 'email', 'search', 'tel', 'url'];
   for (const el of doc.querySelectorAll('#options input, #options textarea')) {
     const type = el.tagName === 'TEXTAREA' ? '' : String(el.getAttribute('type') || '').toLowerCase();
-    if (TYPED.indexOf(type) >= 0 && LISTS.keep.indexOf(el.id) < 0) check(el, 'typed field under #options');
+    const kept = LISTS.keepSections.some(sel => [...doc.querySelectorAll(sel)].some(s => s.contains(el)));
+    if (TYPED.indexOf(type) >= 0 && LISTS.keep.indexOf(el.id) < 0 && !kept) check(el, 'typed field under #options');
   }
   for (const sel of LISTS.sections) {
     for (const sec of doc.querySelectorAll(sel)) {
@@ -89,6 +90,13 @@ test('detector (a): accepts #options fields that are redacted, kept, untyped-by-
   LISTS.keep.push('kept');
   try { assert.deepStrictEqual(unredactedFields('<div id="options"><input id="kept" value="abc"></div>'), []); }
   finally { LISTS.keep.pop(); }
+});
+
+test('detector (a): KEEP_SECTIONS exempts only the fields inside it, and REDACT_IDS still wins', () => {
+  const kept = '<div id="options"><div id="throttlePanel"><input type="number" value="12"></div></div>';
+  assert.deepStrictEqual(unredactedFields(kept), []);
+  assert.strictEqual(unredactedFields(kept + '<div id="options"><input id="other" value="abc"></div>').length, 1);
+  assert.strictEqual(unredactedFields('<div id="options"><div id="throttlePanel"><input id="simbrief" value="abc"></div></div>').length, 1);
 });
 
 test('detector (a): accepts REDACTED, empty fields and ordinary fields', () => {

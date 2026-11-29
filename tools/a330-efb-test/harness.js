@@ -132,7 +132,7 @@ function redactionLists() {
     if (!Array.isArray(v)) throw new Error("capture.js: list " + name + " is not an array");
     return v;
   }
-  return { ids: list("REDACT_IDS"), sections: list("REDACT_SECTIONS"), keep: list("KEEP_IDS"), simvars: list("SIMVARS") };
+  return { ids: list("REDACT_IDS"), sections: list("REDACT_SECTIONS"), keep: list("KEEP_IDS"), keepSections: list("KEEP_SECTIONS"),simvars: list("SIMVARS") };
 }
 
 module.exports = { load, loadHtml, listing, redactionLists, CAPTURE };

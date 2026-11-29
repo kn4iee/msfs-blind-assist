@@ -19,6 +19,12 @@
   // typed for a third party. Task 2 adds only fields proven not to hold such a thing.
   var KEEP_IDS = [];
   //
+  // KEEP_SECTIONS: CSS selectors; a typed field under #options that sits under a match is NOT
+  // redacted either (REDACT_IDS, REDACT_SECTIONS and password fields still win). #throttlePanel:
+  // throttle-axis calibration percentages (measured 2026-11-29: twelve number boxes, nothing a
+  // pilot types for a third party).
+  var KEEP_SECTIONS = ["#throttlePanel"];
+  //
   // SIMVARS: [name, unit] of the sim variables the agent reads. Read-only here: this file never
   // writes one. The values land in the clone root data-simvars attribute, which the harness replays.
   var SIMVARS = [
@@ -102,6 +108,13 @@
     if (tag === 'TEXTAREA') el.textContent = 'REDACTED';
   }
   var TYPED = { "": 1, text: 1, password: 1, number: 1, email: 1, search: 1, tel: 1, url: 1 };
+  function inKeptSection(tree, el) {
+    for (var q = 0; q < KEEP_SECTIONS.length; q++) {
+      var kept = tree.querySelectorAll(KEEP_SECTIONS[q]);
+      for (var m = 0; m < kept.length; m++) if (kept[m].contains(el)) return true;
+    }
+    return false;
+  }
   function redactTree(tree) {
     var fields = tree.querySelectorAll('input, textarea');
     for (var f = 0; f < fields.length; f++) {
@@ -116,7 +129,7 @@
       for (var o = 0; o < optFields.length; o++) {
         var fld = optFields[o];
         var otype = fld.tagName === "TEXTAREA" ? "" : String(fld.getAttribute("type") || "").toLowerCase();
-        if (TYPED.hasOwnProperty(otype) && KEEP_IDS.indexOf(fld.id) < 0) redact(fld);
+        if (TYPED.hasOwnProperty(otype) && KEEP_IDS.indexOf(fld.id) < 0 && !inKeptSection(tree, fld)) redact(fld);
       }
     }
     for (var s = 0; s < REDACT_SECTIONS.length; s++) {
