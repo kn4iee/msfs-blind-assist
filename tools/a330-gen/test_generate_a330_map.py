@@ -238,7 +238,8 @@ class MapFieldTests(unittest.TestCase):
                     expected.add((e["key"], gen.invariant_number(p["value"])))
         self.assertEqual(expected, listed)
         self.assertNotIn(("A330_WX_PWS", "0"), listed)
-        self.assertIn(("A330_STROBE", "0"), listed)
+        self.assertNotIn(("A330_STROBE", "0"), listed)   # proven 2026-11-29: LIGHT STROBE reads 1 at On
+        self.assertIn(("A330_STROBE", "1"), listed)      # Auto on the ground and Off both read 0: not told apart
 
     def test_a_guard_names_a_guard_control_of_its_panel(self):
         gen = load_generator()
@@ -291,9 +292,9 @@ class MapFieldTests(unittest.TestCase):
         self.assertEqual("A330_FUEL_TK_XFR_COVER", by["A330_FUEL_TK_XFR"]["guard"])
         self.assertEqual("INI_ECAM_ACTIVE_PAGE", by["A330_ECAM_ENG"]["state"])
         self.assertEqual({"name": "degrees", "min": -15, "max": 15}, by["A330_WX_TILT"]["unit"])
-        self.assertFalse(by["A330_STROBE"]["positions"][0]["proven"])
+        self.assertFalse(by["A330_STROBE"]["positions"][1]["proven"])
         self.assertNotIn("guard", by["A330_STROBE"])
-        self.assertNotIn("proof", by["A330_STROBE"])
+        self.assertEqual("simvar", by["A330_STROBE"]["proof"]["kind"])
         keys = list(by["A330_FUEL_TK_XFR"])
         self.assertEqual("guard", keys[-1] if "proof" not in by["A330_FUEL_TK_XFR"] else keys[-2])
 
@@ -611,6 +612,41 @@ class ProofKindTests(unittest.TestCase):
         for e in curation["controls"].values():
             if any(p["proven"] for p in e.get("positions", [])):
                 self.assertIn("proof", e, f"{e['key']} has a proven position and no proof")
+
+
+# The proofs of the 2026-11-29 session (A330-300): control key to (kind, `when` or None, the values proven). A position is
+# proven only where the measurement told it apart from the control's other positions.
+PROOFS_2026_11_29 = {
+    "A330_SEAT_BELTS": ("ewd_memo", "1", {0, 1}),
+    "A330_NO_SMOKING": ("ewd_memo", "0", {0}),             # 2 had no memo; 1 (Auto) was not tried
+    "A330_LANDING_LT": ("simvar", "1", {0, 1}),
+    "A330_STROBE": ("simvar", "0", {0}),                   # Auto on the ground and Off both read 0
+    "A330_NOSE_LT": ("measured", None, {2}),               # T.O. and Taxi both read 1
+    "A330_XPDR_MODE": ("measured", None, {0, 1, 2}),
+    "A330_TCAS_MODE": ("lamp", "2", {0, 1, 2}),
+    "A330_WX_SYS": ("measured", None, {1}),                # systems 1 and 2 not told apart
+    "A330_CPT_WIPER": ("measured", None, {0}),             # slow and fast not told apart
+    "A330_FUEL1L1": ("lamp", "1", {0, 1}),
+    "A330_XBLEED": ("measured", None, {0}),                # with the APU bleed alone
+}
+
+
+class SessionProofTests(unittest.TestCase):
+    def test_each_position_is_proven_only_where_the_measurement_told_it_apart(self):
+        gen = load_generator()
+        by = {c["key"]: c for c in gen.build_controls(gen.load_curation())}
+        for k, (kind, when, proven) in PROOFS_2026_11_29.items():
+            self.assertEqual(kind, by[k]["proof"]["kind"], k)
+            self.assertEqual(when, by[k]["proof"].get("when"), k)
+            self.assertEqual("2026-11-29", by[k]["proof"]["measured"], k)
+            self.assertEqual(proven, {p["value"] for p in by[k]["positions"] if p["proven"]}, k)
+        # a lamp names the variable the runner reads; a measured proof names none
+        self.assertEqual("INI_TCAS_TARA", by["A330_TCAS_MODE"]["proof"]["read"])
+        self.assertEqual("INI_OUTER_TANK_LEFT_PUMP_ON", by["A330_FUEL1L1"]["proof"]["read"])
+        self.assertEqual([], [k for k, c in by.items() if c.get("proof", {}).get("kind") == "measured" and "read" in c["proof"]])
+        # predictive windshear keeps its own proof
+        self.assertEqual(("ewd_memo", "2026-11-22"), (by["A330_WX_PWS"]["proof"]["kind"], by["A330_WX_PWS"]["proof"]["measured"]))
+        self.assertTrue(all(p["proven"] for p in by["A330_WX_PWS"]["positions"]))
 
 
 class OwnVariableReadTests(unittest.TestCase):

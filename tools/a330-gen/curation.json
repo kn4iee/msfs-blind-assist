@@ -494,16 +494,23 @@
      "value": 1,
      "input": 0,
      "name": "ON",
-     "proven": false
+     "proven": true
     },
     {
      "value": 0,
      "input": 1,
      "name": "OFF",
-     "proven": false
+     "proven": true
     }
    ],
-   "press": 1
+   "press": 1,
+   "proof": {
+    "kind": "lamp",
+    "text": "INI_OUTER_TANK_LEFT_PUMP_ON follows the pump: 1 when On",
+    "read": "INI_OUTER_TANK_LEFT_PUMP_ON",
+    "when": "1",
+    "measured": "2026-11-29"
+   }
   },
   "AIRLINER_FUEL_ENG1_L2": {
    "key": "A330_FUEL1L2",
@@ -2246,7 +2253,7 @@
      "value": 0,
      "input": 0,
      "name": "0",
-     "proven": false
+     "proven": true
     },
     {
      "value": 1,
@@ -2260,7 +2267,12 @@
      "name": "2",
      "proven": false
     }
-   ]
+   ],
+   "proof": {
+    "kind": "measured",
+    "text": "with the APU bleed alone, pack 2 faults at SHUT and not at OPEN",
+    "measured": "2026-11-29"
+   }
   },
   "AIRLINER_PACK1": {
    "key": "A330_PACK1",
@@ -2775,7 +2787,7 @@
      "value": 0,
      "input": 0,
      "name": "0",
-     "proven": false
+     "proven": true
     },
     {
      "value": 1,
@@ -2789,7 +2801,13 @@
      "name": "2",
      "proven": false
     }
-   ]
+   ],
+   "proof": {
+    "kind": "simvar",
+    "text": "LIGHT STROBE reads 1 at 0 (On); Auto on the ground and Off both read 0",
+    "when": "0",
+    "measured": "2026-11-29"
+   }
   },
   "AIRLINER_BEACON_TOGGLE": {
    "key": "A330_BEACON",
@@ -2897,15 +2915,21 @@
      "value": 0,
      "input": 0,
      "name": "0",
-     "proven": false
+     "proven": true
     },
     {
      "value": 1,
      "input": 1,
      "name": "1",
-     "proven": false
+     "proven": true
     }
-   ]
+   ],
+   "proof": {
+    "kind": "simvar",
+    "text": "LIGHT LANDING reads 1 at 1 and 0 at 0",
+    "when": "1",
+    "measured": "2026-11-29"
+   }
   },
   "AIRLINER_TAXILIGHT_TOGGLE": {
    "key": "A330_NOSE_LT",
@@ -2931,9 +2955,14 @@
      "value": 2,
      "input": 2,
      "name": "2",
-     "proven": false
+     "proven": true
     }
-   ]
+   ],
+   "proof": {
+    "kind": "measured",
+    "text": "LIGHT TAXI reads 1 at T.O. and Taxi, 0 at Off",
+    "measured": "2026-11-29"
+   }
   },
   "AIRLINER_SEATBELTS_TOGGLE": {
    "key": "A330_SEAT_BELTS",
@@ -2947,15 +2976,21 @@
      "value": 0,
      "input": 0,
      "name": "0",
-     "proven": false
+     "proven": true
     },
     {
      "value": 1,
      "input": 1,
      "name": "1",
-     "proven": false
+     "proven": true
     }
-   ]
+   ],
+   "proof": {
+    "kind": "ewd_memo",
+    "text": "SEAT BELTS",
+    "when": "1",
+    "measured": "2026-11-29"
+   }
   },
   "AIRLINER_NOSMOKING_TOGGLE": {
    "key": "A330_NO_SMOKING",
@@ -2969,7 +3004,7 @@
      "value": 0,
      "input": 0,
      "name": "0",
-     "proven": false
+     "proven": true
     },
     {
      "value": 1,
@@ -2983,7 +3018,13 @@
      "name": "2",
      "proven": false
     }
-   ]
+   ],
+   "proof": {
+    "kind": "ewd_memo",
+    "text": "NO SMOKING",
+    "when": "0",
+    "measured": "2026-11-29"
+   }
   },
   "AIRLINER_EMER_EXIT_TOGGLE": {
    "key": "A330_EMER_EXIT_LT",
@@ -3193,7 +3234,7 @@
      "value": 0,
      "input": 0,
      "name": "0",
-     "proven": false
+     "proven": true
     },
     {
      "value": 1,
@@ -3207,7 +3248,12 @@
      "name": "2",
      "proven": false
     }
-   ]
+   ],
+   "proof": {
+    "kind": "measured",
+    "text": "WIPER_ANIMATION_CPT runs at 1 and 2, stops at 0",
+    "measured": "2026-11-29"
+   }
   },
   "AIRLINER_FO_WIPER_SWITCH": {
    "key": "A330_FO_WIPER",
@@ -6986,21 +7032,26 @@
      "value": 0,
      "input": 0,
      "name": "0",
-     "proven": false
+     "proven": true
     },
     {
      "value": 1,
      "input": 1,
      "name": "1",
-     "proven": false
+     "proven": true
     },
     {
      "value": 2,
      "input": 2,
      "name": "2",
-     "proven": false
+     "proven": true
     }
-   ]
+   ],
+   "proof": {
+    "kind": "measured",
+    "text": "TRANSPONDER STATE:1 reads 1, 5 and 4 at 0, 1 and 2 (STBY, AUTO, ON)",
+    "measured": "2026-11-29"
+   }
   },
   "AIRLINER_TCAS_STBY": {
    "key": "A330_TCAS_MODE",
@@ -7014,21 +7065,28 @@
      "value": 0,
      "input": 0,
      "name": "0",
-     "proven": false
+     "proven": true
     },
     {
      "value": 1,
      "input": 1,
      "name": "1",
-     "proven": false
+     "proven": true
     },
     {
      "value": 2,
      "input": 2,
      "name": "2",
-     "proven": false
+     "proven": true
     }
-   ]
+   ],
+   "proof": {
+    "kind": "lamp",
+    "text": "INI_TCAS_TARA reads 1 only at TA/RA; INI_TCAS_TA reads 1 only at TA",
+    "read": "INI_TCAS_TARA",
+    "when": "2",
+    "measured": "2026-11-29"
+   }
   },
   "AIRLINER_TCAS_ABV": {
    "key": "A330_TCAS_TRAFFIC",
@@ -7133,7 +7191,7 @@
      "value": 1,
      "input": 1,
      "name": "1",
-     "proven": false
+     "proven": true
     },
     {
      "value": 2,
@@ -7141,7 +7199,12 @@
      "name": "2",
      "proven": false
     }
-   ]
+   ],
+   "proof": {
+    "kind": "measured",
+    "text": "the ND shows WX and its gain line at 0 and 2, not at 1",
+    "measured": "2026-11-29"
+   }
   },
   "AIRLINER_WX_MODE": {
    "key": "A330_WX_MODE",

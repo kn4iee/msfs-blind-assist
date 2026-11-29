@@ -24,7 +24,35 @@ public class A330PanelMapFieldsTests
 
         var embedded = A330ControlMap.Embedded.Controls;
         Assert.All(embedded.Single(c => c.Key == "A330_WX_PWS").Positions!, p => Assert.True(p.Proven));
-        Assert.All(embedded.Single(c => c.Key == "A330_STROBE").Positions!, p => Assert.False(p.Proven));
+        // the strobe's On is proven (LIGHT STROBE reads 1 there); Auto on the ground and Off both read 0, so they are not
+        var strobe = embedded.Single(c => c.Key == "A330_STROBE").Positions!;
+        Assert.True(strobe.Single(p => p.Value == 0).Proven);
+        Assert.All(strobe.Where(p => p.Value != 0), p => Assert.False(p.Proven));
+        // a control nothing has proven stays unmarked
+        Assert.All(embedded.Single(c => c.Key == "A330_PACK1").Positions!, p => Assert.False(p.Proven));
+    }
+
+    [Fact]
+    public void Each_position_the_2026_11_29_session_proved_is_marked_and_no_other_of_its_controls()
+    {
+        var by = A330ControlMap.Embedded.Controls.ToDictionary(c => c.Key);
+        var expected = new Dictionary<string, double[]>
+        {
+            ["A330_SEAT_BELTS"] = new double[] { 0, 1 }, ["A330_NO_SMOKING"] = new double[] { 0 }, ["A330_LANDING_LT"] = new double[] { 0, 1 },
+            ["A330_STROBE"] = new double[] { 0 }, ["A330_NOSE_LT"] = new double[] { 2 }, ["A330_XPDR_MODE"] = new double[] { 0, 1, 2 },
+            ["A330_TCAS_MODE"] = new double[] { 0, 1, 2 }, ["A330_WX_SYS"] = new double[] { 1 }, ["A330_CPT_WIPER"] = new double[] { 0 },
+            ["A330_FUEL1L1"] = new double[] { 0, 1 }, ["A330_XBLEED"] = new double[] { 0 },
+        };
+        foreach (var (key, values) in expected)
+        {
+            var c = by[key];
+            Assert.Equal(values, c.Positions!.Where(p => p.Proven).Select(p => p.Value).OrderBy(v => v));
+            Assert.Equal("2026-11-29", c.Proof!.Measured);
+        }
+        // the lamp proofs name the variable the runner reads; a by-hand proof names none
+        Assert.Equal("INI_TCAS_TARA", by["A330_TCAS_MODE"].Proof!.Read);
+        Assert.Equal("INI_OUTER_TANK_LEFT_PUMP_ON", by["A330_FUEL1L1"].Proof!.Read);
+        Assert.All(by.Values.Where(c => c.Proof?.Kind == "measured"), c => Assert.Null(c.Proof!.Read));
     }
 
     [Fact]
