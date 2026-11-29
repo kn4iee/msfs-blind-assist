@@ -512,6 +512,203 @@ class MeasuredToggleTests(unittest.TestCase):
         gen.check_curation(c)
 
 
+def small_tables():
+    """Naming tables for the in-memory tests, in the curation's shape."""
+    return {"expand": {"BAT": {"word": "Battery", "fenix": "Battery 1 Switch"},
+                       "CPT": {"word": "Captain", "fenix": "ATC Message Captain"},
+                       "FO": {"word": "First Officer", "fenix": "ATC Message First Officer"}},
+            "keep": ["ADIRS", "APU", "IR", "LS", "EFIS"],
+            "words": ["DISPLAY", "MODE", "NAV", "OFF", "ON", "ROSE", "SELECT", "SWITCH"]}
+
+
+def two_side_curation():
+    """An in-memory curation of two EFIS panels whose mode switches the aircraft titles alike, and a push-button
+    whose two strings are PRESS. Its strings are small_names()'s."""
+    c = small_curation()
+    c["panel_order"] = {"Glareshield": ["Captain EFIS", "First Officer EFIS"]}
+    c["naming"] = small_tables()
+    sel = {"kind": "select", "mode": "set", "positions": [{"value": 0, "input": 0, "name": "0", "proven": False},
+                                                          {"value": 1, "input": 1, "name": "1", "proven": False}]}
+    c["controls"] = {
+        "AIRLINER_EFIS_CPT_MODE": dict(sel, key="A330_CPT_ND_MODE", section="Glareshield", panel="Captain EFIS", read="INI_A"),
+        "AIRLINER_CPT_LS": {"key": "A330_CPT_LS", "section": "Glareshield", "panel": "Captain EFIS", "kind": "select",
+                            "mode": "toggle", "read": "INI_B",
+                            "positions": [{"value": 0, "input": 0, "name": "OFF", "proven": False},
+                                          {"value": 1, "input": 1, "name": "ON", "proven": False}]},
+        "AIRLINER_EFIS_FO_MODE": dict(sel, key="A330_FO_ND_MODE", section="Glareshield", panel="First Officer EFIS", read="INI_C"),
+    }
+    c["name_overrides"] = {}
+    c["position_overrides"] = {"A330_CPT_LS": {
+        "OFF": {"label": "Off", "aircraft_says": "PRESS", "why": "the aircraft's string names the action; today's state word kept"},
+        "ON": {"label": "On", "aircraft_says": "PRESS", "why": "the aircraft's string names the action; today's state word kept"}}}
+    c["left_out"] = {}
+    return c
+
+
+def small_names():
+    return {"EFIS_CPT_MODE": {"title": "EFIS MODE SELECT SWITCH", "positions": {"0": "ROSE LS", "1": "ROSE NAV"}},
+            "EFIS_FO_MODE": {"title": "EFIS MODE SELECT SWITCH", "positions": {"0": "ROSE LS", "1": "ROSE NAV"}},
+            "CPT_LS": {"title": "CPT LS", "positions": {"OFF": "PRESS", "ON": "PRESS"}}}
+
+
+def side_first(c):
+    for key, side in (("A330_CPT_ND_MODE", "Captain"), ("A330_FO_ND_MODE", "First Officer")):
+        c["name_overrides"][key] = {"label": f"{side} EFIS Mode Select Switch", "aircraft_says": "EFIS MODE SELECT SWITCH",
+                                    "why": "two rows would read alike ([VAR-1])"}
+    return c
+
+
+FENIX_SOURCES = os.path.join(HERE, "..", "..", "MSFSBlindAssist", "Aircraft")
+
+
+def fenix_row_names():
+    """Every DisplayName the Fenix A320's definition writes (FenixA320Definition*.cs)."""
+    import glob
+    import re
+    rows = set()
+    for path in glob.glob(os.path.join(FENIX_SOURCES, "FenixA320Definition*.cs")):
+        with open(path, encoding="utf-8") as f:
+            rows.update(re.findall(r'DisplayName = "([^"]*)"', f.read()))
+    return rows
+
+
+class NamingRuleTests(unittest.TestCase):
+    """Task 3: the owner's naming rule (2026-11-29, "aircraft's words, Fenix style"), one test a clause."""
+
+    def test_naming_rule_numbers_apart(self):
+        gen = load_generator()
+        self.assertEqual("ADIRS 1 IR MODE", gen.numbers_apart("ADIRS1 IR MODE"))
+        self.assertEqual("BAT 1/BAT 2/APU DISPLAY", gen.numbers_apart("BAT1/BAT2/APU DISPLAY"))
+        # nothing else is split or joined: "/" keeps no spaces, a number already apart and signs stay as they are
+        self.assertEqual("CPT VHF 2 VOL BUTTON", gen.numbers_apart("CPT VHF 2 VOL BUTTON"))
+        self.assertEqual("TA/RA", gen.numbers_apart("TA/RA"))
+        self.assertEqual("T.O.", gen.numbers_apart("T.O."))
+        self.assertEqual("WX+T", gen.numbers_apart("WX+T"))
+        self.assertEqual("320", gen.numbers_apart("320"))
+        # a digit before a letter stays joined; the aircraft's stray spaces are dropped
+        self.assertEqual("ENG 1 FIRE", gen.numbers_apart("ENG1 FIRE "))
+        self.assertEqual("1A", gen.numbers_apart("1A"))
+
+    def test_naming_rule_expand(self):
+        gen = load_generator()
+        tables = gen.naming_tables({"naming": small_tables()})
+        self.assertEqual("Battery 1/Battery 2/APU Display", gen.apply_naming(tables, "BAT1/BAT2/APU DISPLAY"))
+        self.assertEqual("Captain LS", gen.apply_naming(tables, "CPT LS"))
+        self.assertEqual("First Officer LS", gen.apply_naming(tables, "fo LS"))   # looked up whatever the case
+        # each spelled-out word carries the Fenix row that writes it, and that row must write it
+        bad = small_tables()
+        bad["expand"]["BAT"] = {"word": "Battery"}
+        with self.assertRaisesRegex(gen.CurationError, "BAT"):
+            gen.naming_tables({"naming": bad})
+        bad["expand"]["BAT"] = {"word": "Battery", "fenix": "Generator 1"}
+        with self.assertRaisesRegex(gen.CurationError, "BAT.*Generator 1"):
+            gen.naming_tables({"naming": bad})
+
+    def test_naming_rule_expand_cites_the_fenix_rows_own_names(self):
+        # only an abbreviation the Fenix A320's own row names spell out is spelled out, and the row is named
+        gen = load_generator()
+        rows = fenix_row_names()
+        self.assertGreater(len(rows), 300)
+        expand = gen.load_curation()["naming"]["expand"]
+        self.assertTrue(expand)
+        for word, e in expand.items():
+            self.assertIn(e["fenix"], rows, word)
+        for word in ("BAT", "GEN", "EXT", "CPT", "CAPT", "FO", "ELEC", "ENG"):
+            self.assertIn(word, expand)
+        self.assertEqual(("Battery", "Generator", "External", "Captain", "Captain", "First Officer", "Electrical", "Engine"),
+                         tuple(expand[w]["word"] for w in ("BAT", "GEN", "EXT", "CPT", "CAPT", "FO", "ELEC", "ENG")))
+
+    def test_naming_rule_keep(self):
+        gen = load_generator()
+        tables = gen.naming_tables({"naming": small_tables()})
+        # kept exactly as the aircraft writes it
+        self.assertEqual("ADIRS 1 IR Mode", gen.apply_naming(tables, "ADIRS1 IR MODE"))
+        self.assertEqual("EFIS Mode Select Switch", gen.apply_naming(tables, "EFIS MODE SELECT SWITCH"))
+        self.assertEqual("Rose LS", gen.apply_naming(tables, "ROSE LS"))
+
+    def test_naming_rule_words(self):
+        gen = load_generator()
+        tables = gen.naming_tables({"naming": small_tables()})
+        self.assertEqual("Rose Nav", gen.apply_naming(tables, "ROSE NAV"))
+        self.assertEqual("Off", gen.apply_naming(tables, "OFF"))
+        self.assertEqual("Mode Select", gen.apply_naming(tables, "mode select"))
+
+    def test_naming_rule_every_word_is_classified(self):
+        gen = load_generator()
+        tables = gen.naming_tables({"naming": small_tables()})
+        with self.assertRaisesRegex(gen.CurationError, "GALLEY"):
+            gen.apply_naming(tables, "GALLEY ELEC")
+        # one table a word: a word in two is refused, naming it and both tables
+        two = small_tables()
+        two["words"].append("IR")
+        with self.assertRaisesRegex(gen.CurationError, "IR.*keep.*words"):
+            gen.naming_tables({"naming": two})
+        # a word of a string the map uses, in no table, stops the curation check
+        c = two_side_curation()
+        c["naming"]["words"].remove("ROSE")
+        with self.assertRaisesRegex(gen.CurationError, "ROSE"):
+            gen.check_curation(side_first(c), small_names())
+
+    def test_naming_rule_writes_the_owners_preview(self):
+        # the preview the owner chose from (2026-11-29), through the curation's own tables
+        gen = load_generator()
+        tables = gen.naming_tables(gen.load_curation())
+        preview = [("ADIRS1 IR MODE", "ADIRS 1 IR Mode"), ("OFF", "Off"), ("NAV", "Nav"), ("ATT", "Att"),
+                   ("IR1", "IR 1"), ("ON", "On"), ("ADIR1", "ADIR 1"), ("BAT 1", "Battery 1"), ("AUTO", "Auto"),
+                   ("BAT1/BAT2/APU DISPLAY", "Battery 1/Battery 2/APU Display"), ("1", "1"), ("2", "2"), ("APU", "APU"),
+                   ("GEN 1", "Generator 1"), ("AC ESS FEED", "AC ESS Feed"), ("GALLEY ELEC", "Galley Electrical"),
+                   ("CPT FD", "Captain FD"), ("CPT LS", "Captain LS"),
+                   ("EFIS MODE SELECT SWITCH", "EFIS Mode Select Switch"), ("ROSE LS", "Rose LS"),
+                   ("ROSE VOR", "Rose VOR"), ("ROSE NAV", "Rose Nav"), ("ARC", "Arc"), ("PLAN", "Plan"),
+                   ("EFIS RANGE SELECT SWITCH", "EFIS Range Select Switch"), ("10", "10"), ("320", "320")]
+        for aircraft, ours in preview:
+            self.assertEqual(ours, gen.apply_naming(tables, aircraft), aircraft)
+        # the preview's "Normal, Alternate" (AC ESS FEED), "On, Off" (the push-buttons) and "Auto, Off" are today's
+        # state words, kept by override: those buttons' strings are both PRESS (clause 4)
+
+    def test_naming_rule_side_first(self):
+        gen = load_generator()
+        c = two_side_curation()
+        # one panel each, but the Ctrl+M list is flat: two rows reading alike are refused, naming both
+        with self.assertRaisesRegex(gen.CurationError, "A330_CPT_ND_MODE, A330_FO_ND_MODE.*Ctrl\\+M"):
+            gen.check_curation(c, small_names())
+        gen.check_curation(side_first(two_side_curation()), small_names())
+        labels = {k: v[0] for k, v in gen.resolve_labels(side_first(two_side_curation()), small_names()).items()}
+        self.assertEqual(("Captain EFIS Mode Select Switch", "First Officer EFIS Mode Select Switch"),
+                         (labels["A330_CPT_ND_MODE"], labels["A330_FO_ND_MODE"]))
+        # the side put first is the control's own (its event's CPT_ / FO_)
+        wrong = side_first(two_side_curation())
+        wrong["name_overrides"]["A330_FO_ND_MODE"]["label"] = "Captain EFIS Mode Select Switch"
+        wrong["name_overrides"]["A330_CPT_ND_MODE"]["label"] = "Left EFIS Mode Select Switch"
+        with self.assertRaisesRegex(gen.CurationError, "A330_FO_ND_MODE puts Captain first"):
+            gen.check_curation(wrong, small_names())
+        # what follows the side is the aircraft's own title, by the naming rule
+        renamed = side_first(two_side_curation())
+        renamed["name_overrides"]["A330_FO_ND_MODE"]["label"] = "First Officer ND Mode"
+        with self.assertRaisesRegex(gen.CurationError, "A330_FO_ND_MODE.*'EFIS Mode Select Switch'"):
+            gen.check_curation(renamed, small_names())
+        # two controls of one panel reading alike are refused too
+        same = side_first(two_side_curation())
+        same["controls"]["AIRLINER_EFIS_FO_MODE"]["panel"] = "Captain EFIS"
+        same["controls"]["AIRLINER_EFIS_FO_MODE"]["kind"] = "button"
+        del same["name_overrides"]["A330_CPT_ND_MODE"], same["name_overrides"]["A330_FO_ND_MODE"]
+        with self.assertRaisesRegex(gen.CurationError, "read alike in Glareshield/Captain EFIS"):
+            gen.check_curation(same, small_names())
+
+    def test_naming_rule_action_words_are_refused(self):
+        gen = load_generator()
+        for s in ("PRESS", "PUSH", "PULL", "TURN", "SET CMC 1 GUARD", "OPEN/CLOSE GUARD"):
+            self.assertTrue(gen.names_an_action(s), s)
+        for s in ("ON", "OFF", "OPEN", "CLOSED", "ROSE LS", "SETTING"):
+            self.assertFalse(gen.names_an_action(s), s)
+        c = side_first(two_side_curation())
+        del c["position_overrides"]["A330_CPT_LS"]["ON"]
+        with self.assertRaisesRegex(gen.CurationError, "A330_CPT_LS position 'ON'.*'PRESS' names an action"):
+            gen.check_curation(c, small_names())
+        positions = gen.resolve_labels(side_first(two_side_curation()), small_names())["A330_CPT_LS"][1]
+        self.assertEqual({"OFF": "Off", "ON": "On"}, positions)
+
+
 class HardeningTests(unittest.TestCase):
     def test_a_repeated_key_in_the_curation_is_refused(self):
         import tempfile

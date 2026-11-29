@@ -7127,6 +7127,370 @@
    ]
   }
  },
+ "naming": {
+  "expand": {
+   "ALT": {
+    "word": "Altitude",
+    "fenix": "Altitude Reporting"
+   },
+   "ANN": {
+    "word": "Annunciator",
+    "fenix": "Annunciator"
+   },
+   "BAT": {
+    "word": "Battery",
+    "fenix": "Battery 1 Switch"
+   },
+   "BRK": {
+    "word": "Brake",
+    "fenix": "Brake Fan"
+   },
+   "BTN": {
+    "word": "Button",
+    "fenix": "APU Fire Push Button"
+   },
+   "CAPT": {
+    "word": "Captain",
+    "fenix": "Captain Rain Repellent"
+   },
+   "CHRONO": {
+    "word": "Chronometer",
+    "fenix": "Chronometer Captain"
+   },
+   "CPT": {
+    "word": "Captain",
+    "fenix": "ATC Message Captain"
+   },
+   "CTR": {
+    "word": "Center",
+    "fenix": "Center Tank Pump 1"
+   },
+   "ELEC": {
+    "word": "Electrical",
+    "fenix": "Electrical IDG 1"
+   },
+   "EMER": {
+    "word": "Emergency",
+    "fenix": "Emergency Exit Lights"
+   },
+   "ENG": {
+    "word": "Engine",
+    "fenix": "Engine 1 Bleed"
+   },
+   "EXT": {
+    "word": "External",
+    "fenix": "External Power"
+   },
+   "FO": {
+    "word": "First Officer",
+    "fenix": "ATC Message First Officer"
+   },
+   "FWD": {
+    "word": "Forward",
+    "fenix": "Calls Forward"
+   },
+   "GEN": {
+    "word": "Generator",
+    "fenix": "APU Generator"
+   },
+   "GND": {
+    "word": "Ground",
+    "fenix": "Recorder Ground Control"
+   },
+   "ISO": {
+    "word": "Isolation",
+    "fenix": "Cargo Aft Isolation Valve"
+   },
+   "LT": {
+    "word": "Light",
+    "fenix": "Avionics Compartment Light"
+   },
+   "LTS": {
+    "word": "Lights",
+    "fenix": "Emergency Exit Lights"
+   },
+   "MAN": {
+    "word": "Manual",
+    "fenix": "Engine 1 Manual Start"
+   },
+   "MECH": {
+    "word": "Mechanic",
+    "fenix": "Calls Mechanic"
+   },
+   "MSG": {
+    "word": "Message",
+    "fenix": "ATC Message Captain"
+   },
+   "PURS": {
+    "word": "Purser",
+    "fenix": "Evac Capt/Purser Switch"
+   },
+   "RPLNT": {
+    "word": "Repellent",
+    "fenix": "Captain Rain Repellent"
+   },
+   "RST": {
+    "word": "Reset",
+    "fenix": "ISIS Reset"
+   },
+   "RWYTURN": {
+    "word": "Runway Turn Off",
+    "fenix": "Runway Turn Off"
+   },
+   "SEL": {
+    "word": "Select",
+    "fenix": "Pressurization Mode Select Upper"
+   },
+   "STBY": {
+    "word": "Standby",
+    "fenix": "Standby Compass"
+   },
+   "SYS": {
+    "word": "System",
+    "fenix": "GPWS System"
+   },
+   "TEMP": {
+    "word": "Temperature",
+    "fenix": "Cockpit Temperature"
+   },
+   "TERR": {
+    "word": "Terrain",
+    "fenix": "GPWS Terrain"
+   },
+   "TK": {
+    "word": "Tank",
+    "fenix": "Center Tank Pump 1"
+   },
+   "TNK": {
+    "word": "Tank",
+    "fenix": "Center Tank Pump 1"
+   },
+   "VENT": {
+    "word": "Ventilation",
+    "fenix": "Ventilation Extract Upper"
+   },
+   "VOL": {
+    "word": "Volume",
+    "fenix": "ACP VHF 1 Volume"
+   },
+   "XFEED": {
+    "word": "Crossfeed",
+    "fenix": "Crossfeed Valve"
+   }
+  },
+  "keep": [
+   "A",
+   "ABV",
+   "AC",
+   "ADF",
+   "ADIR",
+   "ADIRS",
+   "AM",
+   "APU",
+   "ARPT",
+   "ATC",
+   "B",
+   "BFO",
+   "BLW",
+   "BRT",
+   "CAB",
+   "CANC",
+   "CB",
+   "CLR",
+   "COM",
+   "COND",
+   "CONFIG",
+   "CSTR",
+   "CTL",
+   "DFDR",
+   "DMC",
+   "ECAM",
+   "EFIS",
+   "ELAC",
+   "ELDC",
+   "ESS",
+   "F",
+   "FADEC",
+   "FCTL",
+   "FD",
+   "FLT",
+   "FM",
+   "FREQ",
+   "GPWS",
+   "GS",
+   "HDG",
+   "HF",
+   "HG",
+   "HI",
+   "HPA",
+   "HYD",
+   "IDENT",
+   "IDG",
+   "IN",
+   "INT",
+   "IR",
+   "ISIS",
+   "L",
+   "LO",
+   "LS",
+   "MCDU",
+   "MKR",
+   "ND",
+   "NDB",
+   "NWS",
+   "O",
+   "PA",
+   "PFD",
+   "PRESS",
+   "PRIM",
+   "PWS",
+   "R",
+   "RA",
+   "RAT",
+   "RCL",
+   "REF",
+   "SAT",
+   "SEC",
+   "STP",
+   "STS",
+   "T",
+   "TA",
+   "TCAS",
+   "THRT",
+   "TURB",
+   "VHF",
+   "VOR",
+   "WPT",
+   "WX",
+   "X",
+   "XFER",
+   "XFR"
+  ],
+  "words": [
+   "ADJUST",
+   "AFT",
+   "AGENT",
+   "AIR",
+   "ALL",
+   "ANTISKID",
+   "ARC",
+   "ARM",
+   "ATT",
+   "AUDIO",
+   "AUTO",
+   "BARO",
+   "BEACON",
+   "BLEED",
+   "BLUE",
+   "BRIGHTNESS",
+   "BUGS",
+   "BUS",
+   "BUTTON",
+   "CABIN",
+   "CALL",
+   "CANCEL",
+   "CARGO",
+   "CAUTION",
+   "CLOCK",
+   "CLOSE",
+   "CLOSED",
+   "COCKPIT",
+   "COMMERCIAL",
+   "COMPASS",
+   "CONSOLE",
+   "COOL",
+   "CRANK",
+   "CREW",
+   "CUTOFF",
+   "DATA",
+   "DIM",
+   "DISPLAY",
+   "DITCHING",
+   "DOME",
+   "DOOR",
+   "ELEVATION",
+   "EMERGENCY",
+   "ENGINE",
+   "EVENT",
+   "EXIT",
+   "EXTRACT",
+   "FAN",
+   "FAST",
+   "FEED",
+   "FIRE",
+   "FLAP",
+   "FLOW",
+   "FUEL",
+   "GAIN",
+   "GALLEY",
+   "GREEN",
+   "GUARD",
+   "HEAT",
+   "HOT",
+   "ICE",
+   "IGN",
+   "INNER",
+   "KEY",
+   "KNOB",
+   "LAND",
+   "LANDING",
+   "LIGHT",
+   "LOGO",
+   "LOWER",
+   "MAP",
+   "MASTER",
+   "MID",
+   "MODE",
+   "NAV",
+   "NO",
+   "NORM",
+   "NORTH",
+   "NOSE",
+   "OFF",
+   "ON",
+   "OPEN",
+   "OXYGEN",
+   "PACK",
+   "PAGE",
+   "PLAN",
+   "PROBE",
+   "PULL",
+   "PUMP",
+   "RAIN",
+   "RAM",
+   "RANGE",
+   "RECOVERY",
+   "RESET",
+   "ROSE",
+   "RUN",
+   "SEATBELT",
+   "SELECT",
+   "SELECTOR",
+   "SET",
+   "SLOW",
+   "SMOKE",
+   "SMOKING",
+   "START",
+   "STROBE",
+   "SWITCH",
+   "TAXI",
+   "TEST",
+   "TIE",
+   "TILT",
+   "TOGGLE",
+   "TOWING",
+   "TRAFFIC",
+   "TRANSFER",
+   "UPPER",
+   "VALVE",
+   "WARNING",
+   "WHEEL",
+   "WING",
+   "WIPER",
+   "YELLOW",
+   "ZONE"
+  ]
+ },
  "name_overrides": {
   "A330_IRS1_MODE": {
    "label": "IRS 1 mode",
