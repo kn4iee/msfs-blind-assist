@@ -189,27 +189,40 @@
   // the pushback starts were not pressed. BA asks Yes or No first, in its own listing (the shell is
   // frozen): a guarded press does not click, the next scrape lists ONLY the question, and Yes performs
   // the press once. The speed buttons after Apply Load, STOP and the cover rows ask nothing.
+  // The question replaces the page, so the shell's focus falls on its first button, and the alert can be
+  // cut off by that focus move: No comes first, and each answer says what it does, so a second Enter never
+  // starts what the pilot was asked about.
   A.PANEL_CARD = /^panelstate_[0-3]$/;
   A.GUARDED = {
-    applyLoadButton: 'Apply the load? The tablet first empties the aircraft, then asks the loading speed.',
-    pb_left: 'Start the pushback to the left?',
-    pb_right: 'Start the pushback to the right?',
-    pb_aft: 'Start the pushback straight?'
+    applyLoadButton: { text: 'Apply the load? The tablet first empties the aircraft, then asks the loading speed.',
+                       no: 'No, do not apply the load', yes: 'Yes, apply the load' },
+    pb_left: { text: 'Start the pushback to the left?', no: 'No, do not push back', yes: 'Yes, start the pushback to the left' },
+    pb_right: { text: 'Start the pushback to the right?', no: 'No, do not push back', yes: 'Yes, start the pushback to the right' },
+    pb_aft: { text: 'Start the pushback straight?', no: 'No, do not push back', yes: 'Yes, start the pushback straight' }
   };
-  A._ask = null;        // { id, page, text, seq }: the press waiting for Yes or No
+  A._ask = null;        // { id, page, text, no, yes, seq }: the press waiting for Yes or No
   A._askSeq = 0;        // bumped with every question, so each has its own Yes and No idx
   A.VIRTUAL_BASE = 1000000000;   // far beyond any stamp (a stamp counts the elements of one listing)
   A._virtual = {};      // idx -> 'yes' | 'no', rebuilt by every collect; no element on the page
+  // After Yes or No: { id, idx }, the pressed element and the answered button's idx. The question's rows
+  // then go and no row of the page stayed, so the shell gives the focus to the control rebuilt in their
+  // place that carries the agent idx of the button pressed: the first listing after the answer stamps
+  // that element with it (A.stamp), and only that listing. A press of it then only asks again.
+  A._answered = null;
+  A._stampAs = null;    // the answer the listing being built stamps for
   A.panelCaption = function (el) {
     var h = el.querySelector('h1, h2, h3, h4, h5, h6');
     return (h ? A.txt(h) : '') || A.PANEL_STATES[el.id] || 'Panel state';
   };
-  A.guardText = function (el) {
-    if (!el || !el.id) return '';
+  // The question a press of this element asks, { text, no, yes }, or null when it asks nothing.
+  A.guard = function (el) {
+    if (!el || !el.id) return null;
     if (A.PANEL_CARD.test(el.id)) {
-      return 'Load the panel state ' + A.panelCaption(el) + '? The tablet sets the cockpit at once.';
+      var name = A.panelCaption(el);
+      return { text: 'Load the panel state ' + name + '? The tablet sets the cockpit at once.',
+               no: 'No, keep the cockpit as it is', yes: 'Yes, load ' + name };
     }
-    return A.GUARDED.hasOwnProperty(el.id) ? A.GUARDED[el.id] : '';
+    return A.GUARDED.hasOwnProperty(el.id) ? A.GUARDED[el.id] : null;
   };
 
   A.MAINT_MODES = { maint_disabled: 'DISABLED', maint_real: 'REALISTIC', maint_fast: 'FAST' };
@@ -379,7 +392,15 @@
   // ---------------------------------------------------------------------------------
 
   A._idx = 0;
-  A.stamp = function (node) { node.setAttribute(A.ATTR, String(++A._idx)); return A._idx; };
+  // The element a question came from carries the answered button's idx in the first listing after the
+  // answer (A._answered), once; the count goes on as usual, so every other stamp is what it would have been.
+  A.stamp = function (node) {
+    var n = ++A._idx;
+    var s = A._stampAs;
+    if (s && !s.done && node.id && node.id === s.id) { n = s.idx; s.done = true; }
+    node.setAttribute(A.ATTR, String(n));
+    return n;
+  };
 
   A.el = function (node, f) {
     var o = { idx: node ? A.stamp(node) : ++A._idx, text: '', value: '', controlType: '', kind: '',
@@ -1181,6 +1202,9 @@
   A.collect = function () {
     var els = [];
     A._idx = 0;
+    A._virtual = {};                               // every listing, the powered-off one included
+    A._stampAs = A._answered;                      // the first listing after an answer, and only it
+    A._answered = null;
     var stale = document.querySelectorAll('[' + A.ATTR + ']');
     for (var s = 0; s < stale.length; s++) stale[s].removeAttribute(A.ATTR);
     A.markClaims();
@@ -1194,7 +1218,6 @@
       return els;
     }
 
-    A._virtual = {};
     if (A._ask) {
       // Dropped, and nothing pressed, when the page the press came from is no longer on screen or the
       // pressed element is gone.
@@ -1202,13 +1225,13 @@
       else {
         els.push(A.el(null, { kind: 'alert', live: 'assertive', text: A._ask.text, key: 'confirm:question' }));
         // idx numbers no page stamp can reach, unique per question: a click posted from an older listing
-        // (a stale page idx, or an earlier question's Yes) never answers this one.
+        // (a stale page idx, or an earlier question's Yes) never answers this one. No first (A.GUARDED).
         var vb = A.VIRTUAL_BASE + 2 * A._ask.seq;
-        var yes = A.el(null, { kind: 'button', clickable: true, text: 'Yes', key: 'confirm:yes', idx: vb });
-        var no = A.el(null, { kind: 'button', clickable: true, text: 'No', key: 'confirm:no', idx: vb + 1 });
+        var no = A.el(null, { kind: 'button', clickable: true, text: A._ask.no, key: 'confirm:no', idx: vb + 1 });
+        var yes = A.el(null, { kind: 'button', clickable: true, text: A._ask.yes, key: 'confirm:yes', idx: vb });
         A._virtual[yes.idx] = 'yes';
         A._virtual[no.idx] = 'no';
-        els.push(yes, no);
+        els.push(no, yes);
         return els;
       }
     }
@@ -1336,9 +1359,13 @@
       A._virtual = {};
       A._ask = null;
       A._dirty = true;
-      if (answer !== 'yes' || !q) return true;   // No drops the press
+      if (!q) return true;
+      A._answered = { id: q.id, idx: Number(idx) };   // the focus comes back to the pressed element
+      if (answer !== 'yes') return true;         // No drops the press
       if (!A.askShows(q)) return false;          // the page or the element has gone: press nothing
-      try { A.press(A.byId(q.id)); return true; } catch (e) { return false; }
+      var target = A.byId(q.id);
+      if (target.disabled || A.hasClass(target, 'disabled')) return false;   // greyed out since: refuse
+      try { A.press(target); return true; } catch (e) { return false; }
     }
     var el = A.find(idx);
     if (!el) return false;
@@ -1346,9 +1373,9 @@
     if (A.isChoiceGroup(el)) return false;                          // a dropdown is set, not pressed
     try {
       if (A.coverPress(el)) { A._dirty = true; return true; }   // the EFB's own chock/cover press does nothing
-      var gt = A.guardText(el);
-      if (gt) {                                  // asks first: nothing is pressed until Yes
-        A._ask = { id: el.id, page: A.currentPage(), text: gt, seq: ++A._askSeq };
+      var g = A.guard(el);
+      if (g) {                                   // asks first: nothing is pressed until Yes
+        A._ask = { id: el.id, page: A.currentPage(), text: g.text, no: g.no, yes: g.yes, seq: ++A._askSeq };
         A._dirty = true;
         return true;
       }
@@ -1457,12 +1484,14 @@
   } catch (e) {}
 
   // The client re-installs over a live agent: take over the notices it holds and its counter, so a
-  // notice not read yet is not lost and a key the window has already spoken is never reused.
+  // notice not read yet is not lost and a key the window has already spoken is never reused; and the
+  // question counter, so a Yes or No idx the window has already listed is never reused either.
   var previous = window.__MSFSBA_A330_EFB;
   if (previous && previous._notices instanceof Array) {
     A._notices = previous._notices;
     A._noticeSeq = previous._noticeSeq || 0;
   }
+  if (previous) A._askSeq = previous._askSeq || 0;
 
   try {
     A._obs = new MutationObserver(function (records) {
