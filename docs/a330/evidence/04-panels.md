@@ -1007,6 +1007,68 @@ Measured 2026-11-28, same aircraft and state, with a full L:var dump before and 
 - Through the app (the logging build): each captain key On and Off and NAV with its guard opened and closed, the first officer's VOR and BFO, the captain's VHF 2 and VHF 1 reception and the first officer's marker, each read back from the aircraft after the pick; the first officer's rain repellent said "First officer rain repellent pressed". A pick in a combo says nothing (the screen reader reads the combo); a change made outside the app (the probe's sets) was spoken: "First officer radio panel LS: On", "Captain receive VHF 2: On", and "Off" for each when put back.
 - Put back: everything, by a dump against the first (only the throttle axis noise and the app's bridge probe counter differ).
 
+## Measured on 2026-11-29 (A330-300)
+
+MSFS 2024, the A330-300 (GE) (the earlier sections were measured on the A330-200 VIP), at KATL on the ground, engines off, the batteries and external power A on (switched on by Claude for the test), the ADIRS in NAV. The aircraft lists 647 input events (the catalogue's 649 were captured on the -200 VIP); 328 of the map's 332 controls were reached. The method: the app's own write route (the panel sweep tool) and calculator writes, every L:var the aircraft has diffed before and after each write, the display reader's E/WD, lower ECAM and ND frames (the PFD gave no frame: no copy of the display matched its totals), and the simulator's own variables. Each result below is what was written, what moved, and the verdict.
+
+### Push-buttons written by hand, through the app's route
+
+- Batteries 1 and 2 and the APU battery (from Off, cold): one write flipped the read, a second identical write flipped it back. The read settled in 2.1 to 2.3 s. Verdict: toggles.
+- IR 1 to 3 (the ADIRS off, each IR read 1 at the start), external power A and B (a ground power unit available), the APU master: the same, one write flipped the read and the second flipped it back; the read settled in 100 ms. Verdict: toggles.
+- All twelve now take the 73's shape (`mode: toggle`, `press: 1`, one set a press, only from a known read that differs); their positions' `input` values stay for the record. They stay in the sweep's deny list. Put back by two writes of 0 each.
+
+### The full sweep
+
+- 197 controls of 198 (86 and 111, in two runs, the second from the first officer's chrono): every one put back. Of the second run's 111: none not reached, 217 read-only positions, three toggling, two already where the sweep would have put them (VHF 1's selected radio and transmit). The one-set press flipped and flipped back every push-button it reached, in about 100 ms each, and no settle took over 1 s except the batteries from cold.
+- Selectors the map wrote by value that toggle: `A330_NORTH_REF`, `A330_ISIS_BARO_STD` and `A330_NWS_TOWING` (one write flipped the read, the same write again flipped it back). They are now `mode: toggle`, `press: 1`.
+- The chronos: the captain's `A330_CHRONO` stepped 0 (Reset), 1 (Running), 2 (Stopped), 0; the first officer's chrono cycled 1, 2, 0 in three presses. The sweep's put-back pressed once and left the captain's at 2. Both carry `pressesToCycle: 3` now, and the chrono was put back by one more press.
+- Master caution: the run started with `INI_MASTER_CAUTION_ACTIVE` at 1 (the FCMC 2 FAULT caution and the ATSU FAULT) and the sweep's press cleared the caution's light, which cannot be put back. Master warning: dead, no warning was active. Both join the sweep's deny list.
+
+### Reads that were the control's own input event
+
+- The captain's altimeter unit (`A330_CPT_BARO_UNIT`): `XMLVAR_BARO_SELECTOR_HPA_1` reads 0 at input 0 (IN/HG) and 1 at input 1 (HPA). The first officer's `XMLVAR_BARO_SELECTOR_HPA_2` exists and reads 1 at rest like the captain's (not written). The PFD was not read.
+- The captain's wiper (`A330_CPT_WIPER`): `CPT_WIPER_SWITCH` follows 0, 1 and 2; the first officer's `FO_WIPER_SWITCH` exists and reads 0 at rest (not written).
+- Four reads changed to these variables; values and position names are unchanged.
+
+### What each selector showed (the proofs)
+
+- Seat belts: 1 showed the E/WD memo SEAT BELTS and 0 took it away. Both positions proven.
+- No smoking: 0 showed the memo NO SMOKING and `INI_NO_SMOKING_ON` 1; 2 took them away. Only position 0 (On) is proven: no memo shows at 2 (Off), and 1 (Auto) was not tried.
+- Landing lights: 1 gave LIGHT LANDING 1 (LIGHT LANDING ON:1 and :2), 0 gave 0. Both proven.
+- Strobe: 0 (On) gave LIGHT STROBE 1; 1 (Auto) on the ground gave 0; 2 (Off) gave 0. On proven; Auto and Off are not told apart on the ground. The STROBE LT OFF memo did not show on the ground.
+- Nose light: 0 (T.O.) and 1 (Taxi) gave LIGHT TAXI 1; 2 (Off) gave 0. Off proven; T.O. and Taxi are not told apart by a simulator variable.
+- Transponder mode (`A330_XPDR_MODE`, event TCAS_MODE): 0 (Standby), 1 (Auto) and 2 (On) gave TRANSPONDER STATE:1 of 1, 5 and 4. All three proven; not crossed with the TCAS selector.
+- TCAS selector (`A330_TCAS_MODE`, event TCAS_STBY): 1 gave `INI_TCAS_TA` 1 and `INI_TCAS_ACTUAL_MODE` 2; 2 gave `INI_TCAS_TARA` 1; 0 gave both 0. All three proven, by `INI_TCAS_TARA` (the aircraft drives it). The ND frame text did not show TCAS words (the display reader read only some frames).
+- Weather radar system: 0 and 2 showed WX and the gain line on the ND; 1 showed no WX. Off (1) proven; systems 1 and 2 are not told apart.
+- Captain's wiper: `WIPER_ANIMATION_CPT` ran at 1 and 2 and stopped at 0. Off proven; slow and fast are not told apart.
+- Left outer fuel pump (`A330_FUEL1L1`): `INI_OUTER_TANK_LEFT_PUMP_ON` follows it. Both proven. The SD FUEL page's text did not change.
+- Pack 1: `INI_PACK1_BUTTON` and `INI_PACK1_FAULT` (lit with no bleed air) both follow it; the SD BLEED text did not change. Nothing newly proven.
+- Crossbleed (`A330_XBLEED`), measured later with the APU running and only the APU's bleed on (APU available after 78 s): SHUT (0) raised `INI_PACK2_FAULT` (pack 2 lost its air with only the APU's on the left) and OPEN (2) cleared it. Shut proven; Auto not told apart. The engine bleeds, the crossbleed and the packs were each swept in that state: all read-only, every one put back, about 100 ms each. Then the APU bleed and master went off.
+- Parking brake: input 1 gave `INI_PARKING_BRAKE_STATUS` 0 and the PARK BRK memo went; input 0 gave 1 and the memo came back. Proven (0 sets, 1 releases); the parking brake is the definition's own control.
+- Storm lights (`A330_STORM_LT`): the switch takes 0, 1 and 2; at 2 `INI_POTENTIOMETER_7` went from 100 to 30, and 0 and 1 left it at 100. The aircraft's tooltip "DOME LTS: 0 STORM, 1 BRT, 2 DIM" is right; the map's three positions are named after it (see the names task below). Only 2 is proven.
+- Not proven: the dome switch (`A330_DOME`, CTL TOGGLE) takes 0, 1 and 2 (start 1) and moves only `INI_DOME_LIGHT_SWITCH`, no simulator light (LIGHT CABIN stayed 1); the aircraft's strings name only 0 ON and 1 OFF, so it goes to the owner. The captain's EFIS DMC moved only `INI_EFIS_DMC_NORM_STATE` (0, 1, 2): no proof. FM SELECT moves only `INI_FM_STATE`. The clock's RESET (`_Push` and `_Release`) moved nothing.
+
+### Covers
+
+- A cover's input event takes 0 and 1 and moves no variable at all. AC ESS FEED, RAM AIR, FUEL TK XFR, INR TK L, the green electric pump and FADEC 1 each moved and came back with one press each with the cover at 0; AC ESS FEED and RAM AIR also with it at 1. The aircraft has no interlock on these, and nothing tells which cover value is closed (the aircraft's own strings say OFF = open and ON = closed; the map's position 0 is Closed).
+- Ruling (the controller's, the owner's to reverse): no refusal ("<name>: guard closed") is built, because it would rest on an unproven pairing and could refuse an open guard. The plan's Task 4a guarded-switch step is left unbuilt; the README's measurement history records it.
+- Three guarded selectors do interlock: with the guard's variable at 0 the selector moved nothing; at 1 it moved. Trim tank feed (`INI_TRIM_TANK_SELECTOR` 0 and 2, `INI_TRIM_TANK_ISOL_VALVE` 0 at isolated and 1 at open; guard `INI_TRIM_TANK_SELECTOR_GUARD`), the landing gear system switch (`INI_LDG_SYS_SWITCH` 1, 0 and back to 2, normal; guard `INI_LDG_SYS_SWITCH_GUARD`) and the pressurization manual valve selector (`INI_CAB_PRESS_VALVE_SEL_SWITCH` 0, 2 and back to 1; guard `INI_CAB_PRESS_VALVE_SEL_SWITCH_GUARD`). Each guard reads 0 closed (proven: the switch refuses) and 1 open. All put back.
+
+### Lamps
+
+- Every lamp and status variable the map reads was 0 or 1 in two full dumps (one after the full sweep). The annunciator light test moved no lamp variable; DIM moved only `INI_GENERAL_LIGHT_MULTIPLIER` (to 0.3). The multi-state status rows (`INI_BRAKE_SYSTEM`, `INI_ECAM_ACTIVE_PAGE`, `INI_SELECTED_RADIO_FO`) have their positions. Verdict: no lamp needs a rule for a dimmed or flashing value, so none was written (Task 4a Step 6).
+
+### A survey of 190 events not yet offered
+
+- Each written once, the aircraft's variables diffed after each, the start copied first and written back. Put back by the survey, except: the DCDU brightness rockers jump the brightness (DIM gave `INI_DCDUn_BRIGHTNESS` 0, BRT gave 100), so both DCDUs were dark after the survey and were put back to 100 by BRT then NEUTRAL; the EFB brightness rocker the same (`INI_EFB_ACTUAL_BRIGHTNESS` started 50 and was left at 100, visual only: a rocker cannot set 50).
+- Also put back: the captain's transmit to VHF 1 (one set of its key) and the emergency generator test guard (it toggles: one more set returned `INI_EMER_GEN_TEST_BUTTON_GUARD` to 0).
+- Not put back: the cockpit door reads open (`INI_COCKPIT_DOOR_OPEN` 1 since the door lock switch went to LOCK; the switch is back at NORM, and no write closed the door: `COCKPITDOOR` `_Push` and `_Release` moved nothing, its set moves only `INI_COCKPITDOOR`); `INI_SIDESTICK_DISCO_SOUND_LEFT` and `_RIGHT` at 1 (latched by the disconnect buttons, nothing engaged); the EFB brightness at 100.
+- Also seen: STORM TOGGLE and CTL TOGGLE as above; FM SELECT moves only `INI_FM_STATE`.
+
+### Put back
+
+- Everything the sweep and the proofs moved was put back (by calculator writes: strobe 2, nose light 2, transponder 0, dome 1; the SD left on the BLEED page), except what the survey list above says was not.
+
 ## Names from the aircraft (2026-11-29)
 
 The owner's ruling (2026-11-29), "aircraft's words, Fenix style": every name is the aircraft's own tooltip text, written the way the Fenix A320 writes its rows: Title Case, numbers set apart from letters, and the abbreviations the Fenix spells out spelled out. The generator writes each label from `tools/a330-gen/data/control_names.json` by that rule (plan 04 Task 3 Step 2); an override keeps a label only where the aircraft's string is missing, names an action, two rows would read alike, or the aircraft pairs a position otherwise (Task 2 Step 2).
