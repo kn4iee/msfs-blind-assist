@@ -248,7 +248,7 @@ class MapFieldTests(unittest.TestCase):
         entries = list(curation["controls"].values())
         guarded = [(i, e) for i, e in enumerate(entries) if "guard" in e]
         # 27, (2026-11-28) the first officer's radio panel NAV key, and (Task 5, 2026-11-29) the third radio panel's NAV key
-        self.assertEqual(34, len(guarded))
+        self.assertEqual(35, len(guarded))
         for i, e in guarded:
             g = entries[i - 1]
             self.assertEqual(g["key"], e["guard"], e["key"])
@@ -355,7 +355,7 @@ class MapFieldTests(unittest.TestCase):
         gen = load_generator()
         curation = gen.load_curation()
         covers = gen.guard_keys(curation)
-        self.assertEqual(34, len(covers))
+        self.assertEqual(35, len(covers))
         built = {c["key"]: c for c in gen.build_controls(curation)}
         for k in covers:
             self.assertIn(built[k]["open"], [p["value"] for p in built[k]["positions"]], k)

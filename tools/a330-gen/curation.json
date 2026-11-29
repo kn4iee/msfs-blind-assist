@@ -9904,6 +9904,102 @@
     }
    ],
    "press": 1
+  },
+  "AIRLINER_GRAVITY_GEAR_LEFT_GAURD": {
+   "key": "A330_GRAVITY_LEFT_GUARD",
+   "section": "Main Instrument Panel",
+   "panel": "Landing Gear",
+   "kind": "select",
+   "mode": "set",
+   "read": "B:AIRLINER_GRAVITY_GEAR_LEFT_GAURD",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    }
+   ]
+  },
+  "AIRLINER_GRAVITY_GEAR_RIGHT_GAURD": {
+   "key": "A330_GRAVITY_RIGHT_GUARD",
+   "section": "Main Instrument Panel",
+   "panel": "Landing Gear",
+   "kind": "select",
+   "mode": "set",
+   "read": "B:AIRLINER_GRAVITY_GEAR_RIGHT_GAURD",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    }
+   ]
+  },
+  "AIRLINER_GRAVITY_GEAR_OUTER_GAURD": {
+   "key": "A330_GRAVITY_COVER",
+   "section": "Main Instrument Panel",
+   "panel": "Landing Gear",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_GRAVITY_GEAR_OUTER_GAURD",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    }
+   ],
+   "open": 1
+  },
+  "AIRLINER_GRAVITY_GEAR_TOGGLE": {
+   "key": "A330_GRAVITY_GEAR",
+   "section": "Main Instrument Panel",
+   "panel": "Landing Gear",
+   "kind": "select",
+   "mode": "set",
+   "read": "B:AIRLINER_GRAVITY_GEAR_TOGGLE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "name": "2",
+     "proven": false
+    }
+   ],
+   "guard": "A330_GRAVITY_COVER"
   }
  },
  "naming": {
@@ -10087,6 +10183,14 @@
    "TMR": {
     "word": "Timer",
     "fenix": "Oxygen Timer Reset"
+   },
+   "LDG": {
+    "word": "Landing",
+    "fenix": "Landing Elevation"
+   },
+   "EXTN": {
+    "word": "Extension",
+    "fenix": "Gravity Gear Extension"
    }
   },
   "keep": [
@@ -10324,7 +10428,13 @@
    "EVAC",
    "COMMAND",
    "HORN",
-   "SHUTOFF"
+   "SHUTOFF",
+   "GEAR",
+   "GRAVITY",
+   "HANDLE",
+   "LEFT",
+   "RIGHT",
+   "DOWN"
   ]
  },
  "name_overrides": {
@@ -13175,6 +13285,42 @@
     "aircraft_says": null,
     "why": "the aircraft lists no string for this control's positions; a cover's state words, as the map's other covers read"
    }
+  },
+  "A330_GRAVITY_LEFT_GUARD": {
+   "0": {
+    "label": "Closed",
+    "aircraft_says": "OPEN/CLOSE GUARD",
+    "why": "the aircraft's string names the action; today's state word kept"
+   },
+   "1": {
+    "label": "Open",
+    "aircraft_says": "OPEN/CLOSE GUARD",
+    "why": "the aircraft's string names the action; today's state word kept"
+   }
+  },
+  "A330_GRAVITY_RIGHT_GUARD": {
+   "0": {
+    "label": "Closed",
+    "aircraft_says": "OPEN/CLOSE GUARD",
+    "why": "the aircraft's string names the action; today's state word kept"
+   },
+   "1": {
+    "label": "Open",
+    "aircraft_says": "OPEN/CLOSE GUARD",
+    "why": "the aircraft's string names the action; today's state word kept"
+   }
+  },
+  "A330_GRAVITY_COVER": {
+   "0": {
+    "label": "Closed",
+    "aircraft_says": "OPEN/CLOSE GUARD",
+    "why": "the aircraft's string names the action; today's state word kept"
+   },
+   "1": {
+    "label": "Open",
+    "aircraft_says": "OPEN/CLOSE GUARD",
+    "why": "the aircraft's string names the action; today's state word kept"
+   }
   }
  },
  "left_out": {
@@ -13315,10 +13461,6 @@
   "AIRLINER_FUEL_FEED_TOGGLE",
   "AIRLINER_FUEL_FEED_TOGGLE_GAURD",
   "AIRLINER_GND_HF_DATA",
-  "AIRLINER_GRAVITY_GEAR_LEFT_GAURD",
-  "AIRLINER_GRAVITY_GEAR_OUTER_GAURD",
-  "AIRLINER_GRAVITY_GEAR_RIGHT_GAURD",
-  "AIRLINER_GRAVITY_GEAR_TOGGLE",
   "AIRLINER_HDVS",
   "AIRLINER_IFEC",
   "AIRLINER_ISIS_BARO_OUTER",

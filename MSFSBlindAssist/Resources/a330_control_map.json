@@ -10860,6 +10860,110 @@
     }
    ],
    "press": 1
+  },
+  {
+   "key": "A330_GRAVITY_LEFT_GUARD",
+   "section": "Main Instrument Panel",
+   "panel": "Landing Gear",
+   "label": "Left Gear Extension Guard",
+   "kind": "select",
+   "event": "AIRLINER_GRAVITY_GEAR_LEFT_GAURD",
+   "mode": "set",
+   "read": "B:AIRLINER_GRAVITY_GEAR_LEFT_GAURD",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Closed",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Open",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_GRAVITY_RIGHT_GUARD",
+   "section": "Main Instrument Panel",
+   "panel": "Landing Gear",
+   "label": "Right Gear Extension Guard",
+   "kind": "select",
+   "event": "AIRLINER_GRAVITY_GEAR_RIGHT_GAURD",
+   "mode": "set",
+   "read": "B:AIRLINER_GRAVITY_GEAR_RIGHT_GAURD",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Closed",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Open",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_GRAVITY_COVER",
+   "section": "Main Instrument Panel",
+   "panel": "Landing Gear",
+   "label": "Landing Gear Gravity Extension Guard",
+   "kind": "select",
+   "event": "AIRLINER_GRAVITY_GEAR_OUTER_GAURD",
+   "mode": "set",
+   "read": "INI_GRAVITY_GEAR_OUTER_GAURD",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Closed",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Open",
+     "proven": false
+    }
+   ],
+   "open": 1
+  },
+  {
+   "key": "A330_GRAVITY_GEAR",
+   "section": "Main Instrument Panel",
+   "panel": "Landing Gear",
+   "label": "Landing Gear Gravity Extension Handle",
+   "kind": "select",
+   "event": "AIRLINER_GRAVITY_GEAR_TOGGLE",
+   "mode": "set",
+   "read": "B:AIRLINER_GRAVITY_GEAR_TOGGLE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Reset",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "label": "Down",
+     "proven": false
+    }
+   ],
+   "guard": "A330_GRAVITY_COVER"
   }
  ]
 }

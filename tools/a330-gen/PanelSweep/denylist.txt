@@ -61,6 +61,7 @@ A330_EMER_GEN_TEST	starts the emergency generator test, an emergency system (nev
 A330_EMER_MAN_ON	deploys the ram air turbine for emergency electrical power, which only maintenance can stow (never written)
 A330_EVAC_COMMAND	sounds the evacuation alert in the cabin (never written)
 A330_EVAC_HORN	shuts off the evacuation horn (never written)
+A330_GRAVITY_GEAR	lowers the landing gear by gravity (never written)
 A330_DITCHING	closes the outflow valve and the openings below the waterline
 A330_EMER_EXIT_LT	turns on the emergency exit lights, which run down the emergency battery
 
@@ -100,6 +101,5 @@ A330_SPLR_ARM	arms or disarms the ground spoilers
 A330_PARKBRK	sets or releases the parking brake, and the aircraft may roll
 
 # Not offered by the map yet. Deny each of these the day the aircraft offers it:
-#   gravity gear extension
 #   the cargo doors
 #   the cabin doors

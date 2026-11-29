@@ -1824,3 +1824,9 @@ The events the map did not offer yet, from the survey of 2026-11-29 (above: "A s
 - MAN ON (`MAN_ON`, Electrical): never written (it deploys the RAT): a momentary key, denied. Its guard (`MAN_ON_COVER`): one set of 1 flipped `INI_MAN_ON_GUARD` and the same set flipped it back: a toggle (the controller's ruling on the survey's `v`), 0 Closed, 1 Open.
 - The emergency call (`EMER_CALL`, Calls): never written (it calls the cabin): a momentary key, denied. Its cover (`EMER_CALL_COVER`): its set moved nothing, so it reads its own event, as the other covers; the aircraft has no string for it ("Emergency Call Guard", Closed at 0, Open at 1).
 - Evacuation (a new overhead panel after Cockpit Door, as the A32NX orders them): the CAPT/PURS selector (`EVAC_CPT_TOGGLE`: `INI_EVAC_SELECTOR_SWITCH` 0 and 1 by value, 0 Captain/Purser, 1 Captain); the command (`EVAC_COMMAND`, never written, denied) behind its cover (`EVAC_COMMAND_COVER`, the aircraft's `EVAC_COMMAND_GAURD` strings; it moved nothing, so it reads its own event); the horn shutoff (`EVAC_HORN`, never written, denied).
+
+### Landing Gear: the gravity extension
+
+- The handle (`GRAVITY_GEAR_TOGGLE`, "LDG GEAR GRAVITY EXTN HANDLE"): never written (it would lower the gear by gravity): a selector reading its own event, 0 Reset, 1 Off, 2 Down (the aircraft's strings), in the sweep's deny list.
+- Its outer guard (`GRAVITY_GEAR_OUTER_GAURD`): `INI_GRAVITY_GEAR_OUTER_GAURD` took 1 and 0 by value: the handle's cover (its row just before the handle), 0 Closed, 1 Open (the aircraft's string is OPEN/CLOSE GUARD, an action: the covers' state words), open at 1.
+- The left and right gear extension guards (`GRAVITY_GEAR_LEFT_GAURD`, `_RIGHT_GAURD`): their sets moved nothing: selectors reading their own event, Closed and Open, before the outer guard. The map names one guard a switch (`guard`), so these two are plain rows, not covers.
