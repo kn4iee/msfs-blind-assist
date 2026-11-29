@@ -216,7 +216,7 @@ something named in its note). "Fixed" marks a fail this dispatch (Task 3a) fixed
 | Payload | pass | fixed, note 11 | fixed, note 13 | pending, note 6 | n/a | fixed, note 2 | pass | pass | fixed, note 12 | fixed, note 24 | n/a | pass | pass, note 25 |
 | Panel State | pass | pass | fail, note 14 | n/a | n/a | fixed, note 2 | pending, note 15 | pass | n/a | pass | n/a | pass | pass, note 27 |
 | Take Off | pass | pass, note 26 | pass | pending, note 6 | n/a, note 16 | fixed, note 2 | pass, note 28 | pass | pass, note 16 | fixed, note 26 | n/a | pass | pass, note 29; after a computation pending, note 8 |
-| Options | pass | fail, note 17 | pass | pending, note 6 | n/a | fixed, note 2 | pass | pass | n/a | fail, note 18 | fail, note 19 | pass | pending, note 8 |
+| Options | pass | fixed, note 17 | pass | pending, note 6 and 18 | n/a | fixed, note 2 | pass | pass | n/a | fixed, note 18 | fixed, note 19 | pass | pending, note 8 |
 
 Notes:
 
@@ -313,13 +313,31 @@ Notes:
     Point 9: TORA (m), heading (degrees), temperature (°C), altimeter (hPa) and weight (T) come from the
     page's own unit cells; no capture in pounds shows whether the weight box follows the Options unit. After
     a computation (not captured): "Send to FMS", the speeds and any error notice.
-17. Options point 2: the twelve buffer boxes all read "Field", told apart only by order, and the two lever
-    readings "50%" are keyed on their value, so they rebuild as a lever moves.
-18. Options point 10: the seven Settings choices are named by their radio group ids ("weight", "irs", "li",
-    "nws", "atd", "zfw", "tred") with each heading listed as a line of its own; the buffer boxes read
-    "Field"; the two "50%" readings say nothing of which lever. "Reverse On Axis" is named right.
-19. Options point 11: the SimBrief Pilot ID box is a plain text field: once an ID is typed, the listing
-    shows its value (`a_credential_field_is_masked`).
+17. Options point 2, fixed (Task 3e): the twelve buffer boxes were all "Field", told apart only by order.
+    Each is now named from its own row in the DOM, the row's button and the box's position in that row
+    ("TOGA buffer left (%)", "TOGA buffer right (%)", and so on for FLX/MCT, CLB, IDLE, IDLE REV, MAX REV),
+    keyed on row (the button's id) and side. The two lever readings were keyed on their value; they are now
+    "Lever 1: 50%" and "Lever 2: 50%", keyed on the lever (`the_buffer_boxes_are_told_apart`,
+    `the_lever_readings_are_keyed_on_the_lever_not_the_value`). The only thing in the DOM that says which
+    lever is which is the ids `position_percent_1`/`_2` and `throttle_position_1`/`_2`: they give the page
+    order, not left or right. Which lever is which is not proven, so the names carry only the number.
+18. Options point 10, fixed (Task 3e): the seven Settings choices were named by their radio group ids. Each
+    is now named by the heading the page shows above it ("Units", "IRS Align Time", "Link Instruments",
+    "Rudder Controls Tiller", "Auto Tiller Disconnect", "Use ZFW Entry", "Default Thr Red/Acc Alt") and that
+    heading is no longer a line of its own; keys stay on the radio group name, so a change of selection
+    keeps them (`a_choice_is_named_by_its_heading`, `a_choice_keeps_its_key_when_the_selection_changes`).
+    The throttle panel is a full overlay: `#throttlePanel` is 0,0 to 2048,1476 in the capture, the whole
+    screen, against 120,302 to 1945,1396 for the Options page it sits in. It is listed alone with its Close
+    button; the Settings behind it are not (`the_throttle_panel_stands_alone_with_its_close_button`).
+    The warning paragraph is listed once, as text. Names kept, not changed: "Reset throttle calibration",
+    "Close" (the tablet's captions "Reset Calibration" and "Close" do not say what the press does on their
+    own; the names predate plan 07). Point 4 (a buffer box typed into, a choice pressed): not measured live,
+    pending the owner's in-sim check; the choices are set by a click on the radio, the way the EFB's own
+    touch press reaches it, but no capture proves a changed setting.
+19. Options point 11, fixed (Task 3e): the SimBrief Pilot ID box (a type=text box) is masked like the
+    password boxes, through the same branch (`A.CREDENTIALS`, today only `simbrief_ident`): "SimBrief pilot
+    ID, set" or "SimBrief pilot ID, not set", the value never in the scrape; `setValue` still types into it
+    and fires keyup, which saves it (`a_credential_field_is_masked`, `a_credential_field_still_takes_typing`).
 20. Ground point 2: the Engine Covers and Pitot Covers buttons share one element id (`groundEquip_COVERS`);
     each row's text, key (`equip:groundEquip_COVERS:Engine Covers` / `:Pitot Covers`) and cover are its own,
     and each state change moves only its own row (`the_two_cover_rows_are_told_apart`).

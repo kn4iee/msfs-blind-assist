@@ -392,11 +392,13 @@
     return l ? A.txt(l) : '';
   };
 
-  // The group's caption is the H2 just before the row that holds it ("IRS Align Time").
+  // The group's caption is the heading just before the row that holds it ("Reverse On Axis"), or, on the
+  // Settings page, the only child of the column beside the group's own column ("IRS Align Time").
   A.groupHeadingEl = function (g) {
     for (var n = g, up = 0; n && up < 5; n = n.parentElement, up++) {
       var p = n.previousElementSibling;
       if (p && /^H[1-6]$/.test(p.tagName)) return p;
+      if (p && p.children.length === 1 && /^H[1-6]$/.test(p.children[0].tagName)) return p.children[0];
       if (p) return null;
     }
     return null;
@@ -424,6 +426,22 @@
 
   A.unitText = function (s) {
     return String(s).replace(/(\d)'(\d)/g, '$1,$2').replace(/Kgs\b/g, ' kg').replace(/Lbs\b/g, ' lb');
+  };
+
+  // Boxes that hold a credential though they are plain text boxes: listed as set or not set, never by
+  // value (the SimBrief pilot ID is the Options page's only one; a password box is masked by its type).
+  A.CREDENTIALS = { simbrief_ident: 1 };
+
+  // The throttle calibration's buffer boxes carry no id or caption: each is named by the button of its
+  // row ("Set TOGA") and its side, left box first (the page's "Buffer L/R %"), read from the row itself.
+  A.bufferName = function (el) {
+    var row = el.parentElement ? el.parentElement.parentElement : null, tp = A.byId('throttlePanel');
+    if (!row || !A.hasClass(row, 'row') || !tp || !tp.contains(el)) return null;
+    var b = row.querySelector('button'), boxes = row.querySelectorAll('input[type="number"]');
+    var cap = b ? A.txt(b).replace(/^Set\s+/i, '') : '';
+    if (!cap || boxes.length !== 2) return null;
+    var side = boxes[0] === el ? 'left' : 'right';
+    return { text: cap + ' buffer ' + side + ' (%)', key: 'field:buffer:' + (b.id || cap) + ':' + side };
   };
 
   A.controlFor = function (el) {
@@ -509,12 +527,14 @@
 
     var name = A.fieldName(el), unit = A.unit(el);
     if (unit) name += ' (' + unit + ')';
-    if (ty === 'password') {
+    if (ty === 'password' || A.CREDENTIALS[id]) {
       // Never put a logon code on screen or in a log: say whether one is stored. Tested before the
       // disabled/read-only read-out below, so a password field never exposes its value in any state.
       return A.el(el, { controlType: 'text', text: name + (el.value ? ', set' : ', not set'), value: '',
                         key: 'field:' + (id || name) });
     }
+    var buf = A.bufferName(el);
+    if (buf) return A.el(el, { controlType: 'text', text: buf.text, value: String(el.value == null ? '' : el.value), key: buf.key });
     // A disabled or read-only box is a read-out, never an edit field.
     if (el.disabled || el.readOnly || el.hasAttribute('readonly')) return A.readout(el);
     return A.el(el, { controlType: 'text', text: name, value: String(el.value == null ? '' : el.value) });
@@ -715,6 +735,16 @@
   A.block('throttle-marks',
     function (el) { return A.hasClass(el, 'indicator'); },
     function () {});
+
+  // The two lever readings beside the throttle track ("50%"): ids position_percent_1 and _2, named in page
+  // order and keyed on the lever, so a lever that moves is patched in place. The page does not say which
+  // lever is the left one, so the names do not either (not proven).
+  A.block('lever-position',
+    function (el) { return /^position_percent_\d+$/.test(el.id); },
+    function (el, els) {
+      var n = el.id.replace(/^position_percent_/, '');
+      els.push(A.el(el, { kind: 'static', text: 'Lever ' + n + ': ' + (A.txt(el) || '-'), key: 'readout:lever:' + n }));
+    });
 
   // The hold diagram on Weight and Balance draws the loaded hold, no text.
   A.block('weight-image',
@@ -1037,7 +1067,9 @@
   A.pageOverlay = function (wrap) {
     // applyingLoad (Payload's loading-speed dialog) and enterZFWForm (Enter a ZFW) are boxes the size of the
     // whole screen (measured 2026-11-29: 0,0 to the screen's corner), so they cover the page behind them.
-    var ids = ['runwayPanel', 'land_runwayPanel', 'ofp_viewer', 'checklist_viewer', 'applyingLoad', 'enterZFWForm'];
+    // So does throttlePanel (Options; its box is 0,0 to 2048,1476 in the capture, the whole screen).
+    var ids = ['runwayPanel', 'land_runwayPanel', 'ofp_viewer', 'checklist_viewer', 'applyingLoad', 'enterZFWForm',
+               'throttlePanel'];
     for (var i = 0; i < ids.length; i++) {
       var e = A.byId(ids[i]);
       if (e && wrap.contains(e) && A.shownChain(e)) return e;
