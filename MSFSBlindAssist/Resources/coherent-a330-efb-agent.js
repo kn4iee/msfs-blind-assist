@@ -142,6 +142,17 @@
   A.STATICS = { dep_icao: 'Departure', depcit: 'Departure city', arr_icao: 'Arrival', arrcit: 'Arrival city',
                 'payload-name': 'Load type' };
 
+  // The Dashboard's two weather boxes and its METAR search result carry no caption either: each is
+  // named after the button beside it, keyed here by that button's id.
+  A.WX_VALUES = { refreshDeparture: 'Departure weather', refreshArrival: 'Arrival weather', wxsearch: 'Search result' };
+
+  // SimBrief fetches with the SimBrief Pilot ID typed on the Options page (#simbrief_ident, its only
+  // SimBrief field). With that box empty the Dashboard's import does nothing and shows nothing (measured
+  // 2026-11-20), so the reader says why right after the button. The Payload page's import is left to
+  // that page's own check. The ID itself is never read out.
+  A.SIMBRIEF_FETCH = { simbriefDlButtonDash: 1 };
+  A.SIMBRIEF_ID_NOTE = 'Needs the SimBrief Pilot ID, which is empty on the Options page.';
+
   A.GAUGES = { APU_OIL_val: 'APU oil', ENG1_OIL_val: 'Engine 1 oil', ENG2_OIL_val: 'Engine 2 oil',
               HYD_BLU_val: 'Blue hydraulic quantity', HYD_GRE_val: 'Green hydraulic quantity',
               HYD_YEL_val: 'Yellow hydraulic quantity' };
@@ -245,6 +256,35 @@
     return el.getAttribute('placeholder') || el.id || 'Field';
   };
 
+  // The caption of a Dashboard value box (".flight-value"): the title cell just before it in its row
+  // ("Flight Number" then "----"), else the title cell in the same column of the row above ("Departure"
+  // over the departure box). Null when neither is a title with text.
+  A.flightValueCaption = function (el) {
+    var c = el.previousElementSibling;
+    if (!c || !A.hasClass(c, 'flight-value-title')) {
+      var row = el.parentElement, above = row ? row.previousElementSibling : null;
+      c = above ? above.children[Array.prototype.indexOf.call(row.children, el)] : null;
+    }
+    return c && A.hasClass(c, 'flight-value-title') && A.txt(c) ? c : null;
+  };
+
+  // The name of a Dashboard weather box: the button sharing its column or card (A.WX_VALUES), or ''.
+  A.wxValueName = function (el) {
+    for (var n = el.parentElement, up = 0; n && up < 3; n = n.parentElement, up++) {
+      for (var id in A.WX_VALUES) {
+        if (!A.WX_VALUES.hasOwnProperty(id)) continue;
+        var b = A.byId(id);
+        if (b && n.contains(b)) return A.WX_VALUES[id];
+      }
+    }
+    return '';
+  };
+
+  A.simbriefIdEmpty = function () {
+    var box = A.byId('simbrief_ident');
+    return !!box && A.clean(box.value) === '';
+  };
+
   // Claim captions (label cells, unit boxes, a choice group's heading) BEFORE the walk: the caption
   // is reached before its control in DOM order, so it must be known as claimed up front or every
   // field reads its caption twice.
@@ -269,6 +309,11 @@
       if (!A.isChoiceGroup(gs[g])) continue;
       var h = A.groupHeadingEl(gs[g]);
       if (h) h.setAttribute(A.CLAIM, '1');
+    }
+    var fv = A.root().querySelectorAll('.flight-value');
+    for (var f = 0; f < fv.length; f++) {
+      var fc = A.flightValueCaption(fv[f]);
+      if (fc) fc.setAttribute(A.CLAIM, '1');
     }
   };
 
@@ -643,6 +688,45 @@
   A.block('weight-image',
     function (el) { return A.hasClass(el, 'weight-image'); },
     function () {});
+
+  // Dashboard value boxes, each read with its caption under a key of its own, so a value the plan import
+  // fills in is patched in place: before a plan all seven read "----" and would share one content key.
+  A.block('flight-value',
+    function (el) { return el.tagName === 'DIV' && A.hasClass(el, 'flight-value') && !!A.flightValueCaption(el); },
+    function (el, els) {
+      var cap = A.txt(A.flightValueCaption(el));
+      els.push(A.el(el, { kind: 'static', text: cap + ': ' + (A.txt(el) || '-'), key: 'readout:flight-value:' + cap }));
+    });
+
+  A.block('wx-value',
+    function (el) { return A.hasClass(el, 'wx-flight-value') && !!A.wxValueName(el); },
+    function (el, els) {
+      var name = A.wxValueName(el);
+      els.push(A.el(el, { kind: 'static', text: name + ': ' + (A.txt(el) || '-'), key: 'readout:wx:' + name }));
+    });
+
+  // A SimBrief button, then, while the Options page's SimBrief Pilot ID box is empty, why a press does
+  // nothing (A.SIMBRIEF_FETCH). The line goes once the box holds an ID; the ID is never listed.
+  A.block('simbrief-fetch',
+    function (el) { return el.tagName === 'BUTTON' && !!A.SIMBRIEF_FETCH[el.id]; },
+    function (el, els) {
+      var b = A.controlFor(el);
+      if (b) els.push(b);
+      if (A.simbriefIdEmpty()) els.push(A.el(null, { kind: 'static', text: A.SIMBRIEF_ID_NOTE, key: 'note:simbrief-ident' }));
+    });
+
+  // The Dashboard's red WARNING card, shown only while a simulator assistance function is on (hidden in
+  // every capture): ONE alert, said at once (PEFB-6), its bullet list read as a comma list.
+  A.block('assist-warning',
+    function (el) { return el.id === 'assistWarn'; },
+    function (el, els) {
+      var head = A.txt(el.querySelector('h1, h2, h3, h4, h5, h6'));
+      var parts = A.txt(el.querySelector('p')).split('•'), items = [];
+      for (var i = 1; i < parts.length; i++) { var t = A.clean(parts[i]); if (t) items.push(t); }
+      var body = A.clean(parts[0]) + (items.length ? ' ' + items.join(', ') : '');
+      var text = head && body ? head + ': ' + body : (head || body);
+      if (text) els.push(A.el(el, { kind: 'alert', live: 'assertive', text: text, key: 'alert:assistWarn' }));
+    });
 
   // ---------------------------------------------------------------------------------
   // the walk
