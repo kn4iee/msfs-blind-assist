@@ -150,22 +150,81 @@ As plan 01's Task 0, with this file's path and `docs(a330): claim plan 07` (`Pla
 ## Handoff to plan 12
 
 - **Pilot-facing:** what each EFB page offers in BA's window; the confirmations. Guide: the A330's EFB section. Changelog `improvement`.
+  As built: every page lists as the tablet shows it (`docs/ini-a330.md`, the EFB bullet); the OFP reads line by
+  line; Payload and Take Off weights carry the page's own unit ("tonnes", "lb x1000"); the SimBrief ID box says
+  only "set" or "not set"; the tablet's short notices are held so BA speaks them. BA asks before a Panel State
+  load, Apply Load (which empties the aircraft before the loading speed is chosen) and a pushback left, right or
+  straight, with No offered first. Guide (`guide/airbus-aircraft.md`, `#efb-ini-a330`, which says nothing of this
+  today): the pages, the question, and "set the tablet's unit (Options, Units) to the OFP's before importing";
+  `User guide: needed: Airbus aircraft, EFB` until it is written (CORE-19).
 - **Rule proposals:** INI-17: each A330 EFB field is set by the method measured to make the page act on it (list the fields that need key events).
+  - INI-17 as measured: "The A330 EFB's Payload boxes (`paxText`, `zfwText`, `fuelText`, `zfwDirectText`) and the
+    SimBrief ID commit only on `keyup`; the METAR and Enter a ZFW boxes are read when their button is pressed; the
+    Payload sliders have no set path from the agent and are never offered (`A.NO_SET_PATH`); the cabin lights
+    slider commits on `mousemove`. Full: docs/invariants/inibuilds.md#ini-17"
+  - INI-18: "A330 EFB presses that change the aircraft wholesale (`A.GUARDED`, `A.PANEL_CARD`: the four Panel State
+    cards, Apply Load, pushback left, right and aft) never press without BA's answered question, No listed first,
+    Yes and No virtual and unique per question (≥ 1e9); the tablet asks nothing itself. Full: …#ini-18"
+  - INI-19: "No A330 EFB fixture carries a credential, a typed Options field or a flight plan's route: `capture.js`
+    redacts and cuts a plan to its first 53 lines; the placeholders are put in by hand; `secrets.test.js` fails
+    otherwise. Full: …#ini-19"
 - **Frozen files:** `tools/flypad-shell-test` or the shell, if a page needed something the shell lacks; `docs/development.md` and CLAUDE.md's tool notes (`tools/a330-efb-test`).
+  - The shell (`Forms/FBWA380/FbwEfbForm.cs`): no change was needed. One limit to weigh: when a notice is still
+    held at the moment the pilot answers BA's question, the shell's anchor rule (an alert key in both listings)
+    wins over the idx the agent gives the pressed row, so focus goes to the first control (Dashboard) instead of
+    back to the pressed row.
+  - `docs/development.md` and CLAUDE.md's tool notes: `tools/a330-efb-test` is a Node harness (`npm ci`, `npm test`),
+    not part of the solution.
 - **For plan 12:** the cover press is untouched; the three rows' fixtures and tests are in `ground.test.js` for its removal task.
+  - The call sits where it always was (`A.clickElement`, byte-for-byte the base's line) and is never behind the
+    question. Its tests: `each_cover_row_presses_its_own_cover`, `the_two_cover_rows_are_told_apart` (ground.test.js)
+    and `the_chocks_and_covers_press_asks_nothing` (confirm.test.js).
+- **Gaps in other plans' files:** none found.
 
 ## Execution record
 
 Kept in this file only, so no other plan's push ever touches it.
 
-- **Status:** in progress
+- **Status:** waiting on owner: the push, the in-sim checks, and the Take Off and Options measurements below.
 - **Claimed by:** wolfman1360
 - **Worked by:** wolfman1360, with Claude (subagent-driven development: an implementer and a review a task, a whole-plan review)
 - **Started:** 2026-11-29, from 50a060118 (the branch tip, plans 01 to 03 landed, plan 04's Task 5 in progress)
 - **Landed:**
-- **Tests at landing:**
-- **Tasks:**
+- **Tests at landing:** `tools/a330-efb-test` 124 of 124; C# 26,360 of 26,360 (`--filter "FullyQualifiedName!~ClaudeRulesHookTests"`, at c4c5166, before the rebase).
+- **Tasks:** all six done, each reviewed, then one whole-plan review and its fix wave (four commits).
+  Task 1, the harness and `capture.js` (four fix rounds, three from live captures: the notices outside the root,
+  the throttle values, the flight plan's route). Task 2, 21 fixtures captured live (three of them rebuilt with the
+  plan redacted). Task 3, the seven pages in six dispatches (3a the table, Dashboard, OFP without a plan and the
+  held notices; 3b Ground; 3c Payload; 3d Panel State and Take Off; 3e Options; 3f the OFP with a plan). Task 4,
+  every field reachable cold and dark measured; its misses fixed in 3c and 3d. Task 5, the question before a
+  wholesale press. Task 6, the connection checked and the EFB bullet rewritten.
 - **Waiting on the owner:**
-- **In-sim results:**
+  - In-sim checks 1 to 3 above, through a build of this branch, and with them: the question is heard in full;
+    focus lands on No; after Yes on "Pushback left", "Pushback stop" is one arrow away; after a flight reload the
+    SimBrief box says "set"; with the FMS programmed, the runway list fills and "No runways listed." goes.
+  - Task 4, Step 1 for the Take Off boxes (Calculate ignored typed values while no runway was set: it needs a
+    departure in the FMS) and the Options choices and buffer boxes; Step 2's whole chain through BA's window;
+    a capture of Take Off after a computation (it shows "Send to FMS"), with the Dashboard's flight details
+    replaced by hand (README).
+  - What the pushback buttons show after a press (never pressed).
+- **In-sim results:** measured with the owner's go-ahead on 2026-11-29, MSFS 1.9.24.0, cold and dark at the gate
+  (`docs/a330/evidence/07-efb.md`): every page captured; a Panel State press loads at once and the tablet asks
+  nothing; Apply Load alone empties the aircraft; the SimBrief imports and their notices; how each field takes a
+  value. The new agent run live: the full 1,020-line plan listed as 815 rows; the SimBrief ID never in a scrape;
+  the question for Cold & Dark offered No first, and No pressed nothing. Everything changed was put back except
+  the CG (27% became 25.5%; the page cannot set it) and the Payload page's zero-fuel-weight mode after its import.
 - **Changed from the plan:**
-- **Rulings made while working:**
+  - Branched from the branch tip, not the early-plan base (the rebase before a push makes them the same).
+  - The Panel State cards became pressable in Task 5, with the question, not in Task 3.
+  - No `A330EfbTests.cs` and no change to `IniA330Definition.Efb.cs`: nothing in C# needed one.
+  - Task 6, Step 1: hiding the window pauses polling (`SetActive(false)`); the socket stays open until the window
+    is disposed or the aircraft is switched (`CloseEfb`). The plan said "released"; the doc says what the code does.
+  - The OFP fixtures hold the plan's first 53 lines with placeholders, never a whole plan (spec section 4).
+  - Added beyond the plan: the held notices, the capture's guard against a route, the max-weight note (from the
+    plan's measured notes), "No runways listed.", the Payload sliders not offered.
+- **Rulings made while working:** Claude's, each the owner's to reverse; the full list with what each costs if
+  wrong is in the session's final report. The ones a pilot meets: BA asks before Apply Load and not again on the
+  speeds; No is offered first; the tablet's ambiguous captions keep BA's names ("Update departure weather",
+  "Import from SimBrief"); the GPU press is confirmed by the tablet's own notice, not twice; the three Payload
+  sliders are not offered; the SimBrief box says only "set" or "not set"; the OFP drops separator lines and its
+  scroll buttons; the throttle levers are "Lever 1" and "Lever 2" (which is which is not proven).
