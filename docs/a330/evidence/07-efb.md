@@ -213,7 +213,7 @@ something named in its note). "Fixed" marks a fail this dispatch (Task 3a) fixed
 | Dashboard | pass | fixed, note 3 | fixed, note 4 | pending, note 6 | n/a | fixed, note 2 | pass | pass | n/a | fixed, note 5 | n/a | pass | pass |
 | OFP | pass | pending, note 7 | fixed, note 4 | n/a | n/a | fixed, note 2 | pass | pass | pending, note 7 | pending, note 7 | n/a | pass | pending, note 7 |
 | Ground | pass | pass, note 20 | pass, note 9 | pending, note 6 | n/a | fixed, note 2 | fixed, note 10 | pass | n/a, note 21 | pass, note 22 | n/a | pass | pass, note 23 |
-| Payload | pass | fail, note 11 | pending, note 13 | pending, note 6 | n/a | fixed, note 2 | pass | pass | fail, note 12 | pass | n/a | pass | pending, note 8 |
+| Payload | pass | fixed, note 11 | fixed, note 13 | pending, note 6 | n/a | fixed, note 2 | pass | pass | fixed, note 12 | pass, note 24 | n/a | pass | pass, note 25 |
 | Panel State | pass | pass | fail, note 14 | n/a | n/a | fixed, note 2 | pending, note 15 | pass | n/a | pass | n/a | pass | pending, note 8 |
 | Take Off | pass | pass | pass | pending, note 6 | n/a, note 16 | fixed, note 2 | pass | pass | pass, note 16 | pass | n/a | pass | pending, note 8 |
 | Options | pass | fail, note 17 | pass | pending, note 6 | n/a | fixed, note 2 | pass | pass | n/a | fail, note 18 | fail, note 19 | pass | pending, note 8 |
@@ -267,14 +267,32 @@ Notes:
     Removed"; plan 12 removes it), and their behaviour is pinned (`each_cover_row_presses_its_own_cover`).
 11. Payload point 2: the Load Sheet and Planned Weight values are rows apart from their captions ("Live
     Gross Weight", then "170588 kg"), keyed on the value itself, so each change rebuilds the row and the
-    pilot cannot tell which number is which without the line before it.
-12. Payload point 9: the Fuel and Cargo sliders are 0 to 100 and read a bare position ("Fuel=49.999") next to
-    the box in kg or lb. The boxes, maxima and Load Sheet carry the page's unit in both captures (pass).
-13. Payload point 3: the page has its own "Import from SimBrief" (`simbriefDlButton`); whether it reads the
-    same saved ID was not read, so it has no empty-ID line yet. Captures that landed during Task 3a,
-    untracked and not in the yardstick: `payload-boarding` lists the two loading timers as headings ("0:00
-    FUEL", "8:52 PAYLOAD"), and `payload-load-dialog` lists "Preparing Aircraft", "Select Loading Speed"
-    and its three buttons above the page behind it.
+    pilot cannot tell which number is which without the line before it. Fixed (Task 3c): each caption and
+    its value is one row ("Live Gross Weight: 170588 kg", "Dry Weight", "Max Weight", "ZFW", "Fuel Wgt"),
+    keyed on the caption (`readout:weight:<caption>`), so a changing value updates the row in place
+    (`a_caption_and_its_value_are_one_row`). The boarding card's "0:00 FUEL" and "8:52 PAYLOAD", listed as
+    headings, are now text rows keyed on FUEL / PAYLOAD (`a_countdown_is_text_keyed_on_its_caption`). The
+    CG line stays under its heading, already keyed.
+12. Payload point 9: the Fuel and Cargo sliders were 0 to 100 and read a bare position ("Fuel=49.999") next
+    to the box in kg or lb. No way of setting them from the agent works (their handler runs on `mousemove`
+    only while their own mouse-down flag is set), and the box beside each takes the value with its unit, so
+    the three sliders (`pax`, `zfw`, `fuel`) are no longer offered (`a_slider_with_no_set_path_is_not_offered`;
+    the Ground cabin lights slider stays). The boxes, maxima and Load Sheet carry the page's unit in both
+    captures, read from the page, never converted (`weights_carry_the_pages_unit`). Not measured: the
+    hidden `zfwDirect` slider (shown once a ZFW is entered) is likely the same handler but is still offered.
+    The owner's max-weight note is built: when planned ZFW plus Fuel Wgt passes the page's Max Weight, one
+    row says so in the page's unit ("Planned weight 274796 kg is over the Max Weight 230000 kg"), none
+    otherwise (tested from a changed copy in kg and lb). Pending: it has not run on an imported plan.
+13. Payload point 3: the page has its own "Import from SimBrief" (`simbriefDlButton`). Its handler reads the
+    same saved ID as the Dashboard's and shows "SimBrief Pilot ID Not Set. Check Options Page." when it is
+    empty (read 2026-11-29), so it has the same empty-ID line as the Dashboard's, gone once the ID is set,
+    the ID never listed (`the_payload_import_says_why_it_cannot_run`). Apply load, the three loading speeds
+    and the ZFW buttons only click the tablet's own buttons; their confirmation is Task 5's. Two boxes the
+    size of the whole screen (the DOM: `#applyingLoad` and `#enterZFWForm`, each 0,0 to the screen's corner
+    in its capture) cover the page, so each is listed alone like the runway list: "Preparing Aircraft",
+    "Select Loading Speed" and its three buttons; "Enter a ZFW" with its box ("Zero fuel weight (kg)"), "Set
+    zero fuel weight" and "Close zero fuel weight entry" for the X. The boarding card (`#isLoading`) is a
+    card in the page's flow, so the page stays under it.
 14. Panel State point 3: "the four states read as headings; pressable in Task 5 with its confirmation"
     (controller's ruling, plan ruling P3): never pressable unconfirmed.
 15. Panel State point 7 waits for Task 5 (a load is confirmed once, from the state read back). The capture
@@ -300,6 +318,11 @@ Notes:
     as "Close all doors"; "Loading Config" as "Doors to loading configuration"; "Front Cargo", "Rear
     Cargo", "Rear Bulk" read with the word "door" like the other doors. All predate plan 07.
 23. Ground point 13: the four captures are tested whole (`ground.test.js`).
+24. Payload point 10: no error or warning notice appears in the five captures; the page's "CG OUT OF LIMITS"
+    line (`#cgerror`, hidden in every capture) would list as plain text when shown, not as an alert. Not
+    captured shown.
+25. Payload point 13: the five captures are tested whole (`payload.test.js`). Still pending, and not
+    captured: the page with a SimBrief plan imported.
 
 Pictures (Step 2), judged on these two pages and the frame:
 
@@ -311,8 +334,11 @@ Pictures (Step 2), judged on these two pages and the frame:
 - The frame: each side bar page icon sits beside its caption, the iniBuilds logo is a word, and the battery
   picture (`#charge-state`) shows a full battery in every capture: decoration, not listed. A battery that
   drains (never seen) would make that picture information.
-- Left to their pages: the Ground door map (each door's state is already in its button), the Payload CG
-  picture (its figure "27% - 4.0UP" is listed as text), the Take Off runway picture (after a computation).
+- The Payload CG indicator picture (`#cgind`, a marker on the CG scale beside the CG text): decoration; its
+  figure "27% - 4.0UP" (and "ZFWCG 25.3%" while boarding) is listed as text. The hold map beside it
+  (`#doormap`) is empty in every capture.
+- Left to their pages: the Ground door map (each door's state is already in its button), the Take Off
+  runway picture (after a computation).
 
 The frame, as listed on every page: a "Pages" heading (the agent's, the side bar has no caption) over the
 seven page buttons, the open one "(current page)"; the clocks last, "Local time: 14:28" and "Zulu time:

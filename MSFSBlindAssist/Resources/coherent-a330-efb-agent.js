@@ -121,6 +121,13 @@
     brightness: 'Screen brightness', lights_cargo: 'Cargo lighting', fuelLoad: 'Fuel load'
   };
 
+  // Sliders with no way of being set from here: the Payload page's three run their handler on mousemove
+  // only while their own mouse-down flag is set, and the Fuel and Cargo ones read a bare 0 to 100
+  // position (measured live 2026-11-29). The box beside each takes the same value with its unit and
+  // commits on keyup, so the sliders are not offered. (The Ground page's cabin lights slider commits on
+  // mousemove and stays.)
+  A.NO_SET_PATH = { pax: 1, zfw: 1, fuel: 1 };
+
   A.BUTTONS = {
     simbriefDlButtonDash: 'Import from SimBrief', simbriefDlButtonOFP: 'Download OFP from SimBrief', simbriefDlButton: 'Import from SimBrief',
     refreshDeparture: 'Update departure weather', refreshArrival: 'Update arrival weather', wxsearch: 'Search METAR',
@@ -151,8 +158,10 @@
   // window (2026-11-20); its handler and the OFP page's download, which run the same code (read
   // 2026-11-29), read the ID the page saved and, when it is empty, stop after a short error notice. So
   // the reader says why right after the button, before the press. The Payload page's import is left to
-  // that page's own check. The ID itself is never read out.
-  A.SIMBRIEF_FETCH = { simbriefDlButtonDash: 1, simbriefDlButtonOFP: 1 };
+  // that page's own check. The ID itself is never read out. The Payload page's import (simbriefDlButton)
+  // reads the same saved ID and shows "SimBrief Pilot ID Not Set. Check Options Page." when it is empty
+  // (its handler, read 2026-11-29), so it gets the same line.
+  A.SIMBRIEF_FETCH = { simbriefDlButtonDash: 1, simbriefDlButtonOFP: 1, simbriefDlButton: 1 };
   A.SIMBRIEF_ID_NOTE = 'Needs the SimBrief Pilot ID, which is empty on the Options page.';
 
   A.GAUGES = { APU_OIL_val: 'APU oil', ENG1_OIL_val: 'Engine 1 oil', ENG2_OIL_val: 'Engine 2 oil',
@@ -465,6 +474,7 @@
                         value: el.checked ? 'true' : 'false', disabled: !!el.disabled });
     }
     if (ty === 'range') {
+      if (A.NO_SET_PATH[id]) return null;
       var rname = A.FIELDS[id] || A.rangeName(el);
       if (id === 'lights_cargo') {
         // The same slider is the CABIN lights on a passenger airframe; the EFB says which in #lighting_title.
@@ -719,6 +729,50 @@
       if (A.simbriefIdEmpty()) els.push(A.el(null, { kind: 'static', text: A.SIMBRIEF_ID_NOTE, key: 'note:simbrief-ident' }));
     });
 
+  // Payload's Load Sheet and Planned Weight: a row of two plain cells, a caption and its value
+  // ("Live Gross Weight" / "170588 kg"), is ONE line keyed on the caption, so a value that changes (the
+  // gross weight while boarding) is patched in place. The words are the tablet's own.
+  A.weightRowParts = function (el) {
+    if (el.tagName !== 'DIV' || !A.hasClass(el, 'row') || !A.hasClass(el, 'acdata') || el.children.length !== 2) return null;
+    var c = el.children[0], v = el.children[1];
+    if (c.children.length || v.children.length) return null;
+    var cap = A.txt(c), val = A.txt(v);
+    return cap && val ? { cap: cap, val: val, valueEl: v } : null;
+  };
+  // After the Planned Weight rows: when the planned total (ZFW plus Fuel Wgt) passes the page's own Max
+  // Weight, one line says so in the page's unit (the owner's ruling, 2026-11-20: never convert).
+  A.maxWeightNote = function (el, els) {
+    var rows = el.ownerDocument.querySelectorAll('#payloadViewer .row.acdata'), got = {};
+    for (var i = 0; i < rows.length; i++) {
+      var w = A.weightRowParts(rows[i]);
+      if (w) got[w.cap] = w.val;
+    }
+    var re = /^(\d+(?:\.\d+)?)\s*(\S*)$/;
+    var z = re.exec(got['ZFW'] || ''), f = re.exec(got['Fuel Wgt'] || ''), m = re.exec(got['Max Weight'] || '');
+    if (!z || !f || !m || z[2] !== f[2] || z[2] !== m[2]) return;
+    var total = Math.round((parseFloat(z[1]) + parseFloat(f[1])) * 100) / 100;
+    if (total <= parseFloat(m[1])) return;
+    var u = z[2] ? ' ' + z[2] : '';
+    els.push(A.el(null, { kind: 'static', key: 'note:max-weight',
+      text: 'Planned weight ' + total + u + ' is over the Max Weight ' + m[1] + u }));
+  };
+  A.block('weight-row',
+    function (el) { return !!A.weightRowParts(el); },
+    function (el, els) {
+      var w = A.weightRowParts(el);
+      els.push(A.el(w.valueEl, { kind: 'static', text: w.cap + ': ' + w.val, key: 'readout:weight:' + w.cap }));
+      if (w.cap === 'Fuel Wgt') A.maxWeightNote(el, els);
+    });
+
+  // Payload's boarding card: "0:00 FUEL" and "8:52 PAYLOAD" count down. Each is a text row keyed on its
+  // caption, so the time updates in place.
+  A.block('loading-time',
+    function (el) { return /^H[1-6]$/.test(el.tagName) && !!el.querySelector('#loading-time-fuel, #loading-time-payload'); },
+    function (el, els) {
+      var cap = A.ownText(el);
+      els.push(A.el(el, { kind: 'static', text: A.txt(el), key: 'readout:loading:' + cap }));
+    });
+
   // The Dashboard's red WARNING card, shown only while a simulator assistance function is on (hidden in
   // every capture): ONE alert, said at once (PEFB-6), its bullet list read as a comma list.
   A.block('assist-warning',
@@ -935,7 +989,9 @@
   // A full-screen overlay inside a page (runway list, OFP viewer, checklist): shown modally, since
   // it covers the page — reading the page behind it would offer buttons the pilot cannot reach.
   A.pageOverlay = function (wrap) {
-    var ids = ['runwayPanel', 'land_runwayPanel', 'ofp_viewer', 'checklist_viewer'];
+    // applyingLoad (Payload's loading-speed dialog) and enterZFWForm (Enter a ZFW) are boxes the size of the
+    // whole screen (measured 2026-11-29: 0,0 to the screen's corner), so they cover the page behind them.
+    var ids = ['runwayPanel', 'land_runwayPanel', 'ofp_viewer', 'checklist_viewer', 'applyingLoad', 'enterZFWForm'];
     for (var i = 0; i < ids.length; i++) {
       var e = A.byId(ids[i]);
       if (e && wrap.contains(e) && A.shownChain(e)) return e;
