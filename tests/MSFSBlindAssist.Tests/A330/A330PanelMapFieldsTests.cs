@@ -45,6 +45,8 @@ public class A330PanelMapFieldsTests
             // Task 5: the guards the aircraft interlocks (the switch refuses at 0), the trim tank feed by its valve
             ["A330_TRIM_TANK_FEED_COVER"] = new double[] { 0, 1 }, ["A330_LDG_SYS_COVER"] = new double[] { 0, 1 },
             ["A330_PRESS_VALVE_SEL_COVER"] = new double[] { 0, 1 }, ["A330_TRIM_TANK_FEED"] = new double[] { 0, 2 },
+            // the gravity gear's outer guard: the left and right guards move only while it reads 1
+            ["A330_GRAVITY_COVER"] = new double[] { 0, 1 },
         };
         foreach (var (key, values) in expected)
         {

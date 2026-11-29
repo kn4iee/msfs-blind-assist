@@ -11574,7 +11574,7 @@
    "kind": "select",
    "event": "AIRLINER_GRAVITY_GEAR_LEFT_GAURD",
    "mode": "set",
-   "read": "B:AIRLINER_GRAVITY_GEAR_LEFT_GAURD",
+   "read": "INI_GRAVITY_GEAR_LEFT_GAURD",
    "positions": [
     {
      "value": 0,
@@ -11598,7 +11598,7 @@
    "kind": "select",
    "event": "AIRLINER_GRAVITY_GEAR_RIGHT_GAURD",
    "mode": "set",
-   "read": "B:AIRLINER_GRAVITY_GEAR_RIGHT_GAURD",
+   "read": "INI_GRAVITY_GEAR_RIGHT_GAURD",
    "positions": [
     {
      "value": 0,
@@ -11628,16 +11628,21 @@
      "value": 0,
      "input": 0,
      "label": "Closed",
-     "proven": false
+     "proven": true
     },
     {
      "value": 1,
      "input": 1,
      "label": "Open",
-     "proven": false
+     "proven": true
     }
    ],
-   "open": 1
+   "open": 1,
+   "proof": {
+    "kind": "measured",
+    "text": "the left and right gear extension guards move only while it reads 1",
+    "measured": "2026-11-29"
+   }
   },
   {
    "key": "A330_GRAVITY_GEAR",

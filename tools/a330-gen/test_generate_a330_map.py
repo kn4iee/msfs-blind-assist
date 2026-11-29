@@ -723,6 +723,7 @@ PROOFS_2026_11_29 = {
     "A330_LDG_SYS_COVER": ("measured", None, {0, 1}),
     "A330_PRESS_VALVE_SEL_COVER": ("measured", None, {0, 1}),
     "A330_TRIM_TANK_FEED": ("measured", None, {0, 2}),     # INI_TRIM_TANK_ISOL_VALVE 0 at ISOL, 1 at OPEN; Auto not told apart
+    "A330_GRAVITY_COVER": ("measured", None, {0, 1}),      # the left and right gear extension guards move only while it reads 1
 }
 
 
@@ -742,6 +743,24 @@ class SessionProofTests(unittest.TestCase):
         # predictive windshear keeps its own proof
         self.assertEqual(("ewd_memo", "2026-11-22"), (by["A330_WX_PWS"]["proof"]["kind"], by["A330_WX_PWS"]["proof"]["measured"]))
         self.assertTrue(all(p["proven"] for p in by["A330_WX_PWS"]["positions"]))
+
+
+class GravityGearGuardTests(unittest.TestCase):
+    def test_the_left_and_right_guards_read_their_own_variables_behind_the_outer_guard(self):
+        # measured 2026-11-29 14:40: with the outer guard's event at 1 (INI_GRAVITY_GEAR_OUTER_GAURD 0 -> 1) the left and
+        # right guards' events moved INI_GRAVITY_GEAR_LEFT_GAURD / _RIGHT_GAURD 0 -> 1 -> 0; with it at 0 nothing (the
+        # 14:16 sweep found them dead). One guard row covers the one switch after it (the handle), so these two stay
+        # plain rows: the map's guard field names no second or third switch
+        gen = load_generator()
+        by = {c["key"]: c for c in gen.build_controls(gen.load_curation())}
+        self.assertEqual("INI_GRAVITY_GEAR_LEFT_GAURD", by["A330_GRAVITY_LEFT_GUARD"]["read"])
+        self.assertEqual("INI_GRAVITY_GEAR_RIGHT_GAURD", by["A330_GRAVITY_RIGHT_GUARD"]["read"])
+        self.assertNotIn("guard", by["A330_GRAVITY_LEFT_GUARD"])
+        self.assertNotIn("guard", by["A330_GRAVITY_RIGHT_GUARD"])
+        self.assertEqual("A330_GRAVITY_COVER", by["A330_GRAVITY_GEAR"]["guard"])
+        cover = by["A330_GRAVITY_COVER"]
+        self.assertEqual(("measured", "2026-11-29"), (cover["proof"]["kind"], cover["proof"]["measured"]))
+        self.assertEqual([True, True], [p["proven"] for p in cover["positions"]])
 
 
 class OwnVariableReadTests(unittest.TestCase):
