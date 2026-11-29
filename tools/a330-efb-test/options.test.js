@@ -46,7 +46,7 @@ ROWS.forEach(r => {
 });
 
 // The panel covers the whole screen (its box is the screen's size), so the Settings behind it are not listed.
-const THROTTLE = FRAME_TOP.concat([
+const THROTTLE = [].concat(['heading|Options',
   'heading|Throttle Calibration',
   '/select|Reverse On Axis=Yes',
   'button|Reset throttle calibration',
@@ -189,4 +189,12 @@ test('the_hidden_options_page_stays_out_of_other_pages', () => {
     const l = load(f).listing();
     assert.ok(!/Throttle Calibration|SimBrief pilot ID, |Reset Brake Temp/.test(l), f);
   });
+});
+
+// The throttle panel covers the whole screen: no side bar, no header controls, no alert (the pilot opened it).
+test('the_throttle_panel_lists_no_page_list_and_no_alert', () => {
+  const l = rows(load('options-throttle'));
+  assert.ok(l.every(e => !(e.kind === 'button' && /^(Dashboard|OFP|Ground|Payload|Panel State|Take Off|Options)( \(current page\))?$/.test(e.text))));
+  assert.ok(l.every(e => !(e.kind === 'heading' && e.text === 'Pages')));
+  assert.strictEqual(l.filter(e => e.kind === 'alert').length, 0);
 });

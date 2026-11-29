@@ -363,3 +363,23 @@ test('a_virtual_idx_is_beyond_any_stamp_however_long_the_page', () => {
   assert.strictEqual(virtual.length, 2);
   virtual.forEach(i => assert.ok(i >= VIRTUAL_BASE, 'idx ' + i));   // far beyond the stamps of any page
 });
+
+// After Yes on Apply load the tablet shows its full-screen loading-speed dialog (measured live 2026-11-29):
+// built here in memory from the dialog capture, the listing then starts with the dialog's alert.
+test('after_yes_on_apply_load_the_dialog_is_said_first', () => {
+  const h = load('payload-empty-kg');
+  h.agent.clickElement(row(h, 'Apply load').idx);
+  h.agent.clickElement(answer(h, 'yes').idx);
+  const dlg = h.document.getElementById('applyingLoad');
+  const src = load('payload-load-dialog').document.getElementById('applyingLoad');
+  dlg.innerHTML = src.innerHTML;
+  dlg.setAttribute('style', 'display: block;');
+  dlg.setAttribute('data-vis', '1');
+  dlg.setAttribute('data-rect', '0,0,2048,1476');
+  dlg.querySelectorAll('*').forEach(n => n.setAttribute('data-vis', '1'));
+  const l = els(h);
+  assert.strictEqual(l[0].kind, 'alert');
+  assert.strictEqual(l[0].text, 'Preparing Aircraft. Select Loading Speed.');
+  assert.strictEqual(l.find(e => e.kind === 'button').text, 'Load instantly');
+  assert.ok(l.every(e => e.text !== 'Dashboard'));
+});

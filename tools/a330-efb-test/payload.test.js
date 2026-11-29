@@ -51,8 +51,8 @@ const LB = PAGES.concat(['heading|Payload', 'button|Import from SimBrief', NOTE,
   sheet('lb', 376081, 255736, 507063, 255735, 120345, '27% - 4.0UP'), clocks('14:32', '19:32'));
 // The loading-speed dialog covers the whole screen (its box is 0,0 to the screen's corner), so it
 // stands alone: the page behind it is not reachable.
-const DIALOG = PAGES.concat(['heading|Payload', 'heading|Preparing Aircraft', 'heading|Select Loading Speed',
-  'button|Load instantly', 'button|Load fast (up to 5 minutes)', 'button|Load realistically (up to 40 minutes)'],
+const DIALOG = ['alert|Preparing Aircraft. Select Loading Speed.',
+  'button|Load instantly', 'button|Load fast (up to 5 minutes)', 'button|Load realistically (up to 40 minutes)'].concat(
   clocks('14:40', '19:40'));
 // The boarding card is a card in the page's flow (it pushes the page down), so the page stays; the
 // countdowns are text rows.
@@ -62,8 +62,8 @@ const BOARDING = PAGES.concat(['heading|Payload', 'heading|Aircraft Loading', 's
   sheet('kg', 171116, 116000, 230000, 128750, 54587, '25.5% - 4.8UP', ['static|ZFWCG 25.3%']),
   clocks('14:40', '19:40'));
 // Enter a ZFW covers the whole screen too.
-const ENTER = PAGES.concat(['heading|Payload', 'button|Close zero fuel weight entry', 'heading|Enter a ZFW',
-  '/text|Zero fuel weight (kg)', 'button|Set zero fuel weight'], clocks('15:22', '20:22'));
+const ENTER = (['heading|Payload', 'button|Close zero fuel weight entry', 'heading|Enter a ZFW',
+  '/text|Zero fuel weight (kg)', 'button|Set zero fuel weight']).concat(clocks('15:22', '20:22'));
 
 const rows = h => { h.agent._dirty = true; return JSON.parse(h.agent.scrape()).elements; };
 const row = (h, text) => {
@@ -287,4 +287,36 @@ test('cg_out_of_limits_is_an_alert_when_shown', () => {
   assert.strictEqual(a[0].live, 'assertive');
   assert.strictEqual(a[0].key, 'alert:cgerror');
   assert.strictEqual(rows(h).filter(e => e.kind === 'alert')[0].key, 'alert:cgerror', 'the key is stable');
+});
+
+// A full-screen overlay covers the side bar and the header, so their buttons are not listed: the
+// overlay's own first control is the first focusable one, and that is where the shell's focus lands.
+const PAGE_LIST = ['Dashboard', 'OFP', 'Ground', 'Payload', 'Panel State', 'Take Off', 'Options'];
+const pageListed = l => l.some(e => e.kind === 'button' && PAGE_LIST.some(p => e.text === p || e.text === p + ' (current page)'));
+
+test('the_loading_speed_dialog_is_said_at_once_and_focus_starts_on_its_first_speed', () => {
+  const l = rows(load('payload-load-dialog'));
+  assert.strictEqual(l[0].kind, 'alert');
+  assert.strictEqual(l[0].live, 'assertive');
+  assert.strictEqual(l[0].text, 'Preparing Aircraft. Select Loading Speed.');
+  assert.strictEqual(l[0].key, 'alert:loading-speed');
+  assert.ok(!l[0].announceChange);
+  const first = l.find(e => e.kind === 'button');
+  assert.strictEqual(first.text, 'Load instantly');
+  assert.ok(!pageListed(l), 'no page-list button');
+  assert.ok(l.every(e => e.kind !== 'heading' || e.text !== 'Pages'));
+});
+
+test('enter_a_zfw_lists_no_page_list_and_no_alert', () => {
+  const l = rows(load('payload-enter-zfw'));
+  assert.ok(!pageListed(l));
+  assert.strictEqual(l.filter(e => e.kind === 'alert').length, 0);
+  assert.strictEqual(l.find(e => e.kind === 'button').text, 'Close zero fuel weight entry');
+});
+
+test('every_other_page_still_lists_the_page_list', () => {
+  ['dashboard', 'ground-door1l-open', 'ofp-plan', 'options', 'panel-state', 'payload-empty-kg', 'payload-boarding',
+   'takeoff-before', 'takeoff-computed', 'takeoff-runway-list-empty'].forEach(f => {
+    assert.ok(pageListed(rows(load(f))), f);
+  });
 });

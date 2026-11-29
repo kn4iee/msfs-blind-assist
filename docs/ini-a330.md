@@ -145,7 +145,11 @@ different aircraft built on the FlyByWire A32NX.
     read-outs as text); Options (the seven Settings choices named by their heading, the SimBrief ID, Reset Brake
     Temp). Four overlays are listed alone: the loading dialog (Preparing Aircraft), Enter a ZFW, the throttle
     settings and the runway list ("No runways listed." when the FMS has no departure). Keys stay on a control's
-    identity, not its value, so a change updates a row in place.
+    identity, not its value, so a change updates a row in place. The three full-screen overlays (loading
+    dialog, Enter a ZFW, throttle settings) list no side bar or header buttons, so focus starts on their first
+    control; the loading dialog opens with one alert, "Preparing Aircraft. Select Loading Speed." Take Off says,
+    in one row after each button, where Sync takes its values and that the MCDU must still confirm the speeds
+    after Send to FMS ("CONFIRM TO DATA").
   - **How a field takes a value** (measured 2026-11-29, `docs/a330/evidence/07-efb.md`, "How each field takes a
     value"): the Payload boxes act on `keyup` (the agent's set); the METAR box and Enter a ZFW are read when
     their button is pressed; the SimBrief ID is saved on `keyup`; the cabin lights slider acts on `mousemove`.

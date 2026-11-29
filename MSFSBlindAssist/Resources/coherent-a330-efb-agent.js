@@ -939,6 +939,16 @@
     return true;
   };
 
+  // One static row right after a Take Off button, in measured facts only (2026-11-20, 2026-11-29): where
+  // Sync takes each value, and that the MCDU still has to confirm what Send to FMS sent. Listed only while
+  // the button is (a hidden button is never reached).
+  A.NOTES = {
+    syncMetar: { key: 'note:sync-metar',
+      text: 'Sync fills the wind, temperature and altimeter from the departure\'s METAR, and the take-off weight from the FMS\'s INIT B (0.0 when INIT B holds no weights); the runway, its length and heading come from the runway list.' },
+    send: { key: 'note:send-to-fms',
+      text: 'After Send to FMS, the MCDU\'s PERF TAKE OFF page offers the speeds: confirm them there (CONFIRM TO DATA).' }
+  };
+
   A.walkInto = function (root, els, pageName) {
     A._pageName = pageName;
     function walk(el) {
@@ -950,7 +960,11 @@
 
       if (A.isControl(el)) {
         var c = A.controlFor(el);
-        if (c && (c.text || c.value || c.controlType)) els.push(c);
+        if (c && (c.text || c.value || c.controlType)) {
+          els.push(c);
+          var note = el.id && A.NOTES.hasOwnProperty(el.id) ? A.NOTES[el.id] : null;
+          if (note) els.push(A.el(null, { kind: 'static', text: note.text, key: note.key }));
+        }
         return;
       }
 
@@ -1142,6 +1156,15 @@
     return null;
   };
 
+  // The overlays whose box is the whole screen (measured 2026-11-29), shown over the side bar too.
+  A.FULL_SCREEN = { applyingLoad: 1, enterZFWForm: 1, throttlePanel: 1 };
+  A.fullScreenOverlay = function (wrap) {
+    var lock = A.byId('lockscreen');
+    if (lock && wrap.contains(lock)) return null;
+    var ov = A.pageOverlay(wrap);
+    return ov && A.FULL_SCREEN.hasOwnProperty(ov.id) ? ov : null;
+  };
+
   A.weightsSubPage = function (wrap) {
     var p2 = A.byId('page2');
     if (!p2 || !wrap.contains(p2)) return null;
@@ -1176,6 +1199,17 @@
         els.push(A.el(null, { kind: 'static', text: 'The checklist is a picture and cannot be read.' }));
         var cc = ov.querySelector('button');
         if (cc) els.push(A.button(cc, 'Close'));
+        return;
+      }
+      if (ov.id === 'applyingLoad') {
+        // The dialog's headings are ONE assertive alert in the tablet's words (PEFB-6), then its buttons.
+        var dl = [], heads = [];
+        A.walkInto(ov, dl, pageName);
+        for (var d = 0; d < dl.length; d++) if (dl[d].kind === 'heading') heads.push(dl[d].text);
+        if (heads.length) {
+          els.push(A.el(null, { kind: 'alert', live: 'assertive', text: heads.join('. ') + '.', key: 'alert:loading-speed' }));
+        }
+        for (var d2 = 0; d2 < dl.length; d2++) if (dl[d2].kind !== 'heading') els.push(dl[d2]);
         return;
       }
       A.walkInto(ov, els, pageName);              // the runway list
@@ -1262,13 +1296,17 @@
       return els;
     }
 
-    A.headerControls(els);
     var wrap = A.currentPageWrapper();
+    // A full-screen overlay covers the side bar and the header controls, so they are not listed: the
+    // overlay's own first control is then the first one, and the shell's focus lands there.
+    var full = wrap ? A.fullScreenOverlay(wrap) : null;
+    if (!full) A.headerControls(els);
     if (!wrap) {
       els.push(A.el(null, { kind: 'static', text: 'No EFB page is showing.' }));
       return els;
     }
-    els.push(A.el(null, { kind: 'heading', level: 1, text: page }));
+    // The loading-speed dialog opens with its own alert; no page heading stands before it.
+    if (!(full && full.id === 'applyingLoad')) els.push(A.el(null, { kind: 'heading', level: 1, text: page }));
     A.collectPage(wrap, els, page);
     A.footer(els, page);
 

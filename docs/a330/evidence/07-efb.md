@@ -360,6 +360,11 @@ Notes:
     `alert:cgerror`, spoken once while it stays (`cg_out_of_limits_is_an_alert_when_shown`, tested by
     showing it in memory; no capture shows it). The tablet's own notices after the import ("SimBrief Weights
     Requested", "SimBrief Weights Loaded") list as alerts by the notice holder (note 2).
+    After the live run (2026-11-29): the loading-speed dialog is listed alone, with no side bar or header
+    buttons before it, opening with ONE assertive alert "Preparing Aircraft. Select Loading Speed.", key
+    `alert:loading-speed` (PEFB-6), then its three buttons; so focus lands on "Load instantly". Enter a ZFW
+    likewise lists no page list, with no alert (the pilot opened it). `payload-load-dialog` and
+    `payload-enter-zfw` moved; no other Payload listing did.
 25. Payload point 13: the six captures (kg, lb, the dialog, boarding, Enter a ZFW, and `payload-imported`,
     the page in zero fuel weight mode after its own SimBrief import) are tested whole (`payload.test.js`).
     Nothing waits on a capture except the over-the-max note after a real import (note 12).
@@ -373,6 +378,10 @@ Notes:
     value, [MD11-26]) under a key that does not move with the value
     (`a_cycle_toggle_confirms_its_new_value_under_a_stable_key`); the runway button opens a list and does
     not announce.
+    After the live run (2026-11-29): one static row right after "Sync conditions from METAR" says where Sync
+    takes each value (key `note:sync-metar`), and, when "Send to FMS" is listed (`takeoff-computed`), one
+    after it says the MCDU must then confirm the speeds (key `note:send-to-fms`); none while that button is
+    not listed. The Take Off listings gained the Sync row; `takeoff-runway-list-empty` did not move.
 27. Panel State point 13: `panel-state` is tested whole (`panel-state.test.js`); in Task 5 its four state
     lines moved from headings to buttons (point 3, note 14); no other fixture's listing moved.
 28. Take Off point 7: nothing on the page is confirmed twice; the tablet's own notice ("Missing Data For

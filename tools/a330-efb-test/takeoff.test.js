@@ -31,9 +31,13 @@ const PERFORMANCE = [
 
 const clocks = (l, z) => ['static|Local time: ' + l, 'static|Zulu time: ' + z];
 
+const SYNC_NOTE = "static|Sync fills the wind, temperature and altimeter from the departure's METAR, and the take-off weight from the FMS's INIT B (0.0 when INIT B holds no weights); the runway, its length and heading come from the runway list.";
+const SEND_NOTE = "static|After Send to FMS, the MCDU's PERF TAKE OFF page offers the speeds: confirm them there (CONFIRM TO DATA).";
+
 const BEFORE = FRAME_TOP.concat([
   'heading|Conditions',
   'button|Sync conditions from METAR',
+  SYNC_NOTE,
   'button|Runway: SELECT, choose',
   '/text|TORA (m)',
   '/text|Runway heading (degrees)',
@@ -53,6 +57,7 @@ const BEFORE = FRAME_TOP.concat([
 const BEFORE_LB = FRAME_TOP.concat([
   'heading|Conditions',
   'button|Sync conditions from METAR',
+  SYNC_NOTE,
   'button|Runway: SELECT, choose',
   '/text|TORA (ft)',
   '/text|Runway heading (degrees)',
@@ -78,6 +83,7 @@ const RUNWAY_EMPTY = FRAME_TOP.concat([
 const MISSING = ['alert|Missing Data For Calculation'].concat(FRAME_TOP, [
   'heading|Conditions',
   'button|Sync conditions from METAR',
+  SYNC_NOTE,
   'button|Runway: SELECT, choose',
   '/text|TORA (m)=3000',
   '/text|Runway heading (degrees)=270',
@@ -168,4 +174,63 @@ test('a_cycle_toggle_confirms_its_new_value_under_a_stable_key', () => {
 // The runway picker button opens a list and does not change its own label: no announceChange.
 test('the_runway_picker_button_does_not_announce', () => {
   assert.ok(!row(load('takeoff-before'), 'Runway: SELECT, choose').announceChange);
+});
+
+// The page after a computation, as captured live 2026-11-29 (runway 15L, V1 142, VR 144, V2 145): the Send
+// to FMS button is shown, and one row right after it says the MCDU still has to confirm. No such row
+// while the button is not listed. The Sync note says where Sync takes each value.
+const COMPUTED = FRAME_TOP.concat([
+  'heading|Conditions',
+  'button|Sync conditions from METAR',
+  SYNC_NOTE,
+  'button|Runway: 15L, choose',
+  '/text|TORA (m)=3369',
+  '/text|Runway heading (degrees)=136.6',
+  'button|Runway surface: DRY',
+  '/text|Wind (direction/speed)=130/6',
+  '/text|Outside air temperature (°C)=8',
+  '/text|Altimeter (hPa)=1008',
+  'heading|Config',
+  '/text|Takeoff weight (tonnes)=144.2',
+  'button|Flaps/slats: CONF 1+F',
+  'button|Air conditioning: ON',
+  'button|Anti-ice: OFF',
+  'button|Force TOGA: OFF',
+  'button|Calculate',
+  'button|Send to FMS',
+  SEND_NOTE,
+  'heading|Performance',
+  'static|Flex temperature: 72 °C',
+  'static|V1: 142',
+  'static|VR: 144',
+  'static|V2: 145',
+  'static|Maximum takeoff weight (performance): 244.3',
+  'static|Gross weight CG: 24.4%',
+  'static|Stabilizer trim (THS): 5.3UP',
+  'static|Performance messages: LIMITATIONS - 2nd Segment - Runway Length'
+], clocks('17:59', '22:59'));
+
+test('lists_the_computed_take_off_page_with_where_its_values_come_from', () => {
+  assert.strictEqual(load('takeoff-computed').listing(), COMPUTED.join('\n'));
+});
+
+test('no_send_row_while_the_send_button_is_not_listed', () => {
+  ['takeoff-before', 'takeoff-before-lb', 'takeoff-missing-data'].forEach(f => {
+    const l = load(f).listing().split('\n');
+    assert.ok(l.indexOf('button|Send to FMS') < 0, f);
+    assert.ok(l.every(x => !/Send to FMS/.test(x)), f + ': no mention');
+  });
+});
+
+test('the_two_notes_are_static_rows_with_stable_keys_that_announce_nothing', () => {
+  ['takeoff-before', 'takeoff-computed'].forEach(f => {
+    const r = rows(load(f)), i = r.findIndex(e => e.text === 'Sync conditions from METAR');
+    assert.strictEqual(r[i + 1].text, SYNC_NOTE.slice('static|'.length));
+    assert.strictEqual(r[i + 1].kind, 'static');
+    assert.strictEqual(r[i + 1].key, 'note:sync-metar');
+    assert.ok(!r[i + 1].announceChange);
+  });
+  const s = rows(load('takeoff-computed')).find(e => /^After Send to FMS/.test(e.text));
+  assert.strictEqual(s.key, 'note:send-to-fms');
+  assert.ok(!s.announceChange);
 });
