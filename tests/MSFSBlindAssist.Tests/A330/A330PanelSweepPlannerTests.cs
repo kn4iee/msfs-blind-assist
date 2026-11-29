@@ -292,6 +292,8 @@ public class A330PanelSweepPlannerTests
         "A330_CALL_ALL", "A330_CALL_FWD", "A330_CALL_MID", "A330_CALL_AFT", "A330_CALL_PURS", "A330_CALL_EXIT", "A330_MECH_CALL",
         "A330_ECAM_EMER_CANC",
         "A330_RMP1_NAV", "A330_CLOCK_RST", "A330_ISIS_RST", "A330_DFDR_EVENT", "A330_CPT_RAIN_RPL",
+        // measured 2026-11-29: a press cancels the warning or caution that is lit, and a cancelled light cannot be put back
+        "A330_MASTER_WARN", "A330_MASTER_CAUT",
         "A330_GEAR", "A330_FLAPS", "A330_SPDBRK", "A330_SPLR_ARM", "A330_PARKBRK",
     };
 

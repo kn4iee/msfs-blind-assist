@@ -68,6 +68,8 @@ A330_DFDR_EVENT	writes an event to the flight data recorder
 A330_CPT_RAIN_RPL	dispenses rain repellent onto the windshield
 A330_RMP2_NAV	switches radio panel 2 to its NAV backup; leaving it left INI_RMP2_ILS_STATE and INI_RMP2_VOR_STATE at 1 (measured 2026-11-28)
 A330_FO_RAIN_RPL	dispenses rain repellent onto the first officer's windshield
+A330_MASTER_WARN	a press cancels the warning or caution that is lit, and a cancelled light cannot be put back
+A330_MASTER_CAUT	a press cancels the warning or caution that is lit, and a cancelled light cannot be put back (measured 2026-11-29: the sweep's press cleared the FCMC 2 FAULT caution's light)
 
 # Calls: ring the cabin crew or the ground crew
 A330_CALL_ALL	calls the whole cabin crew
