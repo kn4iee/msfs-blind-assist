@@ -23,7 +23,8 @@ const PAGE =
   '<input id="opt_chk" type="checkbox"><input id="opt_range" type="range" value="7"><textarea id="opt_note"></textarea></div>' +
   '</div>' +
   '<div id="hiddenWrap" class="hiddenPage" data-vis="0"><button id="nope">Hidden</button></div>' +
-  '</div></div>';
+  '</div></div>' +
+  '<div class="notie-container"><div class="notie-textbox"><div class="notie-textbox-inner">GPU Removed</div></div></div>';
 
 // Run capture.js on a live page; sections optionally replaces the (empty) REDACT_SECTIONS list.
 function capture(sections, keep) {
@@ -110,6 +111,19 @@ test('every typed field under #options is redacted unless KEEP_IDS names it', ()
   assert.strictEqual(c.getElementById('opt_chk').hasAttribute('checked'), true);
   assert.strictEqual(c.getElementById('opt_range').getAttribute('value'), '7');
   assert.strictEqual(c.getElementById('plain').getAttribute('value'), 'typed', 'outside #options the rule does not apply');
+});
+
+test('keeps the notie toast outside the root, after the root, stamped like the root', () => {
+  const c = capture();
+  const kids = c.body.children;
+  assert.strictEqual(kids.length, 2);
+  assert.strictEqual(kids[0].id, 'iniEFB');
+  assert.ok(kids[1].classList.contains('notie-container'));
+  const inner = kids[1].querySelector('.notie-textbox-inner');
+  assert.strictEqual(inner.textContent, 'GPU Removed');
+  assert.strictEqual(inner.getAttribute('data-vis'), '1');
+  assert.strictEqual(inner.getAttribute('data-rect'), '0,0,100,20');
+  assert.strictEqual(c.querySelectorAll('.notie-container').length, 1);
 });
 
 test('with the shipped (empty) KEEP_IDS an unknown Options field is redacted', () => {

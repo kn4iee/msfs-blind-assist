@@ -61,13 +61,28 @@
     }
   }
 
-  stamp(root, clone);
-  copyState(root, clone);
-  var liveAll = root.getElementsByTagName('*');
-  var cloneAll = clone.getElementsByTagName('*');
-  for (var i = 0; i < liveAll.length; i++) {
-    stamp(liveAll[i], cloneAll[i]);
-    copyState(liveAll[i], cloneAll[i]);
+  // Stamp and copy state across a live subtree and its clone (same element order).
+  function stampTree(live, copy) {
+    stamp(live, copy);
+    copyState(live, copy);
+    var liveAll = live.getElementsByTagName('*');
+    var cloneAll = copy.getElementsByTagName('*');
+    for (var i = 0; i < liveAll.length; i++) {
+      stamp(liveAll[i], cloneAll[i]);
+      copyState(liveAll[i], cloneAll[i]);
+    }
+  }
+  stampTree(root, clone);
+
+  // The tablet's notices (notie toasts) are appended straight to body, outside the root; the agent
+  // reads them from the document, so they ride along after the root, treated the same way.
+  var trees = [clone];
+  var toasts = document.querySelectorAll('.notie-container');
+  for (var t = 0; t < toasts.length; t++) {
+    if (root.contains(toasts[t])) continue;
+    var toastClone = toasts[t].cloneNode(true);
+    stampTree(toasts[t], toastClone);
+    trees.push(toastClone);
   }
 
   // Sim variables: a failed read is left out.
@@ -86,30 +101,37 @@
     el.setAttribute('value', 'REDACTED');
     if (tag === 'TEXTAREA') el.textContent = 'REDACTED';
   }
-  var fields = clone.querySelectorAll('input, textarea');
-  for (var f = 0; f < fields.length; f++) {
-    var fl = fields[f];
-    var isPassword = fl.tagName === 'INPUT' && String(fl.getAttribute('type') || '').toLowerCase() === 'password';
-    if (isPassword || REDACT_IDS.indexOf(fl.id) >= 0) redact(fl);
-  }
-  // Fail-safe: every typed field under the Options page is redacted unless KEEP_IDS names it.
   var TYPED = { "": 1, text: 1, password: 1, number: 1, email: 1, search: 1, tel: 1, url: 1 };
-  var optionsPage = clone.querySelector("#options");
-  if (optionsPage) {
-    var optFields = optionsPage.querySelectorAll("input, textarea");
-    for (var o = 0; o < optFields.length; o++) {
-      var fld = optFields[o];
-      var otype = fld.tagName === "TEXTAREA" ? "" : String(fld.getAttribute("type") || "").toLowerCase();
-      if (TYPED.hasOwnProperty(otype) && KEEP_IDS.indexOf(fld.id) < 0) redact(fld);
+  function redactTree(tree) {
+    var fields = tree.querySelectorAll('input, textarea');
+    for (var f = 0; f < fields.length; f++) {
+      var fl = fields[f];
+      var isPassword = fl.tagName === 'INPUT' && String(fl.getAttribute('type') || '').toLowerCase() === 'password';
+      if (isPassword || REDACT_IDS.indexOf(fl.id) >= 0) redact(fl);
+    }
+    // Fail-safe: every typed field under the Options page is redacted unless KEEP_IDS names it.
+    var optionsPage = tree.querySelector("#options");
+    if (optionsPage) {
+      var optFields = optionsPage.querySelectorAll("input, textarea");
+      for (var o = 0; o < optFields.length; o++) {
+        var fld = optFields[o];
+        var otype = fld.tagName === "TEXTAREA" ? "" : String(fld.getAttribute("type") || "").toLowerCase();
+        if (TYPED.hasOwnProperty(otype) && KEEP_IDS.indexOf(fld.id) < 0) redact(fld);
+      }
+    }
+    for (var s = 0; s < REDACT_SECTIONS.length; s++) {
+      var sections = tree.querySelectorAll(REDACT_SECTIONS[s]);
+      for (var k = 0; k < sections.length; k++) {
+        redact(sections[k]);
+        var inner = sections[k].querySelectorAll('input, textarea');
+        for (var n = 0; n < inner.length; n++) redact(inner[n]);
+      }
     }
   }
-  for (var s = 0; s < REDACT_SECTIONS.length; s++) {
-    var sections = clone.querySelectorAll(REDACT_SECTIONS[s]);
-    for (var k = 0; k < sections.length; k++) {
-      redact(sections[k]);
-      var inner = sections[k].querySelectorAll('input, textarea');
-      for (var n = 0; n < inner.length; n++) redact(inner[n]);
-    }
+  var out = '';
+  for (var r = 0; r < trees.length; r++) {
+    redactTree(trees[r]);
+    out += trees[r].outerHTML;
   }
-  return clone.outerHTML;
+  return out;
 })()

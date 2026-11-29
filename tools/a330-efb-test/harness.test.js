@@ -31,6 +31,16 @@ test('listing() lists the agent\'s elements, one a line', () => {
   assert.ok(text.length > 0);
 });
 
+test('a captured toast beside the root is listed once as an alert', () => {
+  const html = PAGE +
+    '<div class="notie-container" data-vis="1" data-rect="0,0,10,10"><div class="notie-textbox" data-vis="1">' +
+    '<div class="notie-textbox-inner" data-vis="1">GPU Removed</div></div></div>';
+  const h = loadHtml(html, { autoVis: true });
+  assert.strictEqual(h.document.querySelectorAll('#iniEFB .notie-container').length, 0);
+  const lines = h.listing().split('\n').filter(l => l === 'alert|GPU Removed');
+  assert.strictEqual(lines.length, 1);
+});
+
 test('every list in capture.js parses as the array it should be', () => {
   const l = redactionLists();
   assert.deepStrictEqual(l.ids, ['simbrief_ident', 'simbrief', 'hoppie']);

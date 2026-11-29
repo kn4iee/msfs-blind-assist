@@ -25,18 +25,21 @@ function loadHtml(html, opts) {
   global.MutationObserver = window.MutationObserver;
 
   const root = doc.getElementById('iniEFB');
-  if (opts.autoVis && root) {
-    (function mark(el, hiddenAbove) {
+  if (opts.autoVis) {
+    const mark = (el, hiddenAbove) => {
       const hidden = hiddenAbove || el.classList.contains('hidden') || el.getAttribute('data-vis') === '0';
       if (hidden) el.removeAttribute('data-vis'); else el.setAttribute('data-vis', '1');
       for (const c of el.children) mark(c, hidden);
-    })(root, false);
+    };
+    if (root) mark(root, false);
+    for (const t of doc.querySelectorAll('.notie-container')) if (!(root && root.contains(t))) mark(t, false);
   }
 
   const vis = el => el.getAttribute && el.getAttribute('data-vis') === '1';
   // The agent judges visibility by style only (class hiddenPage, then computed display/visibility),
   // so computed style comes from data-vis. Elements outside #iniEFB (html, body) are always shown.
-  const inRoot = el => !!root && root.contains(el);
+  // The notie toasts the capture keeps sit beside the root in body, and are judged by data-vis too.
+  const inRoot = el => (!!root && root.contains(el)) || !!(el.closest && el.closest('.notie-container'));
 
   window.getComputedStyle = function (el) {
     const shown = !inRoot(el) || vis(el);
