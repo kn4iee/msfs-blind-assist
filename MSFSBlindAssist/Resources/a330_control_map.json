@@ -24,6 +24,7 @@
     "GPWS",
     "Flight Control Computers",
     "Cockpit Door",
+    "Evacuation",
     "Cargo Smoke",
     "Recorders",
     "Engine Start"
@@ -603,6 +604,74 @@
     }
    ],
    "press": 1
+  },
+  {
+   "key": "A330_EVAC_CAPT_PURS",
+   "section": "Overhead",
+   "panel": "Evacuation",
+   "label": "Captain Evac",
+   "kind": "select",
+   "event": "AIRLINER_EVAC_CPT_TOGGLE",
+   "mode": "set",
+   "read": "INI_EVAC_SELECTOR_SWITCH",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Captain/Purser",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Captain",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_EVAC_COMMAND_COVER",
+   "section": "Overhead",
+   "panel": "Evacuation",
+   "label": "Evac Command Guard",
+   "kind": "select",
+   "event": "AIRLINER_EVAC_COMMAND_COVER",
+   "mode": "set",
+   "read": "B:AIRLINER_EVAC_COMMAND_COVER",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Closed",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Open",
+     "proven": false
+    }
+   ],
+   "open": 1
+  },
+  {
+   "key": "A330_EVAC_COMMAND",
+   "section": "Overhead",
+   "panel": "Evacuation",
+   "label": "Evac Command",
+   "kind": "button",
+   "event": "AIRLINER_EVAC_COMMAND",
+   "mode": "push",
+   "guard": "A330_EVAC_COMMAND_COVER"
+  },
+  {
+   "key": "A330_EVAC_HORN",
+   "section": "Overhead",
+   "panel": "Evacuation",
+   "label": "Evac Horn Shutoff",
+   "kind": "button",
+   "event": "AIRLINER_EVAC_HORN",
+   "mode": "push"
   },
   {
    "key": "A330_FUEL1L1",
@@ -1479,6 +1548,78 @@
     }
    ],
    "guard": "A330_IDG2_COVER"
+  },
+  {
+   "key": "A330_EMER_GEN_TEST_COVER",
+   "section": "Overhead",
+   "panel": "Electrical",
+   "label": "Emergency Generator Test Guard",
+   "kind": "select",
+   "event": "AIRLINER_EMER_GEN_TEST_GAURD",
+   "mode": "toggle",
+   "read": "INI_EMER_GEN_TEST_BUTTON_GUARD",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Closed",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Open",
+     "proven": false
+    }
+   ],
+   "press": 1,
+   "open": 1
+  },
+  {
+   "key": "A330_EMER_GEN_TEST",
+   "section": "Overhead",
+   "panel": "Electrical",
+   "label": "Emergency Generator Test",
+   "kind": "button",
+   "event": "AIRLINER_EMER_GEN_TEST_BUTTON",
+   "mode": "push",
+   "guard": "A330_EMER_GEN_TEST_COVER"
+  },
+  {
+   "key": "A330_EMER_MAN_ON_COVER",
+   "section": "Overhead",
+   "panel": "Electrical",
+   "label": "Manual On Guard",
+   "kind": "select",
+   "event": "AIRLINER_MAN_ON_COVER",
+   "mode": "toggle",
+   "read": "INI_MAN_ON_GUARD",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Closed",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Open",
+     "proven": false
+    }
+   ],
+   "press": 1,
+   "open": 1
+  },
+  {
+   "key": "A330_EMER_MAN_ON",
+   "section": "Overhead",
+   "panel": "Electrical",
+   "label": "Manual On",
+   "kind": "button",
+   "event": "AIRLINER_MAN_ON",
+   "mode": "push",
+   "guard": "A330_EMER_MAN_ON_COVER"
   },
   {
    "key": "A330_HYD_GREEN_COVER",
@@ -4352,6 +4493,41 @@
    "kind": "button",
    "event": "AIRLINER_MECH_CALL",
    "mode": "push"
+  },
+  {
+   "key": "A330_EMER_CALL_COVER",
+   "section": "Overhead",
+   "panel": "Calls",
+   "label": "Emergency Call Guard",
+   "kind": "select",
+   "event": "AIRLINER_EMER_CALL_COVER",
+   "mode": "set",
+   "read": "B:AIRLINER_EMER_CALL_COVER",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Closed",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Open",
+     "proven": false
+    }
+   ],
+   "open": 1
+  },
+  {
+   "key": "A330_EMER_CALL",
+   "section": "Overhead",
+   "panel": "Calls",
+   "label": "Emergency Call",
+   "kind": "button",
+   "event": "AIRLINER_EMER_CALL",
+   "mode": "push",
+   "guard": "A330_EMER_CALL_COVER"
   },
   {
    "key": "A330_CVR_GND_CTL",

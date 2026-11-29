@@ -57,6 +57,10 @@ A330_APU_START	starts the APU
 
 # Emergency and safety systems that affect the cabin or the aircraft
 A330_MASK_MAN	drops the passenger oxygen masks in the cabin (never written)
+A330_EMER_GEN_TEST	starts the emergency generator test, an emergency system (never written)
+A330_EMER_MAN_ON	deploys the ram air turbine for emergency electrical power, which only maintenance can stow (never written)
+A330_EVAC_COMMAND	sounds the evacuation alert in the cabin (never written)
+A330_EVAC_HORN	shuts off the evacuation horn (never written)
 A330_DITCHING	closes the outflow valve and the openings below the waterline
 A330_EMER_EXIT_LT	turns on the emergency exit lights, which run down the emergency battery
 
@@ -86,6 +90,7 @@ A330_CALL_AFT	calls the aft cabin crew
 A330_CALL_PURS	calls the purser
 A330_CALL_EXIT	calls the cabin crew to the exit
 A330_MECH_CALL	calls the ground mechanic
+A330_EMER_CALL	makes an emergency call to the cabin crew (never written)
 
 # The definition's own controls (not in the map): they move the aircraft or its surfaces
 A330_GEAR	moves the landing gear
@@ -96,6 +101,5 @@ A330_PARKBRK	sets or releases the parking brake, and the aircraft may roll
 
 # Not offered by the map yet. Deny each of these the day the aircraft offers it:
 #   gravity gear extension
-#   the evacuation command
 #   the cargo doors
 #   the cabin doors

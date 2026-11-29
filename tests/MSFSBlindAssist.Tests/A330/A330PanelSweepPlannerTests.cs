@@ -301,6 +301,8 @@ public class A330PanelSweepPlannerTests
         "A330_MASTER_WARN", "A330_MASTER_CAUT",
         // the passenger masks' manual on: it would drop the cabin's masks (never written)
         "A330_MASK_MAN",
+        // the emergency generator test, MAN ON (it deploys the RAT), the emergency call, the evacuation command and the horn shutoff: never written
+        "A330_EMER_GEN_TEST", "A330_EMER_MAN_ON", "A330_EMER_CALL", "A330_EVAC_COMMAND", "A330_EVAC_HORN",
         "A330_GEAR", "A330_FLAPS", "A330_SPDBRK", "A330_SPLR_ARM", "A330_PARKBRK",
     };
 
@@ -339,7 +341,7 @@ public class A330PanelSweepPlannerTests
         // (2026-11-28) is the first officer's radio panel NAV key, denied as the captain's; Task 5 (2026-11-29) adds the
         // third radio panel's NAV (denied)
         var guarded = map.Where(c => c.Guard != null).ToList();
-        Assert.Equal(30, guarded.Count);
+        Assert.Equal(34, guarded.Count);
         var opened = new List<string>();
         foreach (var c in guarded)
         {

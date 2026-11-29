@@ -248,7 +248,7 @@ class MapFieldTests(unittest.TestCase):
         entries = list(curation["controls"].values())
         guarded = [(i, e) for i, e in enumerate(entries) if "guard" in e]
         # 27, (2026-11-28) the first officer's radio panel NAV key, and (Task 5, 2026-11-29) the third radio panel's NAV key
-        self.assertEqual(30, len(guarded))
+        self.assertEqual(34, len(guarded))
         for i, e in guarded:
             g = entries[i - 1]
             self.assertEqual(g["key"], e["guard"], e["key"])
@@ -355,7 +355,7 @@ class MapFieldTests(unittest.TestCase):
         gen = load_generator()
         curation = gen.load_curation()
         covers = gen.guard_keys(curation)
-        self.assertEqual(30, len(covers))
+        self.assertEqual(34, len(covers))
         built = {c["key"]: c for c in gen.build_controls(curation)}
         for k in covers:
             self.assertIn(built[k]["open"], [p["value"] for p in built[k]["positions"]], k)
@@ -413,6 +413,8 @@ MEASURED_TOGGLES = [
     "A330_CKPT_DOOR_VIDEO", "A330_ECAM_VIDEO",
     # the same survey: the passenger masks' guard (INI_OXYGEN_MASK_MAN_GUARD) and the oxygen timer reset (INI_TMR_RESET_STATE)
     "A330_MASK_MAN_COVER", "A330_OXY_TMR_RESET",
+    # the same survey: the emergency generator test's guard (INI_EMER_GEN_TEST_BUTTON_GUARD) and the MAN ON guard (INI_MAN_ON_GUARD)
+    "A330_EMER_GEN_TEST_COVER", "A330_EMER_MAN_ON_COVER",
 ]
 
 
@@ -746,7 +748,7 @@ class ChronoCycleTests(unittest.TestCase):
 
 class MeasuredToggleTests(unittest.TestCase):
     def test_the_measured_toggles_are_pressed(self):
-        self.assertEqual(111, len(set(MEASURED_TOGGLES)))
+        self.assertEqual(113, len(set(MEASURED_TOGGLES)))
         gen = load_generator()
         curation = gen.load_curation()
         by = {c["key"]: c for c in gen.build_controls(curation)}
@@ -1205,7 +1207,8 @@ class ControllerRulingTests(unittest.TestCase):
                 for w in text.replace("-", " ").split():
                     self.assertFalse(w[:1].islower(), (e["key"], text))
             checked += 1
-        self.assertEqual(19, checked)   # 17, and (Task 5) the third radio panel's selected radio and transmit read-outs
+        # 17, and (Task 5) the third radio panel's selected radio and transmit read-outs, and the emergency call cover
+        self.assertEqual(20, checked)
 
     def test_a_label_stays_within_the_apps_width(self):
         gen = load_generator()
