@@ -1009,7 +1009,7 @@ Measured 2026-11-28, same aircraft and state, with a full L:var dump before and 
 
 ## Measured on 2026-11-29 (A330-300)
 
-MSFS 2024, the A330-300 (GE) (the earlier sections were measured on the A330-200 VIP), at KATL on the ground, engines off, the batteries and external power A on (switched on by Claude for the test), the ADIRS in NAV. The aircraft lists 647 input events (the catalogue's 649 were captured on the -200 VIP); 328 of the map's 332 controls were reached. The method: the app's own write route (the panel sweep tool) and calculator writes, every L:var the aircraft has diffed before and after each write, the display reader's E/WD, lower ECAM and ND frames (the PFD gave no frame: no copy of the display matched its totals), and the simulator's own variables. Each result below is what was written, what moved, and the verdict.
+MSFS 2024, the A330-300 (GE) (the earlier sections were measured on the A330-200 VIP), at KATL on the ground, engines off, the batteries and external power A on (switched on by Claude for the test), the ADIRS in NAV. The aircraft lists 647 input events (the catalogue's 649 were captured on the -200 VIP); 328 of the map's 332 controls were reached. The method: the app's own write route (the panel sweep tool) and calculator writes, every L:var the aircraft has diffed before and after each write, the display reader's E/WD, lower ECAM and ND frames (the PFD gave no frame), and the simulator's own variables. Each result below is what was written, what moved, and the verdict.
 
 ### Push-buttons written by hand, through the app's route
 
@@ -1026,7 +1026,7 @@ MSFS 2024, the A330-300 (GE) (the earlier sections were measured on the A330-200
 
 ### Reads that were the control's own input event
 
-- The captain's altimeter unit (`A330_CPT_BARO_UNIT`): `XMLVAR_BARO_SELECTOR_HPA_1` reads 0 at input 0 (IN/HG) and 1 at input 1 (HPA). The first officer's `XMLVAR_BARO_SELECTOR_HPA_2` exists and reads 1 at rest like the captain's (not written). The PFD was not read.
+- The captain's altimeter unit (`A330_CPT_BARO_UNIT`): `XMLVAR_BARO_SELECTOR_HPA_1` reads 0 at input 0 (IN/HG) and 1 at input 1 (HPA). The first officer's `XMLVAR_BARO_SELECTOR_HPA_2` exists and reads 1 at rest like the captain's (not written). The PFD gave no frame.
 - The captain's wiper (`A330_CPT_WIPER`): `CPT_WIPER_SWITCH` follows 0, 1 and 2; the first officer's `FO_WIPER_SWITCH` exists and reads 0 at rest (not written).
 - Four reads changed to these variables; values and position names are unchanged.
 
@@ -1038,7 +1038,7 @@ MSFS 2024, the A330-300 (GE) (the earlier sections were measured on the A330-200
 - Strobe: 0 (On) gave LIGHT STROBE 1; 1 (Auto) on the ground gave 0; 2 (Off) gave 0. On proven; Auto and Off are not told apart on the ground. The STROBE LT OFF memo did not show on the ground.
 - Nose light: 0 (T.O.) and 1 (Taxi) gave LIGHT TAXI 1; 2 (Off) gave 0. Off proven; T.O. and Taxi are not told apart by a simulator variable.
 - Transponder mode (`A330_XPDR_MODE`, event TCAS_MODE): 0 (Standby), 1 (Auto) and 2 (On) gave TRANSPONDER STATE:1 of 1, 5 and 4. All three proven; not crossed with the TCAS selector.
-- TCAS selector (`A330_TCAS_MODE`, event TCAS_STBY): 1 gave `INI_TCAS_TA` 1 and `INI_TCAS_ACTUAL_MODE` 2; 2 gave `INI_TCAS_TARA` 1; 0 gave both 0. All three proven, by `INI_TCAS_TARA` (the aircraft drives it). The ND frame text did not show TCAS words (the display reader read only some frames).
+- TCAS selector (`A330_TCAS_MODE`, event TCAS_STBY): 1 gave `INI_TCAS_TA` 1 and `INI_TCAS_ACTUAL_MODE` 2; 2 gave `INI_TCAS_TARA` 1; 0 gave both 0. All three proven, by `INI_TCAS_TARA` (the aircraft drives it). The ND's frames showed no TCAS words.
 - Weather radar system: 0 and 2 showed WX and the gain line on the ND; 1 showed no WX. Off (1) proven; systems 1 and 2 are not told apart.
 - Captain's wiper: `WIPER_ANIMATION_CPT` ran at 1 and 2 and stopped at 0. Off proven; slow and fast are not told apart.
 - Left outer fuel pump (`A330_FUEL1L1`): `INI_OUTER_TANK_LEFT_PUMP_ON` follows it. Both proven. The SD FUEL page's text did not change.

@@ -168,6 +168,9 @@ different aircraft built on the FlyByWire A32NX.
   0 → 3 (STD), the PUSH the same way 3 → 0 (QNH); the event's `_Push`/`_Release` action does
   nothing. The Standard button tries the value press first, then the action and the
   `INI_*_ALTIMETER_*_COMMAND` L:vars as fallbacks, and logs which one worked.
+* **Parking brake direction** (measured 2026-11-20, and on 2026-11-29 on the A330-300 on the ground by
+  its proof): the definition's own control sets `AIRLINER_PARKINGBRAKE` by value, input 0 sets the brake
+  and 1 releases it; `INI_PARKING_BRAKE_STATUS` and the E/WD's PARK BRK memo followed.
 * **First Officer (Shift+C):** `FirstOfficer/IniAirbus/` (profile, flows, checklists and the key
   table `IniAirbusKeys`); it writes only through this definition's `HandleUIVariableSet`, starts and
   shuts down the engines itself (masters and mode selector, since 2026-10-28) and leaves the ADIRS,
@@ -271,8 +274,10 @@ captain's state variables, so they carry none and say "pressed". A key of a fami
 state) carries `selects`, the value its press gives that state, and the app reads it instead of the
 key's label. The radio panels' VOR, LS, ADF, BFO and NAV keys are toggles, each with its own state, so
 they are Off / On combos. Each audio panel has a reception key for each of its 16 channels, set by value
-and read by `XMLVAR_<channel>_<side>_SWITCH_DOWN` (HF 2's is named `HF2_2`). The volume knobs and the
-loudspeakers are not offered: a set stores 0 to 100, but the simulator's COM volume did not follow. Three
+and read by `XMLVAR_<channel>_<side>_SWITCH_DOWN` (HF 2's is named `HF2_2`). The volume knobs (16 on
+each of the three audio panels) and the two loudspeakers, 50 in all, are continuous controls, 0 to 100 in
+steps of 10, said in percent: a set stores 0 to 100 in the knob's own variable. What the value does in the
+simulator's own audio is not known (its COM volume did not follow, 2026-11-28). Three
 pairs of keys read one variable (both EFB power keys, both EFB brightness rockers, both autoland keys):
 the first is the variable's row and the second a silent copy.
 
@@ -309,9 +314,9 @@ own text, written the way the Fenix A320's rows write theirs. A control's label 
 * Where two rows of a panel, or two rows of the Ctrl+M list, would read alike, the side comes first
   ("Captain ...", "First Officer ...").
 * A string that names an action ("PRESS", "PULL", "SET ...") is never a label; today's state word stays.
-* A label that differs from the aircraft's text is an override (52 controls, 209 positions) with the
-  aircraft's own string and a reason the generator allows. A read-out the aircraft has no string for keeps
-  its label the same way.
+* A label that differs from the aircraft's text is an override (52 label overrides, and 465 position
+  overrides on 209 controls) with the aircraft's own string and a reason the generator allows. A read-out
+  the aircraft has no string for keeps its label the same way.
 * Pairings the aircraft's strings put in doubt (the dome light, the FM selector, the EFIS DMC selectors,
   the cockpit door lock, the INT/RAD switches) keep their labels and are listed in
   `docs/a330/evidence/04-panels.md` for a look in the cockpit; those whose label the aircraft's position
@@ -392,9 +397,8 @@ displays itself; the app only receives frames (`Aircraft/A330/Display/`, measure
 ## Unverified (needs a flight)
 * FMA words for each mode number (`fma.log` has the raw values).
 * A/THR, AP1/AP2, LOC and APPR pulses do nothing on the ground — expected, but unproven in the air.
-* Parking brake direction: measured on 2026-11-29 (input 0 sets it, 1 releases it; the PARK BRK memo
-  followed), so no longer open. The dome light's pairing is still open: the switch moves only its own
-  variable, and the aircraft's strings name only 0 and 1.
+* The dome light's pairing: the switch moves only its own variable, and the aircraft's strings name only
+  0 and 1.
 * 721 of the map's 766 positions are unproven (`tools/a330-gen/unproven.txt`). The 2026-11-27 sweep proved
   none by an independent indication; the 2026-11-29 measurements and the earlier ones proved 45 (the
   list under `unproven.txt` above). Every other pairing of a position's name with its value stands on the
