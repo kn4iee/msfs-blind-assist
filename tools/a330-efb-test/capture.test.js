@@ -1,0 +1,93 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const { JSDOM } = require('jsdom');
+const { loadHtml, CAPTURE } = require('./harness');
+
+const PAGE =
+  '<div id="iniEFB"><div id="renderer">' +
+  '<div id="dashboardWrap" class="visiblePage">' +
+  '<button id="go">Go</button>' +
+  '<input id="plain" type="text" value="attr">' +
+  '<input id="simbrief_ident" type="text">' +
+  '<input id="hoppie" type="text">' +
+  '<input id="emptyone" type="text">' +
+  '<input id="pw" type="password">' +
+  '<input id="chk" type="checkbox">' +
+  '<input id="chk2" type="checkbox" checked>' +
+  '<textarea id="note"></textarea>' +
+  '<select id="sel"><option value="1" selected>One</option><option value="2">Two</option></select>' +
+  '<div id="secbox"><input id="in_section" type="text"></div>' +
+  '</div>' +
+  '<div id="hiddenWrap" class="hiddenPage" data-vis="0"><button id="nope">Hidden</button></div>' +
+  '</div></div>';
+
+// Run capture.js on a live page; sections optionally replaces the (empty) REDACT_SECTIONS list.
+function capture(sections) {
+  const h = loadHtml(PAGE, { autoVis: true });
+  const d = h.document;
+  d.getElementById('plain').value = 'typed';
+  d.getElementById('simbrief_ident').value = 'SB-123456';
+  d.getElementById('hoppie').value = 'logon-code';
+  d.getElementById('pw').value = 'hunter2';
+  d.getElementById('chk').checked = true;
+  d.getElementById('chk2').checked = false;
+  d.getElementById('note').value = 'pilot wrote this';
+  d.getElementById('sel').value = '2';
+  d.getElementById('in_section').value = 'third-party-secret';
+  h.simvars('A:SIM ON GROUND', 1);
+  let src = fs.readFileSync(CAPTURE, 'utf8');
+  if (sections) src = src.replace(/var REDACT_SECTIONS = \[[\s\S]*?\];/, 'var REDACT_SECTIONS = ' + JSON.stringify(sections) + ';');
+  const before = d.documentElement.outerHTML;
+  const props = ['plain', 'simbrief_ident', 'chk', 'chk2', 'note', 'sel'].map(i => d.getElementById(i)).map(e => [e.value, e.checked]);
+  const html = h.window.eval(src);
+  assert.strictEqual(d.documentElement.outerHTML, before, 'live DOM must be unchanged');
+  assert.deepStrictEqual(
+    ['plain', 'simbrief_ident', 'chk', 'chk2', 'note', 'sel'].map(i => d.getElementById(i)).map(e => [e.value, e.checked]), props);
+  assert.deepStrictEqual(h.simWrites, [], 'capture must never write a sim variable');
+  return new JSDOM(html).window.document;
+}
+
+test('stamps data-vis and data-rect from the live element', () => {
+  const c = capture();
+  assert.strictEqual(c.getElementById('go').getAttribute('data-vis'), '1');
+  assert.strictEqual(c.getElementById('go').getAttribute('data-rect'), '0,0,100,20');
+  assert.strictEqual(c.getElementById('nope').hasAttribute('data-vis'), false);
+  assert.strictEqual(c.getElementById('nope').getAttribute('data-rect'), '0,0,0,0');
+  assert.strictEqual(c.getElementById('iniEFB').getAttribute('data-vis'), '1');
+});
+
+test('copies live values, checked state and selected option into attributes', () => {
+  const c = capture();
+  assert.strictEqual(c.getElementById('plain').getAttribute('value'), 'typed');
+  assert.strictEqual(c.getElementById('chk').hasAttribute('checked'), true);
+  assert.strictEqual(c.getElementById('chk2').hasAttribute('checked'), false);
+  assert.strictEqual(c.getElementById('note').getAttribute('value'), 'pilot wrote this');
+  assert.strictEqual(c.getElementById('note').textContent, 'pilot wrote this');
+  const opts = c.querySelectorAll('#sel option');
+  assert.strictEqual(opts[0].hasAttribute('selected'), false);
+  assert.strictEqual(opts[1].hasAttribute('selected'), true);
+});
+
+test('redacts password fields, listed ids and listed sections; leaves empty fields empty', () => {
+  const c = capture(['#secbox']);
+  assert.strictEqual(c.getElementById('simbrief_ident').getAttribute('value'), 'REDACTED');
+  assert.strictEqual(c.getElementById('hoppie').getAttribute('value'), 'REDACTED');
+  assert.strictEqual(c.getElementById('pw').getAttribute('value'), 'REDACTED');
+  assert.strictEqual(c.getElementById('in_section').getAttribute('value'), 'REDACTED');
+  assert.strictEqual(c.getElementById('plain').getAttribute('value'), 'typed');
+  assert.strictEqual(c.getElementById('emptyone').getAttribute('value'), '');
+});
+
+test('without a section list the section field is not redacted', () => {
+  const c = capture();
+  assert.strictEqual(c.getElementById('in_section').getAttribute('value'), 'third-party-secret');
+});
+
+test('records the sim variables it can read in data-simvars, skipping failed reads', () => {
+  const c = capture();
+  const snap = JSON.parse(c.getElementById('iniEFB').getAttribute('data-simvars'));
+  assert.strictEqual(snap['A:SIM ON GROUND'], 1);
+  assert.strictEqual('L:IS2024' in snap, false, 'a variable the page cannot read is left out');
+});
