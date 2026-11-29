@@ -128,7 +128,7 @@ something named in its note). "Fixed" marks a fail this dispatch (Task 3a) fixed
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Dashboard | pass | fixed, note 3 | fixed, note 4 | pending, note 6 | n/a | fixed, note 2 | pass | pass | n/a | fixed, note 5 | n/a | pass | pass |
 | OFP | pass | pending, note 7 | fixed, note 4 | n/a | n/a | fixed, note 2 | pass | pass | pending, note 7 | pending, note 7 | n/a | pass | pending, note 7 |
-| Ground | pass | pass | pass, note 9 | pending, note 6 | n/a | fixed, note 2 | fail, note 10 | pass | n/a | pass | n/a | pass | pending, note 8 |
+| Ground | pass | pass, note 20 | pass, note 9 | pending, note 6 | n/a | fixed, note 2 | fixed, note 10 | pass | n/a, note 21 | pass, note 22 | n/a | pass | pass, note 23 |
 | Payload | pass | fail, note 11 | pending, note 13 | pending, note 6 | n/a | fixed, note 2 | pass | pass | fail, note 12 | pass | n/a | pass | pending, note 8 |
 | Panel State | pass | pass | fail, note 14 | n/a | n/a | fixed, note 2 | pending, note 15 | pass | n/a | pass | n/a | pass | pending, note 8 |
 | Take Off | pass | pass | pass | pending, note 6 | n/a, note 16 | fixed, note 2 | pass | pass | pass, note 16 | pass | n/a | pass | pending, note 8 |
@@ -174,10 +174,13 @@ Notes:
    (Panel State, Take Off) and 3e (Options). Still to capture: Take Off after a computation.
 9. Ground point 3: Chocks, Engine Covers and Pitot Covers are buttons only through the temporary press
    ([INI-9], untouched here); the GPU, doors, configs, jetway, catering, luggage and pushback buttons each act.
-10. Ground point 7: a GPU press is confirmed twice: the row's new state ("GPU: not connected", flagged
-    `announceChange`) and the page's own notice ("GPU Removed" / "GPU Available"), both spoken. The
-    temporary cover press did the same on 2026-11-20 ("Covers Removed"); the cover press itself is not
-    touched ([INI-9]).
+10. Ground point 7: a GPU press was confirmed twice: the row's new state ("GPU: not connected", flagged
+    `announceChange`) and the page's own notice ("GPU Removed" / "GPU Available"), both spoken. Fixed (Task
+    3b, controller's ruling): the tablet's notice, its own words measured on both presses, is the
+    confirmation, so the GPU row carries no `announceChange` (`a_press_is_confirmed_once`). The door rows
+    keep it (the tablet shows no notice for a door). The three cover rows are unchanged, `announceChange`
+    included: they belong to the temporary press ([INI-9], which did the same on 2026-11-20, "Covers
+    Removed"; plan 12 removes it), and their behaviour is pinned (`each_cover_row_presses_its_own_cover`).
 11. Payload point 2: the Load Sheet and Planned Weight values are rows apart from their captions ("Live
     Gross Weight", then "170588 kg"), keyed on the value itself, so each change rebuilds the row and the
     pilot cannot tell which number is which without the line before it.
@@ -203,6 +206,16 @@ Notes:
     "Field"; the two "50%" readings say nothing of which lever. "Reverse On Axis" is named right.
 19. Options point 11: the SimBrief Pilot ID box is a plain text field: once an ID is typed, the listing
     shows its value (`a_credential_field_is_masked`).
+20. Ground point 2: the Engine Covers and Pitot Covers buttons share one element id (`groundEquip_COVERS`);
+    each row's text, key (`equip:groundEquip_COVERS:Engine Covers` / `:Pitot Covers`) and cover are its own,
+    and each state change moves only its own row (`the_two_cover_rows_are_told_apart`).
+21. Ground point 9: the door map picture is decoration, confirmed: each door's open or closed state is in
+    its own button ("Door 1L: open"), and no capture shows the picture holding anything else. No text row.
+22. Ground point 10: names kept, not changed, because the tablet's caption does not say what the press does
+    on its own: "LEFT", "STOP", "RIGHT", "AFT" as "Pushback left", "stop", "right", "straight"; "Close All"
+    as "Close all doors"; "Loading Config" as "Doors to loading configuration"; "Front Cargo", "Rear
+    Cargo", "Rear Bulk" read with the word "door" like the other doors. All predate plan 07.
+23. Ground point 13: the four captures are tested whole (`ground.test.js`).
 
 Pictures (Step 2), judged on these two pages and the frame:
 

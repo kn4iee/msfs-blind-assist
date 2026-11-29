@@ -70,7 +70,7 @@
   // L:INI_CHOCKS_ENABLED and L:INI_COVERS_ENABLED read 0); otherwise the aircraft's own L:vars. The two
   // cover buttons share one element id, so the label tells them apart.
   A.EQUIP_STATE = {
-    groundEquip_GPU: { name: 'GPU', lvar: 'L:INI_GPU_AVAIL', on: 'connected', off: 'not connected' },
+    groundEquip_GPU: { name: 'GPU', lvar: 'L:INI_GPU_AVAIL', on: 'connected', off: 'not connected', noticed: true },
     groundEquip_CHOCKS: { name: 'Chocks', lvar: 'L:INI_CHOCKS_ENABLED', cover: 0, on: 'placed', off: 'not placed' },
     groundEquip_COVERS: { name: 'Covers', lvar: 'L:INI_COVERS_ENABLED', cover: 1, pitotCover: 2, on: 'on', off: 'off' }
   };
@@ -598,7 +598,9 @@
         els.push(A.el(el, { kind: 'static', text: text, key: key }));
         return;
       }
-      els.push(A.button(el, text, { key: key, announceChange: true }));
+      // The GPU press is confirmed by the tablet's own notice ("GPU Available" / "GPU Removed", listed as
+      // an alert), so its row carries no announceChange: one confirmation, never two (CORE-7, MD11-26).
+      els.push(A.button(el, text, s.noticed ? { key: key } : { key: key, announceChange: true }));
     });
 
   // Dashboard tile: a clickable DIV with rel="<page>".
