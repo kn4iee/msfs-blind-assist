@@ -723,7 +723,7 @@
     function (el) { return el.id === 'assistWarn'; },
     function (el, els) {
       var head = A.txt(el.querySelector('h1, h2, h3, h4, h5, h6'));
-      var parts = A.txt(el.querySelector('p')).split('•'), items = [];
+      var parts = A.txt(el.querySelector('p')).split('\u2022'), items = [];
       for (var i = 1; i < parts.length; i++) { var t = A.clean(parts[i]); if (t) items.push(t); }
       var body = A.clean(parts[0]) + (items.length ? ' ' + items.join(', ') : '');
       var text = head && body ? head + ': ' + body : (head || body);
