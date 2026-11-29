@@ -13,6 +13,13 @@ public partial class IniA330Definition
     private readonly List<(string panel, string key)> _mapDisplayRows = new();
     private readonly Dictionary<string, A330ControlMap.Control> _controlsByKey = new();
 
+    /// <summary>A selector that reads a variable an earlier selector reads (the captain's and the first officer's keys of
+    /// one shared variable): its key to that first row's key.</summary>
+    private readonly Dictionary<string, string> _sharedReadFirst = new(StringComparer.Ordinal);
+
+    /// <summary>The first rows of the shared variables: said by this definition, like a key's state row.</summary>
+    private readonly HashSet<string> _sharedReadFirsts = new(StringComparer.Ordinal);
+
     internal static readonly (string section, string panel, string key)[] OwnPlacedControls =
     {
         ("Pedestal", "Flaps and Speedbrake", A330SharedKeys.Flaps), ("Pedestal", "Flaps and Speedbrake", "A330_SPDBRK"),
@@ -167,6 +174,10 @@ public partial class IniA330Definition
         // ---------------- Generated cockpit controls ----------------
         // a cover is a control another names as its guard (the map's own field), never found by its label's text
         var covers = new HashSet<string>(_map.Controls.Where(c => !string.IsNullOrEmpty(c.Guard)).Select(c => c.Guard!), StringComparer.Ordinal);
+        // the first selector to read each variable; a later one reading it too is that row's copy (below)
+        var firstReader = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        _sharedReadFirst.Clear();
+        _sharedReadFirsts.Clear();
         foreach (var c in _map.Controls)
         {
             if (string.IsNullOrEmpty(c.Key) || vars.ContainsKey(c.Key)) continue;
@@ -182,15 +193,36 @@ public partial class IniA330Definition
             switch (c.Kind)
             {
                 case "select" when read is { } r && positions.Count >= 2:
+                {
+                    // Two selectors can read one variable (both EFB power keys toggle INI_EFB_STATE, both EFB brightness
+                    // rockers set INI_EFB_BRIGHTNESS_SWITCH, both autoland keys INI_AUTOLAND_LIGHT_TEST, measured
+                    // 2026-11-29). The first is the variable's row: batched, in Ctrl+M, said by this definition
+                    // (ProcessPanelUpdate) so a copy's pick can mark its echo. A copy takes its own subscription, so the
+                    // batch never holds the name twice ([VAR-7]), and is silent and out of Ctrl+M: a change is said once.
+                    string name = TypeOf(r.Item1) + ":" + r.Item2;
+                    bool copy = false;
+                    if (!covers.Contains(c.Key))
+                    {
+                        if (firstReader.TryGetValue(name, out var first))
+                        {
+                            copy = true;
+                            _sharedReadFirst[c.Key] = first;
+                            _sharedReadFirsts.Add(first);
+                        }
+                        else firstReader[name] = c.Key;
+                    }
+                    bool silent = covers.Contains(c.Key) || copy;
                     Add(vars, c.Key, new SimVarDefinition
                     {
                         Name = r.Item2, DisplayName = c.Label, Type = TypeOf(r.Item1), Units = r.Item3,
                         UpdateFrequency = UpdateFrequency.Continuous, IsAnnounced = true, ValueDescriptions = positions,
                         // a guard is operated on the way to its switch: never narrate it
-                        ExcludeFromMonitorManager = covers.Contains(c.Key),
+                        ExcludeFromMonitorManager = silent,
+                        ExcludeFromBatch = copy,
                     });
-                    if (covers.Contains(c.Key)) _silentKeys.Add(c.Key);
+                    if (silent) _silentKeys.Add(c.Key);
                     break;
+                }
                 case "button":
                     Button(vars, c.Key, c.Label);
                     break;
@@ -263,8 +295,10 @@ public partial class IniA330Definition
                 def.RefreshControlWhenDefHandled = v => !double.IsNaN(v);
             else if (_controlsByKey.TryGetValue(defKey, out var uc) && uc.Unit != null && uc.Kind == "continuous")
                 def.RefreshControlWhenDefHandled = v => !double.IsNaN(v);   // the combo follows any reading, to its nearest step
-            else if (covers.Contains(defKey) && def.ValueDescriptions.Count > 0)
+            else if ((covers.Contains(defKey) || _sharedReadFirst.ContainsKey(defKey) || _sharedReadFirsts.Contains(defKey))
+                     && def.ValueDescriptions.Count > 0)
             {
+                // consumed by the definition (a cover, a copy, the first row of a shared variable): its open combo still follows
                 var d = def;
                 d.RefreshControlWhenDefHandled = v => !double.IsNaN(v) && d.ValueDescriptions.ContainsKey(d.DescriptionKeyFor(v));
             }
@@ -648,7 +682,7 @@ public partial class IniA330Definition
         switch (c.Mode)
         {
             case "toggle":
-                SendPick(varKey, varDef, value, A330Write.ToPosition(c, PlanFrom(varKey, toggle: true, io), value), io, announcer);
+                PickSelector(varKey, varDef, value, A330Write.ToPosition(c, PlanFrom(varKey, toggle: true, io), value), io, announcer);
                 handled = true; return;
             case "push" when string.IsNullOrEmpty(c.Event):
                 return;
@@ -670,17 +704,27 @@ public partial class IniA330Definition
                     // a slider writes its own value; its read-back is sub-step 4's
                     if (!SetInputEvent(sim, announcer, c.Label, c.Event, value)) _writeRefused = true;
                 }
-                else SendPick(varKey, varDef, value, A330Write.ToPosition(c, PlanFrom(varKey, toggle: false, io), value), io, announcer);
+                else PickSelector(varKey, varDef, value, A330Write.ToPosition(c, PlanFrom(varKey, toggle: false, io), value), io, announcer);
                 handled = true; return;
         }
+    }
+
+    /// <summary>A selector's pick. A copy's pick that wrote marks its first row's change as that pick's echo, which the
+    /// screen reader said for the copy's combo ([CORE-7]); the first row's own pick is MainForm's echo (its own combo).</summary>
+    private void PickSelector(string key, SimVarDefinition varDef, double value, A330WritePlan plan, A330PanelIo io, ScreenReaderAnnouncer announcer)
+    {
+        if (SendPick(key, varDef, value, plan, io, announcer) && plan.Outcome == A330WriteOutcome.Writes
+            && _sharedReadFirst.TryGetValue(key, out var first))
+            _pressEchoUntil[first] = NowMs() + 2L * ReadBackDelayMs;
     }
 
     partial void ProcessPanelUpdate(string varName, double value, ScreenReaderAnnouncer announcer, ref bool handled)
     {
         // a row a key's state names: the definition announces it itself, with a baseline of its own that every
         // delivery moves (an echo included), so a change back after a press is still a change; MainForm's generic
-        // gate is never reached, so it is never a second voice (the row's display followed in MainForm already)
-        if (StateRowKeys.Contains(varName))
+        // gate is never reached, so it is never a second voice (the row's display followed in MainForm already). The
+        // first row of a shared variable is said the same way: a copy's pick marks its change as that pick's echo.
+        if (StateRowKeys.Contains(varName) || _sharedReadFirsts.Contains(varName))
         {
             bool echo = IsPressEcho(varName);
             bool seen = _stateBaseline.TryGetValue(varName, out double old);
