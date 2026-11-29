@@ -48,7 +48,8 @@ internal sealed class A330ControlMap
     }
 
     /// <summary>The indication that proves a control's position names: one the control does not write
-    /// itself. <see cref="Kind"/> is ewd_memo, sd_page, lamp or simvar.</summary>
+    /// itself. <see cref="Kind"/> is ewd_memo, sd_page, lamp, simvar or measured (a one-off measurement its
+    /// <see cref="Text"/> describes, which the sweep does not repeat).</summary>
     public sealed class ProofInfo
     {
         [JsonPropertyName("kind")] public string Kind { get; set; } = "";

@@ -16,6 +16,10 @@ def load_generator():
     return module
 
 
+# The reason the in-memory curations' overrides give: the aircraft's strings have no DEMO control.
+NO_STRING = "the aircraft has no string for it (a test control)"
+
+
 def small_curation():
     """An in-memory curation: two controls (one with an event, one read-out), one left-out event."""
     return {
@@ -30,10 +34,10 @@ def small_curation():
             "A330_DEMO_LT": {"key": "A330_DEMO_LT", "section": "Overhead", "panel": "Demo", "kind": "status",
                              "mode": "set", "read": "INI_DEMO_LT"},
         },
-        "name_overrides": {"A330_DEMO": {"label": "Demo", "aircraft_says": None, "why": "test"},
-                           "A330_DEMO_LT": {"label": "Demo light", "aircraft_says": None, "why": "test"}},
-        "position_overrides": {"A330_DEMO": {"0": {"label": "Off", "aircraft_says": None, "why": "test"},
-                                             "1": {"label": "On", "aircraft_says": None, "why": "test"}}},
+        "name_overrides": {"A330_DEMO": {"label": "Demo", "aircraft_says": None, "why": NO_STRING},
+                           "A330_DEMO_LT": {"label": "Demo light", "aircraft_says": None, "why": NO_STRING}},
+        "position_overrides": {"A330_DEMO": {"0": {"label": "Off", "aircraft_says": None, "why": NO_STRING},
+                                             "1": {"label": "On", "aircraft_says": None, "why": NO_STRING}}},
         "left_out": {"AIRLINER_PRESSED_BY_DEFINITION": "pressed by the definition"},
         "not_yet_offered": [],
         "retired_keys": {},
@@ -239,6 +243,7 @@ class MapFieldTests(unittest.TestCase):
     def test_a_guard_names_a_guard_control_of_its_panel(self):
         gen = load_generator()
         curation = gen.load_curation()
+        labels = {c["key"]: c["label"] for c in gen.build_controls(curation)}   # in memory, never the map's file
         entries = list(curation["controls"].values())
         guarded = [(i, e) for i, e in enumerate(entries) if "guard" in e]
         self.assertEqual(28, len(guarded))   # 27, and (2026-11-28) the first officer's radio panel NAV key
@@ -247,7 +252,8 @@ class MapFieldTests(unittest.TestCase):
             self.assertEqual(g["key"], e["guard"], e["key"])
             self.assertEqual(g["panel"], e["panel"], e["key"])
             self.assertEqual("select", g["kind"], e["key"])
-            self.assertTrue(curation["name_overrides"][g["key"]]["label"].endswith(" guard"), e["key"])
+            # the aircraft's own titles end in GUARD (Title Case by the naming rule, 2026-11-29)
+            self.assertTrue(labels[g["key"]].casefold().endswith(" guard"), e["key"])
 
     def test_state_is_only_on_buttons(self):
         gen = load_generator()
@@ -273,9 +279,10 @@ class MapFieldTests(unittest.TestCase):
         # the control is offered in its unit, so a label's own numbers (once "15 = level") would disagree with it
         gen = load_generator()
         curation = gen.load_curation()
+        labels = {c["key"]: c["label"] for c in gen.build_controls(curation)}   # in memory, never the map's file
         for key, e in curation["controls"].items():
             if "unit" in e.keys() or "unit" in curation["controls"][key]:
-                label = curation["name_overrides"][e["key"]]["label"]
+                label = labels[e["key"]]
                 self.assertFalse(any(ch.isdigit() for ch in label), label)
 
     def test_the_map_carries_guard_state_unit_and_proven(self):
@@ -423,10 +430,38 @@ class SurveyControlTests(unittest.TestCase):
         self.assertEqual([True, True], [p["proven"] for p in c["positions"]])
 
     def test_the_storm_lights_and_the_towing_switch_are_set_by_value(self):
-        self.assertEqual(("INI_STORM_LIGHT_SWITCH", {0: "Off", 1: "On"}),
-                         (self.by["A330_STORM_LT"]["read"], {p["value"]: p["label"] for p in self.by["A330_STORM_LT"]["positions"]}))
+        # measured 2026-11-29 (A330-300): the switch takes 0, 1 and 2, its read following; at 2 INI_POTENTIOMETER_7 went
+        # from 100 to 30 and back at 1, so the aircraft's own DOME LTS (0 STORM, 1 BRT, 2 DIM) names it
+        gen = load_generator()
+        storm = self.by["A330_STORM_LT"]
+        self.assertEqual("INI_STORM_LIGHT_SWITCH", storm["read"])
+        self.assertEqual([(0, 0, False), (1, 1, False), (2, 2, True)],
+                         [(p["value"], p["input"], p["proven"]) for p in storm["positions"]])
+        self.assertEqual(("measured", "2", "2026-11-29"), (storm["proof"]["kind"], storm["proof"]["when"], storm["proof"]["measured"]))
+        curation, names = gen.load_curation(), gen.load_control_names()
+        tables = gen.naming_tables(curation)
+        own = names["STORM_TOGGLE"]
+        self.assertEqual(gen.apply_naming(tables, own["title"]), storm["label"])   # the title is the aircraft's, by the rule
+        self.assertEqual([gen.apply_naming(tables, own["positions"][str(v)]) for v in (0, 1, 2)],
+                         [p["label"] for p in storm["positions"]])
         self.assertEqual(("INI_NWS_TOWING_STATE", {0: "Normal", 1: "Towing"}),
                          (self.by["A330_NWS_TOWING"]["read"], {p["value"]: p["label"] for p in self.by["A330_NWS_TOWING"]["positions"]}))
+
+    def test_the_dome_light_takes_the_aircrafts_strings_and_its_third_value_is_kept(self):
+        # measured 2026-11-29: its three values move only INI_DOME_LIGHT_SWITCH, so nothing supports another name than
+        # the aircraft's CTL TOGGLE; value 2 has no aircraft string and keeps a label of its own (never one of the others)
+        gen = load_generator()
+        curation, names = gen.load_curation(), gen.load_control_names()
+        tables = gen.naming_tables(curation)
+        dome = self.by["A330_DOME"]
+        own = names["CTL_TOGGLE"]
+        self.assertNotIn("A330_DOME", curation["name_overrides"])
+        self.assertEqual(gen.apply_naming(tables, own["title"]), dome["label"])
+        self.assertEqual([gen.apply_naming(tables, own["positions"][k]) for k in ("0", "1")], [p["label"] for p in dome["positions"][:2]])
+        over = curation["position_overrides"]["A330_DOME"]
+        self.assertEqual(["2"], list(over))
+        self.assertIsNone(over["2"]["aircraft_says"])
+        self.assertEqual("the aircraft lists no string for this position; it moves nothing measurable", over["2"]["why"])
 
     def test_cockpit_furniture_and_model_parts_are_left_out_with_reasons(self):
         left = load_generator().load_curation()["left_out"]
@@ -619,13 +654,27 @@ FENIX_SOURCES = os.path.join(HERE, "..", "..", "MSFSBlindAssist", "Aircraft")
 
 def fenix_row_names():
     """Every DisplayName the Fenix A320's definition writes (FenixA320Definition*.cs)."""
+    return fenix_strings(r'DisplayName = "([^"]*)"')
+
+
+def fenix_position_words():
+    """Every position name the Fenix A320's definition writes (its ValueDescriptions: `[n] = "..."`)."""
+    return fenix_strings(r'\[-?[0-9.]+\] = "([^"]*)"')
+
+
+def fenix_strings(pattern):
     import glob
     import re
-    rows = set()
+    found = set()
     for path in glob.glob(os.path.join(FENIX_SOURCES, "FenixA320Definition*.cs")):
         with open(path, encoding="utf-8") as f:
-            rows.update(re.findall(r'DisplayName = "([^"]*)"', f.read()))
-    return rows
+            found.update(re.findall(pattern, f.read()))
+    return found
+
+
+# The words the controller ruled (2026-11-29) may cite a Fenix position word, not only a row: and only where the Fenix
+# writes the word (IN/HG, THRT, ABV, BLW and TURB it does not spell out, so they stay as the aircraft writes them).
+POSITION_WORD_EVIDENCE = {"BRT", "STP", "IN", "HG", "HPA", "THRT", "ABV", "BLW", "TURB"}
 
 
 class NamingRuleTests(unittest.TestCase):
@@ -660,15 +709,24 @@ class NamingRuleTests(unittest.TestCase):
         with self.assertRaisesRegex(gen.CurationError, "BAT.*Generator 1"):
             gen.naming_tables({"naming": bad})
 
-    def test_naming_rule_expand_cites_the_fenix_rows_own_names(self):
-        # only an abbreviation the Fenix A320's own row names spell out is spelled out, and the row is named
+    def test_naming_rule_expand_cites_the_fenixs_own_words(self):
+        # only an abbreviation the Fenix A320's own row names spell out is spelled out, and the row is named; the
+        # controller's ruling (2026-11-29) lets a few words cite a Fenix position word instead ("Bright", "Stop", "hPa")
         gen = load_generator()
-        rows = fenix_row_names()
+        rows, values = fenix_row_names(), fenix_position_words()
         self.assertGreater(len(rows), 300)
+        self.assertGreater(len(values), 200)
         expand = gen.load_curation()["naming"]["expand"]
         self.assertTrue(expand)
         for word, e in expand.items():
-            self.assertIn(e["fenix"], rows, word)
+            if e["fenix"] not in rows:
+                self.assertIn(word, POSITION_WORD_EVIDENCE, word)
+                self.assertIn(e["fenix"], values, word)
+        for word, spelled in (("BRT", "Bright"), ("STP", "Stop"), ("HPA", "hPa")):
+            self.assertEqual(spelled, expand[word]["word"], word)
+        keep = gen.load_curation()["naming"]["keep"]
+        for word in ("IN", "HG", "THRT", "ABV", "BLW", "TURB"):   # the Fenix writes them as the aircraft does, or not at all
+            self.assertIn(word, keep, word)
         for word in ("BAT", "GEN", "EXT", "CPT", "CAPT", "FO", "ELEC", "ENG"):
             self.assertIn(word, expand)
         self.assertEqual(("Battery", "Generator", "External", "Captain", "Captain", "First Officer", "Electrical", "Engine"),
@@ -763,6 +821,229 @@ class NamingRuleTests(unittest.TestCase):
             gen.check_curation(c, small_names())
         positions = gen.resolve_labels(side_first(two_side_curation()), small_names())["A330_CPT_LS"][1]
         self.assertEqual({"OFF": "Off", "ON": "On"}, positions)
+
+
+EVIDENCE = os.path.join(HERE, "..", "..", "docs", "a330", "evidence", "04-panels.md")
+# The reasons an override may give (the plan's global constraint and the controller's fourth, 2026-11-29): the
+# aircraft's string is missing, names an action, two rows would read alike (or the titles do not say which
+# compartment), the aircraft pairs the position otherwise (listed for the sweep), or its title names another control.
+OVERRIDE_REASONS = ("the aircraft has no string", "the aircraft lists no string", "the aircraft's string names the action",
+                    "two rows would read alike ([VAR-1])", "the aircraft's titles do not say which compartment ([VAR-1])",
+                    "the aircraft's key ", "the aircraft's title names another control or is not a cockpit word")
+
+
+def evidence_section(title):
+    with open(EVIDENCE, encoding="utf-8") as f:
+        text = f.read()
+    start = text.index(title)
+    end = text.find("\n#", start + len(title))
+    return text[start:] if end < 0 else text[start:end]
+
+
+class AircraftNamesTests(unittest.TestCase):
+    """Task 2 Step 2: every label is the aircraft's own string (data/control_names.json), by the naming rule."""
+
+    def test_a_label_is_the_aircrafts_title(self):
+        gen = load_generator()
+        # in memory: a control and the positions with no override take the aircraft's strings by the naming rule
+        labels = gen.resolve_labels(side_first(two_side_curation()), small_names())
+        self.assertEqual("Captain LS", labels["A330_CPT_LS"][0])
+        self.assertEqual({"0": "Rose LS", "1": "Rose Nav"}, labels["A330_CPT_ND_MODE"][1])
+        # the curation: a control the aircraft titles takes the title, unless its override gives an allowed reason
+        curation, names = gen.load_curation(), gen.load_control_names()
+        tables = gen.naming_tables(curation)
+        built = {c["key"]: c for c in gen.build_controls(curation, names)}   # in memory, never the map's file
+        taken = 0
+        for entry_id, e in curation["controls"].items():
+            title, _ = gen.aircraft_strings(names, entry_id, e)
+            over = curation["name_overrides"].get(e["key"])
+            hint = f" ({e['hint']})" if e.get("hint") else ""
+            if over is None:
+                self.assertIsNotNone(title, e["key"])
+                self.assertEqual(gen.apply_naming(tables, title) + hint, built[e["key"]]["label"], e["key"])
+                taken += 1
+            elif title is not None:
+                self.assertIn(over["why"], (gen.READ_ALIKE, "the aircraft's string names the action, not the control; "
+                                                            "today's label kept",
+                                            "the aircraft's titles do not say which compartment ([VAR-1])"), e["key"])
+        self.assertGreater(taken, 280)
+        # every override gives one of the reasons the plan allows; none waits for control_names.json any more
+        self.assertEqual(OVERRIDE_REASONS, gen.OVERRIDE_REASONS)
+        for over in list(curation["name_overrides"].values()) + [o for p in curation["position_overrides"].values()
+                                                                   for o in p.values()]:
+            self.assertTrue(over["why"].startswith(OVERRIDE_REASONS), over)
+        # a cover the aircraft writes under another key names it; the map never carries `names`
+        self.assertEqual("ELEC_IDG1_GAURD", curation["controls"]["AIRLINER_ELEC_IDG1_COVER"]["names"])
+        self.assertTrue(all("names" not in c for c in built.values()))
+        c = small_curation()
+        c["controls"]["AIRLINER_DEMO"]["names"] = "NOT_THE_AIRCRAFTS"
+        with self.assertRaisesRegex(gen.CurationError, "A330_DEMO names 'NOT_THE_AIRCRAFTS'"):
+            gen.check_curation(c)
+
+    def test_an_override_without_the_aircrafts_string_and_a_reason_is_refused(self):
+        gen = load_generator()
+        names = small_names()
+        gen.check_curation(side_first(two_side_curation()), names)
+        # null where the aircraft writes a title
+        c = side_first(two_side_curation())
+        c["name_overrides"]["A330_CPT_LS"] = {"label": "Captain LS", "aircraft_says": None, "why": "kept"}
+        with self.assertRaisesRegex(gen.CurationError, "A330_CPT_LS.*'CPT LS'"):
+            gen.check_curation(c, names)
+        # another string than the aircraft's
+        c["name_overrides"]["A330_CPT_LS"]["aircraft_says"] = "CPT FD"
+        with self.assertRaisesRegex(gen.CurationError, "A330_CPT_LS.*'CPT FD'.*'CPT LS'"):
+            gen.check_curation(c, names)
+        # no reason
+        c = side_first(two_side_curation())
+        c["name_overrides"]["A330_CPT_ND_MODE"]["why"] = " "
+        with self.assertRaisesRegex(gen.CurationError, "A330_CPT_ND_MODE.*reason"):
+            gen.check_curation(c, names)
+        # the same for a position: null where the aircraft writes PRESS, and no reason
+        c = side_first(two_side_curation())
+        c["position_overrides"]["A330_CPT_LS"]["ON"]["aircraft_says"] = None
+        with self.assertRaisesRegex(gen.CurationError, "A330_CPT_LS position 'ON'.*'PRESS'"):
+            gen.check_curation(c, names)
+        c = side_first(two_side_curation())
+        del c["position_overrides"]["A330_CPT_LS"]["OFF"]["why"]
+        with self.assertRaisesRegex(gen.CurationError, "A330_CPT_LS position 'OFF'.*reason"):
+            gen.check_curation(c, names)
+        # null is right where the aircraft has none (small_curation's controls are not the aircraft's)
+        gen.check_curation(small_curation())
+
+    def test_an_action_word_is_never_a_position_name(self):
+        gen = load_generator()
+        # "PRESS", "PUSH", "PULL", "TURN" need an override
+        for action in ("PRESS", "PUSH", "PULL", "TURN"):
+            names = small_names()
+            names["CPT_LS"]["positions"] = {"OFF": action, "ON": action}
+            c = side_first(two_side_curation())
+            for n in ("OFF", "ON"):
+                c["position_overrides"]["A330_CPT_LS"][n]["aircraft_says"] = action
+            gen.check_curation(c, names)
+            del c["position_overrides"]["A330_CPT_LS"]["ON"]
+            with self.assertRaisesRegex(gen.CurationError, f"A330_CPT_LS position 'ON'.*'{action}' names an action"):
+                gen.check_curation(c, names)
+        # the curation: no position label names an action, and every action string has its override beside it
+        curation, names = gen.load_curation(), gen.load_control_names()
+        labels = gen.resolve_labels(curation, names)
+        overridden = 0
+        for entry_id, e in curation["controls"].items():
+            _, strings = gen.aircraft_strings(names, entry_id, e)
+            for p in e.get("positions", []):
+                s = strings.get(p["name"])
+                over = curation["position_overrides"].get(e["key"], {}).get(p["name"])
+                if over is None:   # the label is the aircraft's string
+                    self.assertFalse(gen.names_an_action(s), (e["key"], p["name"]))
+                elif s is not None and gen.names_an_action(s):
+                    self.assertEqual(s, over["aircraft_says"], (e["key"], p["name"]))
+                    self.assertEqual("the aircraft's string names the action; today's state word kept", over["why"])
+                    self.assertNotEqual(s, labels[e["key"]][1][p["name"]], (e["key"], p["name"]))
+                    overridden += 1
+        self.assertGreater(overridden, 200)
+
+    def test_an_unproven_pairing_is_listed(self):
+        gen = load_generator()
+        # an unproven position named by the aircraft's string is listed with that name, never shipped as fact
+        unproven = gen.build_unproven(side_first(two_side_curation()), small_names())
+        self.assertIn("A330_CPT_ND_MODE\t0\tRose LS\n", unproven)
+        self.assertIn("A330_CPT_LS\t1\tOn\n", unproven)
+        # where the aircraft pairs a position otherwise, today's label stays by override and the pairing is listed
+        # for the sweep in the evidence file, by key and value
+        section = evidence_section("### Pairings to check in the sim")
+        curation = gen.load_curation()
+        listed = 0
+        for e in curation["controls"].values():
+            for p in e.get("positions", []):
+                over = curation["position_overrides"].get(e["key"], {}).get(p["name"])
+                if over and over["why"].endswith("listed for the sweep"):
+                    self.assertIn(f"`{e['key']}` value {gen.invariant_number(p['value'])}:", section)
+                    if not p["proven"]:
+                        self.assertIn("unproven", over["why"], e["key"])
+                    listed += 1
+        self.assertGreater(listed, 5)
+
+
+class ControllerRulingTests(unittest.TestCase):
+    """The controller's rulings of 2026-11-29 on the names (the owner's to reverse)."""
+
+    def test_an_override_gives_a_reason_the_rules_allow(self):
+        gen = load_generator()
+        names = small_names()
+        c = side_first(two_side_curation())
+        c["name_overrides"]["A330_CPT_LS"] = {"label": "Captain Localizer", "aircraft_says": "CPT LS", "why": "reads better"}
+        with self.assertRaisesRegex(gen.CurationError, "A330_CPT_LS.*reason the rules do not allow"):
+            gen.check_curation(c, names)
+        # the fourth reason: the aircraft's title names another control, only with its measured basis named
+        c["name_overrides"]["A330_CPT_LS"]["why"] = gen.OTHER_CONTROL
+        with self.assertRaisesRegex(gen.CurationError, "A330_CPT_LS.*measured basis"):
+            gen.check_curation(c, names)
+        c["name_overrides"]["A330_CPT_LS"]["why"] = gen.OTHER_CONTROL + "; measured 2026-11-29: its set moves INI_B"
+        gen.check_curation(c, names)
+
+    def test_a_hint_is_appended_to_the_label(self):
+        gen = load_generator()
+        c = side_first(two_side_curation())
+        c["controls"]["AIRLINER_CPT_LS"]["hint"] = "the localizer"
+        labels = gen.resolve_labels(c, small_names())
+        self.assertEqual("Captain LS (the localizer)", labels["A330_CPT_LS"][0])
+        self.assertNotIn("hint", next(x for x in gen.build_controls(c, small_names()) if x["key"] == "A330_CPT_LS"))
+        c["controls"]["AIRLINER_CPT_LS"]["hint"] = "(nested)"
+        with self.assertRaisesRegex(gen.CurationError, "hint"):
+            gen.resolve_labels(c, small_names())
+        # the hints the aircraft's titles lost, restored (the temperature and elevation scales, the MCDU note, silence)
+        curation = gen.load_curation()
+        hinted = {e["key"]: e["hint"] for e in curation["controls"].values() if e.get("hint")}
+        self.assertEqual({"A330_CKPT_TEMP", "A330_CABIN_TEMP", "A330_BULK_TEMP", "A330_FWD_CARGO_TEMP", "A330_LDG_ELEV",
+                          "A330_LDG_ELEV_FT", "A330_CPT_MCDU_BRT", "A330_FO_MCDU_BRT", "A330_MASTER_WARN", "A330_MASTER_CAUT",
+                          "A330_FO_MASTER_WARN", "A330_FO_MASTER_CAUT"}, set(hinted))
+        built = {x["key"]: x["label"] for x in gen.build_controls(curation)}
+        for k, hint in hinted.items():
+            self.assertTrue(built[k].endswith(f" ({hint})"), k)
+
+    def test_an_ecam_key_and_the_page_it_selects_read_alike(self):
+        gen = load_generator()
+        curation = gen.load_curation()
+        built = {x["key"]: x for x in gen.build_controls(curation)}
+        keys, row = gen.families(curation)["INI_ECAM_ACTIVE_PAGE"]
+        pages = {p["value"]: p["label"] for p in built[row["key"]]["positions"]}
+        checked = 0
+        for e in keys:
+            if e["selects"] is None:
+                continue
+            self.assertEqual(built[e["key"]]["label"], "ECAM " + pages[e["selects"]], e["key"])
+            checked += 1
+        self.assertEqual(12, checked)
+
+    def test_a_read_outs_labels_are_in_title_case(self):
+        gen = load_generator()
+        curation, names = gen.load_curation(), gen.load_control_names()
+        labels = gen.resolve_labels(curation, names)
+        checked = 0
+        for entry_id, e in curation["controls"].items():
+            if gen.aircraft_strings(names, entry_id, e)[0] is not None:
+                continue
+            label, plabels = labels[e["key"]]
+            base = label[:label.index(" (")] if e.get("hint") else label
+            for text in [base] + list(plabels.values()):
+                for w in text.replace("-", " ").split():
+                    self.assertFalse(w[:1].islower(), (e["key"], text))
+            checked += 1
+        self.assertEqual(17, checked)
+
+    def test_a_label_stays_within_the_apps_width(self):
+        gen = load_generator()
+        c = side_first(two_side_curation())
+        c["controls"]["AIRLINER_CPT_LS"]["hint"] = "a note long enough to push the label past sixty characters"
+        with self.assertRaisesRegex(gen.CurationError, "A330_CPT_LS's label is .* over the app's 60"):
+            gen.check_curation(c, small_names())
+        self.assertTrue(all(len(x["label"]) <= 60 for x in gen.build_controls(gen.load_curation())))
+
+    def test_two_positions_of_a_control_never_read_alike(self):
+        gen = load_generator()
+        c = side_first(two_side_curation())
+        c["position_overrides"]["A330_CPT_LS"]["ON"]["label"] = "Off"
+        with self.assertRaisesRegex(gen.CurationError, "A330_CPT_LS's positions 'OFF' and 'ON' read alike"):
+            gen.check_curation(c, small_names())
 
 
 class HardeningTests(unittest.TestCase):

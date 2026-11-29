@@ -17,6 +17,9 @@ Python 3, standard library only. Every path resolves from the file's own locatio
   Step 2). First line: the capture's date and the simulator's version. Then one `name<TAB>hash` line
   per event. It is committed: when it is missing the generator stops with an error before writing
   anything.
+- `data/control_names.json`: the aircraft's own strings (2026-11-29): for each of its controls, by its
+  key, the `title` its tooltip shows and its `positions` (position key to string). Every label of the
+  map comes from here (see "Names" below); `test_data_files.py` checks its shape.
 - `unproven.txt`: GENERATED on every run, never hand-edited: one line per offered position whose
   `proven` is false, `key<TAB>value<TAB>label`, sorted by key then value, under a `#` header. A test
   checks that the committed file equals what the curation implies.
@@ -42,11 +45,14 @@ Python 3, standard library only. Every path resolves from the file's own locatio
   be a second press. A `release` field is refused. Its positions' `input` values drive no write; they
   stay for the record. A `toggle` with an `rpn` (the engine masters) writes that line with `{value}`.
   A position is `{ "value": what the read shows, "input": what to send, "name": the key of the
-  position's name, "proven": bool }`. Until the aircraft's own strings are available (plan 04 Task 2
-  Step 2) `name` is the read value as a string. `proven` is true only where an indication the control
-  does not write itself followed the name (see `proof`). `proof` names that indication:
-  `{ "kind": "ewd_memo" | "sd_page" | "lamp" | "simvar", "text": ..., "when": the position at which it
-  shows, "measured": date }`. The map carries `proof` and each position's `proven`.
+  aircraft's string for this position ("0", "1", "ON", "OFF"), "proven": bool }`; the generator writes
+  that string as the position's label (see "Names"). Where the aircraft has no string for the position
+  (a read-out), `name` is the read value as a string. `proven` is true only where an indication the
+  control does not write itself followed the name (see `proof`). `proof` names that indication:
+  `{ "kind": "ewd_memo" | "sd_page" | "lamp" | "simvar" | "measured", "text": ..., "when": the position
+  at which it shows, "measured": date }` (`measured`: a one-off measurement its text describes, which
+  the sweep does not repeat; `sd_page` names the page by its number, `page`). The map carries `proof`
+  and each position's `proven`.
   Further optional fields, written to the map after all the others in this order: `guard` (the key
   of the guard control, the cover over this switch; the guard's own row stays, just before it; the app
   finds a cover by this field, never by its label), `state` (a button: the variable its press changes;
@@ -57,11 +63,29 @@ Python 3, standard library only. Every path resolves from the file's own locatio
   `unit` (a continuous control: `{ "name", "min", "max" }`, input `min..max` of the control maps
   linearly onto the unit's `min..max`; the aircraft's own range), `pressesToCycle` (a multi-press
   key: how many presses bring it back to where it began; none set yet), `proof`.
-- `name_overrides`: key to `{ "label", "aircraft_says", "why" }`. Today every label is an override
-  with `aircraft_says: null` and the reason "kept until control_names.json lands"; Task 2 Step 2
-  takes labels from the aircraft's strings and keeps an override only where the aircraft's string is
-  missing, names an action, or two controls of a panel would read alike.
-- `position_overrides`: key to position name to `{ "label", "aircraft_says", "why" }`, the same way.
+  `names` (optional, never written to the map): the control's key in `data/control_names.json` where
+  it is not its input event without `AIRLINER_` (the 27 covers the aircraft writes under another key,
+  e.g. `ELEC_IDG1_GAURD`, `CPT_NAV_GLASS`). A `names` the file lacks is refused.
+  `hint` (optional, never a field of the map): a short note the generator appends to the label in
+  parentheses, "Label (hint)": a continuous control's scale ("0 cold, 50 middle, 100 hot"), a note
+  ("the MCDU reader needs it on", "silence"), a read-out's unit ("feet").
+- `naming`: the naming rule's three tables (see "Names"): `expand` (word to `{ "word", "fenix" }`),
+  `keep` and `words` (lists of words in capitals).
+- `name_overrides`: key to `{ "label", "aircraft_says", "why" }`: a label that replaces the aircraft's
+  title. `aircraft_says` is the aircraft's own string, exactly (null only where it has none; null
+  where it has one is refused, as is an override without `why`). The `why` begins with one of the
+  reasons the generator allows (`OVERRIDE_REASONS`), any other is refused:
+  - "the aircraft has no string" / "the aircraft lists no string": a read-out, or a position with none;
+  - "the aircraft's string names the action": PRESS, PUSH, "SET ...", OPEN/CLOSE GUARD;
+  - "two rows would read alike ([VAR-1])", and "the aircraft's titles do not say which compartment
+    ([VAR-1])" (the forward and bulk cargo temperatures, whose titles do not tell them apart);
+  - "the aircraft's key ...": the aircraft pairs a position otherwise (kept, listed for the sweep);
+  - "the aircraft's title names another control or is not a cockpit word" (the controller's ruling,
+    2026-11-29): allowed only with a measured basis named in the why ("...; measured <date>: ...").
+- `position_overrides`: key to position name to `{ "label", "aircraft_says", "why" }`, the same way:
+  allowed where the aircraft has no string for the position, where its string names an action
+  (`PRESS`), or where it pairs the position otherwise (kept and listed for the sweep, below). Two
+  positions of one control never read alike.
 - `left_out`: input event to the reason the map does not offer it. Today these are the events the
   definition's own code presses (the FCU window, the baro knobs, the autobrake levels, the parking
   brake). The MCDU keys' events are added when the catalogue gives their names.
@@ -81,13 +105,64 @@ Python 3, standard library only. Every path resolves from the file's own locatio
   control carries, or for a position name the control lacks, is refused.
 - Duplicate keys, a control without a label, a position without a label, an empty panel that is not
   an own panel, and a control in a panel `panel_order` does not list are refused.
+- Names (below): a word of a used string in no table (or in two), a position string that names an
+  action without its override, an override whose `aircraft_says` is not the aircraft's string, that
+  gives no `why` or a reason the rules do not allow, two positions of a control with one `name` or one
+  label, a hint with parentheses, and two rows reading alike are refused.
+- Fields: a family key without `selects` (or with a value its read-out does not name), a cover without
+  `open`, and either field on any other control are refused.
+
+## Names
+
+The owner's ruling of 2026-11-29, "aircraft's words, Fenix style": every name is the aircraft's own
+tooltip text, written the way the Fenix A320's rows write theirs. A control's label is its `title` in
+`data/control_names.json`, a position's label its string there, each through the naming rule:
+
+1. Numbers set apart: a space between a letter and a digit that follows it ("ADIRS1" -> "ADIRS 1",
+   "BAT1/BAT2" -> "BAT 1/BAT 2"). Nothing else is split or joined; the aircraft's stray spaces go.
+2. Each word (a run of letters) is looked up, whatever its case, in one of the `naming` tables:
+   `expand` spells it out as the Fenix A320's own row names do (each entry names that row, which must
+   be a `DisplayName` of `FenixA320Definition*.cs` and write the word: "BAT" -> "Battery", row
+   "Battery 1 Switch"; by the controller's ruling of 2026-11-29 BRT, STP and HPA cite a Fenix position
+   word instead, "Bright", "Stop", "hPa", and IN/HG, THRT, ABV, BLW and TURB stay as written, the Fenix
+   writing no spelled-out word for them); `keep` keeps it as the aircraft writes it (IR, ADIRS, APU,
+   ECAM, ...: those the Fenix also keeps in capitals, and those it has no row for); `words` writes it
+   in Title Case
+   ("MODE" -> "Mode"; NAV and ATT too, as the Fenix writes the IR mode "Off, Nav, Att"). Every word
+   of every string the map uses is in exactly one table. Never add an expansion the Fenix does not
+   write.
+3. Side first where two rows would read alike: where two controls of one panel, or two rows of the
+   A330's Ctrl+M list (its selectors and its read-outs with named positions, the covers aside), would
+   get one label, the side comes first ("Captain ...", "First Officer ...", from the event's own CPT_ /
+   FO_ or the panel's side), or else the event's own word that tells them apart (the isolation
+   valves' FWD, AFT, BULK). It is a `name_overrides` entry with the aircraft's title and the reason
+   "two rows would read alike ([VAR-1])"; what follows the side is the title by the rule.
+4. A position string that names an action ("PRESS", "PUSH", "PULL", "TURN", one starting "SET ",
+   "OPEN/CLOSE GUARD") is never a label: a `position_overrides` entry keeps today's state word, with
+   that string and the reason "the aircraft's string names the action; today's state word kept". A
+   title that is only an action (the RAT cover's "OPEN/CLOSE GUARD") keeps today's label the same way.
+5. A read-out, or a position the aircraft lists no string for, keeps today's label by an override with
+   `aircraft_says: null` and a reason saying the aircraft has none; a read-out's labels are written in
+   Title Case too ("IRS 1 Aligned"), and the system display page's positions in the words of the ECAM
+   keys that select them ("ECAM Engine" selects the page "Engine").
+
+A position's `name` was paired by meaning with its label when the strings arrived (the aircraft's
+"ATT" with "Attitude", "CLOSED" with "Closed"; a push-button whose two strings are both PRESS: On or
+Auto is "ON", Closed is "ON" for a cover as the aircraft's other covers write it, else value 1 is
+"ON"). Where the aircraft's string for a position says something else (its key 0 says "TRUE" where
+the app's value 0 is Magnetic), or the app offers a position the aircraft does not list, the label is
+kept by an override whose reason ends "listed for the sweep", and the pairing is listed in
+`docs/a330/evidence/04-panels.md` ("Pairings to check in the sim"), a test checks. Never move a label
+to another value to make it agree.
 
 ## Adding a control
 
-Add its entry to `controls` at its place in the map's order, with a `name_overrides` row (and a
-`position_overrides` row per position), add its key to `keys.txt`, regenerate, and run the tests. The
-event must be in the catalogue. `keys.txt`'s guard and the 73 toggles' press also have C# tests
-(`A330ControlMapTests`), since CI runs the C# suite and not these Python tests.
+Add its entry to `controls` at its place in the map's order (with `names` if the aircraft writes it
+under another key, and each position's `name` its key in the aircraft's strings), add any new word
+to a `naming` table, add an override only where the rules above allow one, add its key to `keys.txt`,
+regenerate, and run the tests. The event must be in the catalogue. `keys.txt`'s guard and the 73
+toggles' press also have C# tests (`A330ControlMapTests`), since CI runs the C# suite and not these
+Python tests.
 
 ## Measurement history
 

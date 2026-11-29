@@ -194,7 +194,7 @@ public class IniAirbusFoTests
         foreach (var (p, on, off) in k.FuelPumps) { yield return R(p, "On", on); yield return R(p, "Off", off); }
         foreach (var p in k.Packs) yield return R(p, "On", 1);
         yield return R(k.CrossBleed, "Auto", 1);
-        yield return R(k.PackFlow, "Normal", 1);
+        yield return R(k.PackFlow, "Norm", 1);
         foreach (var h in k.HotAir) yield return R(h, "On", 1);
         // measured 2026-11-28: the MODE SEL button's own INI_CABIN_MAN_PRESS, 1 in MANUAL
         yield return R(k.PressMode, "Auto", IniAirbusKeys.PressAuto); yield return R(k.PressMode, "Manual", IniAirbusKeys.PressManual);
@@ -205,20 +205,20 @@ public class IniAirbusFoTests
         yield return R(k.WingLights, "On", 1); yield return R(k.WingLights, "Off", 0);
         yield return R(k.NavLogo, "1", 1); yield return R(k.NavLogo, "Off", 2);
         yield return R(k.RunwayTurnoff, "On", 1); yield return R(k.RunwayTurnoff, "Off", 0);
-        yield return R(k.NoseLight, "Take-off", 0); yield return R(k.NoseLight, "Taxi", 1); yield return R(k.NoseLight, "Off", 2);
+        yield return R(k.NoseLight, "T.O.", 0); yield return R(k.NoseLight, "Taxi", 1); yield return R(k.NoseLight, "Off", 2);
         yield return R(k.LandingLight, "On", 1); yield return R(k.LandingLight, "Off", 0);
         yield return R(k.SeatBelts, "On", 1); yield return R(k.SeatBelts, "Off", 0);
         yield return R(k.NoSmoking, "On", 0); yield return R(k.NoSmoking, "Auto", 1); yield return R(k.NoSmoking, "Off", 2);
-        yield return R(k.EmerExit, "Armed", 1); yield return R(k.EmerExit, "Off", 2);
-        yield return R(k.Dome, "Bright", 0); yield return R(k.Dome, "Dim", 1); yield return R(k.Dome, "Off", 2);
+        yield return R(k.EmerExit, "Arm", 1); yield return R(k.EmerExit, "Off", 2);
+        yield return R(k.Dome, "On", 0); yield return R(k.Dome, "Off", 1); yield return R(k.Dome, "Position 2", 2);
         yield return R(k.AnnLights, "Bright", 1); yield return R(k.AnnLights, "Dim", 2);
         yield return R(k.StbyCompassLight, "On", 1); yield return R(k.StbyCompassLight, "Off", 0);
         foreach (var w in k.Wipers) yield return R(w, "Off", 0);
         foreach (var a in k.EngAntiIce.Append(k.WingAntiIce)) { yield return R(a, "On", 1); yield return R(a, "Off", 0); }
         // the engine masters and mode selector (2026-10-28, NOT verified in the sim)
         foreach (var m in k.EngineMasters) { yield return R(m, "On", 1); yield return R(m, "Off", 0); }
-        yield return R(k.EngineModeSelector, "Normal", IniAirbusKeys.ModeNorm);
-        yield return R(k.EngineModeSelector, "Ignition start", IniAirbusKeys.ModeIgnStart);
+        yield return R(k.EngineModeSelector, "Norm", IniAirbusKeys.ModeNorm);
+        yield return R(k.EngineModeSelector, "Ign Start", IniAirbusKeys.ModeIgnStart);
         foreach (var x in new[] { k.CaptFd, k.FoFd, k.CaptLs, k.FoLs }) { yield return R(x, "On", 1); yield return R(x, "Off", 0); }
         yield return R(k.XpdrMode, "Standby", 0); yield return R(k.XpdrMode, "Auto", 1);
         yield return R(k.TcasMode, "Standby", 0); yield return R(k.TcasMode, "TA/RA", 2);

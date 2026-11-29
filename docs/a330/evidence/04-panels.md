@@ -1006,3 +1006,695 @@ Measured 2026-11-28, same aircraft and state, with a full L:var dump before and 
 - The first officer's rain repellent: `_Push` set `INI_FO_RAIN_RPLNT`, `_Release` cleared it, as the captain's (group 2's "did nothing" was a set).
 - Through the app (the logging build): each captain key On and Off and NAV with its guard opened and closed, the first officer's VOR and BFO, the captain's VHF 2 and VHF 1 reception and the first officer's marker, each read back from the aircraft after the pick; the first officer's rain repellent said "First officer rain repellent pressed". A pick in a combo says nothing (the screen reader reads the combo); a change made outside the app (the probe's sets) was spoken: "First officer radio panel LS: On", "Captain receive VHF 2: On", and "Off" for each when put back.
 - Put back: everything, by a dump against the first (only the throttle axis noise and the app's bridge probe counter differ).
+
+## Names from the aircraft (2026-11-29)
+
+The owner's ruling (2026-11-29), "aircraft's words, Fenix style": every name is the aircraft's own tooltip text, written the way the Fenix A320 writes its rows: Title Case, numbers set apart from letters, and the abbreviations the Fenix spells out spelled out. The generator writes each label from `tools/a330-gen/data/control_names.json` by that rule (plan 04 Task 3 Step 2); an override keeps a label only where the aircraft's string is missing, names an action, two rows would read alike, or the aircraft pairs a position otherwise (Task 2 Step 2).
+
+### The tables
+
+- `naming.expand`: 42 words, each with the Fenix A320 row that spells it out.
+- `naming.keep`: 81 words, kept as the aircraft writes them.
+- `naming.words`: 124 words, written in Title Case.
+- Only the words of the strings the map uses are in the tables (and the event's own Bulk, which tells the three isolation valves apart).
+- BRT, STP and HPA cite a Fenix position word ("Bright", "Stop", "hPa"); every other spelled-out word cites a Fenix row.
+- The 27 covers and guards the aircraft writes under another key carry `names`, for example `ELEC_IDG1_GAURD`; the radio panels' NAV covers are `CPT_NAV_GLASS` and `FO_NAV_GLASS` (the aircraft's CPT COM NAV GUARD and FO COM NAV GUARD).
+
+### Labels that changed (329 control labels, 73 position labels)
+
+Each line is the key, today's label, then the new one; a position line also names the position by its value.
+
+- A330_IRS1_MODE: IRS 1 mode -> ADIRS 1 IR Mode
+- A330_IRS1_MODE 2: Attitude -> Att
+- A330_IRS2_MODE: IRS 2 mode -> ADIRS 2 IR Mode
+- A330_IRS2_MODE 2: Attitude -> Att
+- A330_IRS3_MODE: IRS 3 mode -> ADIRS 3 IR Mode
+- A330_IRS3_MODE 2: Attitude -> Att
+- A330_ADR1: ADR 1 -> ADIR 1
+- A330_ADR2: ADR 2 -> ADIR 2
+- A330_ADR3: ADR 3 -> ADIR 3
+- A330_IRS1_ALIGNED: IRS 1 aligned -> IRS 1 Aligned
+- A330_IRS2_ALIGNED: IRS 2 aligned -> IRS 2 Aligned
+- A330_IRS3_ALIGNED: IRS 3 aligned -> IRS 3 Aligned
+- A330_PRIM1: PRIM 1 -> FLT CTL PRIM 1
+- A330_PRIM2: PRIM 2 -> FLT CTL PRIM 2
+- A330_PRIM3: PRIM 3 -> FLT CTL PRIM 3
+- A330_SEC2: SEC 2 -> FLT CTL SEC 2
+- A330_FUEL1L1: Left pump 1 -> Fuel Pump Engine 1 L 1
+- A330_FUEL1L2: Left pump 2 -> Fuel Pump Engine 1 L 2
+- A330_FUEL1LSTBY: Left standby pump -> Fuel Pump Engine 1 L Standby
+- A330_FUEL2R1: Right pump 1 -> Fuel Pump Engine 2 R 1
+- A330_FUEL2R2: Right pump 2 -> Fuel Pump Engine 2 R 2
+- A330_FUEL2RSTBY: Right standby pump -> Fuel Pump Engine 2 R Standby
+- A330_FUEL_CTR_L: Centre tank left pump -> Center L
+- A330_FUEL_CTR_R: Centre tank right pump -> Center R
+- A330_FUEL_CTR_XFR: Centre tank transfer -> Center XFR
+- A330_FUEL_XFEED: Crossfeed -> Fuel Crossfeed
+- A330_FUEL_TRIM_MODE: Trim tank mode -> Fuel Mode
+- A330_FUEL_TK_XFR_COVER: Outer tank transfer guard -> Fuel Tank XFER Guard
+- A330_FUEL_TK_XFR: Outer tank transfer -> Fuel Tank XFER
+- A330_INR_TK_L_COVER: Inner tank left split guard -> Inner Tank L Guard
+- A330_INR_TK_L: Inner tank left split -> Inner Tank L
+- A330_INR_TK_R_COVER: Inner tank right split guard -> Inner Tank R Guard
+- A330_INR_TK_R: Inner tank right split -> Inner Tank R
+- A330_APU_BAT: APU battery -> APU Battery
+- A330_BAT_DISPLAY: Battery voltage display -> Battery 1/Battery 2/APU Display
+- A330_BAT_DISPLAY 0: Battery 1 -> 1
+- A330_BAT_DISPLAY 1: Battery 2 -> 2
+- A330_BAT_DISPLAY 2: APU battery -> APU
+- A330_APU_GEN: APU generator -> APU Generator
+- A330_EXT_A: External power A -> External A
+- A330_EXT_B: External power B -> External B
+- A330_BUS_TIE: Bus tie -> Bus Tie
+- A330_AC_ESS_COVER: AC essential feed guard -> AC ESS Feed Guard
+- A330_AC_ESS: AC essential feed -> AC ESS Feed
+- A330_GALLEY: Galley -> Galley Electrical
+- A330_COMMERCIAL: Commercial -> Commercial Electrical
+- A330_IDG1_COVER: IDG 1 disconnect guard -> Electrical IDG 1 Guard
+- A330_IDG1: IDG 1 disconnect -> Electrical IDG 1
+- A330_IDG2_COVER: IDG 2 disconnect guard -> Electrical IDG 2 Guard
+- A330_IDG2: IDG 2 disconnect -> Electrical IDG 2
+- A330_HYD_GREEN_COVER: Green engine 1 pump guard -> HYD Green Guard
+- A330_HYD_GREEN: Green engine 1 pump -> HYD Green
+- A330_HYD_GREEN_ENG2_COVER: Green engine 2 pump guard -> HYD Green Engine 2 Guard
+- A330_HYD_GREEN_ENG2: Green engine 2 pump -> HYD Green Engine 2
+- A330_HYD_BLUE_COVER: Blue engine 1 pump guard -> HYD Blue Guard
+- A330_HYD_BLUE: Blue engine 1 pump -> HYD Blue
+- A330_HYD_YELLOW_COVER: Yellow engine 2 pump guard -> HYD Yellow Guard
+- A330_HYD_YELLOW: Yellow engine 2 pump -> HYD Yellow
+- A330_HYD_GREEN_ELEC_OFF: Green electric pump -> Green Off
+- A330_HYD_GREEN_ELEC_COVER: Green electric pump on guard -> HYD Green Electrical Guard
+- A330_HYD_GREEN_ELEC_ON: Green electric pump on -> HYD Green Electrical
+- A330_HYD_BLUE_ELEC_OFF: Blue electric pump -> Blue Off
+- A330_HYD_BLUE_ELEC_COVER: Blue electric pump on guard -> HYD Blue Electrical Guard
+- A330_HYD_BLUE_ELEC_ON: Blue electric pump on -> HYD Blue Electrical
+- A330_HYD_YELLOW_ELEC_OFF: Yellow electric pump -> Yellow Off
+- A330_HYD_YELLOW_ELEC_COVER: Yellow electric pump on guard -> HYD Yellow Electrical Guard
+- A330_HYD_YELLOW_ELEC_ON: Yellow electric pump on -> HYD Yellow Electrical
+- A330_RAT: RAT manual on -> Set RAT Manual On
+- A330_ENG1_FIRE_COVER: Engine 1 fire handle guard -> Engine 1 Fire Guard
+- A330_ENG1_FIRE: Engine 1 fire handle -> Engine 1 Fire
+- A330_ENG1_AGENT1: Engine 1 agent 1 -> Engine 1 Agent 1
+- A330_ENG1_AGENT2: Engine 1 agent 2 -> Engine 1 Agent 2
+- A330_APU_FIRE_COVER: APU fire handle guard -> APU Fire Guard
+- A330_APU_FIRE: APU fire handle -> APU Fire
+- A330_APU_AGENT: APU agent -> APU Agent
+- A330_ENG2_FIRE_COVER: Engine 2 fire handle guard -> Engine 2 Fire Guard
+- A330_ENG2_FIRE: Engine 2 fire handle -> Engine 2 Fire
+- A330_ENG2_AGENT1: Engine 2 agent 1 -> Engine 2 Agent 1
+- A330_ENG2_AGENT2: Engine 2 agent 2 -> Engine 2 Agent 2
+- A330_ENG_FIRE_TEST: Engine fire test -> Engine Fire Test
+- A330_APU_FIRE_TEST: APU fire test -> APU Fire Test
+- A330_CARGO_SMOKE_TEST: Cargo smoke test -> Cargo Smoke Test
+- A330_FWD_CARGO_AGENT_COVER: Forward cargo agent guard -> Forward Agent Guard
+- A330_FWD_CARGO_AGENT: Forward cargo agent -> Forward Agent
+- A330_AFT_CARGO_AGENT_COVER: Aft cargo agent guard -> Aft Agent Guard
+- A330_AFT_CARGO_AGENT: Aft cargo agent -> Aft Agent
+- A330_FWD_ISO: Forward cargo isolation valve -> Forward Isolation Valve
+- A330_AFT_ISO: Aft cargo isolation valve -> Aft Isolation Valve
+- A330_BULK_ISO: Bulk cargo isolation valve -> Bulk Isolation Valve
+- A330_APU_MASTER: APU master -> APU Master
+- A330_APU_START: APU start -> APU Start
+- A330_ENG1_BLEED: Engine 1 bleed -> Engine 1 Bleed
+- A330_ENG2_BLEED: Engine 2 bleed -> Engine 2 Bleed
+- A330_APU_BLEED: APU bleed -> APU Bleed
+- A330_XBLEED: Crossbleed -> X-Bleed Selector
+- A330_XBLEED 0: Shut -> Close
+- A330_PACK_FLOW: Pack flow -> Pack Flow Selector
+- A330_PACK_FLOW 1: Normal -> Norm
+- A330_HOT_AIR1: Hot air 1 -> Hot Air 1
+- A330_HOT_AIR2: Hot air 2 -> Hot Air 2
+- A330_CKPT_TEMP: Cockpit temperature (0 cold, 50 middle, 100 hot) -> Cockpit Zone Temperature Selector (0 cold, 50 mid, 100 hot)
+- A330_CABIN_TEMP: Cabin temperature (0 cold, 50 middle, 100 hot) -> Cabin Zone Temperature Selector (0 cold, 50 mid, 100 hot)
+- A330_BULK_TEMP: Bulk cargo temperature (0 cold, 50 middle, 100 hot) -> Bulk Cargo Air Temperature (0 cold, 50 mid, 100 hot)
+- A330_FWD_CARGO_TEMP: Forward cargo temperature (0 cold, 50 middle, 100 hot) -> Forward Cargo Air Temperature (0 cold, 50 mid, 100 hot)
+- A330_CARGO_HOT_AIR: Cargo hot air -> Hot Air
+- A330_RAM_AIR_COVER: Ram air guard -> Ram Air Guard
+- A330_RAM_AIR: Ram air -> Ram Air
+- A330_PRESS_MODE: Pressurization mode -> Mode Select
+- A330_LDG_ELEV: Landing elevation knob (0 auto, 100 = 14000 feet) -> Adjust Landing Elevation (0 auto, 100 = 14000 feet)
+- A330_LDG_ELEV_FT: Landing elevation selected (feet) -> Landing Elevation Selected (feet)
+- A330_DITCHING_COVER: Ditching guard -> Ditching Guard
+- A330_CAB_FANS: Cabin fans -> Ventilation CAB
+- A330_EXTRACT: Avionics extract -> Ventilation Extract
+- A330_GND_COOL: Ground cooling -> Ground Cool
+- A330_WING_ANTI_ICE: Wing anti-ice -> Wing Ice
+- A330_ENG1_ANTI_ICE: Engine 1 anti-ice -> Engine 1 Ice
+- A330_ENG2_ANTI_ICE: Engine 2 anti-ice -> Engine 2 Ice
+- A330_PROBE_HEAT: Probe and window heat -> Probe Heat
+- A330_STROBE: Strobe -> Strobe Lights
+- A330_BEACON: Beacon -> Beacon Lights
+- A330_WING_LT: Wing lights -> Wing Lights
+- A330_NAV_LOGO: Navigation and logo lights -> Nav Logo Lights
+- A330_RWY_TURNOFF: Runway turn-off lights -> Runway Turn Off Lights
+- A330_LANDING_LT: Landing lights -> Landing Lights
+- A330_NOSE_LT: Nose light -> Nose Lights
+- A330_NOSE_LT 0: Take-off -> T.O.
+- A330_SEAT_BELTS: Seat belts -> Seatbelt Lights
+- A330_NO_SMOKING: No smoking -> No Smoking Lights
+- A330_EMER_EXIT_LT: Emergency exit lights -> Emergency Exit Lights
+- A330_EMER_EXIT_LT 1: Armed -> Arm
+- A330_DOME: Dome light -> CTL Toggle
+- A330_DOME 0: Bright -> On
+- A330_DOME 1: Dim -> Off
+- A330_DOME 2: Off -> Position 2
+- A330_ANN_LT: Annunciator lights -> Annunciator Light
+- A330_STBY_COMPASS_LT: Standby compass light -> Standby Compass Light
+- A330_CPT_CONSOLE_LT: Captain console and floor light -> Captain Console Light
+- A330_FO_CONSOLE_LT: First officer console and floor light -> First Officer Console Light
+- A330_STORM_LT: Storm lights -> Dome Lights
+- A330_STORM_LT 0: Off -> Storm
+- A330_STORM_LT 1: On -> Bright
+- A330_CPT_WIPER: Captain wiper -> Captain Wiper Selector
+- A330_FO_WIPER: First officer wiper -> First Officer Wiper Selector
+- A330_CPT_RAIN_RPL: Captain rain repellent -> Captain Rain Repellent
+- A330_FO_RAIN_RPL: First officer rain repellent -> First Officer Rain Repellent
+- A330_ENG_MODE: Engine mode selector -> Engine Start Selector
+- A330_ENG_MODE 1: Normal -> Norm
+- A330_ENG_MODE 2: Ignition start -> Ign Start
+- A330_MAN_START1_COVER: Engine 1 manual start guard -> Manual Start 1 Guard
+- A330_MAN_START1: Engine 1 manual start -> Manual Start 1
+- A330_MAN_START2_COVER: Engine 2 manual start guard -> Manual Start 2 Guard
+- A330_MAN_START2: Engine 2 manual start -> Manual Start 2
+- A330_FADEC1_COVER: FADEC 1 ground power guard -> FADEC Engine 1 Guard
+- A330_FADEC1: FADEC 1 ground power -> FADEC Engine 1
+- A330_FADEC2_COVER: FADEC 2 ground power guard -> FADEC Engine 2 Guard
+- A330_FADEC2: FADEC 2 ground power -> FADEC Engine 2
+- A330_CREW_OXY: Crew oxygen supply -> Oxygen Crew
+- A330_CALL_ALL: Call all -> Call All
+- A330_CALL_FWD: Call forward -> Call Forward
+- A330_CALL_MID: Call mid -> Call Mid
+- A330_CALL_AFT: Call aft -> Call Aft
+- A330_CALL_PURS: Call purser -> Call Purser
+- A330_CALL_EXIT: Call exit -> Call Exit
+- A330_MECH_CALL: Call mechanic -> Mechanic Call
+- A330_CVR_GND_CTL: Recorder ground control -> Ground CTL
+- A330_DFDR_EVENT: DFDR event -> DFDR Event
+- A330_MASTER_WARN: Master warning (silence) -> Captain Master Warning Light (silence)
+- A330_MASTER_CAUT: Master caution (silence) -> Captain Master Caution Light (silence)
+- A330_MASTER_WARN_LT: Master warning -> Master Warning
+- A330_MASTER_CAUT_LT: Master caution -> Master Caution
+- A330_CHRONO: Captain chrono -> Captain Chronometer
+- A330_FO_CHRONO: First officer chrono -> First Officer Chronometer
+- A330_CPT_CHRONO_STATE: Captain chrono state -> Captain Chrono State
+- A330_FO_CHRONO_STATE: First officer chrono state -> First Officer Chrono State
+- A330_ATC_MSG: ATC message -> Captain ATC Message
+- A330_AUTOLAND_LT: Autoland warning -> Autoland Warning
+- A330_FO_MASTER_WARN: First officer master warning (silence) -> First Officer Master Warning Light (silence)
+- A330_FO_MASTER_CAUT: First officer master caution (silence) -> First Officer Master Caution Light (silence)
+- A330_CPT_FD: Captain flight director -> Captain FD
+- A330_CPT_ND_MODE: Captain ND mode -> Captain EFIS Mode Select Switch
+- A330_CPT_ND_MODE 0: LS -> Rose LS
+- A330_CPT_ND_MODE 1: VOR -> Rose VOR
+- A330_CPT_ND_MODE 2: NAV -> Rose Nav
+- A330_CPT_ND_MODE 3: ARC -> Arc
+- A330_CPT_ND_MODE 4: PLAN -> Plan
+- A330_CPT_ND_RANGE: Captain ND range -> Captain EFIS Range Select Switch
+- A330_CPT_ND_RANGE 0: 10 miles -> 10
+- A330_CPT_ND_RANGE 1: 20 miles -> 20
+- A330_CPT_ND_RANGE 2: 40 miles -> 40
+- A330_CPT_ND_RANGE 3: 80 miles -> 80
+- A330_CPT_ND_RANGE 4: 160 miles -> 160
+- A330_CPT_ND_RANGE 5: 320 miles -> 320
+- A330_CPT_ND_CSTR: Captain ND shows constraints -> Captain CSTR
+- A330_CPT_ND_WPT: Captain ND shows waypoints -> Captain WPT
+- A330_CPT_ND_VOR: Captain ND shows VOR and DME -> Captain VOR
+- A330_CPT_ND_NDB: Captain ND shows NDBs -> Captain NDB
+- A330_CPT_ND_ARPT: Captain ND shows airports -> Captain ARPT
+- A330_CPT_ND_NAV1: Captain ND needle 1 -> EFIS Captain VOR 1
+- A330_CPT_ND_NAV2: Captain ND needle 2 -> EFIS Captain VOR 2
+- A330_CPT_TERR_ON_ND: Captain terrain on ND -> Captain Terrain On ND
+- A330_CPT_BARO_UNIT: Captain altimeter unit -> Captain Baro
+- A330_CPT_BARO_UNIT 0: inches -> IN/HG
+- A330_CPT_BARO_UNIT 1: hectopascals -> hPa
+- A330_CPT_PFD_ND_XFR: Captain PFD/ND transfer -> Captain PFD/ND
+- A330_FO_FD: First officer flight director -> First Officer FD
+- A330_FO_LS: First officer LS -> First Officer LS
+- A330_FO_ND_MODE: First officer ND mode -> First Officer EFIS Mode Select Switch
+- A330_FO_ND_MODE 0: LS -> Rose LS
+- A330_FO_ND_MODE 1: VOR -> Rose VOR
+- A330_FO_ND_MODE 2: NAV -> Rose Nav
+- A330_FO_ND_MODE 3: ARC -> Arc
+- A330_FO_ND_MODE 4: PLAN -> Plan
+- A330_FO_ND_RANGE: First officer ND range -> First Officer EFIS Range Select Switch
+- A330_FO_ND_RANGE 0: 10 miles -> 10
+- A330_FO_ND_RANGE 1: 20 miles -> 20
+- A330_FO_ND_RANGE 2: 40 miles -> 40
+- A330_FO_ND_RANGE 3: 80 miles -> 80
+- A330_FO_ND_RANGE 4: 160 miles -> 160
+- A330_FO_ND_RANGE 5: 320 miles -> 320
+- A330_FO_ND_CSTR: First officer ND shows constraints -> First Officer CSTR
+- A330_FO_ND_WPT: First officer ND shows waypoints -> First Officer WPT
+- A330_FO_ND_VOR: First officer ND shows VOR and DME -> First Officer VOR
+- A330_FO_ND_NDB: First officer ND shows NDBs -> First Officer NDB
+- A330_FO_ND_ARPT: First officer ND shows airports -> First Officer ARPT
+- A330_FO_ND_NAV1: First officer ND needle 1 -> EFIS First Officer VOR 1
+- A330_FO_ND_NAV2: First officer ND needle 2 -> EFIS First Officer VOR 2
+- A330_FO_TERR_ON_ND: First officer terrain on ND -> First Officer Terrain On ND
+- A330_FO_BARO_UNIT: First officer altimeter unit -> First Officer Baro
+- A330_FO_BARO_UNIT 0: inches -> IN/HG
+- A330_FO_BARO_UNIT 1: hectopascals -> hPa
+- A330_FO_PFD_ND_XFR: First officer PFD/ND transfer -> First Officer PFD/ND
+- A330_ANTISKID: Anti-skid and nosewheel steering -> Antiskid
+- A330_BRAKE_FAN: Brake fans -> Brake Fan
+- A330_BRAKE_SYSTEM: Brake system -> Brake System
+- A330_BRAKE_SYSTEM 2: Alternate, no anti-skid -> Alternate, No Anti-Skid
+- A330_GPWS_SYS: GPWS system -> GPWS System
+- A330_GPWS_TERR: Terrain -> GPWS Terrain
+- A330_GPWS_GS: Glide slope mode -> GS Mode
+- A330_GPWS_FLAP: Flap mode -> Flap Mode
+- A330_LAND_RECOVERY: Landing recovery -> Land Recovery
+- A330_ATT_HDG: ATT HDG switching -> Att HDG Select
+- A330_ATT_HDG 0: Captain on 3 -> Captain On 3
+- A330_ATT_HDG 1: Normal -> Norm
+- A330_ATT_HDG 2: First officer on 3 -> F/O On 3
+- A330_AIR_DATA: Air data switching -> Air Data Select
+- A330_AIR_DATA 0: Captain on 3 -> Captain On 3
+- A330_AIR_DATA 1: Normal -> Norm
+- A330_AIR_DATA 2: First officer on 3 -> F/O On 3
+- A330_AUDIO_SW: Audio switching -> Audio Select
+- A330_AUDIO_SW 0: Captain on 3 -> Captain On 3
+- A330_AUDIO_SW 1: Normal -> Norm
+- A330_AUDIO_SW 2: First officer on 3 -> F/O On 3
+- A330_FM_SW: FMS switching -> FM Select
+- A330_FM_SW 1: Normal -> Norm
+- A330_ECAM_ND_XFR: ECAM/ND transfer -> ECAM/ND Transfer Selector
+- A330_ECAM_ND_XFR 1: Normal -> Norm
+- A330_ECAM_ND_XFR 2: First officer -> F/O
+- A330_ECAM_DMC: ECAM DMC -> DMC Selector Switch
+- A330_EFIS_DMC: EFIS DMC -> EFIS DMC Selector
+- A330_EFIS_DMC 0: Normal -> Norm
+- A330_NORTH_REF: North reference -> North REF
+- A330_CLOCK_CHR: Clock chrono -> Chronometer
+- A330_CLOCK_RST: Clock reset -> Reset
+- A330_CLOCK_ET: Elapsed time -> Clock Run
+- A330_ISIS_LS: Standby LS -> ISIS LS
+- A330_ISIS_BUGS: Standby bugs -> ISIS Bugs
+- A330_ISIS_RST: Standby attitude reset -> ISIS Reset
+- A330_ISIS_BARO_STD: Standby baro -> ISIS Baro Inner
+- A330_CPT_PFD_BRT: Captain PFD brightness -> Captain PFD Brightness
+- A330_CPT_ND_BRT: Captain ND brightness -> Captain Terrain Brightness
+- A330_FO_PFD_BRT: First officer PFD brightness -> First Officer PFD Brightness
+- A330_FO_ND_BRT: First officer ND brightness -> First Officer Terrain Brightness
+- A330_ECAM_UPPER_BRT: Upper ECAM brightness -> ECAM Upper Brightness
+- A330_ECAM_LOWER_BRT: Lower ECAM brightness -> ECAM Lower Brightness
+- A330_CPT_MCDU_BRT: Captain MCDU brightness (the MCDU reader needs it on) -> Captain MCDU Bright Key (the MCDU reader needs it on)
+- A330_FO_MCDU_BRT: First officer MCDU brightness (the MCDU reader needs it on) -> First Officer MCDU Bright Key (the MCDU reader needs it on)
+- A330_ENG1_MASTER: Engine 1 master -> Engine 1 Master Cutoff
+- A330_ENG2_MASTER: Engine 2 master -> Engine 2 Master Cutoff
+- A330_ECAM_ENG: ECAM ENG -> ECAM Engine
+- A330_ECAM_BLEED: ECAM BLEED -> ECAM Bleed
+- A330_ECAM_ELAC: ECAM EL/AC -> ECAM ELAC
+- A330_ECAM_ELDC: ECAM EL/DC -> ECAM ELDC
+- A330_ECAM_CB: ECAM C/B -> ECAM CB Page
+- A330_ECAM_DOOR: ECAM DOOR -> ECAM Door
+- A330_ECAM_WHEEL: ECAM WHEEL -> ECAM Wheel
+- A330_ECAM_FCTL: ECAM F/CTL -> ECAM FCTL
+- A330_ECAM_FUEL: ECAM FUEL -> ECAM Fuel
+- A330_ECAM_ALL: ECAM ALL -> ECAM All
+- A330_ECAM_CLR: ECAM CLR (left) -> ECAM CLR
+- A330_ECAM_CLR1: ECAM CLR (right) -> FLT ECAM CLR 1
+- A330_ECAM_EMER_CANC_COVER: Emergency cancel guard -> Emergency CANC Guard
+- A330_ECAM_EMER_CANC: Emergency cancel -> Emergency Cancel
+- A330_TO_CONFIG: Take-off config test -> T.O. CONFIG
+- A330_ECAM_PAGE: System display page -> System Display Page
+- A330_ECAM_PAGE 1: ENG -> Engine
+- A330_ECAM_PAGE 3: EL/AC -> ELAC
+- A330_ECAM_PAGE 4: EL/DC -> ELDC
+- A330_ECAM_PAGE 5: BLEED -> Bleed
+- A330_ECAM_PAGE 8: FUEL -> Fuel
+- A330_ECAM_PAGE 10: F/CTL -> FCTL
+- A330_ECAM_PAGE 11: DOOR -> Door
+- A330_ECAM_PAGE 12: WHEEL -> Wheel
+- A330_ECAM_PAGE 13: CRUISE -> Cruise
+- A330_ECAM_PAGE 14: STATUS -> Status
+- A330_RMP1_POWER: Captain radio panel power -> Captain VHF
+- A330_CPT_COM_VHF1: Radio panel VHF 1 -> Captain COM VHF 1
+- A330_CPT_COM_VHF2: Radio panel VHF 2 -> Captain COM VHF 2
+- A330_CPT_COM_VHF3: Radio panel VHF 3 -> Captain COM VHF 3
+- A330_CPT_COM_HF1: Radio panel HF 1 -> Captain COM HF 1
+- A330_CPT_COM_HF2: Radio panel HF 2 -> Captain COM HF 2
+- A330_CPT_COM_AM: Radio panel AM -> Captain COM AM
+- A330_CPT_BTN_TRANSFER: Radio panel Transfer (swap active and standby) -> Captain Transfer FREQ
+- A330_RMP1_SELECTED: Captain radio panel selected radio -> Captain Radio Panel Selected Radio
+- A330_RMP1_NAV_COVER: Radio panel NAV guard -> Captain COM Nav Guard
+- A330_RMP1_NAV: Captain radio panel NAV (backup navigation) -> Captain COM Nav
+- A330_CPT_COM_VOR: Captain radio panel VOR -> Captain COM VOR
+- A330_CPT_COM_LS: Captain radio panel LS -> Captain COM LS
+- A330_CPT_COM_ADF: Captain radio panel ADF -> Captain COM ADF
+- A330_CPT_COM_BFO: Captain radio panel BFO -> Captain COM BFO
+- A330_CPT_BTN_VHF1: Transmit VHF 1 -> Captain Button VHF 1
+- A330_CPT_BTN_VHF2: Transmit VHF 2 -> Captain Button VHF 2
+- A330_CPT_BTN_VHF3: Transmit VHF 3 -> Captain Button VHF 3
+- A330_CPT_BTN_HF1: Transmit HF 1 -> Captain Button HF 1
+- A330_CPT_BTN_HF2: Transmit HF 2 -> Captain Button HF 2
+- A330_CPT_BTN_INT: Transmit Interphone -> Captain Button INT
+- A330_CPT_BTN_CAB: Transmit Cabin -> Captain Button CAB
+- A330_CPT_TRANSMIT: Captain transmit -> Captain Transmit
+- A330_CPT_BTN_PA: Transmit PA -> Captain Button PA
+- A330_CPT_RX_VHF1: Captain receive VHF 1 -> Captain VHF 1 Volume Button
+- A330_CPT_RX_VHF2: Captain receive VHF 2 -> Captain VHF 2 Volume Button
+- A330_CPT_RX_VHF3: Captain receive VHF 3 -> Captain VHF 3 Volume Button
+- A330_CPT_RX_HF1: Captain receive HF 1 -> Captain HF 1 Volume Button
+- A330_CPT_RX_HF2: Captain receive HF 2 -> Captain HF 2 Volume Button
+- A330_CPT_RX_INT: Captain receive Interphone -> Captain INT Volume Button
+- A330_CPT_RX_CAB: Captain receive Cabin -> Captain CAB Volume Button
+- A330_CPT_RX_PA: Captain receive PA -> Captain PA Volume Button
+- A330_CPT_RX_SAT1: Captain receive SAT 1 -> Captain SAT 1 Volume Button
+- A330_CPT_RX_SAT2: Captain receive SAT 2 -> Captain SAT 2 Volume Button
+- A330_CPT_RX_VOR1: Captain receive VOR 1 -> Pull Captain VOR 1 Volume Knob
+- A330_CPT_RX_VOR2: Captain receive VOR 2 -> Pull Captain VOR 2 Volume Knob
+- A330_CPT_RX_ADF1: Captain receive ADF 1 -> Pull Captain ADF 1 Volume Knob
+- A330_CPT_RX_ADF2: Captain receive ADF 2 -> Pull Captain ADF 2 Volume Knob
+- A330_CPT_RX_LS: Captain receive LS -> Pull Captain LS Volume Knob
+- A330_CPT_RX_MKR: Captain receive Marker -> Pull Captain MKR Volume Knob
+- A330_FO_COM_VHF1: Radio panel VHF 1 -> First Officer COM VHF 1
+- A330_FO_COM_VHF2: Radio panel VHF 2 -> First Officer COM VHF 2
+- A330_FO_COM_VHF3: Radio panel VHF 3 -> First Officer COM VHF 3
+- A330_FO_COM_HF1: Radio panel HF 1 -> First Officer COM HF 1
+- A330_FO_COM_HF2: Radio panel HF 2 -> First Officer COM HF 2
+- A330_FO_BTN_TRANSFER: Radio panel Transfer (swap active and standby) -> First Officer Transfer FREQ
+- A330_RMP2_SELECTED: First officer radio panel selected radio -> First Officer Radio Panel Selected Radio
+- A330_FO_COM_AM: Radio panel AM -> First Officer COM AM
+- A330_FO_AM_STATE: First officer AM -> First Officer AM
+- A330_RMP2_POWER: First officer radio panel power -> First Officer VHF
+- A330_RMP2_NAV_COVER: Radio panel NAV guard -> First Officer COM Nav Guard
+- A330_RMP2_NAV: First officer radio panel NAV (backup navigation) -> First Officer COM Nav
+- A330_FO_COM_VOR: First officer radio panel VOR -> First Officer COM VOR
+- A330_FO_COM_LS: First officer radio panel LS -> First Officer COM LS
+- A330_FO_COM_ADF: First officer radio panel ADF -> First Officer COM ADF
+- A330_FO_COM_BFO: First officer radio panel BFO -> First Officer COM BFO
+- A330_FO_BTN_VHF1: Transmit VHF 1 -> First Officer Button VHF 1
+- A330_FO_BTN_VHF2: Transmit VHF 2 -> First Officer Button VHF 2
+- A330_FO_BTN_VHF3: Transmit VHF 3 -> First Officer Button VHF 3
+- A330_FO_BTN_HF1: Transmit HF 1 -> First Officer Button HF 1
+- A330_FO_BTN_HF2: Transmit HF 2 -> First Officer Button HF 2
+- A330_FO_BTN_INT: Transmit Interphone -> First Officer Button INT
+- A330_FO_BTN_CAB: Transmit Cabin -> First Officer Button CAB
+- A330_FO_TRANSMIT: First officer transmit -> First Officer Transmit
+- A330_FO_RX_VHF1: First officer receive VHF 1 -> First Officer VHF 1 Volume Button
+- A330_FO_RX_VHF2: First officer receive VHF 2 -> First Officer VHF 2 Volume Button
+- A330_FO_RX_VHF3: First officer receive VHF 3 -> First Officer VHF 3 Volume Button
+- A330_FO_RX_HF1: First officer receive HF 1 -> First Officer HF 1 Volume Button
+- A330_FO_RX_HF2: First officer receive HF 2 -> First Officer HF 2 Volume Button
+- A330_FO_RX_INT: First officer receive Interphone -> First Officer INT Volume Button
+- A330_FO_RX_CAB: First officer receive Cabin -> First Officer CAB Volume Button
+- A330_FO_RX_PA: First officer receive PA -> First Officer PA Volume Button
+- A330_FO_RX_SAT1: First officer receive SAT 1 -> First Officer SAT 1 Volume Button
+- A330_FO_RX_SAT2: First officer receive SAT 2 -> First Officer SAT 2 Volume Button
+- A330_FO_RX_VOR1: First officer receive VOR 1 -> Pull First Officer VOR 1 Volume Knob
+- A330_FO_RX_VOR2: First officer receive VOR 2 -> Pull First Officer VOR 2 Volume Knob
+- A330_FO_RX_ADF1: First officer receive ADF 1 -> Pull First Officer ADF 1 Volume Knob
+- A330_FO_RX_ADF2: First officer receive ADF 2 -> Pull First Officer ADF 2 Volume Knob
+- A330_FO_RX_LS: First officer receive LS -> Pull First Officer LS Volume Knob
+- A330_FO_RX_MKR: First officer receive Marker -> Pull First Officer MKR Volume Knob
+- A330_XPDR_MODE: Transponder mode -> TCAS Mode
+- A330_TCAS_MODE: TCAS mode -> TCAS Mode Selector
+- A330_TCAS_MODE 1: TA only -> TA
+- A330_TCAS_TRAFFIC: TCAS traffic display -> Traffic Selector
+- A330_TCAS_TRAFFIC 0: Threat -> THRT
+- A330_TCAS_TRAFFIC 2: Above -> ABV
+- A330_TCAS_TRAFFIC 3: Below -> BLW
+- A330_XPDR_ALT_RPTG: Altitude reporting -> TCAS Altitude
+- A330_XPDR_SYSTEM: Transponder system -> TCAS ATC
+- A330_XPDR_IDENT: Ident -> TCAS IDENT
+- A330_WX_SYS: Weather radar system -> WX System
+- A330_WX_MODE: Weather radar mode -> Display Mode Selector
+- A330_WX_MODE 1: WX plus turbulence -> WX+T
+- A330_WX_MODE 2: Turbulence -> TURB
+- A330_WX_PWS: Predictive windshear -> WX PWS
+- A330_WX_GAIN: Weather radar gain -> Gain Knob
+- A330_WX_TILT: Weather radar tilt -> Tilt Knob
+- A330_NWS_TOWING: Nose wheel steering -> NWS Towing
+- A330_STORM_LT 2: none (a position added, the controller's measurement of 2026-11-29) -> Dim
+
+### Overrides kept (33 control labels, 366 position labels)
+
+Control labels, "the aircraft has no string for it: a read-out, not one of the aircraft's controls; today's label, in Title Case" (17):
+
+- A330_IRS1_ALIGNED: IRS 1 Aligned (the aircraft's string: none)
+- A330_IRS2_ALIGNED: IRS 2 Aligned (the aircraft's string: none)
+- A330_IRS3_ALIGNED: IRS 3 Aligned (the aircraft's string: none)
+- A330_LDG_ELEV_FT: Landing Elevation Selected (the aircraft's string: none)
+- A330_MASTER_WARN_LT: Master Warning (the aircraft's string: none)
+- A330_MASTER_CAUT_LT: Master Caution (the aircraft's string: none)
+- A330_CPT_CHRONO_STATE: Captain Chrono State (the aircraft's string: none)
+- A330_FO_CHRONO_STATE: First Officer Chrono State (the aircraft's string: none)
+- A330_AUTOLAND_LT: Autoland Warning (the aircraft's string: none)
+- A330_BRAKE_SYSTEM: Brake System (the aircraft's string: none)
+- A330_ECAM_PAGE: System Display Page (the aircraft's string: none)
+- A330_CPT_AM_STATE: Captain AM (the aircraft's string: none)
+- A330_RMP1_SELECTED: Captain Radio Panel Selected Radio (the aircraft's string: none)
+- A330_CPT_TRANSMIT: Captain Transmit (the aircraft's string: none)
+- A330_RMP2_SELECTED: First Officer Radio Panel Selected Radio (the aircraft's string: none)
+- A330_FO_AM_STATE: First Officer AM (the aircraft's string: none)
+- A330_FO_TRANSMIT: First Officer Transmit (the aircraft's string: none)
+
+Control labels, "two rows would read alike ([VAR-1])" (13):
+
+- A330_FWD_ISO: Forward Isolation Valve (the aircraft's string: ISO VALVE)
+- A330_AFT_ISO: Aft Isolation Valve (the aircraft's string: ISO VALVE)
+- A330_BULK_ISO: Bulk Isolation Valve (the aircraft's string: ISO VALVE)
+- A330_MASTER_WARN: Captain Master Warning Light (the aircraft's string: MASTER WARNING LIGHT)
+- A330_MASTER_CAUT: Captain Master Caution Light (the aircraft's string: MASTER CAUTION LIGHT)
+- A330_FO_MASTER_WARN: First Officer Master Warning Light (the aircraft's string: MASTER WARNING LIGHT)
+- A330_FO_MASTER_CAUT: First Officer Master Caution Light (the aircraft's string: MASTER CAUTION LIGHT)
+- A330_CPT_ND_MODE: Captain EFIS Mode Select Switch (the aircraft's string: EFIS MODE SELECT SWITCH)
+- A330_CPT_ND_RANGE: Captain EFIS Range Select Switch (the aircraft's string: EFIS RANGE SELECT SWITCH)
+- A330_FO_ND_MODE: First Officer EFIS Mode Select Switch (the aircraft's string: EFIS MODE SELECT SWITCH)
+- A330_FO_ND_RANGE: First Officer EFIS Range Select Switch (the aircraft's string: EFIS RANGE SELECT SWITCH)
+- A330_CPT_MCDU_BRT: Captain MCDU Bright Key (the aircraft's string: MCDU BRT KEY)
+- A330_FO_MCDU_BRT: First Officer MCDU Bright Key (the aircraft's string: MCDU BRT KEY)
+
+Control labels, "the aircraft's titles do not say which compartment ([VAR-1])" (2):
+
+- A330_BULK_TEMP: Bulk Cargo Air Temperature (the aircraft's string: CARGO AIR TEMP)
+- A330_FWD_CARGO_TEMP: Forward Cargo Air Temperature (the aircraft's string: SET CARGO AIR TEMP)
+
+Control labels, "the aircraft's string names the action, not the control; today's label kept" (1):
+
+- A330_RAT_COVER: RAT manual on guard (the aircraft's string: OPEN/CLOSE GUARD)
+
+Position labels, "the aircraft's string names the action; today's state word kept" (230):
+
+- A330_IR1: 1 On (PRESS), 0 Off (PRESS)
+- A330_IR2: 1 On (PRESS), 0 Off (PRESS)
+- A330_IR3: 1 On (PRESS), 0 Off (PRESS)
+- A330_ADR1: 1 On (PRESS), 0 Off (PRESS)
+- A330_ADR2: 1 On (PRESS), 0 Off (PRESS)
+- A330_ADR3: 1 On (PRESS), 0 Off (PRESS)
+- A330_PRIM1: 1 On (PRESS), 0 Off (PRESS)
+- A330_PRIM2: 1 On (PRESS), 0 Off (PRESS)
+- A330_PRIM3: 1 On (PRESS), 0 Off (PRESS)
+- A330_SEC1: 1 On (PRESS), 0 Off (PRESS)
+- A330_SEC2: 1 On (PRESS), 0 Off (PRESS)
+- A330_FUEL1L1: 1 On (PRESS), 0 Off (PRESS)
+- A330_FUEL1L2: 1 On (PRESS), 0 Off (PRESS)
+- A330_FUEL1LSTBY: 1 On (PRESS), 0 Off (PRESS)
+- A330_FUEL2R1: 1 On (PRESS), 0 Off (PRESS)
+- A330_FUEL2R2: 1 On (PRESS), 0 Off (PRESS)
+- A330_FUEL2RSTBY: 1 On (PRESS), 0 Off (PRESS)
+- A330_FUEL_CTR_L: 0 On (PRESS), 1 Off (PRESS)
+- A330_FUEL_CTR_R: 0 On (PRESS), 1 Off (PRESS)
+- A330_FUEL_CTR_XFR: 0 On (PRESS), 1 Off (PRESS)
+- A330_FUEL_XFEED: 0 Shut (PRESS), 1 Open (PRESS)
+- A330_FUEL_TRIM_MODE: 0 Auto (PRESS), 1 Forward (PRESS)
+- A330_FUEL_TK_XFR: 0 Auto (PRESS), 1 On (PRESS)
+- A330_INR_TK_L: 0 Off (PRESS), 1 On (PRESS)
+- A330_INR_TK_R: 0 Off (PRESS), 1 On (PRESS)
+- A330_BAT1: 1 Auto (PRESS), 0 Off (PRESS)
+- A330_BAT2: 1 Auto (PRESS), 0 Off (PRESS)
+- A330_APU_BAT: 1 Auto (PRESS), 0 Off (PRESS)
+- A330_GEN1: 1 On (PRESS), 0 Off (PRESS)
+- A330_GEN2: 1 On (PRESS), 0 Off (PRESS)
+- A330_APU_GEN: 1 On (PRESS), 0 Off (PRESS)
+- A330_EXT_A: 0 Off (PRESS), 1 On (PRESS)
+- A330_EXT_B: 0 Off (PRESS), 1 On (PRESS)
+- A330_BUS_TIE: 1 Auto (PRESS), 0 Off (PRESS)
+- A330_AC_ESS: 0 Normal (PRESS), 1 Alternate (PRESS)
+- A330_GALLEY: 1 Auto (PRESS), 0 Off (PRESS)
+- A330_COMMERCIAL: 1 On (PRESS), 0 Off (PRESS)
+- A330_HYD_GREEN: 1 On (PRESS), 0 Off (PRESS)
+- A330_HYD_GREEN_ENG2: 1 On (PRESS), 0 Off (PRESS)
+- A330_HYD_BLUE: 1 On (PRESS), 0 Off (PRESS)
+- A330_HYD_YELLOW: 1 On (PRESS), 0 Off (PRESS)
+- A330_HYD_GREEN_ELEC_OFF: 1 Auto (PRESS), 0 Off (PRESS)
+- A330_HYD_GREEN_ELEC_ON: 0 Off (PRESS), 1 On (PRESS)
+- A330_HYD_BLUE_ELEC_OFF: 1 Auto (PRESS), 0 Off (PRESS)
+- A330_HYD_BLUE_ELEC_ON: 0 Off (PRESS), 1 On (PRESS)
+- A330_HYD_YELLOW_ELEC_OFF: 1 Auto (PRESS), 0 Off (PRESS)
+- A330_HYD_YELLOW_ELEC_ON: 0 Off (PRESS), 1 On (PRESS)
+- A330_RAT_COVER: 0 Closed (SET RAT MAN ON GUARD), 1 Open (SET RAT MAN ON GUARD)
+- A330_ENG1_FIRE: 0 Normal (PUSH), 1 Pulled (PUSH)
+- A330_APU_FIRE: 0 Normal (PUSH), 1 Pulled (PUSH)
+- A330_ENG2_FIRE: 0 Normal (PUSH), 1 Pulled (PUSH)
+- A330_FWD_ISO: 0 Auto (PRESS), 1 Shut (PRESS)
+- A330_AFT_ISO: 0 Auto (PRESS), 1 Shut (PRESS)
+- A330_BULK_ISO: 1 Auto (PRESS), 0 Shut (PRESS)
+- A330_APU_MASTER: 0 Off (PRESS), 1 On (PRESS)
+- A330_ENG1_BLEED: 1 On (PRESS), 0 Off (PRESS)
+- A330_ENG2_BLEED: 1 On (PRESS), 0 Off (PRESS)
+- A330_APU_BLEED: 0 Off (PRESS), 1 On (PRESS)
+- A330_PACK1: 1 On (PRESS), 0 Off (PRESS)
+- A330_PACK2: 1 On (PRESS), 0 Off (PRESS)
+- A330_HOT_AIR1: 1 On (PRESS), 0 Off (PRESS)
+- A330_HOT_AIR2: 1 On (PRESS), 0 Off (PRESS)
+- A330_CARGO_HOT_AIR: 1 On (PRESS), 0 Off (PRESS)
+- A330_RAM_AIR: 0 Off (PRESS), 1 On (PRESS)
+- A330_PRESS_MODE: 0 Auto (PRESS), 1 Manual (PRESS)
+- A330_DITCHING: 0 Off (PRESS), 1 On (PRESS)
+- A330_CAB_FANS: 1 On (PRESS), 0 Off (PRESS)
+- A330_EXTRACT: 0 Auto (PRESS), 1 Override (PRESS)
+- A330_GND_COOL: 0 Auto (PRESS), 1 Off (PRESS)
+- A330_WING_ANTI_ICE: 0 Off (PRESS), 1 On (PRESS)
+- A330_ENG1_ANTI_ICE: 0 Off (PRESS), 1 On (PRESS)
+- A330_ENG2_ANTI_ICE: 0 Off (PRESS), 1 On (PRESS)
+- A330_PROBE_HEAT: 0 Auto (PRESS), 1 On (PRESS)
+- A330_MAN_START1: 0 Off (PRESS), 1 On (PRESS)
+- A330_MAN_START2: 0 Off (PRESS), 1 On (PRESS)
+- A330_FADEC1: 0 Off (PRESS), 1 On (PRESS)
+- A330_FADEC2: 0 Off (PRESS), 1 On (PRESS)
+- A330_CREW_OXY: 1 On (PRESS), 0 Off (PRESS)
+- A330_CVR_GND_CTL: 0 Auto (PRESS), 1 On (PRESS)
+- A330_CPT_FD: 1 On (PRESS), 0 Off (PRESS)
+- A330_CPT_LS: 0 Off (PRESS), 1 On (PRESS)
+- A330_CPT_ND_CSTR: 0 Off (PRESS), 1 On (PRESS)
+- A330_CPT_ND_WPT: 0 Off (PRESS), 1 On (PRESS)
+- A330_CPT_ND_VOR: 0 Off (PRESS), 1 On (PRESS)
+- A330_CPT_ND_NDB: 0 Off (PRESS), 1 On (PRESS)
+- A330_CPT_ND_ARPT: 0 Off (PRESS), 1 On (PRESS)
+- A330_CPT_TERR_ON_ND: 0 Off (PRESS), 1 On (PRESS)
+- A330_FO_FD: 1 On (PRESS), 0 Off (PRESS)
+- A330_FO_LS: 0 Off (PRESS), 1 On (PRESS)
+- A330_FO_ND_CSTR: 0 Off (PRESS), 1 On (PRESS)
+- A330_FO_ND_WPT: 0 Off (PRESS), 1 On (PRESS)
+- A330_FO_ND_VOR: 0 Off (PRESS), 1 On (PRESS)
+- A330_FO_ND_NDB: 0 Off (PRESS), 1 On (PRESS)
+- A330_FO_ND_ARPT: 0 Off (PRESS), 1 On (PRESS)
+- A330_FO_TERR_ON_ND: 0 Off (PRESS), 1 On (PRESS)
+- A330_BRAKE_FAN: 0 Off (PRESS), 1 On (PRESS)
+- A330_GPWS_SYS: 1 On (PRESS), 0 Off (PRESS)
+- A330_GPWS_TERR: 1 On (PRESS), 0 Off (PRESS)
+- A330_GPWS_GS: 1 On (PRESS), 0 Off (PRESS)
+- A330_GPWS_FLAP: 1 On (PRESS), 0 Off (PRESS)
+- A330_LAND_RECOVERY: 0 Off (PRESS), 1 On (PRESS)
+- A330_ISIS_BARO_STD: 0 QNH (PRESS), 1 STD (PRESS)
+- A330_RMP1_NAV_COVER: 0 Closed (PRESS), 1 Open (PRESS)
+- A330_RMP1_NAV: 0 Off (PRESS), 1 On (PRESS)
+- A330_CPT_COM_VOR: 0 Off (PRESS), 1 On (PRESS)
+- A330_CPT_COM_LS: 0 Off (PRESS), 1 On (PRESS)
+- A330_CPT_COM_ADF: 0 Off (PRESS), 1 On (PRESS)
+- A330_CPT_COM_BFO: 0 Off (PRESS), 1 On (PRESS)
+- A330_RMP2_NAV_COVER: 0 Closed (PRESS), 1 Open (PRESS)
+- A330_RMP2_NAV: 0 Off (PRESS), 1 On (PRESS)
+- A330_FO_COM_VOR: 0 Off (PRESS), 1 On (PRESS)
+- A330_FO_COM_LS: 0 Off (PRESS), 1 On (PRESS)
+- A330_FO_COM_ADF: 0 Off (PRESS), 1 On (PRESS)
+- A330_FO_COM_BFO: 0 Off (PRESS), 1 On (PRESS)
+- A330_NWS_TOWING: 0 Normal (PRESS), 1 Towing (PRESS)
+
+Position labels, "the aircraft lists no string for this control's positions; today's label kept" (64):
+
+- A330_CPT_RX_VHF1: 0 Off, 1 On
+- A330_CPT_RX_VHF2: 0 Off, 1 On
+- A330_CPT_RX_VHF3: 0 Off, 1 On
+- A330_CPT_RX_HF1: 0 Off, 1 On
+- A330_CPT_RX_HF2: 0 Off, 1 On
+- A330_CPT_RX_INT: 0 Off, 1 On
+- A330_CPT_RX_CAB: 0 Off, 1 On
+- A330_CPT_RX_PA: 0 Off, 1 On
+- A330_CPT_RX_SAT1: 0 Off, 1 On
+- A330_CPT_RX_SAT2: 0 Off, 1 On
+- A330_CPT_RX_VOR1: 0 Off, 1 On
+- A330_CPT_RX_VOR2: 0 Off, 1 On
+- A330_CPT_RX_ADF1: 0 Off, 1 On
+- A330_CPT_RX_ADF2: 0 Off, 1 On
+- A330_CPT_RX_LS: 0 Off, 1 On
+- A330_CPT_RX_MKR: 0 Off, 1 On
+- A330_FO_RX_VHF1: 0 Off, 1 On
+- A330_FO_RX_VHF2: 0 Off, 1 On
+- A330_FO_RX_VHF3: 0 Off, 1 On
+- A330_FO_RX_HF1: 0 Off, 1 On
+- A330_FO_RX_HF2: 0 Off, 1 On
+- A330_FO_RX_INT: 0 Off, 1 On
+- A330_FO_RX_CAB: 0 Off, 1 On
+- A330_FO_RX_PA: 0 Off, 1 On
+- A330_FO_RX_SAT1: 0 Off, 1 On
+- A330_FO_RX_SAT2: 0 Off, 1 On
+- A330_FO_RX_VOR1: 0 Off, 1 On
+- A330_FO_RX_VOR2: 0 Off, 1 On
+- A330_FO_RX_ADF1: 0 Off, 1 On
+- A330_FO_RX_ADF2: 0 Off, 1 On
+- A330_FO_RX_LS: 0 Off, 1 On
+- A330_FO_RX_MKR: 0 Off, 1 On
+
+Position labels, "the aircraft has no string for it: a read-out's position; today's label, in Title Case" (53):
+
+- A330_IRS1_ALIGNED: 0 No, 1 Yes
+- A330_IRS2_ALIGNED: 0 No, 1 Yes
+- A330_IRS3_ALIGNED: 0 No, 1 Yes
+- A330_MASTER_WARN_LT: 0 Off, 1 On
+- A330_MASTER_CAUT_LT: 0 Off, 1 On
+- A330_CPT_CHRONO_STATE: 0 Reset, 1 Running, 2 Stopped
+- A330_FO_CHRONO_STATE: 0 Reset, 1 Running, 2 Stopped
+- A330_AUTOLAND_LT: 0 Off, 1 On
+- A330_BRAKE_SYSTEM: 0 Normal, 1 Alternate, 2 Alternate, No Anti-Skid
+- A330_ECAM_PAGE: 13 Cruise, 14 Status
+- A330_CPT_AM_STATE: 0 Off, 1 On
+- A330_RMP1_SELECTED: 1 VHF 1, 2 VHF 2, 3 VHF 3, 4 HF 1, 5 HF 2
+- A330_CPT_TRANSMIT: 0 None, 1 VHF 1, 2 VHF 2, 3 VHF 3, 4 HF 1, 5 HF 2, 6 Interphone, 7 Cabin
+- A330_RMP2_SELECTED: 1 VHF 1, 2 VHF 2, 3 VHF 3, 4 HF 1, 5 HF 2
+- A330_FO_AM_STATE: 0 Off, 1 On
+- A330_FO_TRANSMIT: 0 None, 1 VHF 1, 2 VHF 2, 3 VHF 3, 4 HF 1, 5 HF 2, 6 Interphone, 7 Cabin
+
+Position labels, "the aircraft has no string for it: a read-out's position; written as the ECAM key that selects it" (12):
+
+- A330_ECAM_PAGE: 1 Engine, 2 HYD, 3 ELAC, 4 ELDC, 5 Bleed, 6 COND, 7 PRESS, 8 Fuel, 9 APU, 10 FCTL, 11 Door, 12 Wheel
+
+Position labels, "listed for the sweep (see Pairings to check in the sim)" (6):
+
+- A330_FM_SW: 0 Both on 1 (BOTH ON 2), 2 Both on 2 (BOTH ON 1)
+- A330_EFIS_DMC: 1 Captain on 3 (3), 2 First officer on 3 (2)
+- A330_NORTH_REF: 0 Magnetic (TRUE), 1 True (MAG)
+
+Position labels, "the aircraft lists no string for this position; it moves nothing measurable" (1):
+
+- A330_DOME: 2 Position 2
+
+### Pairings to check in the sim
+
+Where the aircraft's string for a position does not say what today's label says, the label stays and the pairing waits for a live check. Each line is the key, the app's value and label, then the aircraft's key and string.
+
+- `A330_FM_SW` value 0: the app's Both on 1 (unproven); the aircraft's key 0 says BOTH ON 2.
+- `A330_FM_SW` value 2: the app's Both on 2 (unproven); the aircraft's key 2 says BOTH ON 1.
+- `A330_EFIS_DMC` value 1: the app's Captain on 3 (unproven); the aircraft's key 1 says 3.
+- `A330_EFIS_DMC` value 2: the app's First officer on 3 (unproven); the aircraft's key 2 says 2.
+- `A330_NORTH_REF` value 0: the app's Magnetic (proven); the aircraft's key 0 says TRUE.
+- `A330_NORTH_REF` value 1: the app's True (proven); the aircraft's key 1 says MAG.
+
+Positions the aircraft lists that the map does not offer:
+
+- `A330_CPT_ND_MODE`: the aircraft's key 5 says ENG.
+- `A330_FO_ND_MODE`: the aircraft's key 5 says ENG.
+- `A330_ECAM_DMC`: the aircraft's key 3 says 3.
+- `A330_EFIS_DMC`: the aircraft's key 3 says 3.
+
+Listed for the owner:
+
+- `A330_DOME`: what CTL TOGGLE drives is not known. Measured 2026-11-29: its three values move only `INI_DOME_LIGHT_SWITCH`, no light variable or potentiometer. The aircraft's strings name 0 ON and 1 OFF; value 2 has none ("Position 2").
+- `A330_DOME` and the First Officer (plan 06): its flows set the dome to 0 for "Dome light: BRIGHT" and 2 for "Dome light: OFF", while the aircraft's own OFF is its key 1.
+
+### Rulings
+
+The controller's rulings of 2026-11-29 on this section, each the owner's to reverse:
+
+- Ruling (controller's, the owner's to reverse): the First Officer's position test (plan 06's `IniAirbusFoTests`, an exception named for this change) reads the new labels: Norm (pack flow, engine mode), T.O. (nose light), Arm (emergency exit lights), Ign Start (engine mode), and, after the dome light correction below, On, Off and Position 2 for the dome light. The annunciator light keeps Bright (BRT is spelled out, below).
+- Ruling (controller's, the owner's to reverse): a key of a family knows what it selects by its `selects` field, a cover its open position by `open`, the ECAM page keys their page by `selects` (a proof names a page by its number), the APU bleed's on value by key: never a label's text (commit 2aeb60a21).
+- Ruling (controller's, the owner's to reverse): a cover is a control another names as its `guard`, silent and out of Ctrl+M, never found by its label (commit 2aeb60a21, tested).
+- Ruling (controller's, the owner's to reverse): the expand evidence may be a Fenix position word: BRT -> Bright (its lights' "Off, Dim, Bright"), STP -> Stop (its Elapsed Time's "Run, Stop, Reset"), HPA -> hPa (its baro unit's "inHg, hPa"). IN/HG stays (the Fenix writes "inHg", one word, no spelling of IN or HG), and THRT, ABV, BLW and TURB stay (the Fenix writes them so).
+- Ruling (controller's, the owner's to reverse): the ECAM page keys keep the rule's words ("ECAM Engine", "ECAM Bleed"); the system display page's positions are written in the same words, so a key and its page read alike (Cruise and Status, which no key selects, in Title Case).
+- Ruling (controller's, the owner's to reverse): a fourth override reason, "the aircraft's title names another control or is not a cockpit word", only with a measured basis in the why (no control uses it after the correction below). The forward and bulk cargo temperatures put the compartment first ("the aircraft's titles do not say which compartment ([VAR-1])").
+- Ruling (controller's, the owner's to reverse): corrected by a live measurement of 2026-11-29 (A330-300): the storm lights switch takes 0, 1 and 2 (`INI_STORM_LIGHT_SWITCH` follows), and at 2 `INI_POTENTIOMETER_7` went from 100 to 30, back to 100 at 1, so the aircraft's DOME LTS is right: "Dome Lights", positions Storm, Bright and Dim, value 2 added and proven (proof `measured`), 0 and 1 unproven. The dome light takes the aircraft's "CTL Toggle", On and Off; its value 2 keeps a label of its own, "Position 2" (the aircraft lists no string, it moves nothing measurable, and "Off" is now key 1's: two positions of one combo never read alike).
+- Ruling (controller's, the owner's to reverse): the hints the titles lost come back as `hint`: the four temperature selectors' "0 cold, 50 mid, 100 hot" ("middle" shortened: the cockpit selector's label would be 62 characters, over the app's 60), the landing elevation knob's "0 auto, 100 = 14000 feet", the MCDU brightness keys' "the MCDU reader needs it on", the four master keys' "silence"; and the landing elevation read-out's unit, "(feet)".
+- Ruling (controller's, the owner's to reverse): a read-out's labels are in Title Case too ("IRS 1 Aligned", "Captain Chrono State", "Alternate, No Anti-Skid").
+- Ruling (controller's, the owner's to reverse): everything else is accepted as done: the abbreviations the Fenix keeps or does not spell out stay as written (IN/HG, T.O., THRT, ABV, BLW, TURB, HYD, CTL, FLT), NORM, ARM and IGN are words (Norm, Arm, Ign), ELEC and ENG spell out, ATT is a word ("Att HDG Select"); titles taken as written though odd ("Captain Terrain Brightness" for the ND brightness, "TCAS Mode" for the transponder mode, "Green Off" for the electric pump AUTO buttons, "Fuel Pump Engine 1 L 1", "Set RAT Manual On"); the EFIS mode and range selectors with the side first (two Ctrl+M rows); north reference's proven positions kept against the aircraft's numbering; the push-buttons' ON/OFF naming convention; the RAT cover's "RAT manual on guard" kept (its title is OPEN/CLOSE GUARD).

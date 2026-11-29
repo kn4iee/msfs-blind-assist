@@ -30,8 +30,10 @@ Names (the owner's ruling of 2026-11-29, "aircraft's words, Fenix style"): a con
 data/control_names.json (the aircraft's own strings), and a position's label is the aircraft's string for that
 position, each written by the naming rule (apply_naming): numbers set apart from the letters before them, and
 each word spelled out, kept or Title-cased by the `naming` tables in the curation file. An override in the
-curation replaces a label only where the aircraft's string is missing, names an action, or two rows would read
-alike, with the aircraft's own string beside it and the reason.
+curation replaces a label only where the aircraft's string is missing, names an action, two rows would read
+alike, the aircraft pairs a position otherwise, or (with a measured basis) its title names another control, with
+the aircraft's own string beside it and the reason (OVERRIDE_REASONS). A control's `hint` is appended to its label
+in parentheses.
 
 Run:  python tools/a330-gen/generate_a330_map.py
 """
@@ -56,8 +58,9 @@ UNPROVEN = os.path.join(HERE, "unproven.txt")
 # Fields of a curation control the map carries after every other field, in this order, when present.
 EMITTED_LAST = ("guard", "state", "selects", "open", "unit", "pressesToCycle", "proof")
 # Fields the generator places itself, in the map's order; every other field of a control follows them. `names`
-# (the control's key in control_names.json, where it is not its input event's) is the curation's alone.
-STRUCTURAL = {"key", "section", "panel", "kind", "mode", "read", "positions", "names"} | set(EMITTED_LAST)
+# (the control's key in control_names.json, where it is not its input event's) is the curation's alone, and `hint`
+# goes into the label ("Label (hint)").
+STRUCTURAL = {"key", "section", "panel", "kind", "mode", "read", "positions", "names", "hint"} | set(EMITTED_LAST)
 
 # An aircraft string that names what the pilot does, never a state: it is never a position's label.
 ACTION_STRINGS = ("PRESS", "PUSH", "PULL", "TURN", "OPEN/CLOSE GUARD")
@@ -66,7 +69,17 @@ ACTION_PREFIX = "SET "
 NAMING_TABLES = ("expand", "keep", "words")
 # The reason an override carries where two rows would read alike: the side (or other part) comes first.
 READ_ALIKE = "two rows would read alike ([VAR-1])"
+# The fourth reason (the controller's ruling, 2026-11-29): allowed only with a measured basis named in the why.
+OTHER_CONTROL = "the aircraft's title names another control or is not a cockpit word"
+# The reasons an override may give, as its `why` begins: the aircraft's string is missing, names an action, two
+# rows would read alike (or the titles do not say which compartment), the aircraft pairs the position otherwise
+# (listed for the sweep), or its title names another control.
+OVERRIDE_REASONS = ("the aircraft has no string", "the aircraft lists no string", "the aircraft's string names the action",
+                    READ_ALIKE, "the aircraft's titles do not say which compartment ([VAR-1])", "the aircraft's key ",
+                    OTHER_CONTROL)
 SIDES = {"CPT": "Captain", "FO": "First Officer"}
+# The longest panel label the app's label column takes (VarNameCollisionTests.Panel_labels_stay_within_a_sane_width).
+MAX_LABEL = 60
 
 
 class CurationError(ValueError):
@@ -262,10 +275,19 @@ def resolve_labels(curation, names=None):
     tables = naming_tables(curation)
     out = {}
     for entry_id, e in curation["controls"].items():
-        out[e["key"]] = (control_label(curation, names, tables, entry_id, e),
-                         {p["name"]: position_label(curation, names, tables, entry_id, e, p)
-                          for p in e.get("positions", [])})
+        label = control_label(curation, names, tables, entry_id, e)
+        if e.get("hint"):
+            label = with_hint(label, e["hint"])
+        out[e["key"]] = (label, {p["name"]: position_label(curation, names, tables, entry_id, e, p)
+                                 for p in e.get("positions", [])})
     return out
+
+
+def with_hint(label, hint):
+    """A control's `hint` (a scale, a note), appended to its label in parentheses: "Label (hint)"."""
+    if not isinstance(hint, str) or not hint.strip() or "(" in hint or ")" in hint:
+        raise CurationError(f"a hint is a short text without parentheses, not {hint!r}")
+    return f"{label} ({hint.strip()})"
 
 
 def guard_keys(curation):
@@ -291,14 +313,24 @@ def check_labels_apart(curation, labels):
         if over and over.get("why") == READ_ALIKE:
             says = over.get("aircraft_says")
             ours = apply_naming(tables, says) if says else None
-            if not ours or not label.endswith(" " + ours):
+            if not ours or not over["label"].endswith(" " + ours):
                 raise CurationError(f"control {k}'s override puts a part first, so its label must end with the "
-                                    f"aircraft's title by the naming rule ({ours!r}), not {label!r}")
+                                    f"aircraft's title by the naming rule ({ours!r}), not {over['label']!r}")
             side = side_of(entry_id, e)
             for other in SIDES.values():
                 if label.startswith(other + " ") and other != side:
                     raise CurationError(f"control {k} puts {other} first, but it is the {side or 'neither side'}'s "
                                         f"(its input event and its panel say so)")
+    for k, (label, plabels) in labels.items():
+        if len(label) > MAX_LABEL:
+            raise CurationError(f"control {k}'s label is {len(label)} characters, over the app's {MAX_LABEL} "
+                                f"(VarNameCollisionTests): {label!r}")
+        seen = {}
+        for n, pl in plabels.items():
+            if pl.casefold() in seen:
+                raise CurationError(f"control {k}'s positions {seen[pl.casefold()]!r} and {n!r} read alike ({pl!r}): a "
+                                    f"pick of one would land on the other")
+            seen[pl.casefold()] = n
     for (section, panel, _), keys in by_panel.items():
         if len(keys) > 1:
             raise CurationError(f"{', '.join(keys)} read alike in {section}/{panel} ({labels[keys[0]][0]!r}): put the "
@@ -411,6 +443,29 @@ def check_fields(curation):
             raise CurationError(f"control {k} has `open` but is no cover (no control names it as its guard)")
 
 
+def check_override(what, over, says):
+    """An override carries the aircraft's own string beside its label (`aircraft_says`; null only where the
+    aircraft has none) and the reason it replaces it (`why`), one of OVERRIDE_REASONS; the reason that the
+    aircraft's title names another control names its measured basis."""
+    if not isinstance(over.get("why"), str) or not over["why"].strip():
+        raise CurationError(f"{what}'s override gives no reason (why)")
+    if "aircraft_says" not in over:
+        raise CurationError(f"{what}'s override does not say what the aircraft writes (aircraft_says)")
+    said = over["aircraft_says"]
+    if said is None and says is not None:
+        raise CurationError(f"{what}'s override says the aircraft has no string, but it writes {says!r}: put that "
+                            f"beside the label (aircraft_says), or take the aircraft's")
+    if said is not None and (says is None or " ".join(said.split()) != " ".join(says.split())):
+        raise CurationError(f"{what}'s override says the aircraft writes {said!r}, but it writes {says!r}")
+    why = over["why"]
+    if not why.startswith(OVERRIDE_REASONS):
+        raise CurationError(f"{what}'s override gives a reason the rules do not allow ({why!r}): it starts with one "
+                            f"of {list(OVERRIDE_REASONS)}")
+    if why.startswith(OTHER_CONTROL) and "measured " not in why:
+        raise CurationError(f"{what}'s override says the aircraft's title names another control, but names no measured "
+                            f"basis (\"...; measured <date>: ...\")")
+
+
 def check_curation(curation, names=None):
     """The checks that need no catalogue: unique keys, labels, panels. `names` is the aircraft's own strings
     (control_names.json unless given)."""
@@ -449,6 +504,11 @@ def check_curation(curation, names=None):
         for n, over in pos_over.get(k, {}).items():
             if not over.get("label"):
                 raise CurationError(f"control {k} position {n!r} has a position override without a label")
+        title, strings = aircraft_strings(names, entry_id, e)
+        if k in name_over:
+            check_override(f"control {k}", name_over[k], title)
+        for n, over in pos_over.get(k, {}).items():
+            check_override(f"control {k} position {n!r}", over, strings.get(n))
     check_labels_apart(curation, resolve_labels(curation, names))
     check_fields(curation)
     sections = curation["panel_order"]
