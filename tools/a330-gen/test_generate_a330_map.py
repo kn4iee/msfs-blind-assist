@@ -39,7 +39,6 @@ def small_curation():
         "position_overrides": {"A330_DEMO": {"0": {"label": "Off", "aircraft_says": None, "why": NO_STRING},
                                              "1": {"label": "On", "aircraft_says": None, "why": NO_STRING}}},
         "left_out": {"AIRLINER_PRESSED_BY_DEFINITION": "pressed by the definition"},
-        "not_yet_offered": [],
         "retired_keys": {},
     }
 
@@ -131,15 +130,31 @@ class CatalogueTests(unittest.TestCase):
         with self.assertRaisesRegex(gen.CurationError, "AIRLINER_DEMO"):
             gen.check_catalogue(small_curation(), ["AIRLINER_PRESSED_BY_DEFINITION"])
 
-    def test_not_yet_offered_accounts_for_an_event_only_while_plan_04_is_open(self):
+    def test_not_yet_offered_is_gone(self):
+        # plan 04's Task 5 offered or left out every event the list held, and removed it with its allowance: the list
+        # accounts for nothing now, even empty, and the generator keeps no switch for it
         gen = load_generator()
-        c = small_curation()
-        c["not_yet_offered"] = ["AIRLINER_LATER"]
-        names = ["AIRLINER_DEMO", "AIRLINER_PRESSED_BY_DEFINITION", "AIRLINER_LATER"]
-        gen.check_catalogue(c, names)
-        gen.PLAN_04_OPEN = False
-        with self.assertRaisesRegex(gen.CurationError, "not_yet_offered"):
-            gen.check_catalogue(c, names)
+        self.assertFalse(hasattr(gen, "PLAN_04_OPEN"))
+        self.assertNotIn("not_yet_offered", gen.load_curation())
+        for listed in ([], ["AIRLINER_LATER"]):
+            c = small_curation()
+            c["not_yet_offered"] = listed
+            with self.assertRaisesRegex(gen.CurationError, "not_yet_offered"):
+                gen.check_catalogue(c, ["AIRLINER_DEMO", "AIRLINER_PRESSED_BY_DEFINITION", "AIRLINER_LATER"])
+
+    def test_the_last_events_are_left_out_with_their_reasons(self):
+        # Task 5 (2026-11-29): each with the reason the measurement gives
+        left = load_generator().load_curation()["left_out"]
+        for ev, says in (("AIRLINER_HDVS", "pressed by the definition's FCU window"),
+                         ("AIRLINER_COM3_COMM_MHZ", "VHF 3 is the data radio"), ("AIRLINER_COM3_COMM_KHZ", "VHF 3 is the data radio"),
+                         ("AIRLINER_CPT_BARO_SET", "the altimeter window sets the pressure by value"),
+                         ("AIRLINER_FO_BARO_SET", "the altimeter window sets the pressure by value"),
+                         ("AIRLINER_ISIS_BARO_OUTER", "moved nothing measurable"), ("AIRLINER_ELEVATORTRIM", "moved nothing measurable"),
+                         ("AIRLINER_COCKPITDOOR", "INI_COCKPITDOOR"), ("AIRLINER_CPT_OXY_COVER", "stowage door"),
+                         ("AIRLINER_FO_OXY_COVER", "stowage door"), ("AIRLINER_CMC1", "not written"), ("AIRLINER_CMC1_COVER", "not written"),
+                         ("DOOR_LOCK_BACK", "door locks"), ("DOOR_LOCK_BULK", "door locks"), ("DOOR_LOCK_FRONT", "door locks"),
+                         ("DOOR_LOCK_LEFT", "door locks"), ("DOOR_LOCK_RIGHT", "door locks")):
+            self.assertIn(says, left[ev], ev)
 
     def test_the_catalogue_parser_reads_the_header_and_the_names(self):
         import tempfile
@@ -1265,13 +1280,6 @@ class HardeningTests(unittest.TestCase):
         with self.assertRaisesRegex(gen.CurationError, "'7'.*A330_DEMO"):
             gen.check_curation(c)
         gen.check_curation(small_curation())
-
-    def test_an_event_both_left_out_and_not_yet_offered_is_refused(self):
-        gen = load_generator()
-        c = small_curation()
-        c["not_yet_offered"] = ["AIRLINER_PRESSED_BY_DEFINITION"]
-        with self.assertRaisesRegex(gen.CurationError, "AIRLINER_PRESSED_BY_DEFINITION.*not_yet_offered"):
-            gen.check_catalogue(c, ["AIRLINER_DEMO", "AIRLINER_PRESSED_BY_DEFINITION"])
 
 
 if __name__ == "__main__":

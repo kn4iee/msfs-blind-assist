@@ -48,11 +48,6 @@ CATALOGUE = os.path.join(HERE, "data", "input_events.tsv")
 CONTROL_NAMES = os.path.join(HERE, "data", "control_names.json")
 OUT = os.path.join(HERE, "..", "..", "MSFSBlindAssist", "Resources", "a330_control_map.json")
 
-# True while plan 04 is open: the curation may then hold a `not_yet_offered` list (events the catalogue
-# has that no control or left_out entry accounts for yet). The plan's Task 5 empties the list and
-# removes this allowance.
-PLAN_04_OPEN = True
-
 UNPROVEN = os.path.join(HERE, "unproven.txt")
 
 # Fields of a curation control the map carries after every other field, in this order, when present.
@@ -346,31 +341,28 @@ def check_labels_apart(curation, labels):
 
 
 def check_catalogue(curation, catalogue_names):
-    """Every input event in the catalogue is a control or left out with a reason; nothing else is."""
+    """Every input event in the catalogue is a control or left out with a reason; nothing else is. Plan 04's Task 5
+    offered or left out every event its `not_yet_offered` list held, and removed the list: one in the curation again is
+    refused."""
     controls = curation["controls"]
     events = {control_event(i, e) for i, e in controls.items()} - {None}
     left_out = curation.get("left_out", {})
-    not_yet = curation.get("not_yet_offered", [])
+    if "not_yet_offered" in curation:
+        raise CurationError("the curation holds not_yet_offered, which plan 04 removed: offer each event as a control or "
+                            "put it in left_out with its reason")
     for ev, why in left_out.items():
         if ev in events:
             raise CurationError(f"{ev} is both a control ({controls[ev]['key']}) and left out: pick one")
         if not isinstance(why, str) or not why.strip():
             raise CurationError(f"left_out {ev} has no reason")
-    for ev in not_yet:
-        if ev in events:
-            raise CurationError(f"{ev} is both a control ({controls[ev]['key']}) and in not_yet_offered: pick one")
-        if ev in left_out:
-            raise CurationError(f"{ev} is both left out and in not_yet_offered: pick one")
-    if not_yet and not PLAN_04_OPEN:
-        raise CurationError(f"not_yet_offered is not allowed once plan 04 is closed ({len(not_yet)} events: {sorted(not_yet)[:3]}...)")
     known = set(catalogue_names)
     for ev in sorted(events):
         if ev not in known:
             raise CurationError(f"control {controls[ev]['key']} names the input event {ev}, which the catalogue lacks")
-    for ev in sorted(set(left_out) | set(not_yet)):
+    for ev in sorted(left_out):
         if ev not in known:
-            raise CurationError(f"{ev} (left_out or not_yet_offered) is not in the catalogue")
-    accounted = events | set(left_out) | set(not_yet)
+            raise CurationError(f"{ev} (left_out) is not in the catalogue")
+    accounted = events | set(left_out)
     for ev in catalogue_names:
         if ev not in accounted:
             raise CurationError(f"input event {ev} is neither a control nor left out")

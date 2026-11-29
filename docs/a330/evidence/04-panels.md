@@ -1879,3 +1879,36 @@ Measured with each guard open (its variable at 1) and closed (0): at 0 the selec
 ### Landing Gear: the nose wheel towing cover
 
 - `NWS_BUTTON_COVER` (the brief named none for it; the controller's ruling): its set moved nothing, as every cover's: it reads its own event, Closed at 0 and Open at 1 (the aircraft's `NWS_BUTTON_GAURD` strings, ON CLOSED, OFF OPEN), open at 1, its row just before the towing switch. `A330_NWS_TOWING` (key unchanged) now carries its `guard`, so the sweep opens the cover for it.
+
+### Left out (`left_out`), with the reason
+
+- `AIRLINER_HDVS`: the FCU's HDG-V/S TRK-FPA key (`INI_TRACK_FPA_STATE`): pressed by the definition's FCU window (through the `INI_FCU_HDG_VS_COMMAND` press flag).
+- `AIRLINER_COM3_COMM_MHZ`, `AIRLINER_COM3_COMM_KHZ`: the third VHF's tuning knobs: VHF 3 is the data radio, and the simulator's COM 3 events move nothing (measured 2026-11-28).
+- `AIRLINER_CPT_BARO_SET`, `AIRLINER_FO_BARO_SET`: the altimeter knob's turn: the altimeter window sets the pressure by value (the definition writes only the knobs' push and pull, `_PUSH` and `_PULL`).
+- `AIRLINER_ISIS_BARO_OUTER`: the standby baro's turn: moved nothing measurable (2026-11-28).
+- `AIRLINER_ELEVATORTRIM`: the pitch trim wheel: moved nothing measurable (2026-11-28).
+- `AIRLINER_COCKPITDOOR`: moves only `INI_COCKPITDOOR`, whose effect is not known; the door's open state did not follow it.
+- `AIRLINER_CPT_OXY_COVER`, `AIRLINER_FO_OXY_COVER`: an oxygen mask's stowage door: moves only its own variable.
+- `AIRLINER_CMC1`, `AIRLINER_CMC1_COVER`: the maintenance computer's key: not written (it may start a maintenance test); its cover moves nothing.
+- `DOOR_LOCK_BACK`, `DOOR_LOCK_BULK`, `DOOR_LOCK_FRONT`, `DOOR_LOCK_LEFT`, `DOOR_LOCK_RIGHT`: not the cockpit's controls: no aircraft string, not written (door locks).
+
+With these, every catalogued event is a control or in `left_out`: the `not_yet_offered` list and the generator's allowance for it (`PLAN_04_OPEN`) are gone, and a curation that holds the list again is refused.
+
+### Rulings
+
+The controller's rulings of 2026-11-29 on this section, each the owner's to reverse:
+
+- Ruling (controller's, the owner's to reverse): `AIRLINER_NWS_BUTTON_COVER`, which the first rulings did not name, is offered as the nose wheel towing switch's cover (the aircraft's `NWS_BUTTON_GAURD` strings), and `A330_NWS_TOWING` carries its `guard`; its key stays.
+- Ruling (controller's, the owner's to reverse): a survey line's `v` is the event's start value, the same for every write. So the MAN ON guard and the passenger masks' guard toggle, as the emergency generator test's guard does, and the potentiometers whose first write went from 100 to 0 started at 100 and take their value as written.
+- Ruling (controller's, the owner's to reverse): added to the sweep's deny list, each with its reason: the cockpit door lock switch (its LOCK left the door open and no write closed it), both DCDU rockers and both EFB brightness rockers (a pick jumps the brightness and NEUTRAL does not restore it), the third radio panel's NAV (as radio panels 1 and 2), both sidestick AP disconnects (a latched sound flag). Not denied: the A/THR disconnects, the passenger system, IFEC and cabin rest (reversible; they call no one). The controls never written (the masks' manual on, the emergency generator test, MAN ON, the emergency call, the evacuation command and horn shutoff, the gravity gear handle, the rudder trim) are denied as the first rulings said.
+- Ruling (controller's, the owner's to reverse): INT/RAD offers the event the survey measured (`*_INTRAD`, moving `INI_*_INT_RAD_SWITCH`), positions from its own strings, unproven; the other event's opposite strings are listed for the owner. That other key (`*_INT_SWITCH`) has no input event in the catalogue, so nothing else is offered or left out for it.
+- Ruling (controller's, the owner's to reverse): EFB power is paired by meaning: value 1 (on) with the aircraft's string ON (its key OFF).
+- Ruling (controller's, the owner's to reverse): the ISIS brightness keys are no family: two push keys with no state (each says "pressed"), and a read-out of `INI_ISIS_BRIGHTNESS` with no positions.
+- Ruling (controller's, the owner's to reverse): accepted as proposed: the momentary keys whose flag clears on release carry no `state`; the sidestick disconnects are pressed by one set; the third radio panel's AM is a toggle; the unit-label test checks the hint, not the label's own numbers ("VHF 1 Volume"); both EFIS DMC selectors take the side first; a PRESS string's position override gives the established reason; the pinned counts follow the map.
+- Ruling (controller's, the owner's to reverse): a copy's pick arms the first row's echo only when the announcer is not suppressed (a First Officer write said nothing, so it mutes nothing).
+
+### Labels the rule gives that read oddly (kept as the rule writes them, for the owner)
+
+- "N 1 Mode 1", "N 1 Mode 2" and their guards: clause 1 puts a space between a letter and a digit after it (the aircraft's N1).
+- "Temperature PRESEL" (the cargo temperature preselect: PRESEL is kept, the Fenix has no spelled-out word), "AIRCOND Reset", "BK Up" (the landing gear system's backup position), "Waste First Officer", "Landing System" (the aircraft's LDG SYS), "First Officer Light" (the aircraft's FO LIGHT, the ceiling light), "Video Button" (the ECAM's door video).
+- The third radio panel's radio keys and the third audio panel's transmit keys share the aircraft's titles ("COM 3 Button VHF 1"); they sit in different panels.

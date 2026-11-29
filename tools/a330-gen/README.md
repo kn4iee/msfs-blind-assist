@@ -86,19 +86,22 @@ Python 3, standard library only. Every path resolves from the file's own locatio
   allowed where the aircraft has no string for the position, where its string names an action
   (`PRESS`), or where it pairs the position otherwise (kept and listed for the sweep, below). Two
   positions of one control never read alike.
-- `left_out`: input event to the reason the map does not offer it. Today these are the events the
-  definition's own code presses (the FCU window, the baro knobs, the autobrake levels, the parking
-  brake). The MCDU keys' events are added when the catalogue gives their names.
-- `not_yet_offered`: events the catalogue has that no control or `left_out` entry accounts for yet.
-  Accepted only while plan 04 is open (`PLAN_04_OPEN` in the generator); Task 5 empties it and
-  removes the allowance. Empty now.
+- `left_out`: input event to the reason the map does not offer it: the events the definition's own
+  code presses (the FCU window, the baro knobs, the autobrake levels, the parking brake), those a
+  typed field or a lever row replaces, cockpit furniture and model parts by name, and the ones the
+  2026-11-29 survey found doing nothing a pilot uses (plan 04 Task 5). The MCDU keys' events are added
+  when the catalogue gives their names.
 - `retired_keys`: key to the short commit that removed it and the reason. None so far.
+
+Plan 04's `not_yet_offered` list (events no control or `left_out` entry accounted for yet) and its
+allowance in the generator are gone: Task 5 offered or left out every one of them. A curation that holds
+the list again is refused.
 
 ## Checks (a failure names the offending event or key)
 
-- Catalogue (`data/input_events.tsv`, which must exist): every event in it is a control, in `left_out` or
-  in `not_yet_offered`; no event is both a control and left out (or in `not_yet_offered`); a control
-  or left-out event the catalogue lacks is refused; every `left_out` entry has a reason.
+- Catalogue (`data/input_events.tsv`, which must exist): every event in it is a control or in
+  `left_out`; no event is both; a control or left-out event the catalogue lacks is refused; every
+  `left_out` entry has a reason; a `not_yet_offered` list is refused.
 - Keys: a key in `keys.txt` that no control carries must be in `retired_keys`.
 - A key repeated inside one object of `curation.json` is refused when it loads (a plain JSON load
   would drop the first silently); a `name_overrides` or `position_overrides` entry for a key no
