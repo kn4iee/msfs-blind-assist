@@ -1917,3 +1917,136 @@ The controller's rulings of 2026-11-29 on this section, each the owner's to reve
 - "N 1 Mode 1", "N 1 Mode 2" and their guards: clause 1 puts a space between a letter and a digit after it (the aircraft's N1).
 - "Temperature PRESEL" (the cargo temperature preselect: PRESEL is kept, the Fenix has no spelled-out word), "AIRCOND Reset", "BK Up" (the landing gear system's backup position), "Waste First Officer", "Landing System" (the aircraft's LDG SYS), "First Officer Light" (the aircraft's FO LIGHT, the ceiling light), "Video Button" (the ECAM's door video).
 - The third radio panel's radio keys and the third audio panel's transmit keys share the aircraft's titles ("COM 3 Button VHF 1"); they sit in different panels.
+
+## Order (plan 04 Task 6, 2026-11-29)
+
+Inside each panel, the controls a pilot uses on every flight come first, in the order the simulator's own procedures
+first use them (spec R11). The procedures are the simulator's own (its tablet's Checklists page, MSFS 2024, captured
+2026-11-20: 38 procedures, 629 items, in the tablet's order), quoted here by number and item. Each item was matched by
+what it acts on (its subject and action) to BA's controls: an item whose clue is a check, a call, a reading, a clearance or
+a briefing has no control; an item on a control BA offers outside the map (the FCU, MCDU and EFB windows, the altimeter
+window, the flap, speedbrake, ground spoilers, gear, parking brake and autobrake rows, the typed COM frequencies and
+squawk) is matched there and not listed in the file, which holds only the map's keys.
+
+- Items: 629. On the map's controls: 164 sure and 38 unsure (listed below by key and place). Elsewhere in BA:
+  132. No control: 267. Missing control: 28.
+- `tools/a330-gen/data/procedure_order.json`: the 37 procedures with an id, in the capture's order, each with the
+  map keys its items act on, in the items' order, each once a procedure; 151 keys in all.
+
+### The procedures, in the capture's order
+
+| # | Procedure | id | Items | On the map's controls | Elsewhere in BA | No control | Missing |
+|---|---|---|---|---|---|---|---|
+| 1 | PREFLIGHT WALK-AROUND | none | 76 | 0 | 1 | 75 | 0 |
+| 2 | PRELIMINARY COCKPIT PREP | `PRELIMPREP` | 50 | 21 | 6 | 21 | 2 |
+| 3 | COCKPIT PREPARATION | `COCKPITPREP` | 112 | 45 | 30 | 36 | 1 |
+| 4 | BEFORE PUSHBACK OR START | `BEFOREPUSHORSTART` | 11 | 1 | 5 | 4 | 1 |
+| 5 | BEFORE ENGINES START (TO LINE) | `BEFOREENGSTARTTOLINE` | 8 | 1 | 2 | 5 | 0 |
+| 6 | BEFORE ENGINES START | `BEFOREENGINESTART` | 12 | 2 | 0 | 8 | 2 |
+| 7 | BEFORE ENGINES START (BELOW LINE) | `BEFOREENGSTARTBLWLINE` | 6 | 2 | 1 | 0 | 3 |
+| 8 | ENGINES START | `ENGINESTART` | 7 | 3 | 0 | 4 | 0 |
+| 9 | AFTER ENGINES START | `AFTERENGSTART` | 14 | 7 | 2 | 5 | 0 |
+| 10 | AFTER START CHECKLIST | `AFTERSTARTCHKLIST` | 6 | 3 | 1 | 2 | 0 |
+| 11 | TAXI OUT | `TAXIOUT` | 28 | 8 | 6 | 11 | 3 |
+| 12 | BEFORE TAKEOFF (TO LINE) | `BEFORETAKEOFFTOLINE` | 11 | 3 | 3 | 5 | 0 |
+| 13 | RUNWAY LINEUP | `RUNWAYLINEUP` | 10 | 4 | 0 | 5 | 1 |
+| 14 | BEFORE TAKEOFF (BELOW LINE) | `BEFORETAKEOFFBLWLINE` | 5 | 3 | 0 | 2 | 0 |
+| 15 | TAKEOFF | `TAKEOFF` | 35 | 8 | 5 | 14 | 8 |
+| 16 | AFTER TAKEOFF | `AFTERTAKEOFF` | 6 | 6 | 0 | 0 | 0 |
+| 17 | CLIMB (TO LINE) | `CLIMBTOLINE` | 3 | 0 | 0 | 3 | 0 |
+| 18 | CLIMB | `CLIMB` | 5 | 2 | 3 | 0 | 0 |
+| 19 | CLIMB (BELOW LINE) | `CLIMBBLWLINE` | 1 | 0 | 1 | 0 | 0 |
+| 20 | FL100/10,000 FT CLIMB | `FL100CLIMB` | 7 | 3 | 2 | 2 | 0 |
+| 21 | TOP-OF-CLIMB/CRUISE | `CRUISE` | 13 | 9 | 1 | 3 | 0 |
+| 22 | DESCENT PREPARATION | `DESCENTPREP` | 27 | 4 | 13 | 10 | 0 |
+| 23 | DESCENT | `DESCENT` | 7 | 1 | 5 | 1 | 0 |
+| 24 | FL100/10,000 FT DESCENT | `FL100DESCENT` | 7 | 5 | 1 | 1 | 0 |
+| 25 | APPROACH | `APPROACH` | 6 | 2 | 2 | 2 | 0 |
+| 26 | INITIAL APPROACH | `INITIALAPPROACH` | 7 | 1 | 2 | 4 | 0 |
+| 27 | INTERMEDIATE/FINAL APPROACH | `FINALAPPROACH` | 22 | 5 | 6 | 10 | 1 |
+| 28 | ILS APPROACH (LOC G/S) | `ILSAPPROACH` | 12 | 1 | 3 | 7 | 1 |
+| 29 | RNAV APPROACH | `RNAVAPPROACH` | 16 | 2 | 5 | 8 | 1 |
+| 30 | NON-PRECISION APPROACH (TRK/FPA) | `NONPRECSNAPPROACH` | 18 | 2 | 10 | 5 | 1 |
+| 31 | LANDING | `LANDING` | 5 | 0 | 3 | 2 | 0 |
+| 32 | GO-AROUND | `GOAROUND` | 19 | 2 | 7 | 7 | 3 |
+| 33 | AFTER LANDING PROCEDURE | `AFTERLANDINGPROC` | 16 | 13 | 2 | 1 | 0 |
+| 34 | AFTER LANDING CHECKLIST | `AFTERLANDINGCHKLIST` | 6 | 4 | 2 | 0 | 0 |
+| 35 | PARKING PROCEDURE | `PARKINGPROC` | 12 | 8 | 1 | 3 | 0 |
+| 36 | PARKING CHECKLIST | `PARKINGCHKLIST` | 7 | 6 | 1 | 0 | 0 |
+| 37 | SECURING AIRCRAFT | `SECUREAIRCRAFTPROC` | 10 | 9 | 0 | 1 | 0 |
+| 38 | SECURING AIRCRAFT CHECKLIST | `SECUREAIRCRAFTCHKLIST` | 6 | 6 | 0 | 0 | 0 |
+
+- 1, the walk-around, has no id in the procedures' export and no control: 75 exterior checks, and "CHOCKS: REMOVED.
+  Remove chocks", the EFB's ground services. It is not in the file.
+- The export's untitled entry `BEFOREENGSTART` holds 6's DOORS item and its WINDOWS AND DOORS heading: it belongs to 6.
+- A procedure whose items act on no map control is in the file with an empty list, so the file keeps the flight's
+  sequence: 17 (CLIMB (TO LINE)), 19 (CLIMB (BELOW LINE)) and 31 (LANDING).
+- The reading: the clue decides. CHECK, CHECKED, VERIFY, CONFIRM, MONITOR, ANNOUNCE, OBTAIN, REVIEW of a memo, COMPLETED,
+  RECEIVED, ADVISE and PERFORM a briefing have no control. Anything else (SET, SELECT, PRESS, ON, OFF, ARM, ADJUST, TUNE, a
+  checklist's bare response such as ON/AUTO, and AS REQUIRED) acts on the item's subject. Three readings go further and
+  are listed for the owner: the batteries' CHECK in 2 (nothing earlier switches them on), an SD page's CHECK or REVIEW
+  (the page shows only when its key calls it) and a block heading that says to press a key (3's SD and STS page
+  push-buttons).
+
+### Missing controls (for Task 5 and the owner)
+
+Items that act on something BA offers no control for. None is dropped as "no control".
+
+- The brake pedals (no input event: the pilot's own hardware): items 2.45, 2.47, 11.7, 15.9.
+- The thrust levers (ENGINE_THROTTLE_1/2 left out: the pilot's own throttle hardware): items 3.57, 6.9, 7.4, 11.6, 15.6, 15.10, 15.26, 32.1, 32.11.
+- The seat (no input event for its position; the armrests are left out as cockpit furniture): item 4.7.
+- The flight deck door itself (AIRLINER_COCKPITDOOR left out: it moves only INI_COCKPITDOOR, the door's open state did not follow it): items 6.6, 7.1.
+- The cockpit windows (AIRLINER_CPT_WINDOW_HANDLE / FO left out: cockpit furniture); the doors are the EFB's: item 7.2.
+- The tiller and the rudder pedals (no input event: the pilot's own hardware): item 11.10.
+- The sliding tables (AIRLINER_CPT_TRAY_CLICK / FO left out: cockpit furniture): items 13.8, 27.19.
+- The sidestick (no input event: the pilot's own hardware): items 15.7, 15.8, 15.21, 32.2.
+- The rudder pedals (no input event: the pilot's own hardware): item 15.11.
+- The thrust levers and the sidestick (a go-around: TOGA and rotation): items 28.12, 29.16, 30.18.
+
+### For the owner: unsure matches, by key and place
+
+Each is in `procedure_order.json` as written here. An item is a place by procedure and item number (2.9: the ninth item of 2, PRELIMINARY COCKPIT PREP).
+
+These items are the controls' first use, so the match decides where the controls sit:
+
+- `A330_BAT1`, `A330_BAT2`, `A330_APU_BAT` at 2.9 (BATTERY 1, 2 & APU BATTERY PUSH BUTTON SWITCH: CHECK): read as switching the batteries on: the clue is CHECK ... is ON (AUTO), but from cold and dark nothing earlier puts them on.
+- `A330_ENG1_BLEED`, `A330_ENG2_BLEED`, `A330_PACK1`, `A330_PACK2`, `A330_HOT_AIR1`, `A330_HOT_AIR2` at 2.20 (ALL WHITE LIGHTS: OFF): 'all white lights off' on the air conditioning panel read as its push-buttons that show a white OFF light (RAM AIR, normally off, not counted).
+- `A330_FWD_CARGO_TEMP`, `A330_BULK_TEMP` at 2.23 (TEMPERATURE: AS REQUIRED): under CARGO AIR COND PANEL (SET), though the clue says cockpit temperature.
+- `A330_DOME`, `A330_STBY_COMPASS_LT`, `A330_CPT_CONSOLE_LT`, `A330_FO_CONSOLE_LT`, `A330_STORM_LT`, `A330_CPT_OVHD_LT`, `A330_CPT_MAP_LT`, `A330_FO_OVHD_LT`, `A330_FO_MAP_LT`, `A330_CPT_READING_LT`, `A330_FO_READING_LT`, `A330_PED_FLOOD_LT`, `A330_MAIN_PNL_FLOOD_LT`, `A330_INTEG_LT`, `A330_FCU_INTEG_LT` at 2.25 (COCKPIT LIGHTS: AS REQUIRED): 'cockpit lights' read as every interior light but the annunciator light switch (TEST, BRT, DIM).
+- `A330_ECAM_DOOR` at 2.34 (DOOR SD PAGE: CHECK): an SD page check read as a press of its page key (the page shows only when called).
+- `A330_ECAM_HYD` at 2.35 (HYD SD PAGE: CHECK): an SD page check read as a press of its page key (the page shows only when called).
+- `A330_ECAM_ENG` at 2.36 (ENG SD PAGE: CHECK): an SD page check read as a press of its page key (the page shows only when called).
+- `A330_COM3_RX_PA`, `A330_COM3_VOL_PA` at 3.30 (COM 3: RECEPT): 'COM 3: RECEPT' read as the third audio panel's PA reception, pulled and turned up (recalled Airbus practice, not verified).
+- `A330_CLOCK_GPS` at 3.37 (CLOCK: SET): the clock's CHECK/SET read as its GPS/INT/SET selector (the Date/Set key is the other candidate).
+- `A330_ATT_HDG`, `A330_AIR_DATA`, `A330_AUDIO_SW`, `A330_FM_SW`, `A330_ECAM_ND_XFR`, `A330_EFIS_DMC`, `A330_FO_EFIS_DMC` at 3.56 (SWITCHING PANEL: NORM): 'all selectors norm' read as every Instrument Switching selector with a Norm position (the audio and FM selectors are BA's grouping).
+- `A330_ISIS_BARO_STD` at 3.96 (BAROMETRIC REFERENCE: SET ALL): 'set all' read as the standby's QNH/STD key too.
+- `A330_ECAM_PRESS` at 3.109 (PRESS SD PAGE: CHECK): the block heading says to press the PRESS page key.
+- `A330_ECAM_STS` at 3.110 (INOP SYS DISPLAY: CHECK): the block heading says to press the STS key.
+- `A330_CHRONO`, `A330_FO_CHRONO` at 15.12 (CHRONO: START): 'chrono: start' read as the glareshield chrono keys, both sides (the clock's own chrono key is the other candidate).
+- `A330_ECAM_BLEED` at 21.3 (BLEED: REVIEW): an SD page check read as a press of its page key (the page shows only when called).
+- `A330_ECAM_ELAC` at 21.4 (ELEC: REVIEW): an SD page check read as a press of its page key (the page shows only when called); GEN loads are on the AC page.
+- `A330_ECAM_COND` at 21.6 (COND: REVIEW): an SD page check read as a press of its page key (the page shows only when called).
+- `A330_ECAM_FCTL` at 21.8 (FLT CTL: REVIEW): an SD page check read as a press of its page key (the page shows only when called).
+- `A330_ECAM_FUEL` at 21.9 (FUEL: REVIEW): an SD page check read as a press of its page key (the page shows only when called).
+- `A330_ECAM_WHEEL` at 27.14 (ECAM WHEEL SD PAGE: CHECK): an SD page check read as a press of its page key (the page shows only when called).
+- `A330_CPT_AP_DISC`, `A330_FO_AP_DISC` at 28.11 (AUTO PILOT: AS REQUIRED): the autopilot read as disconnected with the sidestick's takeover key (the FCU window's AP key is the other way).
+
+These name controls an earlier item already placed, so the match changes no place:
+
+- `A330_EXT_A`, `A330_EXT_B` at 4.10 (EXT PWR: CHECK): 'De-select' read as switching external power off.
+- `A330_ECAM_STS` at 10.2 (ECAM STATUS: CHECK): the status page check read as a press of the STS key.
+- `A330_RUD_TRIM_RESET` at 10.5 (RUDDER TRIM: ZERO): 'rudder trim: zero' read as its reset key.
+- `A330_TO_CONFIG` at 12.11 (T.O CONFIG: NORM): the T.O CONFIG NORMAL memo read as the T.O CONFIG test.
+- `A330_WING_LT`, `A330_NAV_LOGO` at 15.35 (OTHER EXTERIOR LIGHTS: AS REQUIRED): 'other exterior lights' read as the wing and nav/logo lights.
+- `A330_ISIS_BARO_STD` at 18.3 (BAROMETRIC REFERENCE: SET): 'set STD' read as the standby's QNH/STD key too.
+- `A330_ECAM_ENG` at 21.2 (ENG: REVIEW): an SD page check read as a press of its page key (the page shows only when called).
+- `A330_ECAM_HYD` at 21.5 (HYD: REVIEW): an SD page check read as a press of its page key (the page shows only when called).
+- `A330_ECAM_DOOR` at 21.7 (DOOR: REVIEW): an SD page check read as a press of its page key (the page shows only when called).
+- `A330_WX_TILT`, `A330_WX_GAIN` at 22.23 (RADAR: ADJUST): 'radar: adjust' read as its tilt and gain.
+- `A330_ECAM_STS` at 23.7 (ECAM STATUS: CHECK): the status page check read as a press of the STS key.
+- `A330_WX_TILT`, `A330_WX_GAIN` at 26.6 (RADAR: ADJUST): 'radar: adjust' read as its tilt and gain.
+- `A330_CPT_AP_DISC`, `A330_FO_AP_DISC` at 29.12 (AUTO PILOT: OFF): the autopilot read as disconnected with the sidestick's takeover key (the FCU window's AP key is the other way).
+- `A330_CPT_AP_DISC`, `A330_FO_AP_DISC` at 30.14 (AUTO PILOT: OFF): the autopilot read as disconnected with the sidestick's takeover key (the FCU window's AP key is the other way).
+- `A330_WING_LT`, `A330_NAV_LOGO` at 33.5 (OTHER EXTERIOR LIGHTS: AS REQUIRED): 'other exterior lights' read as the wing and nav/logo lights.
+- `A330_WING_LT`, `A330_NAV_LOGO` at 35.9 (OTHER EXTERIOR LIGHTS: AS REQUIRED): 'other exterior lights' read as the wing and nav/logo lights.
+- `A330_STROBE`, `A330_BEACON`, `A330_WING_LT`, `A330_NAV_LOGO`, `A330_RWY_TURNOFF`, `A330_LANDING_LT`, `A330_NOSE_LT` at 36.4 (EXTERIOR LIGHTS: AS REQUIRED): 'exterior lights: as required' read as all of them.

@@ -20,6 +20,12 @@ Python 3, standard library only. Every path resolves from the file's own locatio
 - `data/control_names.json`: the aircraft's own strings (2026-11-29): for each of its controls, by its
   key, the `title` its tooltip shows and its `positions` (position key to string). Every label of the
   map comes from here (see "Names" below); `test_data_files.py` checks its shape.
+- `data/procedure_order.json` (plan 04 Task 6): the simulator's own procedures (its tablet's Checklists page, MSFS 2024,
+  captured 2026-11-20), in the order a flight meets them: `{ "procedures": [ { "id", "controls" } ] }`, each with its
+  id and the map's keys its items act on, in the items' order, each once a procedure. No item text: how each item was
+  matched, the items with no control, the missing controls and the unsure matches are in
+  `docs/a330/evidence/04-panels.md` ("Order"). `test_data_files.py` checks its shape and that every key is in
+  `keys.txt`.
 - `unproven.txt`: GENERATED on every run, never hand-edited: one line per offered position whose
   `proven` is false, `key<TAB>value<TAB>label`, sorted by key then value, under a `#` header. A test
   checks that the committed file equals what the curation implies.
