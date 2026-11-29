@@ -1871,3 +1871,7 @@ Measured with each guard open (its variable at 1) and closed (0): at 0 the selec
 - The first officer's EFIS DMC selector (`FO_EFIS_DMC_NORM`): `INI_EFIS_DMC_NORM_STATE_FO` took 0, 1 and 2 by value (rests at 2): positions from its own strings, 0 "1", 1 "3", 2 Norm; unproven. It reads alike with the captain's in one panel: both take the side first, so today's `A330_EFIS_DMC` reads "Captain EFIS DMC Selector" (its positions unchanged).
 - The weather radar control side (`WX_CTRL`): `INI_WX_CTRL_SWITCH` took 1 and 0 by value: 0 Off, 1 On (the aircraft's strings; what each side means is not known).
 - The cargo air temperature mode (`CARGO_AIR_TEMP_MODE`): its sets moved nothing: a selector reading its own event, 0 Off, 1 Norm, 2 Max (the aircraft's strings).
+
+### Flight Controls: the rudder trim
+
+- The rudder trim knob (`RUDDER_TRIM`): never written (it would trim the rudder): a selector reading its own event, 0 Nose Left, 1 Center, 2 Nose Right (the aircraft's strings), first in Flight Controls, beside its reset. It is spring-loaded in the aircraft, so a pick away from CENTER keeps trimming until CENTER is picked (the README says so); in the sweep's deny list.

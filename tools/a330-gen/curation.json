@@ -10669,6 +10669,34 @@
    ],
    "guard": "A330_LDG_SYS_COVER"
   },
+  "AIRLINER_RUDDER_TRIM": {
+   "key": "A330_RUD_TRIM",
+   "section": "Pedestal",
+   "panel": "Flight Controls",
+   "kind": "select",
+   "mode": "set",
+   "read": "B:AIRLINER_RUDDER_TRIM",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "name": "2",
+     "proven": false
+    }
+   ]
+  },
   "AIRLINER_TRIM_RESET": {
    "key": "A330_RUD_TRIM_RESET",
    "section": "Pedestal",
@@ -11204,7 +11232,9 @@
    "TILLER",
    "MINUS",
    "PLUS",
-   "MAX"
+   "MAX",
+   "RUDDER",
+   "CENTER"
   ]
  },
  "name_overrides": {
@@ -14336,7 +14366,6 @@
   "AIRLINER_HDVS",
   "AIRLINER_ISIS_BARO_OUTER",
   "AIRLINER_NWS_BUTTON_COVER",
-  "AIRLINER_RUDDER_TRIM",
   "DOOR_LOCK_BACK",
   "DOOR_LOCK_BULK",
   "DOOR_LOCK_FRONT",

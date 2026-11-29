@@ -305,3 +305,6 @@ Measured since:
   - Two selectors can read one variable: both EFB power keys toggle `INI_EFB_STATE`, both EFB brightness rockers
     set `INI_EFB_BRIGHTNESS_SWITCH`. The app makes the first the variable's row and the second a silent copy
     (`IniA330Definition.Panels.cs`), so a change is said once.
+  - The rudder trim knob (`A330_RUD_TRIM`, NOSE LEFT, CENTER, NOSE RIGHT) is spring-loaded in the aircraft: a pick
+    away from CENTER keeps trimming the rudder until CENTER is picked. It was never written (it reads its own
+    input event) and is in the sweep's deny list.
