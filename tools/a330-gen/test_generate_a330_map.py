@@ -282,7 +282,8 @@ class MapFieldTests(unittest.TestCase):
         self.assertEqual({"name": "degrees", "min": -15, "max": 15},
                          next(e["unit"] for e in withunit if e["key"] == "A330_WX_TILT"))
         percent = [e for e in withunit if e["key"] != "A330_WX_TILT"]
-        self.assertEqual(50, len(percent))   # three audio panels' 16 volumes, two loudspeakers
+        # three audio panels' 16 volumes, two loudspeakers, nine lighting and brightness potentiometers
+        self.assertEqual(59, len(percent))
         for e in percent:
             self.assertEqual(({"name": "percent", "min": 0, "max": 100}, 0, 100, 10),
                              (e["unit"], e["min"], e["max"], e["step"]), e["key"])

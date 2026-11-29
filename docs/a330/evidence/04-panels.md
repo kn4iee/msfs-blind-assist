@@ -1784,3 +1784,9 @@ The events the map did not offer yet, from the survey of 2026-11-29 (above: "A s
 - SAT 1 and SAT 2 transmit keys (`CPT_BTN_SAT1` and so on): a set of 1 moved `INI_CPT_TRANSMIT_CHANNEL` / `INI_FO_TRANSMIT_CHANNEL` to 8 and 9, a second set back to 0: they join each side's family (`selects` 8, 9), and the transmit read-outs gain SAT 1 and SAT 2.
 - The first officer's PA (`FO_BTN_PA`): `_Push` set `INI_PA_FO`, `_Release` cleared it: a momentary key with no `state` (the flag reads 0 again before any read-back), as the captain's.
 - The first officer's ATC MSG (`FO_ATC_MSG`, in Warnings beside the captain's): nothing moved either way: a stateless momentary key.
+
+### Interior Lights and Display Brightness: the lighting
+
+- The overhead and map lights (`CPT_LT_TOGGLE`, `CPT_MAP_TOGGLE`, `FO_LT_CEILING_TOGGLE`, `FO_MAP_TOGGLE`): `INI_POTENTIOMETER_55`, `_56`, `_60` and `_57` took 0 and 1 by value: selectors, 0 Off, 1 On (the aircraft's strings), in Interior Lights.
+- The reading lights (`_19`, `_20`), the pedestal and main panel flood lights (`_22`, `_25`), the integral light (`_15`) and the FCU's integral lighting (`MCU_INT_KNOB`, `_16`): a set stores 0 to 100: continuous 0 to 100 in steps of 10, said in percent, in Interior Lights. Those whose first write went from 100 to 0 (integral, the FCU's two, the ND terrain brightness) started at 100: the survey's `v` was 100, so the first write was 0 and the second 100, by value (the controller's ruling).
+- The FCU brightness (`MCU_BRT_KNOB`, `_17`) and each side's ND terrain brightness (`CPT_TER_BRT`, `FO_TER_BRT`: `_81`, `_83`; `CAPT_ND_BRIGHTNESS_ACT` / `FO_ND_BRIGHTNESS_ACT` moved with them) the same, in Display Brightness beside the displays' other brightness knobs. The aircraft titles these "ND brightness"; its own `CPT_ND_BRT` is titled "terrain brightness" (kept as written, 2026-11-29).

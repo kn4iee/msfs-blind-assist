@@ -3479,6 +3479,210 @@
    }
   },
   {
+   "key": "A330_CPT_OVHD_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "label": "Captain Overhead Light",
+   "kind": "select",
+   "event": "AIRLINER_CPT_LT_TOGGLE",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_55",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_CPT_MAP_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "label": "Captain Map Light",
+   "kind": "select",
+   "event": "AIRLINER_CPT_MAP_TOGGLE",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_56",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_FO_OVHD_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "label": "First Officer Light",
+   "kind": "select",
+   "event": "AIRLINER_FO_LT_CEILING_TOGGLE",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_60",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_FO_MAP_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "label": "First Officer Map Light",
+   "kind": "select",
+   "event": "AIRLINER_FO_MAP_TOGGLE",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_57",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_CPT_READING_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "label": "Captain Reading Light Knob",
+   "kind": "continuous",
+   "event": "AIRLINER_CPT_READING_LT_KNOB",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_19",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "A330_FO_READING_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "label": "First Officer Reading Light Knob",
+   "kind": "continuous",
+   "event": "AIRLINER_FO_READING_LT_KNOB",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_20",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "A330_PED_FLOOD_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "label": "Pedestal Flood Light",
+   "kind": "continuous",
+   "event": "AIRLINER_FLOOD_LT_PED_KNOB",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_22",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "A330_MAIN_PNL_FLOOD_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "label": "Main Panel Flood Light",
+   "kind": "continuous",
+   "event": "AIRLINER_FLOOD_MAIN_PNL_KNOB",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_25",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "A330_INTEG_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "label": "Integral Light",
+   "kind": "continuous",
+   "event": "AIRLINER_INTEG_LT_KNOB",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_15",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "A330_FCU_INTEG_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "label": "FCU INT",
+   "kind": "continuous",
+   "event": "AIRLINER_MCU_INT_KNOB",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_16",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
    "key": "A330_CPT_WIPER",
    "section": "Overhead",
    "panel": "Wipers",
@@ -5474,6 +5678,24 @@
    "step": 10
   },
   {
+   "key": "A330_CPT_TERR_BRT",
+   "section": "Main Instrument Panel",
+   "panel": "Display Brightness",
+   "label": "Captain ND Brightness",
+   "kind": "continuous",
+   "event": "AIRLINER_CPT_TER_BRT",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_81",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
    "key": "A330_FO_PFD_BRT",
    "section": "Main Instrument Panel",
    "panel": "Display Brightness",
@@ -5500,6 +5722,24 @@
    "step": 10
   },
   {
+   "key": "A330_FO_TERR_BRT",
+   "section": "Main Instrument Panel",
+   "panel": "Display Brightness",
+   "label": "First Officer ND Brightness",
+   "kind": "continuous",
+   "event": "AIRLINER_FO_TER_BRT",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_83",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
    "key": "A330_ECAM_UPPER_BRT",
    "section": "Main Instrument Panel",
    "panel": "Display Brightness",
@@ -5524,6 +5764,24 @@
    "min": 0,
    "max": 100,
    "step": 10
+  },
+  {
+   "key": "A330_FCU_BRT",
+   "section": "Main Instrument Panel",
+   "panel": "Display Brightness",
+   "label": "FCU Brightness",
+   "kind": "continuous",
+   "event": "AIRLINER_MCU_BRT_KNOB",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_17",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
   },
   {
    "key": "A330_CPT_MCDU_BRT",

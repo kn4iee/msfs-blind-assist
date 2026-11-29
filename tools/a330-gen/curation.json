@@ -3224,6 +3224,190 @@
     "measured": "2026-11-29"
    }
   },
+  "AIRLINER_CPT_LT_TOGGLE": {
+   "key": "A330_CPT_OVHD_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_55",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    }
+   ]
+  },
+  "AIRLINER_CPT_MAP_TOGGLE": {
+   "key": "A330_CPT_MAP_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_56",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    }
+   ]
+  },
+  "AIRLINER_FO_LT_CEILING_TOGGLE": {
+   "key": "A330_FO_OVHD_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_60",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    }
+   ]
+  },
+  "AIRLINER_FO_MAP_TOGGLE": {
+   "key": "A330_FO_MAP_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_57",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    }
+   ]
+  },
+  "AIRLINER_CPT_READING_LT_KNOB": {
+   "key": "A330_CPT_READING_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_19",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_FO_READING_LT_KNOB": {
+   "key": "A330_FO_READING_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_20",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_FLOOD_LT_PED_KNOB": {
+   "key": "A330_PED_FLOOD_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_22",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_FLOOD_MAIN_PNL_KNOB": {
+   "key": "A330_MAIN_PNL_FLOOD_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_25",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_INTEG_LT_KNOB": {
+   "key": "A330_INTEG_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_15",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  "AIRLINER_MCU_INT_KNOB": {
+   "key": "A330_FCU_INTEG_LT",
+   "section": "Overhead",
+   "panel": "Interior Lights",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_16",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
   "AIRLINER_CPT_WIPER_SWITCH": {
    "key": "A330_CPT_WIPER",
    "section": "Overhead",
@@ -5049,6 +5233,22 @@
    "max": 100,
    "step": 10
   },
+  "AIRLINER_CPT_TER_BRT": {
+   "key": "A330_CPT_TERR_BRT",
+   "section": "Main Instrument Panel",
+   "panel": "Display Brightness",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_81",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
   "AIRLINER_FO_PFD_BRT": {
    "key": "A330_FO_PFD_BRT",
    "section": "Main Instrument Panel",
@@ -5071,6 +5271,22 @@
    "max": 100,
    "step": 10
   },
+  "AIRLINER_FO_TER_BRT": {
+   "key": "A330_FO_TERR_BRT",
+   "section": "Main Instrument Panel",
+   "panel": "Display Brightness",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_83",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
   "AIRLINER_ECAM_UPDISP": {
    "key": "A330_ECAM_UPPER_BRT",
    "section": "Main Instrument Panel",
@@ -5092,6 +5308,22 @@
    "min": 0,
    "max": 100,
    "step": 10
+  },
+  "AIRLINER_MCU_BRT_KNOB": {
+   "key": "A330_FCU_BRT",
+   "section": "Main Instrument Panel",
+   "panel": "Display Brightness",
+   "kind": "continuous",
+   "mode": "set",
+   "read": "INI_POTENTIOMETER_17",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
   },
   "AIRLINER_CPT_MCDU_BRT": {
    "key": "A330_CPT_MCDU_BRT",
@@ -9255,6 +9487,10 @@
    "HPA": {
     "word": "hPa",
     "fenix": "hPa"
+   },
+   "OVHD": {
+    "word": "Overhead",
+    "fenix": "Overhead Integral"
    }
   },
   "keep": [
@@ -9340,7 +9576,8 @@
    "XFER",
    "XFR",
    "INTRAD",
-   "RAD"
+   "RAD",
+   "FCU"
   ],
   "words": [
    "ADJUST",
@@ -9469,7 +9706,13 @@
    "ZONE",
    "RADIO",
    "LOUDSPEAKER",
-   "VOLUME"
+   "VOLUME",
+   "READING",
+   "PEDESTAL",
+   "FLOOD",
+   "MAIN",
+   "PANEL",
+   "INTEGRAL"
   ]
  },
  "name_overrides": {
@@ -12320,12 +12563,8 @@
   "AIRLINER_CPT_EFB_BRT",
   "AIRLINER_CPT_EFB_HOME",
   "AIRLINER_CPT_JOY_DISCO",
-  "AIRLINER_CPT_LT_TOGGLE",
-  "AIRLINER_CPT_MAP_TOGGLE",
   "AIRLINER_CPT_OXY_COVER",
   "AIRLINER_CPT_OXY_TEST",
-  "AIRLINER_CPT_READING_LT_KNOB",
-  "AIRLINER_CPT_TER_BRT",
   "AIRLINER_CPT_TILLER_DISCO",
   "AIRLINER_ELEVATORTRIM",
   "AIRLINER_EMER_CALL",
@@ -12338,8 +12577,6 @@
   "AIRLINER_EVAC_COMMAND_COVER",
   "AIRLINER_EVAC_CPT_TOGGLE",
   "AIRLINER_EVAC_HORN",
-  "AIRLINER_FLOOD_LT_PED_KNOB",
-  "AIRLINER_FLOOD_MAIN_PNL_KNOB",
   "AIRLINER_FLT_RESET",
   "AIRLINER_FO_AUTOLAND",
   "AIRLINER_FO_BARO_SET",
@@ -12348,12 +12585,8 @@
   "AIRLINER_FO_EFB_HOME",
   "AIRLINER_FO_EFIS_DMC_NORM",
   "AIRLINER_FO_JOY_DISCO",
-  "AIRLINER_FO_LT_CEILING_TOGGLE",
-  "AIRLINER_FO_MAP_TOGGLE",
   "AIRLINER_FO_OXY_COVER",
   "AIRLINER_FO_OXY_TEST",
-  "AIRLINER_FO_READING_LT_KNOB",
-  "AIRLINER_FO_TER_BRT",
   "AIRLINER_FO_TILLER_DISCO",
   "AIRLINER_FUEL_FEED_TOGGLE",
   "AIRLINER_FUEL_FEED_TOGGLE_GAURD",
@@ -12364,7 +12597,6 @@
   "AIRLINER_GRAVITY_GEAR_TOGGLE",
   "AIRLINER_HDVS",
   "AIRLINER_IFEC",
-  "AIRLINER_INTEG_LT_KNOB",
   "AIRLINER_ISIS_BARO_OUTER",
   "AIRLINER_ISIS_MINUS",
   "AIRLINER_ISIS_PLUS",
@@ -12374,8 +12606,6 @@
   "AIRLINER_MAN_ON_COVER",
   "AIRLINER_MASK_MAN_BUTTON",
   "AIRLINER_MASK_MAN_GAURD",
-  "AIRLINER_MCU_BRT_KNOB",
-  "AIRLINER_MCU_INT_KNOB",
   "AIRLINER_N1_MODE_1",
   "AIRLINER_N1_MODE_1_COVER",
   "AIRLINER_N1_MODE_2",
