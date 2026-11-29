@@ -417,6 +417,8 @@ MEASURED_TOGGLES = [
     "A330_EMER_GEN_TEST_COVER", "A330_EMER_MAN_ON_COVER",
     # the same survey: the maintenance keys with a state (ground HF datalink, IFEC, passenger system, service interphone override, turbulence damper)
     "A330_GND_HF_DATALINK", "A330_IFEC", "A330_PAX_SYS", "A330_SVCE_INT_OVRD", "A330_TURB_DAMP",
+    # the same survey: either autoland key flipped INI_AUTOLAND_LIGHT_TEST, the same set flipped it back
+    "A330_CPT_AUTOLAND", "A330_FO_AUTOLAND",
 ]
 
 
@@ -755,7 +757,7 @@ class ChronoCycleTests(unittest.TestCase):
 
 class MeasuredToggleTests(unittest.TestCase):
     def test_the_measured_toggles_are_pressed(self):
-        self.assertEqual(118, len(set(MEASURED_TOGGLES)))
+        self.assertEqual(120, len(set(MEASURED_TOGGLES)))
         gen = load_generator()
         curation = gen.load_curation()
         by = {c["key"]: c for c in gen.build_controls(curation)}

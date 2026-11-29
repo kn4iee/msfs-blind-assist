@@ -1849,3 +1849,7 @@ Measured with each guard open (its variable at 1) and closed (0): at 0 the selec
 - The cargo temperature preselect (`CARGO_TEMP_PRESEL`, Air Conditioning): nothing moved: a stateless key.
 - The printer keys (`PRINTER_OFF`, `PRINTER_SLEW`, `PRINTER_TEST`), the paper alarm and ACMS print (Printer): nothing moved, or ACMS print's flag (`ACMS_PRINT_BUTTON`) only while pushed: stateless keys.
 - The rudder trim reset (`TRIM_RESET`, Flight Controls, as the Fenix's Flight Controls panel has it): nothing moved: a stateless key.
+
+### Warnings: the autoland light test
+
+- The captain's and first officer's autoland keys (`CPT_AUTOLAND`, `FO_AUTOLAND`): either set of 1 flipped `INI_AUTOLAND_LIGHT_TEST`, the same set flipped it back: toggles, 0 Off, 1 On, one variable for both sides: the captain's is its row, the first officer's a silent copy (Step 4's kind). Beside today's "Autoland Warning" read-out (`INI_AUTOLAND_LIGHT`).

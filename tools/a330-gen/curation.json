@@ -4759,6 +4759,52 @@
     }
    ]
   },
+  "AIRLINER_CPT_AUTOLAND": {
+   "key": "A330_CPT_AUTOLAND",
+   "section": "Glareshield",
+   "panel": "Warnings",
+   "kind": "select",
+   "mode": "toggle",
+   "read": "INI_AUTOLAND_LIGHT_TEST",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "OFF",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "ON",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
+  "AIRLINER_FO_AUTOLAND": {
+   "key": "A330_FO_AUTOLAND",
+   "section": "Glareshield",
+   "panel": "Warnings",
+   "kind": "select",
+   "mode": "toggle",
+   "read": "INI_AUTOLAND_LIGHT_TEST",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "OFF",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "ON",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
   "AIRLINER_FO_MASTER_WARN": {
    "key": "A330_FO_MASTER_WARN",
    "section": "Glareshield",
@@ -10961,7 +11007,8 @@
    "SLEW",
    "PAPER",
    "ALARM",
-   "PRINT"
+   "PRINT",
+   "AUTOLAND"
   ]
  },
  "name_overrides": {
@@ -13920,6 +13967,30 @@
     "aircraft_says": "PRESS",
     "why": "the aircraft's string names the action; today's state word kept"
    }
+  },
+  "A330_CPT_AUTOLAND": {
+   "OFF": {
+    "label": "Off",
+    "aircraft_says": "PRESS",
+    "why": "the aircraft's string names the action; today's state word kept"
+   },
+   "ON": {
+    "label": "On",
+    "aircraft_says": "PRESS",
+    "why": "the aircraft's string names the action; today's state word kept"
+   }
+  },
+  "A330_FO_AUTOLAND": {
+   "OFF": {
+    "label": "Off",
+    "aircraft_says": "PRESS",
+    "why": "the aircraft's string names the action; today's state word kept"
+   },
+   "ON": {
+    "label": "On",
+    "aircraft_says": "PRESS",
+    "why": "the aircraft's string names the action; today's state word kept"
+   }
   }
  },
  "left_out": {
@@ -14037,7 +14108,6 @@
   "AIRLINER_COCKPITDOOR",
   "AIRLINER_COM3_COMM_KHZ",
   "AIRLINER_COM3_COMM_MHZ",
-  "AIRLINER_CPT_AUTOLAND",
   "AIRLINER_CPT_BARO_SET",
   "AIRLINER_CPT_JOY_DISCO",
   "AIRLINER_CPT_OXY_COVER",
@@ -14045,7 +14115,6 @@
   "AIRLINER_ELEVATORTRIM",
   "AIRLINER_ENG1_ATDISCO",
   "AIRLINER_ENG2_ATDISCO",
-  "AIRLINER_FO_AUTOLAND",
   "AIRLINER_FO_BARO_SET",
   "AIRLINER_FO_EFIS_DMC_NORM",
   "AIRLINER_FO_JOY_DISCO",

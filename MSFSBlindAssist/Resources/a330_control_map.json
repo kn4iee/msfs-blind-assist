@@ -5183,6 +5183,56 @@
    ]
   },
   {
+   "key": "A330_CPT_AUTOLAND",
+   "section": "Glareshield",
+   "panel": "Warnings",
+   "label": "Captain Autoland",
+   "kind": "select",
+   "event": "AIRLINER_CPT_AUTOLAND",
+   "mode": "toggle",
+   "read": "INI_AUTOLAND_LIGHT_TEST",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
+  {
+   "key": "A330_FO_AUTOLAND",
+   "section": "Glareshield",
+   "panel": "Warnings",
+   "label": "First Officer Autoland",
+   "kind": "select",
+   "event": "AIRLINER_FO_AUTOLAND",
+   "mode": "toggle",
+   "read": "INI_AUTOLAND_LIGHT_TEST",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
+  {
    "key": "A330_FO_MASTER_WARN",
    "section": "Glareshield",
    "panel": "Warnings",

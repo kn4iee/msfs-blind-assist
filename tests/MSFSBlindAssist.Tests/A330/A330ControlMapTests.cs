@@ -159,6 +159,8 @@ public class A330ControlMapTests
         "A330_EMER_GEN_TEST_COVER", "A330_EMER_MAN_ON_COVER",
         // the same survey: the maintenance keys with a state (ground HF datalink, IFEC, passenger system, service interphone override, turbulence damper)
         "A330_GND_HF_DATALINK", "A330_IFEC", "A330_PAX_SYS", "A330_SVCE_INT_OVRD", "A330_TURB_DAMP",
+        // the same survey: either autoland key flipped INI_AUTOLAND_LIGHT_TEST, the same set flipped it back
+        "A330_CPT_AUTOLAND", "A330_FO_AUTOLAND",
     };
 
     [Fact]
@@ -233,7 +235,7 @@ public class A330ControlMapTests
     [Fact]
     public void The_measured_toggles_are_pressed_in_the_embedded_map()
     {
-        Assert.Equal(118, MeasuredToggles.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(120, MeasuredToggles.Distinct(StringComparer.Ordinal).Count());
         foreach (string key in MeasuredToggles)
         {
             var c = Map.Controls.Single(x => x.Key == key);
