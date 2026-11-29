@@ -32,9 +32,8 @@ position, each written by the naming rule (apply_naming): numbers set apart from
 each word spelled out, kept or Title-cased by the `naming` tables in the curation file. An override in the
 curation replaces a label only where the aircraft's string is missing, names an action, two rows would read
 alike, the aircraft pairs a position otherwise (listed in pairings.txt), or (with a measured basis) its title names
-another control, with
-the aircraft's own string beside it and the reason (OVERRIDE_REASONS). A control's `hint` is appended to its label
-in parentheses.
+another control, with the aircraft's own string beside it and the reason (OVERRIDE_REASONS). A control's `hint` is
+appended to its label in parentheses.
 
 Order (plan 04 Task 6): the map holds the sections and panels in panel_order's order and each panel's controls in its
 control_order (check_order, ordered_entries): what the simulator's own procedures move first, in the order they first
