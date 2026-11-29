@@ -23,6 +23,7 @@
     "Calls",
     "GPWS",
     "Flight Control Computers",
+    "Cockpit Door",
     "Cargo Smoke",
     "Recorders",
     "Engine Start"
@@ -518,6 +519,86 @@
      "value": 0,
      "input": 1,
      "label": "Off",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
+  {
+   "key": "A330_CKPT_DOOR_LOCK",
+   "section": "Overhead",
+   "panel": "Cockpit Door",
+   "label": "Cockpit Door Switch",
+   "kind": "select",
+   "event": "AIRLINER_COCKPIT_DOOR_LOCK",
+   "mode": "set",
+   "read": "INI_COCKPIT_DOOR_LOCK_SWITCH",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Lock",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Norm",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "label": "Unlock",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_CKPT_DOOR_VIDEO",
+   "section": "Overhead",
+   "panel": "Cockpit Door",
+   "label": "Cockpit Door Video",
+   "kind": "select",
+   "event": "AIRLINER_CKPT_DOOR_VIDEO",
+   "mode": "toggle",
+   "read": "INI_CKPT_DOOR_VIDEO",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
+  {
+   "key": "A330_ECAM_VIDEO",
+   "section": "Overhead",
+   "panel": "Cockpit Door",
+   "label": "Video Button",
+   "kind": "select",
+   "event": "AIRLINER_VIDEO_BUTTON",
+   "mode": "toggle",
+   "read": "INI_ECAM_VIDEO_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
      "proven": false
     }
    ],

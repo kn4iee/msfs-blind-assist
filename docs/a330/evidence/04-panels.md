@@ -1745,6 +1745,9 @@ Listed for the owner:
 
 - `A330_DOME`: what CTL TOGGLE drives is not known. Measured 2026-11-29: its three values move only `INI_DOME_LIGHT_SWITCH`, no light variable or potentiometer. The aircraft's strings name 0 ON and 1 OFF; value 2 has none ("Position 2").
 - `A330_DOME` and the First Officer (plan 06): its flows set the dome to 0 for "Dome light: BRIGHT" and 2 for "Dome light: OFF", while the aircraft's own OFF is its key 1.
+- `A330_CPT_INT_RAD`, `A330_FO_INT_RAD`, `A330_COM3_INT_RAD` (Task 5): positions from the measured event's own strings (0 RAD, 1 OFF, 2 INT); the aircraft's other string sets for these switches (`CPT_INT_SWITCH`, `FO_INT_SWITCH`, `COM3_INT_SWITCH`, no input event) name the ends the other way round (0 INT, 2 RAD). Unproven.
+- `A330_CPT_EFB_POWER`, `A330_FO_EFB_POWER` (Task 5): the aircraft's strings are crossed (its key OFF says ON); value 1 (`INI_EFB_STATE` 1 at the start, the EFB on) is paired with the string ON. Unproven.
+- `A330_CKPT_DOOR_LOCK` (Task 5): at 0 (the aircraft's LOCK) the door opened (`INI_COCKPIT_DOOR_OPEN` 1) and stayed open after the switch went back to 1 (NORM); no write closed it. Positions unproven; denied in the sweep.
 
 ### Rulings
 
@@ -1801,3 +1804,9 @@ The events the map did not offer yet, from the survey of 2026-11-29 (above: "A s
 
 - The GPS source (`CLOCK_GPS`): `INI_CLOCK_GPS_STATE` took 0, 1 and 2 by value (start 2): positions from the aircraft's strings, 0 Set, 1 INT, 2 GPS.
 - The date/set key (`CLOCK_SET`): `_Push` set `INI_CLOCK_DATE_BUTTON` and `_Release` cleared it: a momentary key with no `state` (the flag reads 0 again before any read-back: "Date/Set Button pressed").
+
+### Cockpit Door (new overhead panel, after Flight Control Computers, where the A32NX keeps its cockpit panel)
+
+- The door lock switch (`COCKPIT_DOOR_LOCK`): `INI_COCKPIT_DOOR_LOCK_SWITCH` took 0, 1 and 2 by value (0 Lock, 1 Norm, 2 Unlock, the aircraft's strings; unproven). At 0 the door opened (`INI_COCKPIT_DOOR_OPEN` 1) and no write closed it: in the sweep's deny list, and listed for the owner ("Pairings to check in the sim").
+- The cockpit door video (`CKPT_DOOR_VIDEO`): one set flipped `INI_CKPT_DOOR_VIDEO` (1 at the start), the same set flipped it back: a toggle, 0 Off, 1 On (the aircraft's strings).
+- The video key (`VIDEO_BUTTON`, the pedestal's door video on the ECAM, as the Fenix's Cockpit Door panel has it): a toggle on `INI_ECAM_VIDEO_STATE`, Off and On.

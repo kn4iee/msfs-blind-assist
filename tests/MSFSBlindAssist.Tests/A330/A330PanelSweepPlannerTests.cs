@@ -295,6 +295,8 @@ public class A330PanelSweepPlannerTests
         // Task 5 (2026-11-29): the third radio panel's NAV, as the first two; the DCDU and EFB brightness rockers (a pick
         // jumps the brightness, which the rocker's rest position does not restore)
         "A330_RMP3_NAV", "A330_CPT_DCDU_BRT", "A330_FO_DCDU_BRT", "A330_CPT_EFB_BRT", "A330_FO_EFB_BRT",
+        // the cockpit door lock switch: its LOCK left the door open, and no write closed it
+        "A330_CKPT_DOOR_LOCK",
         // measured 2026-11-29: a press cancels the warning or caution that is lit, and a cancelled light cannot be put back
         "A330_MASTER_WARN", "A330_MASTER_CAUT",
         "A330_GEAR", "A330_FLAPS", "A330_SPDBRK", "A330_SPLR_ARM", "A330_PARKBRK",
