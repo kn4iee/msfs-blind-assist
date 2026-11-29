@@ -48,8 +48,12 @@ Python 3, standard library only. Every path resolves from the file's own locatio
   `{ "kind": "ewd_memo" | "sd_page" | "lamp" | "simvar", "text": ..., "when": the position at which it
   shows, "measured": date }`. The map carries `proof` and each position's `proven`.
   Further optional fields, written to the map after all the others in this order: `guard` (the key
-  of the guard control, the cover over this switch; the guard's own row stays, just before it),
-  `state` (a button: the variable its press changes; absent when the press shows nothing readable),
+  of the guard control, the cover over this switch; the guard's own row stays, just before it; the app
+  finds a cover by this field, never by its label), `state` (a button: the variable its press changes;
+  absent when the press shows nothing readable), `selects` (a key of a family, the keys sharing one
+  `state`: the value its press gives that state, one the state's read-out names; null where it gives no
+  single one, ECAM ALL; every family key has it, and the app reads it instead of the key's label),
+  `open` (a cover: the value of its open position; every cover has it),
   `unit` (a continuous control: `{ "name", "min", "max" }`, input `min..max` of the control maps
   linearly onto the unit's `min..max`; the aircraft's own range), `pressesToCycle` (a multi-press
   key: how many presses bring it back to where it began; none set yet), `proof`.

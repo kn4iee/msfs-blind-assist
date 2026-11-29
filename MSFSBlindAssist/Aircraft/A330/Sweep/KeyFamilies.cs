@@ -9,8 +9,8 @@ namespace MSFSBlindAssist.Aircraft.A330.Sweep;
 /// pressed. The sweep takes them as ONE unit: the journal keeps the shared start once, each key is pressed in turn,
 /// and the unit is put back by pressing the ONE key that selects the start.
 /// <see cref="Key"/> is the state variable; <see cref="Members"/> the keys in the map's order, denied keys left out;
-/// <see cref="KnownValues"/> what the map says each key selects (from the status row that names the state's values,
-/// by the key's label ending in the value's name); <see cref="Noun"/> what one value is ("page", "radio").
+/// <see cref="KnownValues"/> what the map says each key selects (its <c>selects</c> field, never its label's text);
+/// <see cref="Noun"/> what one value is ("page", "radio").
 /// </summary>
 public sealed record KeyFamily(string Key, string State, string Label, string Noun, IReadOnlyList<string> Members,
     IReadOnlyDictionary<string, double> KnownValues, IReadOnlyDictionary<double, string> ValueNames)
@@ -56,12 +56,7 @@ internal static class KeyFamilies
             var members = group.Where(c => denied == null || !denied.ContainsKey(c.Key)).ToList();
             var known = new Dictionary<string, double>(StringComparer.Ordinal);
             foreach (var m in members)
-            {
-                // the value whose name the key's label ends with ("Radio panel VHF 2" selects "VHF 2"); the longest name wins
-                var match = names.Where(n => n.Value.Length > 0 && m.Label.EndsWith(" " + n.Value, StringComparison.Ordinal))
-                    .OrderByDescending(n => n.Value.Length).FirstOrDefault();
-                if (match.Value != null) known[m.Key] = match.Key;
-            }
+                if (m.Selects is double selects) known[m.Key] = selects;   // the map's own field (ECAM ALL selects no single page)
             string noun = status?.Label.Split(' ', StringSplitOptions.RemoveEmptyEntries).LastOrDefault()?.ToLowerInvariant() ?? "value";
             string label = status != null ? $"{status.Label} keys" : $"keys sharing {state}";
             families.Add(new KeyFamily(state, state, label, noun, members.Select(c => c.Key).ToList(), known, names));

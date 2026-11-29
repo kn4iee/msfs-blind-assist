@@ -812,7 +812,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_FUEL_TK_XFR",
@@ -862,7 +863,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_INR_TK_L",
@@ -912,7 +914,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_INR_TK_R",
@@ -1218,7 +1221,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_AC_ESS",
@@ -1318,7 +1322,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_IDG1",
@@ -1358,7 +1363,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_IDG2",
@@ -1398,7 +1404,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_HYD_GREEN",
@@ -1448,7 +1455,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_HYD_GREEN_ENG2",
@@ -1498,7 +1506,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_HYD_BLUE",
@@ -1548,7 +1557,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_HYD_YELLOW",
@@ -1623,7 +1633,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_HYD_GREEN_ELEC_ON",
@@ -1698,7 +1709,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_HYD_BLUE_ELEC_ON",
@@ -1773,7 +1785,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_HYD_YELLOW_ELEC_ON",
@@ -1823,7 +1836,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_RAT",
@@ -1857,7 +1871,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_ENG1_FIRE",
@@ -1950,7 +1965,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_APU_FIRE",
@@ -2018,7 +2034,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_ENG2_FIRE",
@@ -2141,7 +2158,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_FWD_CARGO_AGENT",
@@ -2175,7 +2193,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_AFT_CARGO_AGENT",
@@ -2657,7 +2676,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_RAM_AIR",
@@ -2755,7 +2775,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_DITCHING",
@@ -3523,7 +3544,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_MAN_START1",
@@ -3572,7 +3594,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_MAN_START2",
@@ -3621,7 +3644,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_FADEC1",
@@ -3671,7 +3695,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_FADEC2",
@@ -5504,7 +5529,8 @@
    "kind": "button",
    "event": "AIRLINER_ECAM_ENG",
    "mode": "push",
-   "state": "INI_ECAM_ACTIVE_PAGE"
+   "state": "INI_ECAM_ACTIVE_PAGE",
+   "selects": 1
   },
   {
    "key": "A330_ECAM_BLEED",
@@ -5514,7 +5540,8 @@
    "kind": "button",
    "event": "AIRLINER_ECAM_BLEED",
    "mode": "push",
-   "state": "INI_ECAM_ACTIVE_PAGE"
+   "state": "INI_ECAM_ACTIVE_PAGE",
+   "selects": 5
   },
   {
    "key": "A330_ECAM_PRESS",
@@ -5524,7 +5551,8 @@
    "kind": "button",
    "event": "AIRLINER_ECAM_PRESS",
    "mode": "push",
-   "state": "INI_ECAM_ACTIVE_PAGE"
+   "state": "INI_ECAM_ACTIVE_PAGE",
+   "selects": 7
   },
   {
    "key": "A330_ECAM_ELAC",
@@ -5534,7 +5562,8 @@
    "kind": "button",
    "event": "AIRLINER_ECAM_ELAC",
    "mode": "push",
-   "state": "INI_ECAM_ACTIVE_PAGE"
+   "state": "INI_ECAM_ACTIVE_PAGE",
+   "selects": 3
   },
   {
    "key": "A330_ECAM_ELDC",
@@ -5544,7 +5573,8 @@
    "kind": "button",
    "event": "AIRLINER_ECAM_ELDC",
    "mode": "push",
-   "state": "INI_ECAM_ACTIVE_PAGE"
+   "state": "INI_ECAM_ACTIVE_PAGE",
+   "selects": 4
   },
   {
    "key": "A330_ECAM_HYD",
@@ -5554,7 +5584,8 @@
    "kind": "button",
    "event": "AIRLINER_ECAM_HYD",
    "mode": "push",
-   "state": "INI_ECAM_ACTIVE_PAGE"
+   "state": "INI_ECAM_ACTIVE_PAGE",
+   "selects": 2
   },
   {
    "key": "A330_ECAM_CB",
@@ -5573,7 +5604,8 @@
    "kind": "button",
    "event": "AIRLINER_ECAM_APU",
    "mode": "push",
-   "state": "INI_ECAM_ACTIVE_PAGE"
+   "state": "INI_ECAM_ACTIVE_PAGE",
+   "selects": 9
   },
   {
    "key": "A330_ECAM_COND",
@@ -5583,7 +5615,8 @@
    "kind": "button",
    "event": "AIRLINER_ECAM_COND",
    "mode": "push",
-   "state": "INI_ECAM_ACTIVE_PAGE"
+   "state": "INI_ECAM_ACTIVE_PAGE",
+   "selects": 6
   },
   {
    "key": "A330_ECAM_DOOR",
@@ -5593,7 +5626,8 @@
    "kind": "button",
    "event": "AIRLINER_ECAM_DOOR",
    "mode": "push",
-   "state": "INI_ECAM_ACTIVE_PAGE"
+   "state": "INI_ECAM_ACTIVE_PAGE",
+   "selects": 11
   },
   {
    "key": "A330_ECAM_WHEEL",
@@ -5603,7 +5637,8 @@
    "kind": "button",
    "event": "AIRLINER_ECAM_WHEEL",
    "mode": "push",
-   "state": "INI_ECAM_ACTIVE_PAGE"
+   "state": "INI_ECAM_ACTIVE_PAGE",
+   "selects": 12
   },
   {
    "key": "A330_ECAM_FCTL",
@@ -5613,7 +5648,8 @@
    "kind": "button",
    "event": "AIRLINER_ECAM_FCTL",
    "mode": "push",
-   "state": "INI_ECAM_ACTIVE_PAGE"
+   "state": "INI_ECAM_ACTIVE_PAGE",
+   "selects": 10
   },
   {
    "key": "A330_ECAM_FUEL",
@@ -5623,7 +5659,8 @@
    "kind": "button",
    "event": "AIRLINER_ECAM_FUEL",
    "mode": "push",
-   "state": "INI_ECAM_ACTIVE_PAGE"
+   "state": "INI_ECAM_ACTIVE_PAGE",
+   "selects": 8
   },
   {
    "key": "A330_ECAM_ALL",
@@ -5633,7 +5670,8 @@
    "kind": "button",
    "event": "AIRLINER_ECAM_ALL",
    "mode": "push",
-   "state": "INI_ECAM_ACTIVE_PAGE"
+   "state": "INI_ECAM_ACTIVE_PAGE",
+   "selects": null
   },
   {
    "key": "A330_ECAM_STS",
@@ -5693,7 +5731,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_ECAM_EMER_CANC",
@@ -5844,7 +5883,8 @@
    "event": "AIRLINER_CPT_COM_VHF1",
    "mode": "push",
    "press": 1,
-   "state": "INI_SELECTED_RADIO_CPT"
+   "state": "INI_SELECTED_RADIO_CPT",
+   "selects": 1
   },
   {
    "key": "A330_CPT_COM_VHF2",
@@ -5855,7 +5895,8 @@
    "event": "AIRLINER_CPT_COM_VHF2",
    "mode": "push",
    "press": 1,
-   "state": "INI_SELECTED_RADIO_CPT"
+   "state": "INI_SELECTED_RADIO_CPT",
+   "selects": 2
   },
   {
    "key": "A330_CPT_COM_VHF3",
@@ -5866,7 +5907,8 @@
    "event": "AIRLINER_CPT_COM_VHF3",
    "mode": "push",
    "press": 1,
-   "state": "INI_SELECTED_RADIO_CPT"
+   "state": "INI_SELECTED_RADIO_CPT",
+   "selects": 3
   },
   {
    "key": "A330_CPT_COM_HF1",
@@ -5877,7 +5919,8 @@
    "event": "AIRLINER_CPT_COM_HF1",
    "mode": "push",
    "press": 1,
-   "state": "INI_SELECTED_RADIO_CPT"
+   "state": "INI_SELECTED_RADIO_CPT",
+   "selects": 4
   },
   {
    "key": "A330_CPT_COM_HF2",
@@ -5888,7 +5931,8 @@
    "event": "AIRLINER_CPT_COM_HF2",
    "mode": "push",
    "press": 1,
-   "state": "INI_SELECTED_RADIO_CPT"
+   "state": "INI_SELECTED_RADIO_CPT",
+   "selects": 5
   },
   {
    "key": "A330_CPT_COM_AM",
@@ -5999,7 +6043,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_RMP1_NAV",
@@ -6136,7 +6181,8 @@
    "event": "AIRLINER_CPT_BTN_VHF1",
    "mode": "push",
    "press": 1,
-   "state": "INI_CPT_TRANSMIT_CHANNEL"
+   "state": "INI_CPT_TRANSMIT_CHANNEL",
+   "selects": 1
   },
   {
    "key": "A330_CPT_BTN_VHF2",
@@ -6147,7 +6193,8 @@
    "event": "AIRLINER_CPT_BTN_VHF2",
    "mode": "push",
    "press": 1,
-   "state": "INI_CPT_TRANSMIT_CHANNEL"
+   "state": "INI_CPT_TRANSMIT_CHANNEL",
+   "selects": 2
   },
   {
    "key": "A330_CPT_BTN_VHF3",
@@ -6158,7 +6205,8 @@
    "event": "AIRLINER_CPT_BTN_VHF3",
    "mode": "push",
    "press": 1,
-   "state": "INI_CPT_TRANSMIT_CHANNEL"
+   "state": "INI_CPT_TRANSMIT_CHANNEL",
+   "selects": 3
   },
   {
    "key": "A330_CPT_BTN_HF1",
@@ -6169,7 +6217,8 @@
    "event": "AIRLINER_CPT_BTN_HF1",
    "mode": "push",
    "press": 1,
-   "state": "INI_CPT_TRANSMIT_CHANNEL"
+   "state": "INI_CPT_TRANSMIT_CHANNEL",
+   "selects": 4
   },
   {
    "key": "A330_CPT_BTN_HF2",
@@ -6180,7 +6229,8 @@
    "event": "AIRLINER_CPT_BTN_HF2",
    "mode": "push",
    "press": 1,
-   "state": "INI_CPT_TRANSMIT_CHANNEL"
+   "state": "INI_CPT_TRANSMIT_CHANNEL",
+   "selects": 5
   },
   {
    "key": "A330_CPT_BTN_INT",
@@ -6191,7 +6241,8 @@
    "event": "AIRLINER_CPT_BTN_INT",
    "mode": "push",
    "press": 1,
-   "state": "INI_CPT_TRANSMIT_CHANNEL"
+   "state": "INI_CPT_TRANSMIT_CHANNEL",
+   "selects": 6
   },
   {
    "key": "A330_CPT_BTN_CAB",
@@ -6202,7 +6253,8 @@
    "event": "AIRLINER_CPT_BTN_CAB",
    "mode": "push",
    "press": 1,
-   "state": "INI_CPT_TRANSMIT_CHANNEL"
+   "state": "INI_CPT_TRANSMIT_CHANNEL",
+   "selects": 7
   },
   {
    "key": "A330_CPT_TRANSMIT",
@@ -6690,7 +6742,8 @@
    "event": "AIRLINER_FO_COM_VHF1",
    "mode": "push",
    "press": 1,
-   "state": "INI_SELECTED_RADIO_FO"
+   "state": "INI_SELECTED_RADIO_FO",
+   "selects": 1
   },
   {
    "key": "A330_FO_COM_VHF2",
@@ -6701,7 +6754,8 @@
    "event": "AIRLINER_FO_COM_VHF2",
    "mode": "push",
    "press": 1,
-   "state": "INI_SELECTED_RADIO_FO"
+   "state": "INI_SELECTED_RADIO_FO",
+   "selects": 2
   },
   {
    "key": "A330_FO_COM_VHF3",
@@ -6712,7 +6766,8 @@
    "event": "AIRLINER_FO_COM_VHF3",
    "mode": "push",
    "press": 1,
-   "state": "INI_SELECTED_RADIO_FO"
+   "state": "INI_SELECTED_RADIO_FO",
+   "selects": 3
   },
   {
    "key": "A330_FO_COM_HF1",
@@ -6723,7 +6778,8 @@
    "event": "AIRLINER_FO_COM_HF1",
    "mode": "push",
    "press": 1,
-   "state": "INI_SELECTED_RADIO_FO"
+   "state": "INI_SELECTED_RADIO_FO",
+   "selects": 4
   },
   {
    "key": "A330_FO_COM_HF2",
@@ -6734,7 +6790,8 @@
    "event": "AIRLINER_FO_COM_HF2",
    "mode": "push",
    "press": 1,
-   "state": "INI_SELECTED_RADIO_FO"
+   "state": "INI_SELECTED_RADIO_FO",
+   "selects": 5
   },
   {
    "key": "A330_FO_BTN_TRANSFER",
@@ -6869,7 +6926,8 @@
      "label": "Open",
      "proven": false
     }
-   ]
+   ],
+   "open": 1
   },
   {
    "key": "A330_RMP2_NAV",
@@ -7006,7 +7064,8 @@
    "event": "AIRLINER_FO_BTN_VHF1",
    "mode": "push",
    "press": 1,
-   "state": "INI_FO_TRANSMIT_CHANNEL"
+   "state": "INI_FO_TRANSMIT_CHANNEL",
+   "selects": 1
   },
   {
    "key": "A330_FO_BTN_VHF2",
@@ -7017,7 +7076,8 @@
    "event": "AIRLINER_FO_BTN_VHF2",
    "mode": "push",
    "press": 1,
-   "state": "INI_FO_TRANSMIT_CHANNEL"
+   "state": "INI_FO_TRANSMIT_CHANNEL",
+   "selects": 2
   },
   {
    "key": "A330_FO_BTN_VHF3",
@@ -7028,7 +7088,8 @@
    "event": "AIRLINER_FO_BTN_VHF3",
    "mode": "push",
    "press": 1,
-   "state": "INI_FO_TRANSMIT_CHANNEL"
+   "state": "INI_FO_TRANSMIT_CHANNEL",
+   "selects": 3
   },
   {
    "key": "A330_FO_BTN_HF1",
@@ -7039,7 +7100,8 @@
    "event": "AIRLINER_FO_BTN_HF1",
    "mode": "push",
    "press": 1,
-   "state": "INI_FO_TRANSMIT_CHANNEL"
+   "state": "INI_FO_TRANSMIT_CHANNEL",
+   "selects": 4
   },
   {
    "key": "A330_FO_BTN_HF2",
@@ -7050,7 +7112,8 @@
    "event": "AIRLINER_FO_BTN_HF2",
    "mode": "push",
    "press": 1,
-   "state": "INI_FO_TRANSMIT_CHANNEL"
+   "state": "INI_FO_TRANSMIT_CHANNEL",
+   "selects": 5
   },
   {
    "key": "A330_FO_BTN_INT",
@@ -7061,7 +7124,8 @@
    "event": "AIRLINER_FO_BTN_INT",
    "mode": "push",
    "press": 1,
-   "state": "INI_FO_TRANSMIT_CHANNEL"
+   "state": "INI_FO_TRANSMIT_CHANNEL",
+   "selects": 6
   },
   {
    "key": "A330_FO_BTN_CAB",
@@ -7072,7 +7136,8 @@
    "event": "AIRLINER_FO_BTN_CAB",
    "mode": "push",
    "press": 1,
-   "state": "INI_FO_TRANSMIT_CHANNEL"
+   "state": "INI_FO_TRANSMIT_CHANNEL",
+   "selects": 7
   },
   {
    "key": "A330_FO_TRANSMIT",

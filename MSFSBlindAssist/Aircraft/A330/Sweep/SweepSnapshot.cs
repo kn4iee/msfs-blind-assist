@@ -38,9 +38,13 @@ internal static class SweepSnapshot
 
     public const string ApuBleedKey = "A330_APU_BLEED";
 
-    /// <summary>True when the APU bleed's read is the value of its position named On.</summary>
+    /// <summary>The APU bleed's read with the bleed on (the map's measured position 1, 2026-10-16), by key and
+    /// value: a label's text is never matched.</summary>
+    public const double ApuBleedOnValue = 1;
+
+    /// <summary>True when the APU bleed's read is its on value, a position the control has.</summary>
     public static bool ApuBleedIsOn(Control apuBleed, double? read) =>
-        apuBleed.Positions?.FirstOrDefault(p => p.Label == "On") is { } on && SweepTiming.Same(read, on.Value);
+        apuBleed.Positions?.Any(p => SweepTiming.Same(p.Value, ApuBleedOnValue)) == true && SweepTiming.Same(read, ApuBleedOnValue);
 
     /// <summary>Every L:var the map names (each control's read, state, lamps and proof), the aircraft's own values
     /// above, and <paramref name="extra"/>; sorted, each once. Input events and simvars are left out.</summary>

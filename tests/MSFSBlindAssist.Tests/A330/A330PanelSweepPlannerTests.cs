@@ -17,7 +17,13 @@ public class A330PanelSweepPlannerTests
         Key = key, Label = key, Kind = "select", Event = "EV_" + key, Read = "INI_" + key, Positions = ps.ToList(),
     };
 
-    private static Control Guard(string key) => Select(key, P(0, 0, "Closed"), P(1, 1, "Open"));
+    // a cover's open position is its `open` field, never its label's text
+    private static Control Guard(string key)
+    {
+        var g = Select(key, P(0, 0, "Closed"), P(1, 1, "Open"));
+        g.Open = 1;
+        return g;
+    }
 
     private static SweepPlan Plan(IEnumerable<Control> controls, Dictionary<string, double?>? starts = null,
         Dictionary<string, string>? denied = null, Dictionary<string, string>? pageKeys = null) =>
@@ -131,8 +137,9 @@ public class A330PanelSweepPlannerTests
         var guard = Guard("COVER");
         var sw = Select("PUMP", P(0, 0, "Off"), P(1, 1, "On"));
         sw.Guard = "COVER";
-        sw.Proof = new ProofInfo { Kind = "sd_page", Page = "FUEL", Text = "PUMP" };
-        var pageKeys = new Dictionary<string, string> { ["FUEL"] = "ECAM_FUEL_KEY" };
+        // a proof names its page by the page's number (what its ECAM key selects: FUEL is 8)
+        sw.Proof = new ProofInfo { Kind = "sd_page", Page = "8", Text = "PUMP" };
+        var pageKeys = new Dictionary<string, string> { ["8"] = "ECAM_FUEL_KEY" };
         var plan = For(Plan(new[] { guard, sw }, new() { ["COVER"] = 0, ["PUMP"] = 0 }, pageKeys: pageKeys), "PUMP");
 
         Assert.Equal(SweepStepKind.PressEcamPage, plan.Steps[0].Kind);
@@ -141,7 +148,34 @@ public class A330PanelSweepPlannerTests
 
         var missing = For(Plan(new[] { guard, sw }, new() { ["COVER"] = 0, ["PUMP"] = 0 }), "PUMP");
         Assert.Empty(missing.Steps);
-        Assert.Contains("FUEL", missing.SkipReason);
+        Assert.Contains("'8'", missing.SkipReason);
+    }
+
+    [Fact]
+    public void The_ecam_page_keys_and_the_family_values_come_from_the_selects_field_never_the_label()
+    {
+        // two ECAM keys whose labels say nothing of their page: the map's `selects` alone names it
+        var fuel = new Control { Key = "A330_ECAM_FUEL", Label = "x", Kind = "button", Event = "E1", Mode = "set", State = "INI_ECAM_ACTIVE_PAGE", Selects = 8 };
+        var all = new Control { Key = "A330_ECAM_ALL", Label = "y", Kind = "button", Event = "E2", Mode = "set", State = "INI_ECAM_ACTIVE_PAGE" };
+        var page = new Control { Key = "A330_ECAM_PAGE", Label = "z", Kind = "status", Read = "INI_ECAM_ACTIVE_PAGE",
+            Positions = new() { P(8, 8, "Fuel") } };
+        var controls = new List<Control> { fuel, all, page };
+        Assert.Equal(new Dictionary<string, string> { ["8"] = "A330_ECAM_FUEL" }, SweepSession.EcamPageKeys(controls));
+        var family = Assert.Single(KeyFamilies.Find(controls));
+        Assert.Equal(8, Assert.Single(family.KnownValues, kv => kv.Key == "A330_ECAM_FUEL").Value);
+        Assert.False(family.KnownValues.ContainsKey("A330_ECAM_ALL"));
+        Assert.Equal("A330_ECAM_FUEL", family.KnownKeyFor(8));
+    }
+
+    [Fact]
+    public void A_cover_without_its_open_field_is_never_opened()
+    {
+        var guard = Select("COVER", P(0, 0, "Closed"), P(1, 1, "Open"));   // labels alone: no `open`
+        var sw = Select("SW", P(0, 0, "Off"), P(1, 1, "On"));
+        sw.Guard = "COVER";
+        var plan = For(Plan(new[] { guard, sw }, new() { ["COVER"] = 0, ["SW"] = 0 }), "SW");
+        Assert.Empty(plan.Steps);
+        Assert.Contains("open", plan.SkipReason);
     }
 
     [Fact]
@@ -169,15 +203,16 @@ public class A330PanelSweepPlannerTests
             steps.Select(s => s.Kind).ToArray());
     }
 
-    // Three keys that each select one radio, read by one variable, and the status row that names its values.
-    private static Control RadioKey(string key, string label) => new()
+    // Three keys that each select one radio (their `selects` field), read by one variable, and the status row that names
+    // its values.
+    private static Control RadioKey(string key, string label, double selects) => new()
     {
-        Key = key, Label = label, Kind = "button", Event = "EV_" + key, Mode = "push", State = "INI_RADIO",
+        Key = key, Label = label, Kind = "button", Event = "EV_" + key, Mode = "push", State = "INI_RADIO", Selects = selects,
     };
 
     private static Control[] Radios() => new[]
     {
-        RadioKey("K1", "Radio VHF 1"), RadioKey("K2", "Radio VHF 2"), RadioKey("K3", "Radio VHF 3"),
+        RadioKey("K1", "Radio VHF 1", 1), RadioKey("K2", "Radio VHF 2", 2), RadioKey("K3", "Radio VHF 3", 3),
         new Control { Key = "RADIO_SEL", Label = "Radio panel selected radio", Kind = "status", Read = "INI_RADIO",
             Positions = new() { P(1, 1, "VHF 1"), P(2, 2, "VHF 2"), P(3, 3, "VHF 3") } },
     };
@@ -332,8 +367,11 @@ public class A330PanelSweepPlannerTests
             Assert.Equal(f.Members.Count, unit.Steps.Count(s => s.Kind == SweepStepKind.Press));
         }
 
-        // every ECAM page key is found by its page's name, for a proof on a lower ECAM page
-        Assert.Equal(13, pageKeys.Count);
-        Assert.Equal("A330_ECAM_FUEL", pageKeys["FUEL"]);
+        // every ECAM page key is found by its page's number (its `selects`), for a proof on a lower ECAM page; ECAM ALL
+        // shows no single page
+        Assert.Equal(12, pageKeys.Count);
+        Assert.Equal(ecam.Members.Where(m => m != "A330_ECAM_ALL").OrderBy(m => m, StringComparer.Ordinal),
+            pageKeys.Values.OrderBy(m => m, StringComparer.Ordinal));
+        Assert.Equal("A330_ECAM_FUEL", pageKeys["8"]);
     }
 }

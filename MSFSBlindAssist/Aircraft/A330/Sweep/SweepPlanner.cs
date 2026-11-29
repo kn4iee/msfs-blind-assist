@@ -23,7 +23,8 @@ internal static class SweepPlanner
     /// <param name="controls">The map's controls, in the map's order.</param>
     /// <param name="starts">Each control's read value at the start, by key (missing or null: not read).</param>
     /// <param name="denied">The deny list: key to reason.</param>
-    /// <param name="ecamPageKeys">An ECAM page's word ("FUEL") to the key of the button that shows it.</param>
+    /// <param name="ecamPageKeys">An ECAM page's number ("8", as a proof's <c>page</c> names it) to the key of the
+    /// button that shows it.</param>
     public static SweepPlan Plan(IReadOnlyList<Control> controls, IReadOnlyDictionary<string, double?> starts,
         IReadOnlyDictionary<string, string> denied, IReadOnlyDictionary<string, string> ecamPageKeys)
     {
@@ -95,9 +96,10 @@ internal static class SweepPlanner
         {
             if (denied.TryGetValue(c.Guard, out var gwhy)) return $"its guard {c.Guard} is denied: {gwhy}";
             if (!byKey.TryGetValue(c.Guard, out var guard)) return $"guard {c.Guard} is not in the map";
-            var open = guard.Positions?.FirstOrDefault(p => p.Label == "Open");
-            var closed = guard.Positions?.FirstOrDefault(p => p.Label == "Closed");
-            if (open == null || closed == null) return $"guard {c.Guard} has no Open and Closed positions";
+            // the cover's `open` field names its open position, the other is closed; never its labels' text
+            var open = guard.Open is double o && guard.Positions is { Count: 2 } gps ? gps.FirstOrDefault(p => Same(p.Value, o)) : null;
+            var closed = open != null ? guard.Positions!.FirstOrDefault(p => p != open) : null;
+            if (open == null || closed == null) return $"guard {c.Guard} has no open and closed positions (its `open` field)";
             if (!starts.TryGetValue(c.Guard, out var gs) || gs == null) return "guard start not read";
             if (!Same(gs.Value, open.Value))
             {

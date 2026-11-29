@@ -122,11 +122,12 @@ internal sealed class SweepSession
     /// <summary>The variable a control is read by: a key's state, any other control's read.</summary>
     internal static string? ReadOf(Control c) => c.Kind == "button" ? c.State : c.Read;
 
-    /// <summary>An ECAM page's word ("FUEL") to the key of its button, for a proof on a lower ECAM page.</summary>
+    /// <summary>An ECAM page's number ("8", as a proof's <c>page</c> names it) to the key of its button, for a proof on
+    /// a lower ECAM page: each ECAM key's <c>selects</c> field, never its label's text.</summary>
     internal static Dictionary<string, string> EcamPageKeys(IEnumerable<Control> controls) =>
         controls.Where(c => c.Kind == "button" && c.Key.StartsWith("A330_ECAM_", StringComparison.Ordinal)
-                && !string.IsNullOrEmpty(c.State) && c.Label.StartsWith("ECAM ", StringComparison.Ordinal))
-            .GroupBy(c => c.Label[5..].Trim()).ToDictionary(g => g.Key, g => g.First().Key, StringComparer.Ordinal);
+                && !string.IsNullOrEmpty(c.State) && c.Selects is double)
+            .GroupBy(c => SweepTsv.Num(c.Selects)).ToDictionary(g => g.Key, g => g.First().Key, StringComparer.Ordinal);
 
     /// <summary>What a control's steps write, as the journal keeps it, in the order first written (its ECAM page key,
     /// its guard, itself): a key of a family counts as its family, and a family unit is itself.</summary>

@@ -54,7 +54,8 @@ internal sealed class A330ControlMap
         [JsonPropertyName("kind")] public string Kind { get; set; } = "";
         /// <summary>The text the memo or page shows.</summary>
         [JsonPropertyName("text")] public string? Text { get; set; }
-        /// <summary>sd_page: the page that shows it.</summary>
+        /// <summary>sd_page: the page that shows it, by its number in <c>INI_ECAM_ACTIVE_PAGE</c> (what its ECAM
+        /// key <see cref="Control.Selects"/>), as text.</summary>
         [JsonPropertyName("page")] public string? Page { get; set; }
         /// <summary>lamp or simvar: the variable that shows it.</summary>
         [JsonPropertyName("read")] public string? Read { get; set; }
@@ -105,6 +106,13 @@ internal sealed class A330ControlMap
         /// <summary>A button: the variable its press changes (<c>INI_*</c>), or absent when the press
         /// shows nothing readable.</summary>
         [JsonPropertyName("state")] public string? State { get; set; }
+        /// <summary>A key of a family (keys sharing one <see cref="State"/>): the value its press gives that state
+        /// (ECAM FUEL selects its page's number). Null where it selects no single value (ECAM ALL). The app knows
+        /// what a key selects by this, never by its label's text.</summary>
+        [JsonPropertyName("selects")] public double? Selects { get; set; }
+        /// <summary>A cover (a control another names as its <see cref="Guard"/>): the read value at which it is open;
+        /// its other position is closed.</summary>
+        [JsonPropertyName("open")] public double? Open { get; set; }
         /// <summary>A continuous control's spoken unit and the aircraft's own range.</summary>
         [JsonPropertyName("unit")] public UnitScale? Unit { get; set; }
         /// <summary>The indication that proves this control's position names.</summary>

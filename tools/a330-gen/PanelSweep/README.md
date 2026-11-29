@@ -180,8 +180,11 @@ one by one. Each family is ONE unit:
 - If the start is a page or radio none of the family's keys selects (or it could not be read), the family is
   skipped before any press, with the reason `its start (<value>) is not a page any of its keys selects`.
 
-What the map says each key selects comes from the status row that names the shared state's values (the system
-display page, the radio panel's selected radio), matched to the key by its name ("ECAM FUEL" selects FUEL).
+What the map says each key selects is the key's own `selects` field (ECAM FUEL selects 8, the fuel page's number in
+`INI_ECAM_ACTIVE_PAGE`; ECAM ALL selects no single page), never its label's text. The status row that names the
+shared state's values (the system display page, the radio panel's selected radio) gives each value its name. A
+cover's open position is its `open` field the same way, and a proof on a lower ECAM page names the page by its
+number.
 
 If the sweep stops on a family, the summary says which page or radio to put back. Put it back by hand: press the key
 for that page or radio once in the cockpit, and only that key. Then go on with `--from` and the key the summary

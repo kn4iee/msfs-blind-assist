@@ -54,7 +54,7 @@ PLAN_04_OPEN = True
 UNPROVEN = os.path.join(HERE, "unproven.txt")
 
 # Fields of a curation control the map carries after every other field, in this order, when present.
-EMITTED_LAST = ("guard", "state", "unit", "pressesToCycle", "proof")
+EMITTED_LAST = ("guard", "state", "selects", "open", "unit", "pressesToCycle", "proof")
 # Fields the generator places itself, in the map's order; every other field of a control follows them. `names`
 # (the control's key in control_names.json, where it is not its input event's) is the curation's alone.
 STRUCTURAL = {"key", "section", "panel", "kind", "mode", "read", "positions", "names"} | set(EMITTED_LAST)
@@ -354,6 +354,63 @@ def check_keys(curation, known_keys):
             raise CurationError(f"retired key {k} has no reason")
 
 
+def state_name(read):
+    """A read or state as the aircraft names it: "INI_X", "L:INI_X" and "B:EVENT" to the bare name, without case."""
+    r = read.strip()
+    if r[:2].upper() in ("L:", "B:"):
+        r = r[2:]
+    elif r[:2].upper() == "A:":
+        r = r[2:].split(",")[0]
+    return r.strip().upper()
+
+
+def families(curation):
+    """The keys that share one state variable (buttons with a `state`, two or more): state name to their keys, in
+    the map's order, and the read-out that reads that state (or None)."""
+    controls = list(curation["controls"].values())
+    by_state = {}
+    for e in controls:
+        if e["kind"] == "button" and e.get("state"):
+            by_state.setdefault(state_name(e["state"]), []).append(e)
+    out = {}
+    for state, keys in by_state.items():
+        if len(keys) < 2:
+            continue
+        row = next((e for e in controls if e["kind"] == "status" and e.get("positions") and e.get("read")
+                    and state_name(e["read"]) == state), None)
+        out[state] = (keys, row)
+    return out
+
+
+def check_fields(curation):
+    """`selects` and `open`, the fields the app reads instead of a label's text. Every key of a family carries
+    `selects`: the value its press gives the family's shared state, one of the values of the read-out that reads
+    that state (null: a key that selects no single value, ECAM ALL). Every cover (a control some control names as
+    its `guard`) carries `open`: the value its read shows when it is open, one of its two positions."""
+    in_family = set()
+    for state, (keys, row) in families(curation).items():
+        values = {p["value"] for p in row["positions"]} if row else None
+        for e in keys:
+            in_family.add(e["key"])
+            if "selects" not in e:
+                raise CurationError(f"key {e['key']} shares {state} with other keys but has no `selects` (the value its "
+                                    f"press gives {state}; null where it gives no single one)")
+            if e["selects"] is not None and values is not None and e["selects"] not in values:
+                raise CurationError(f"key {e['key']} selects {e['selects']}, which {row['key']} (the read-out of {state}) "
+                                    f"does not name")
+    covers = guard_keys(curation)
+    for e in curation["controls"].values():
+        k = e["key"]
+        if "selects" in e and k not in in_family:
+            raise CurationError(f"control {k} has `selects` but is no key of a family (keys sharing one state)")
+        if k in covers:
+            values = [p["value"] for p in e.get("positions", [])]
+            if len(values) != 2 or e.get("open") not in values:
+                raise CurationError(f"cover {k} needs `open`, the value of the one of its two positions at which it is open")
+        elif "open" in e:
+            raise CurationError(f"control {k} has `open` but is no cover (no control names it as its guard)")
+
+
 def check_curation(curation, names=None):
     """The checks that need no catalogue: unique keys, labels, panels. `names` is the aircraft's own strings
     (control_names.json unless given)."""
@@ -393,6 +450,7 @@ def check_curation(curation, names=None):
             if not over.get("label"):
                 raise CurationError(f"control {k} position {n!r} has a position override without a label")
     check_labels_apart(curation, resolve_labels(curation, names))
+    check_fields(curation)
     sections = curation["panel_order"]
     own = set(curation.get("own_panels", []))
     used = {(e["section"], e["panel"]) for e in controls.values()}

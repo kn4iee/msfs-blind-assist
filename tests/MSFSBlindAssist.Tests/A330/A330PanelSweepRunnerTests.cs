@@ -904,6 +904,7 @@ public class A330PanelSweepRunnerTests
     {
         var guard = Select("COVER", P(0, 0, "Closed"), P(1, 1, "Open"));
         guard.Read = "B:EV_COVER";
+        guard.Open = 1;   // the map's field, never the label's text
         var sw = Select("SW", P(0, 0, "Off"), P(1, 1, "On"));
         sw.Guard = "COVER";
         return (guard, sw);
@@ -931,14 +932,14 @@ public class A330PanelSweepRunnerTests
 
     // ---------------- keys that share one state ----------------
 
-    private static Control RadioKey(string key, string label) => new()
+    private static Control RadioKey(string key, string label, double selects) => new()
     {
-        Key = key, Label = label, Kind = "button", Event = "EV_" + key, Mode = "push", State = "INI_RADIO",
+        Key = key, Label = label, Kind = "button", Event = "EV_" + key, Mode = "push", State = "INI_RADIO", Selects = selects,
     };
 
     private static Control[] Radios() => new[]
     {
-        RadioKey("K1", "Radio VHF 1"), RadioKey("K2", "Radio VHF 2"), RadioKey("K3", "Radio VHF 3"),
+        RadioKey("K1", "Radio VHF 1", 1), RadioKey("K2", "Radio VHF 2", 2), RadioKey("K3", "Radio VHF 3", 3),
         new Control { Key = "RADIO_SEL", Label = "Radio panel selected radio", Kind = "status", Read = "INI_RADIO",
             Positions = new() { P(1, 1, "VHF 1"), P(2, 2, "VHF 2"), P(3, 3, "VHF 3") } },
     };

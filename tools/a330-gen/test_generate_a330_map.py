@@ -290,6 +290,62 @@ class MapFieldTests(unittest.TestCase):
         keys = list(by["A330_FUEL_TK_XFR"])
         self.assertEqual("guard", keys[-1] if "proof" not in by["A330_FUEL_TK_XFR"] else keys[-2])
 
+    def test_every_key_of_a_family_selects_one_of_its_state_rows_values(self):
+        # the app knows what a key of a family selects by this field, never by its label's text (2026-11-29)
+        gen = load_generator()
+        curation = gen.load_curation()
+        fams = gen.families(curation)
+        self.assertEqual(["INI_CPT_TRANSMIT_CHANNEL", "INI_ECAM_ACTIVE_PAGE", "INI_FO_TRANSMIT_CHANNEL",
+                          "INI_SELECTED_RADIO_CPT", "INI_SELECTED_RADIO_FO"], sorted(fams))
+        nulls = []
+        for state, (keys, row) in fams.items():
+            self.assertIsNotNone(row, state)
+            values = {p["value"] for p in row["positions"]}
+            picked = [e["selects"] for e in keys if e["selects"] is not None]
+            self.assertEqual(len(picked), len(set(picked)), state)   # no two keys select one value
+            for e in keys:
+                self.assertIn("selects", e, e["key"])
+                if e["selects"] is None:
+                    nulls.append(e["key"])
+                else:
+                    self.assertIn(e["selects"], values, e["key"])
+        self.assertEqual(["A330_ECAM_ALL"], nulls)   # it shows no single page
+        built = {c["key"]: c for c in gen.build_controls(curation)}
+        self.assertEqual(1, built["A330_ECAM_ENG"]["selects"])
+        self.assertIsNone(built["A330_ECAM_ALL"]["selects"])
+        # refused: a family key without it, a value the read-out does not name, and the field off a family key
+        c = copy.deepcopy(curation)
+        del c["controls"]["AIRLINER_ECAM_FUEL"]["selects"]
+        with self.assertRaisesRegex(gen.CurationError, "A330_ECAM_FUEL.*selects"):
+            gen.check_fields(c)
+        c = copy.deepcopy(curation)
+        c["controls"]["AIRLINER_ECAM_FUEL"]["selects"] = 99
+        with self.assertRaisesRegex(gen.CurationError, "A330_ECAM_FUEL selects 99.*A330_ECAM_PAGE"):
+            gen.check_fields(c)
+        c = copy.deepcopy(curation)
+        c["controls"]["AIRLINER_CPT_CHRONO"]["selects"] = 1
+        with self.assertRaisesRegex(gen.CurationError, "A330_CHRONO has `selects`"):
+            gen.check_fields(c)
+
+    def test_every_cover_says_which_position_is_open(self):
+        # the app finds a cover by the `guard` field and its open position by `open`, never by a label's text
+        gen = load_generator()
+        curation = gen.load_curation()
+        covers = gen.guard_keys(curation)
+        self.assertEqual(28, len(covers))
+        built = {c["key"]: c for c in gen.build_controls(curation)}
+        for k in covers:
+            self.assertIn(built[k]["open"], [p["value"] for p in built[k]["positions"]], k)
+        self.assertEqual(covers, {k for k, c in built.items() if "open" in c})
+        c = copy.deepcopy(curation)
+        del c["controls"]["AIRLINER_RAM_AIR_COVER"]["open"]
+        with self.assertRaisesRegex(gen.CurationError, "cover A330_RAM_AIR_COVER needs `open`"):
+            gen.check_fields(c)
+        c = copy.deepcopy(curation)
+        c["controls"]["AIRLINER_RAM_AIR"]["open"] = 1
+        with self.assertRaisesRegex(gen.CurationError, "A330_RAM_AIR has `open`"):
+            gen.check_fields(c)
+
 
 # The push-buttons the live panel sweep of 2026-11-27 found toggling through the app's own route
 # (SetInputEvent by hash): writing the same input value twice flipped the read back. Its 23:05 trial found a

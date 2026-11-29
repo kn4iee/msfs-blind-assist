@@ -165,6 +165,8 @@ public partial class IniA330Definition
         vars[A330SharedKeys.Trim].ExcludeFromBatch = true;
 
         // ---------------- Generated cockpit controls ----------------
+        // a cover is a control another names as its guard (the map's own field), never found by its label's text
+        var covers = new HashSet<string>(_map.Controls.Where(c => !string.IsNullOrEmpty(c.Guard)).Select(c => c.Guard!), StringComparer.Ordinal);
         foreach (var c in _map.Controls)
         {
             if (string.IsNullOrEmpty(c.Key) || vars.ContainsKey(c.Key)) continue;
@@ -185,9 +187,9 @@ public partial class IniA330Definition
                         Name = r.Item2, DisplayName = c.Label, Type = TypeOf(r.Item1), Units = r.Item3,
                         UpdateFrequency = UpdateFrequency.Continuous, IsAnnounced = true, ValueDescriptions = positions,
                         // a guard is operated on the way to its switch: never narrate it
-                        ExcludeFromMonitorManager = c.Label.EndsWith(" guard", StringComparison.Ordinal),
+                        ExcludeFromMonitorManager = covers.Contains(c.Key),
                     });
-                    if (c.Label.EndsWith(" guard", StringComparison.Ordinal)) _silentKeys.Add(c.Key);
+                    if (covers.Contains(c.Key)) _silentKeys.Add(c.Key);
                     break;
                 case "button":
                     Button(vars, c.Key, c.Label);
@@ -261,7 +263,7 @@ public partial class IniA330Definition
                 def.RefreshControlWhenDefHandled = v => !double.IsNaN(v);
             else if (_controlsByKey.TryGetValue(defKey, out var uc) && uc.Unit != null && uc.Kind == "continuous")
                 def.RefreshControlWhenDefHandled = v => !double.IsNaN(v);   // the combo follows any reading, to its nearest step
-            else if (def.DisplayName.EndsWith(" guard", StringComparison.Ordinal) && def.ValueDescriptions.Count > 0)
+            else if (covers.Contains(defKey) && def.ValueDescriptions.Count > 0)
             {
                 var d = def;
                 d.RefreshControlWhenDefHandled = v => !double.IsNaN(v) && d.ValueDescriptions.ContainsKey(d.DescriptionKeyFor(v));
