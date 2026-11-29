@@ -1875,3 +1875,7 @@ Measured with each guard open (its variable at 1) and closed (0): at 0 the selec
 ### Flight Controls: the rudder trim
 
 - The rudder trim knob (`RUDDER_TRIM`): never written (it would trim the rudder): a selector reading its own event, 0 Nose Left, 1 Center, 2 Nose Right (the aircraft's strings), first in Flight Controls, beside its reset. It is spring-loaded in the aircraft, so a pick away from CENTER keeps trimming until CENTER is picked (the README says so); in the sweep's deny list.
+
+### Landing Gear: the nose wheel towing cover
+
+- `NWS_BUTTON_COVER` (the brief named none for it; the controller's ruling): its set moved nothing, as every cover's: it reads its own event, Closed at 0 and Open at 1 (the aircraft's `NWS_BUTTON_GAURD` strings, ON CLOSED, OFF OPEN), open at 1, its row just before the towing switch. `A330_NWS_TOWING` (key unchanged) now carries its `guard`, so the sweep opens the cover for it.

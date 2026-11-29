@@ -347,7 +347,7 @@ public class A330PanelSweepPlannerTests
         // no readable state, which the sweep presses nowhere (Task 5's N1 mode keys); the 28th (2026-11-28) is the first
         // officer's radio panel NAV key, denied as the captain's; Task 5 (2026-11-29) adds the rest
         var guarded = map.Where(c => c.Guard != null).ToList();
-        Assert.Equal(40, guarded.Count);
+        Assert.Equal(41, guarded.Count);
         var opened = new List<string>();
         var stateless = new List<string>();
         foreach (var c in guarded)
@@ -366,8 +366,8 @@ public class A330PanelSweepPlannerTests
             opened.Add(c.Key);
         }
         // 14, and (Task 5) the three selectors the aircraft interlocks with their guards: trim tank feed, landing gear
-        // system, the pressurization manual valve selector
-        Assert.Equal(17, opened.Count);
+        // system, the pressurization manual valve selector; and the nose wheel towing switch, behind its cover
+        Assert.Equal(18, opened.Count);
         Assert.Equal(new[] { "A330_N1_MODE1", "A330_N1_MODE2" }, stateless);
 
         // the families (the ECAM pages, each radio panel's selected radio, each audio panel's transmit channel), each planned

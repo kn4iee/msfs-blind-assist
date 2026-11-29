@@ -11516,6 +11516,31 @@
    ]
   },
   {
+   "key": "A330_NWS_TOWING_COVER",
+   "section": "Main Instrument Panel",
+   "panel": "Landing Gear",
+   "label": "NWS Towing Guard",
+   "kind": "select",
+   "event": "AIRLINER_NWS_BUTTON_COVER",
+   "mode": "set",
+   "read": "B:AIRLINER_NWS_BUTTON_COVER",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Closed",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Open",
+     "proven": false
+    }
+   ],
+   "open": 1
+  },
+  {
    "key": "A330_NWS_TOWING",
    "section": "Main Instrument Panel",
    "panel": "Landing Gear",
@@ -11538,7 +11563,8 @@
      "proven": false
     }
    ],
-   "press": 1
+   "press": 1,
+   "guard": "A330_NWS_TOWING_COVER"
   },
   {
    "key": "A330_GRAVITY_LEFT_GUARD",

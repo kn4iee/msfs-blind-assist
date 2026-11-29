@@ -10493,8 +10493,33 @@
     }
    ]
   },
+  "AIRLINER_NWS_BUTTON_COVER": {
+   "key": "A330_NWS_TOWING_COVER",
+   "section": "Main Instrument Panel",
+   "panel": "Landing Gear",
+   "kind": "select",
+   "mode": "set",
+   "read": "B:AIRLINER_NWS_BUTTON_COVER",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "ON",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "OFF",
+     "proven": false
+    }
+   ],
+   "names": "NWS_BUTTON_GAURD",
+   "open": 1
+  },
   "AIRLINER_NWS_BUTTON": {
    "key": "A330_NWS_TOWING",
+   "guard": "A330_NWS_TOWING_COVER",
    "section": "Main Instrument Panel",
    "panel": "Landing Gear",
    "kind": "select",
@@ -14365,7 +14390,6 @@
   "AIRLINER_FO_OXY_COVER",
   "AIRLINER_HDVS",
   "AIRLINER_ISIS_BARO_OUTER",
-  "AIRLINER_NWS_BUTTON_COVER",
   "DOOR_LOCK_BACK",
   "DOOR_LOCK_BULK",
   "DOOR_LOCK_FRONT",
