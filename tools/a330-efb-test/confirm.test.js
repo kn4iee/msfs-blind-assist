@@ -170,6 +170,18 @@ test('the_chocks_and_covers_press_asks_nothing', () => {
   covers.forEach(r => { h.agent.clickElement(r.idx); assert.ok(!asks(h)); });
 });
 
+// [INI-9] and plan 07's Global Constraints: the temporary chock and cover press is not touched, so its
+// call stays where it always was, first in clickElement's press path, before the guarded-press check.
+test('the_cover_press_is_called_from_clickElement_before_the_question', () => {
+  const h = load('ground-doors-closed-gpu-on');
+  const src = h.agent.clickElement.toString();
+  const line = "if (A.coverPress(el)) { A._dirty = true; return true; }   // the EFB's own chock/cover press does nothing";
+  const at = src.indexOf(line);
+  assert.ok(at >= 0, 'the cover press line is in clickElement');
+  assert.ok(at < src.indexOf('A.guard'), 'before the guarded-press check');
+  assert.ok(h.agent.press.toString().indexOf('coverPress') < 0, 'the press after Yes never reaches a cover');
+});
+
 // A press posted from the page listing can reach the agent after the question scrape: its idx must
 // never answer the question.
 test('a_stale_page_idx_clicked_after_the_question_scrape_presses_nothing', () => {

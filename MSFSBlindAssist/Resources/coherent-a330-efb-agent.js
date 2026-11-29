@@ -1323,9 +1323,9 @@
   };
   A.askStillValid = function () { return !!A._ask && A.askShows(A._ask); };
 
-  // The press itself: the EFB's own chock/cover press, or one click of the tablet's element.
+  // The press itself: one click of the tablet's element. The chock/cover press is clickElement's own, before
+  // any question (no cover is guarded, so Yes never reaches one).
   A.press = function (el) {
-    if (A.coverPress(el)) return;                // the EFB's own chock/cover press does nothing
     if (A.PANEL_STATES[el.id]) A._pendingPanel = A.PANEL_STATES[el.id];
     A.click(el);
   };
@@ -1345,6 +1345,7 @@
     if (el.disabled || A.hasClass(el, 'disabled')) return false;   // greyed out: refuse, never claim a press
     if (A.isChoiceGroup(el)) return false;                          // a dropdown is set, not pressed
     try {
+      if (A.coverPress(el)) { A._dirty = true; return true; }   // the EFB's own chock/cover press does nothing
       var gt = A.guardText(el);
       if (gt) {                                  // asks first: nothing is pressed until Yes
         A._ask = { id: el.id, page: A.currentPage(), text: gt, seq: ++A._askSeq };
