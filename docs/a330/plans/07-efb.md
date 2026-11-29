@@ -185,11 +185,11 @@ As plan 01's Task 0, with this file's path and `docs(a330): claim plan 07` (`Pla
 
 Kept in this file only, so no other plan's push ever touches it.
 
-- **Status:** waiting on owner: the push, the in-sim checks, and the Take Off and Options measurements below.
+- **Status:** waiting on owner: the in-sim checks and the Take Off and Options measurements below (the code is pushed).
 - **Claimed by:** wolfman1360
 - **Worked by:** wolfman1360, with Claude (subagent-driven development: an implementer and a review a task, a whole-plan review)
 - **Started:** 2026-11-29, from 50a060118 (the branch tip, plans 01 to 03 landed, plan 04's Task 5 in progress)
-- **Landed:**
+- **Landed:** 2026-11-29, pushed at the owner's word (every commit up to 8b9259686, and this record).
 - **Tests at landing:** `tools/a330-efb-test` 124 of 124; C# 26,360 of 26,360 (`--filter "FullyQualifiedName!~ClaudeRulesHookTests"`, at c4c5166, before the rebase).
 - **Tasks:** all six done, each reviewed, then one whole-plan review and its fix wave (four commits).
   Task 1, the harness and `capture.js` (four fix rounds, three from live captures: the notices outside the root,
