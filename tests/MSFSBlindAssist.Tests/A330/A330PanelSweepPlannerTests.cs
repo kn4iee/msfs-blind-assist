@@ -299,6 +299,8 @@ public class A330PanelSweepPlannerTests
         "A330_CKPT_DOOR_LOCK",
         // measured 2026-11-29: a press cancels the warning or caution that is lit, and a cancelled light cannot be put back
         "A330_MASTER_WARN", "A330_MASTER_CAUT",
+        // the passenger masks' manual on: it would drop the cabin's masks (never written)
+        "A330_MASK_MAN",
         "A330_GEAR", "A330_FLAPS", "A330_SPDBRK", "A330_SPLR_ARM", "A330_PARKBRK",
     };
 
@@ -337,7 +339,7 @@ public class A330PanelSweepPlannerTests
         // (2026-11-28) is the first officer's radio panel NAV key, denied as the captain's; Task 5 (2026-11-29) adds the
         // third radio panel's NAV (denied)
         var guarded = map.Where(c => c.Guard != null).ToList();
-        Assert.Equal(29, guarded.Count);
+        Assert.Equal(30, guarded.Count);
         var opened = new List<string>();
         foreach (var c in guarded)
         {

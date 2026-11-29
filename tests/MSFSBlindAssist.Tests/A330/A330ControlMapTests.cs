@@ -153,6 +153,8 @@ public class A330ControlMapTests
         "A330_CPT_EFB_POWER", "A330_FO_EFB_POWER",
         // the same survey: the cockpit door video (INI_CKPT_DOOR_VIDEO) and the ECAM video key (INI_ECAM_VIDEO_STATE)
         "A330_CKPT_DOOR_VIDEO", "A330_ECAM_VIDEO",
+        // the same survey: the passenger masks' guard (INI_OXYGEN_MASK_MAN_GUARD) and the oxygen timer reset (INI_TMR_RESET_STATE)
+        "A330_MASK_MAN_COVER", "A330_OXY_TMR_RESET",
     };
 
     [Fact]
@@ -227,7 +229,7 @@ public class A330ControlMapTests
     [Fact]
     public void The_measured_toggles_are_pressed_in_the_embedded_map()
     {
-        Assert.Equal(109, MeasuredToggles.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(111, MeasuredToggles.Distinct(StringComparer.Ordinal).Count());
         foreach (string key in MeasuredToggles)
         {
             var c = Map.Controls.Single(x => x.Key == key);

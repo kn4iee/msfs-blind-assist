@@ -1810,3 +1810,10 @@ The events the map did not offer yet, from the survey of 2026-11-29 (above: "A s
 - The door lock switch (`COCKPIT_DOOR_LOCK`): `INI_COCKPIT_DOOR_LOCK_SWITCH` took 0, 1 and 2 by value (0 Lock, 1 Norm, 2 Unlock, the aircraft's strings; unproven). At 0 the door opened (`INI_COCKPIT_DOOR_OPEN` 1) and no write closed it: in the sweep's deny list, and listed for the owner ("Pairings to check in the sim").
 - The cockpit door video (`CKPT_DOOR_VIDEO`): one set flipped `INI_CKPT_DOOR_VIDEO` (1 at the start), the same set flipped it back: a toggle, 0 Off, 1 On (the aircraft's strings).
 - The video key (`VIDEO_BUTTON`, the pedestal's door video on the ECAM, as the Fenix's Cockpit Door panel has it): a toggle on `INI_ECAM_VIDEO_STATE`, Off and On.
+
+### Oxygen
+
+- Passenger masks manual on (`MASK_MAN_BUTTON`): never written (it would drop the cabin's masks): a momentary key with no state, as the RAT's, in the sweep's deny list. Its guard (`MASK_MAN_GAURD`): one set of 1 flipped `INI_OXYGEN_MASK_MAN_GUARD`, the same set flipped it back: a toggle (the controller's ruling on the survey's `v`), 0 Closed, 1 Open (the aircraft's strings OFF CLOSED, ON OPEN), open at 1; the row just before the key, which carries `guard`.
+- The timer reset (`TMR_RESET`, beside the masks as the Fenix's Oxygen panel has it): a toggle on `INI_TMR_RESET_STATE`, Off and On.
+- The 100 % tests (`CPT_OXY_TEST`, `FO_OXY_TEST`, `STBY_OXY_TEST`): `INI_CPT_OXY_TEST`, `INI_FO_OXY_TEST`, `INI_STBY_OXY_TEST` took 0 and 1 by value; the aircraft's strings are PRESS, so 0 Off, 1 On; the three titles read alike: "Captain", "First Officer" and the event's own "Standby" first.
+- The pressure and overpressure tests (`OXY_TEST_BLACK_CPT`, `OXY_TEST_RED_CPT`, the first officer's, and `OXY_TEST_BLACK`, `OXY_TEST_RED`): `_Push` set the event's own flag (`OXY_TEST_BLACK_CPT`, `INI_OXY_TEST_RED_FO`, ...) and `_Release` cleared it: momentary keys with no `state`. The last two share the title "OXY MASK OVERPRESSURE TEST": the event's own word first ("Black", "Red").

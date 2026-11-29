@@ -4104,6 +4104,193 @@
    "press": 1
   },
   {
+   "key": "A330_MASK_MAN_COVER",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "label": "Mask Manual On Guard",
+   "kind": "select",
+   "event": "AIRLINER_MASK_MAN_GAURD",
+   "mode": "toggle",
+   "read": "INI_OXYGEN_MASK_MAN_GUARD",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Closed",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Open",
+     "proven": false
+    }
+   ],
+   "press": 1,
+   "open": 1
+  },
+  {
+   "key": "A330_MASK_MAN",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "label": "Mask Manual On",
+   "kind": "button",
+   "event": "AIRLINER_MASK_MAN_BUTTON",
+   "mode": "push",
+   "guard": "A330_MASK_MAN_COVER"
+  },
+  {
+   "key": "A330_OXY_TMR_RESET",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "label": "Timer Reset",
+   "kind": "select",
+   "event": "AIRLINER_TMR_RESET",
+   "mode": "toggle",
+   "read": "INI_TMR_RESET_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
+  {
+   "key": "A330_CPT_OXY_TEST",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "label": "Captain Oxygen Mask 100% Test",
+   "kind": "select",
+   "event": "AIRLINER_CPT_OXY_TEST",
+   "mode": "set",
+   "read": "INI_CPT_OXY_TEST",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_FO_OXY_TEST",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "label": "First Officer Oxygen Mask 100% Test",
+   "kind": "select",
+   "event": "AIRLINER_FO_OXY_TEST",
+   "mode": "set",
+   "read": "INI_FO_OXY_TEST",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_STBY_OXY_TEST",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "label": "Standby Oxygen Mask 100% Test",
+   "kind": "select",
+   "event": "AIRLINER_STBY_OXY_TEST",
+   "mode": "set",
+   "read": "INI_STBY_OXY_TEST",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
+   "key": "A330_CPT_OXY_TEST_BLACK",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "label": "Captain Oxygen Mask Pressure Test",
+   "kind": "button",
+   "event": "AIRLINER_OXY_TEST_BLACK_CPT",
+   "mode": "push"
+  },
+  {
+   "key": "A330_CPT_OXY_TEST_RED",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "label": "Captain Oxygen Mask Overpressure Test",
+   "kind": "button",
+   "event": "AIRLINER_OXY_TEST_RED_CPT",
+   "mode": "push"
+  },
+  {
+   "key": "A330_FO_OXY_TEST_BLACK",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "label": "First Officer Oxygen Mask Pressure Test",
+   "kind": "button",
+   "event": "AIRLINER_OXY_TEST_BLACK_FO",
+   "mode": "push"
+  },
+  {
+   "key": "A330_FO_OXY_TEST_RED",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "label": "First Officer Oxygen Mask Overpressure Test",
+   "kind": "button",
+   "event": "AIRLINER_OXY_TEST_RED_FO",
+   "mode": "push"
+  },
+  {
+   "key": "A330_OXY_TEST_BLACK",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "label": "Black Oxygen Mask Overpressure Test",
+   "kind": "button",
+   "event": "AIRLINER_OXY_TEST_BLACK",
+   "mode": "push"
+  },
+  {
+   "key": "A330_OXY_TEST_RED",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "label": "Red Oxygen Mask Overpressure Test",
+   "kind": "button",
+   "event": "AIRLINER_OXY_TEST_RED",
+   "mode": "push"
+  },
+  {
    "key": "A330_CALL_ALL",
    "section": "Overhead",
    "panel": "Calls",

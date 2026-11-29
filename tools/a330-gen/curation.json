@@ -3799,6 +3799,169 @@
    ],
    "press": 1
   },
+  "AIRLINER_MASK_MAN_GAURD": {
+   "key": "A330_MASK_MAN_COVER",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "kind": "select",
+   "mode": "toggle",
+   "read": "INI_OXYGEN_MASK_MAN_GUARD",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "OFF",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "ON",
+     "proven": false
+    }
+   ],
+   "press": 1,
+   "open": 1
+  },
+  "AIRLINER_MASK_MAN_BUTTON": {
+   "key": "A330_MASK_MAN",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "kind": "button",
+   "mode": "push",
+   "guard": "A330_MASK_MAN_COVER"
+  },
+  "AIRLINER_TMR_RESET": {
+   "key": "A330_OXY_TMR_RESET",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "kind": "select",
+   "mode": "toggle",
+   "read": "INI_TMR_RESET_STATE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "OFF",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "ON",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
+  "AIRLINER_CPT_OXY_TEST": {
+   "key": "A330_CPT_OXY_TEST",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_CPT_OXY_TEST",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    }
+   ]
+  },
+  "AIRLINER_FO_OXY_TEST": {
+   "key": "A330_FO_OXY_TEST",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_FO_OXY_TEST",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    }
+   ]
+  },
+  "AIRLINER_STBY_OXY_TEST": {
+   "key": "A330_STBY_OXY_TEST",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "kind": "select",
+   "mode": "set",
+   "read": "INI_STBY_OXY_TEST",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    }
+   ]
+  },
+  "AIRLINER_OXY_TEST_BLACK_CPT": {
+   "key": "A330_CPT_OXY_TEST_BLACK",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "kind": "button",
+   "mode": "push"
+  },
+  "AIRLINER_OXY_TEST_RED_CPT": {
+   "key": "A330_CPT_OXY_TEST_RED",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "kind": "button",
+   "mode": "push"
+  },
+  "AIRLINER_OXY_TEST_BLACK_FO": {
+   "key": "A330_FO_OXY_TEST_BLACK",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "kind": "button",
+   "mode": "push"
+  },
+  "AIRLINER_OXY_TEST_RED_FO": {
+   "key": "A330_FO_OXY_TEST_RED",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "kind": "button",
+   "mode": "push"
+  },
+  "AIRLINER_OXY_TEST_BLACK": {
+   "key": "A330_OXY_TEST_BLACK",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "kind": "button",
+   "mode": "push"
+  },
+  "AIRLINER_OXY_TEST_RED": {
+   "key": "A330_OXY_TEST_RED",
+   "section": "Overhead",
+   "panel": "Oxygen",
+   "kind": "button",
+   "mode": "push"
+  },
   "AIRLINER_CALL_ALL": {
    "key": "A330_CALL_ALL",
    "section": "Overhead",
@@ -9759,6 +9922,14 @@
    "OVHD": {
     "word": "Overhead",
     "fenix": "Overhead Integral"
+   },
+   "OXY": {
+    "word": "Oxygen",
+    "fenix": "Crew Oxygen"
+   },
+   "TMR": {
+    "word": "Timer",
+    "fenix": "Oxygen Timer Reset"
    }
   },
   "keep": [
@@ -9989,7 +10160,10 @@
    "DATE",
    "LOCK",
    "UNLOCK",
-   "VIDEO"
+   "VIDEO",
+   "MASK",
+   "PRESSURE",
+   "OVERPRESSURE"
   ]
  },
  "name_overrides": {
@@ -10196,6 +10370,31 @@
   "A330_FO_EFB_POWER": {
    "label": "First Officer Power On/Off",
    "aircraft_says": "POWER ON/OFF",
+   "why": "two rows would read alike ([VAR-1])"
+  },
+  "A330_CPT_OXY_TEST": {
+   "label": "Captain Oxygen Mask 100% Test",
+   "aircraft_says": "OXY MASK 100% TEST",
+   "why": "two rows would read alike ([VAR-1])"
+  },
+  "A330_FO_OXY_TEST": {
+   "label": "First Officer Oxygen Mask 100% Test",
+   "aircraft_says": "OXY MASK 100% TEST",
+   "why": "two rows would read alike ([VAR-1])"
+  },
+  "A330_STBY_OXY_TEST": {
+   "label": "Standby Oxygen Mask 100% Test",
+   "aircraft_says": "OXY MASK 100% TEST",
+   "why": "two rows would read alike ([VAR-1])"
+  },
+  "A330_OXY_TEST_BLACK": {
+   "label": "Black Oxygen Mask Overpressure Test",
+   "aircraft_says": "OXY MASK OVERPRESSURE TEST",
+   "why": "two rows would read alike ([VAR-1])"
+  },
+  "A330_OXY_TEST_RED": {
+   "label": "Red Oxygen Mask Overpressure Test",
+   "aircraft_says": "OXY MASK OVERPRESSURE TEST",
    "why": "two rows would read alike ([VAR-1])"
   }
  },
@@ -12750,6 +12949,54 @@
     "aircraft_says": "PRESS",
     "why": "the aircraft's string names the action; today's state word kept"
    }
+  },
+  "A330_OXY_TMR_RESET": {
+   "OFF": {
+    "label": "Off",
+    "aircraft_says": "PRESS",
+    "why": "the aircraft's string names the action; today's state word kept"
+   },
+   "ON": {
+    "label": "On",
+    "aircraft_says": "PRESS",
+    "why": "the aircraft's string names the action; today's state word kept"
+   }
+  },
+  "A330_CPT_OXY_TEST": {
+   "0": {
+    "label": "Off",
+    "aircraft_says": "PRESS",
+    "why": "the aircraft's string names the action; today's state word kept"
+   },
+   "1": {
+    "label": "On",
+    "aircraft_says": "PRESS",
+    "why": "the aircraft's string names the action; today's state word kept"
+   }
+  },
+  "A330_FO_OXY_TEST": {
+   "0": {
+    "label": "Off",
+    "aircraft_says": "PRESS",
+    "why": "the aircraft's string names the action; today's state word kept"
+   },
+   "1": {
+    "label": "On",
+    "aircraft_says": "PRESS",
+    "why": "the aircraft's string names the action; today's state word kept"
+   }
+  },
+  "A330_STBY_OXY_TEST": {
+   "0": {
+    "label": "Off",
+    "aircraft_says": "PRESS",
+    "why": "the aircraft's string names the action; today's state word kept"
+   },
+   "1": {
+    "label": "On",
+    "aircraft_says": "PRESS",
+    "why": "the aircraft's string names the action; today's state word kept"
+   }
   }
  },
  "left_out": {
@@ -12876,7 +13123,6 @@
   "AIRLINER_CPT_BARO_SET",
   "AIRLINER_CPT_JOY_DISCO",
   "AIRLINER_CPT_OXY_COVER",
-  "AIRLINER_CPT_OXY_TEST",
   "AIRLINER_CPT_TILLER_DISCO",
   "AIRLINER_ELEVATORTRIM",
   "AIRLINER_EMER_CALL",
@@ -12895,7 +13141,6 @@
   "AIRLINER_FO_EFIS_DMC_NORM",
   "AIRLINER_FO_JOY_DISCO",
   "AIRLINER_FO_OXY_COVER",
-  "AIRLINER_FO_OXY_TEST",
   "AIRLINER_FO_TILLER_DISCO",
   "AIRLINER_FUEL_FEED_TOGGLE",
   "AIRLINER_FUEL_FEED_TOGGLE_GAURD",
@@ -12913,28 +13158,18 @@
   "AIRLINER_LDG_SYS_TOGGLE_GAURD",
   "AIRLINER_MAN_ON",
   "AIRLINER_MAN_ON_COVER",
-  "AIRLINER_MASK_MAN_BUTTON",
-  "AIRLINER_MASK_MAN_GAURD",
   "AIRLINER_N1_MODE_1",
   "AIRLINER_N1_MODE_1_COVER",
   "AIRLINER_N1_MODE_2",
   "AIRLINER_N1_MODE_2_COVER",
   "AIRLINER_NWS_BUTTON_COVER",
-  "AIRLINER_OXY_TEST_BLACK",
-  "AIRLINER_OXY_TEST_BLACK_CPT",
-  "AIRLINER_OXY_TEST_BLACK_FO",
-  "AIRLINER_OXY_TEST_RED",
-  "AIRLINER_OXY_TEST_RED_CPT",
-  "AIRLINER_OXY_TEST_RED_FO",
   "AIRLINER_PAPER_ALARM",
   "AIRLINER_PAX_SYS",
   "AIRLINER_PRINTER_OFF",
   "AIRLINER_PRINTER_SLEW",
   "AIRLINER_PRINTER_TEST",
   "AIRLINER_RUDDER_TRIM",
-  "AIRLINER_STBY_OXY_TEST",
   "AIRLINER_SVCE_OVRD",
-  "AIRLINER_TMR_RESET",
   "AIRLINER_TRIM_RESET",
   "AIRLINER_TURB_DAMP",
   "AIRLINER_VALVE_SEL",

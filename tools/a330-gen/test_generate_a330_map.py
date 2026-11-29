@@ -248,7 +248,7 @@ class MapFieldTests(unittest.TestCase):
         entries = list(curation["controls"].values())
         guarded = [(i, e) for i, e in enumerate(entries) if "guard" in e]
         # 27, (2026-11-28) the first officer's radio panel NAV key, and (Task 5, 2026-11-29) the third radio panel's NAV key
-        self.assertEqual(29, len(guarded))
+        self.assertEqual(30, len(guarded))
         for i, e in guarded:
             g = entries[i - 1]
             self.assertEqual(g["key"], e["guard"], e["key"])
@@ -355,7 +355,7 @@ class MapFieldTests(unittest.TestCase):
         gen = load_generator()
         curation = gen.load_curation()
         covers = gen.guard_keys(curation)
-        self.assertEqual(29, len(covers))
+        self.assertEqual(30, len(covers))
         built = {c["key"]: c for c in gen.build_controls(curation)}
         for k in covers:
             self.assertIn(built[k]["open"], [p["value"] for p in built[k]["positions"]], k)
@@ -411,6 +411,8 @@ MEASURED_TOGGLES = [
     "A330_CPT_EFB_POWER", "A330_FO_EFB_POWER",
     # the same survey: the cockpit door video (INI_CKPT_DOOR_VIDEO) and the ECAM video key (INI_ECAM_VIDEO_STATE)
     "A330_CKPT_DOOR_VIDEO", "A330_ECAM_VIDEO",
+    # the same survey: the passenger masks' guard (INI_OXYGEN_MASK_MAN_GUARD) and the oxygen timer reset (INI_TMR_RESET_STATE)
+    "A330_MASK_MAN_COVER", "A330_OXY_TMR_RESET",
 ]
 
 
@@ -744,7 +746,7 @@ class ChronoCycleTests(unittest.TestCase):
 
 class MeasuredToggleTests(unittest.TestCase):
     def test_the_measured_toggles_are_pressed(self):
-        self.assertEqual(109, len(set(MEASURED_TOGGLES)))
+        self.assertEqual(111, len(set(MEASURED_TOGGLES)))
         gen = load_generator()
         curation = gen.load_curation()
         by = {c["key"]: c for c in gen.build_controls(curation)}

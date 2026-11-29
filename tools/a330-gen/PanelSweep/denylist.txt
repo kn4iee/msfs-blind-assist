@@ -56,6 +56,7 @@ A330_APU_MASTER	starts or stops the APU and changes the bleed and electrical sta
 A330_APU_START	starts the APU
 
 # Emergency and safety systems that affect the cabin or the aircraft
+A330_MASK_MAN	drops the passenger oxygen masks in the cabin (never written)
 A330_DITCHING	closes the outflow valve and the openings below the waterline
 A330_EMER_EXIT_LT	turns on the emergency exit lights, which run down the emergency battery
 
@@ -95,7 +96,6 @@ A330_PARKBRK	sets or releases the parking brake, and the aircraft may roll
 
 # Not offered by the map yet. Deny each of these the day the aircraft offers it:
 #   gravity gear extension
-#   passenger oxygen
 #   the evacuation command
 #   the cargo doors
 #   the cabin doors
