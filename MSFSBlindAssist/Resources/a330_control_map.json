@@ -163,7 +163,7 @@
    "label": "IR 1",
    "kind": "select",
    "event": "AIRLINER_IR1",
-   "mode": "set",
+   "mode": "toggle",
    "read": "INI_IR1_STATE",
    "positions": [
     {
@@ -179,6 +179,7 @@
      "proven": false
     }
    ],
+   "press": 1,
    "lamps": [
     {
      "read": "INI_IR1_FAULT",
@@ -193,7 +194,7 @@
    "label": "IR 2",
    "kind": "select",
    "event": "AIRLINER_IR2",
-   "mode": "set",
+   "mode": "toggle",
    "read": "INI_IR2_STATE",
    "positions": [
     {
@@ -209,6 +210,7 @@
      "proven": false
     }
    ],
+   "press": 1,
    "lamps": [
     {
      "read": "INI_IR2_FAULT",
@@ -223,7 +225,7 @@
    "label": "IR 3",
    "kind": "select",
    "event": "AIRLINER_IR3",
-   "mode": "set",
+   "mode": "toggle",
    "read": "INI_IR3_STATE",
    "positions": [
     {
@@ -239,6 +241,7 @@
      "proven": false
     }
    ],
+   "press": 1,
    "lamps": [
     {
      "read": "INI_IR3_FAULT",
@@ -950,7 +953,7 @@
    "label": "Battery 1",
    "kind": "select",
    "event": "AIRLINER_ELEC_BAT1",
-   "mode": "set",
+   "mode": "toggle",
    "read": "INI_OVHD_ELEC_BAT_1_PB_IS_AUTO",
    "positions": [
     {
@@ -965,7 +968,8 @@
      "label": "Off",
      "proven": false
     }
-   ]
+   ],
+   "press": 1
   },
   {
    "key": "A330_BAT2",
@@ -974,7 +978,7 @@
    "label": "Battery 2",
    "kind": "select",
    "event": "AIRLINER_ELEC_BAT2",
-   "mode": "set",
+   "mode": "toggle",
    "read": "INI_OVHD_ELEC_BAT_2_PB_IS_AUTO",
    "positions": [
     {
@@ -989,7 +993,8 @@
      "label": "Off",
      "proven": false
     }
-   ]
+   ],
+   "press": 1
   },
   {
    "key": "A330_APU_BAT",
@@ -998,7 +1003,7 @@
    "label": "APU Battery",
    "kind": "select",
    "event": "AIRLINER_ELEC_APU_BAT",
-   "mode": "set",
+   "mode": "toggle",
    "read": "INI_OVHD_ELEC_BAT_3_PB_IS_AUTO",
    "positions": [
     {
@@ -1013,7 +1018,8 @@
      "label": "Off",
      "proven": false
     }
-   ]
+   ],
+   "press": 1
   },
   {
    "key": "A330_BAT_DISPLAY",
@@ -1127,7 +1133,7 @@
    "label": "External A",
    "kind": "select",
    "event": "AIRLINER_ELEC_EXTA",
-   "mode": "set",
+   "mode": "toggle",
    "read": "INI_GEN_EXT_A_ONLINE",
    "positions": [
     {
@@ -1143,6 +1149,7 @@
      "proven": false
     }
    ],
+   "press": 1,
    "lamps": [
     {
      "read": "INI_GPU_AVAIL",
@@ -1157,7 +1164,7 @@
    "label": "External B",
    "kind": "select",
    "event": "AIRLINER_ELEC_EXTB",
-   "mode": "set",
+   "mode": "toggle",
    "read": "INI_GEN_EXT_B_ONLINE",
    "positions": [
     {
@@ -1172,7 +1179,8 @@
      "label": "On",
      "proven": false
     }
-   ]
+   ],
+   "press": 1
   },
   {
    "key": "A330_BUS_TIE",
@@ -2286,7 +2294,7 @@
    "label": "APU Master",
    "kind": "select",
    "event": "AIRLINER_APU_MASTER",
-   "mode": "set",
+   "mode": "toggle",
    "read": "INI_APU_MASTER_SWITCH",
    "positions": [
     {
@@ -2302,6 +2310,7 @@
      "proven": false
     }
    ],
+   "press": 1,
    "lamps": [
     {
      "read": "INI_APU_MASTER_SWITCH_FAULT",

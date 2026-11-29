@@ -382,6 +382,10 @@ MEASURED_TOGGLES = [
     # and the next flipped it back
     "A330_CPT_COM_VOR", "A330_CPT_COM_LS", "A330_CPT_COM_ADF", "A330_CPT_COM_BFO", "A330_RMP1_NAV",
     "A330_FO_COM_VOR", "A330_FO_COM_LS", "A330_FO_COM_ADF", "A330_FO_COM_BFO", "A330_RMP2_NAV",
+    # measured 2026-11-29 (A330-300), by hand through the app's own route: one write flipped the read, a second
+    # identical write flipped it back (the batteries from cold, the read settled in 2.1 to 2.3 s)
+    "A330_BAT1", "A330_BAT2", "A330_APU_BAT", "A330_EXT_A", "A330_EXT_B", "A330_IR1", "A330_IR2", "A330_IR3",
+    "A330_APU_MASTER",
 ]
 
 
@@ -571,7 +575,7 @@ class MeasuredSetKeyTests(unittest.TestCase):
 
 class MeasuredToggleTests(unittest.TestCase):
     def test_the_measured_toggles_are_pressed(self):
-        self.assertEqual(87, len(set(MEASURED_TOGGLES)))
+        self.assertEqual(96, len(set(MEASURED_TOGGLES)))
         gen = load_generator()
         curation = gen.load_curation()
         by = {c["key"]: c for c in gen.build_controls(curation)}

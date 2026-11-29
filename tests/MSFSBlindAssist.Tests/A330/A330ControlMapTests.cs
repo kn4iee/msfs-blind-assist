@@ -140,6 +140,10 @@ public class A330ControlMapTests
         // offered as push keys until then, did nothing); a set of 1 flipped their INI_COMM_ / RADIO_MODE state, a second back
         "A330_CPT_COM_VOR", "A330_CPT_COM_LS", "A330_CPT_COM_ADF", "A330_CPT_COM_BFO", "A330_RMP1_NAV",
         "A330_FO_COM_VOR", "A330_FO_COM_LS", "A330_FO_COM_ADF", "A330_FO_COM_BFO", "A330_RMP2_NAV",
+        // measured 2026-11-29 (A330-300), by hand through the app's own route: one write flipped the read, a second
+        // identical write flipped it back (the batteries from cold, the read settled in 2.1 to 2.3 s)
+        "A330_BAT1", "A330_BAT2", "A330_APU_BAT", "A330_EXT_A", "A330_EXT_B", "A330_IR1", "A330_IR2", "A330_IR3",
+        "A330_APU_MASTER",
     };
 
     [Fact]
@@ -187,7 +191,7 @@ public class A330ControlMapTests
     [Fact]
     public void The_measured_toggles_are_pressed_in_the_embedded_map()
     {
-        Assert.Equal(87, MeasuredToggles.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(96, MeasuredToggles.Distinct(StringComparer.Ordinal).Count());
         foreach (string key in MeasuredToggles)
         {
             var c = Map.Controls.Single(x => x.Key == key);

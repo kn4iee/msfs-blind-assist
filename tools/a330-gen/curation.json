@@ -150,7 +150,7 @@
    "section": "Overhead",
    "panel": "ADIRS",
    "kind": "select",
-   "mode": "set",
+   "mode": "toggle",
    "read": "INI_IR1_STATE",
    "positions": [
     {
@@ -166,6 +166,7 @@
      "proven": false
     }
    ],
+   "press": 1,
    "lamps": [
     {
      "read": "INI_IR1_FAULT",
@@ -178,7 +179,7 @@
    "section": "Overhead",
    "panel": "ADIRS",
    "kind": "select",
-   "mode": "set",
+   "mode": "toggle",
    "read": "INI_IR2_STATE",
    "positions": [
     {
@@ -194,6 +195,7 @@
      "proven": false
     }
    ],
+   "press": 1,
    "lamps": [
     {
      "read": "INI_IR2_FAULT",
@@ -206,7 +208,7 @@
    "section": "Overhead",
    "panel": "ADIRS",
    "kind": "select",
-   "mode": "set",
+   "mode": "toggle",
    "read": "INI_IR3_STATE",
    "positions": [
     {
@@ -222,6 +224,7 @@
      "proven": false
     }
    ],
+   "press": 1,
    "lamps": [
     {
      "read": "INI_IR3_FAULT",
@@ -878,7 +881,7 @@
    "section": "Overhead",
    "panel": "Electrical",
    "kind": "select",
-   "mode": "set",
+   "mode": "toggle",
    "read": "INI_OVHD_ELEC_BAT_1_PB_IS_AUTO",
    "positions": [
     {
@@ -893,14 +896,15 @@
      "name": "OFF",
      "proven": false
     }
-   ]
+   ],
+   "press": 1
   },
   "AIRLINER_ELEC_BAT2": {
    "key": "A330_BAT2",
    "section": "Overhead",
    "panel": "Electrical",
    "kind": "select",
-   "mode": "set",
+   "mode": "toggle",
    "read": "INI_OVHD_ELEC_BAT_2_PB_IS_AUTO",
    "positions": [
     {
@@ -915,14 +919,15 @@
      "name": "OFF",
      "proven": false
     }
-   ]
+   ],
+   "press": 1
   },
   "AIRLINER_ELEC_APU_BAT": {
    "key": "A330_APU_BAT",
    "section": "Overhead",
    "panel": "Electrical",
    "kind": "select",
-   "mode": "set",
+   "mode": "toggle",
    "read": "INI_OVHD_ELEC_BAT_3_PB_IS_AUTO",
    "positions": [
     {
@@ -937,7 +942,8 @@
      "name": "OFF",
      "proven": false
     }
-   ]
+   ],
+   "press": 1
   },
   "AIRLINER_ELEC_BATT_TOGGLE": {
    "key": "A330_BAT_DISPLAY",
@@ -1041,7 +1047,7 @@
    "section": "Overhead",
    "panel": "Electrical",
    "kind": "select",
-   "mode": "set",
+   "mode": "toggle",
    "read": "INI_GEN_EXT_A_ONLINE",
    "positions": [
     {
@@ -1057,6 +1063,7 @@
      "proven": false
     }
    ],
+   "press": 1,
    "lamps": [
     {
      "read": "INI_GPU_AVAIL",
@@ -1069,7 +1076,7 @@
    "section": "Overhead",
    "panel": "Electrical",
    "kind": "select",
-   "mode": "set",
+   "mode": "toggle",
    "read": "INI_GEN_EXT_B_ONLINE",
    "positions": [
     {
@@ -1084,7 +1091,8 @@
      "name": "ON",
      "proven": false
     }
-   ]
+   ],
+   "press": 1
   },
   "AIRLINER_ELEC_BUS_TIE": {
    "key": "A330_BUS_TIE",
@@ -2114,7 +2122,7 @@
    "section": "Overhead",
    "panel": "APU",
    "kind": "select",
-   "mode": "set",
+   "mode": "toggle",
    "read": "INI_APU_MASTER_SWITCH",
    "positions": [
     {
@@ -2130,6 +2138,7 @@
      "proven": false
     }
    ],
+   "press": 1,
    "lamps": [
     {
      "read": "INI_APU_MASTER_SWITCH_FAULT",
