@@ -830,16 +830,68 @@
 
   A.overlayShown = function (id) { var e = A.byId(id); return !!e && A.shownChain(e); };
 
-  // A notie toast ("Panel State Set - Cold and Dark") is appended straight to <body>.
+  // ---------------------------------------------------------------------------------
+  // notices — the tablet's notie toasts, held until read
+  // ---------------------------------------------------------------------------------
+  // notie appends each notice ("Panel State Set - Cold and Dark") straight to <body>, a fresh element
+  // every time, and removes it a moment later. Measured 2026-11-29 on the SimBrief download: "SimBrief
+  // Plan Requested" stayed about half a second and the error after it about 3.3 s, while BA's window
+  // polls every 600 ms (1500 ms when idle), so a notice read only at scrape time could come and go
+  // unheard. The observer copies each one the moment the page adds it (A.captureNotice), and a scrape
+  // lists it from that held list while it is on screen and for A.NOTICE_HOLD_MS after it goes. One
+  // appearance is ONE alert under its own key (notice:<n>), so the shell speaks it once; the same
+  // words shown again later are a new notice, spoken again, and replace the old one.
+  A.NOTICE_HOLD_MS = 4000;
+  A.NOTICE_MAX = 10;
+  A._notices = [];      // { id, node, text, gone }  gone: when it was first seen off screen, else 0
+  A._noticeSeq = 0;
+
+  A.isNotice = function (n) { return !!n && n.nodeType === 1 && A.hasClass(n, 'notie-container'); };
+
+  // Marked on the node, which outlives this agent: a re-install never takes one appearance twice.
+  A.captureNotice = function (n) {
+    if (!A.isNotice(n) || n.__msfsbaA330Notice) return;
+    var text = A.txt(n.querySelector('.notie-textbox-inner') || n);
+    if (!text) return;                              // no words yet: the next scrape's sweep takes it
+    n.__msfsbaA330Notice = true;
+    var keep = [];
+    for (var i = 0; i < A._notices.length; i++) if (A._notices[i].text !== text) keep.push(A._notices[i]);
+    keep.push({ id: ++A._noticeSeq, node: n, text: text, gone: 0 });
+    while (keep.length > A.NOTICE_MAX) keep.shift();
+    A._notices = keep;
+    A._dirty = true;
+  };
+
+  A.noticeRecords = function (records) {
+    for (var i = 0; records && i < records.length; i++) {
+      var added = records[i].addedNodes;
+      for (var j = 0; added && j < added.length; j++) {
+        var n = added[j];
+        if (!n || n.nodeType !== 1) continue;
+        if (A.isNotice(n)) { A.captureNotice(n); continue; }
+        var inner = n.querySelectorAll ? n.querySelectorAll('.notie-container') : [];
+        for (var k = 0; k < inner.length; k++) A.captureNotice(inner[k]);
+      }
+    }
+  };
+
   A.toasts = function (els) {
     var ts = document.querySelectorAll('.notie-container');
-    for (var i = 0; i < ts.length; i++) {
-      var inner = ts[i].querySelector('.notie-textbox-inner');
-      var msg = A.txt(inner || ts[i]);
-      if (msg) els.push(A.el(inner || ts[i], { kind: 'alert', live: 'assertive', text: msg }));
-      var bs = ts[i].querySelectorAll('.notie-button');
+    for (var i = 0; i < ts.length; i++) A.captureNotice(ts[i]);   // one shown before the observer saw it
+    var now = Date.now(), keep = [];
+    for (var j = 0; j < A._notices.length; j++) {
+      var n = A._notices[j];
+      var shown = document.documentElement.contains(n.node) && A.shownChain(n.node);
+      if (shown) n.gone = 0;
+      else if (!n.gone) n.gone = now;
+      if (n.gone && now - n.gone > A.NOTICE_HOLD_MS) continue;
+      keep.push(n);
+      els.push(A.el(null, { kind: 'alert', live: 'assertive', text: n.text, key: 'notice:' + n.id }));
+      if (!shown) continue;                         // a notice that has gone has no button to press
+      var bs = n.node.querySelectorAll('.notie-button');
       for (var b = 0; b < bs.length; b++) els.push(A.button(bs[b], A.txt(bs[b]) || 'OK'));
     }
+    A._notices = keep;
   };
 
   A.headerControls = function (els) {
@@ -1024,6 +1076,7 @@
       A._pollCount++;
       var sig = A.valueSig();
       if (sig !== A._sig) { A._sig = sig; A._dirty = true; }
+      if (A._notices.length) A._dirty = true;        // a held notice leaves the list with no mutation
       var forceFull = !A._everScraped || (A._pollCount % A.FORCE_FULL_EVERY === 0);
       if (!A._dirty && !forceFull) return JSON.stringify({ ok: true, unchanged: true });
       A._dirty = false;
@@ -1165,7 +1218,12 @@
       if (document.body && A.root() !== document.body) A._obs.observe(document.body, { childList: true });
     } catch (e) {}
   };
-  A.disconnect = function () { if (A._obs) { try { A._obs.disconnect(); } catch (e) {} } };
+  // Records not yet delivered are dropped by disconnect(): a notice among them is taken first.
+  A.disconnect = function () {
+    if (!A._obs) return;
+    try { A.noticeRecords(A._obs.takeRecords()); } catch (e) {}
+    try { A._obs.disconnect(); } catch (e2) {}
+  };
 
   try {
     if (window.__MSFSBA_A330_EFB_OBS && typeof window.__MSFSBA_A330_EFB_OBS.disconnect === 'function') {
@@ -1173,8 +1231,19 @@
     }
   } catch (e) {}
 
+  // The client re-installs over a live agent: take over the notices it holds and its counter, so a
+  // notice not read yet is not lost and a key the window has already spoken is never reused.
+  var previous = window.__MSFSBA_A330_EFB;
+  if (previous && previous._notices instanceof Array) {
+    A._notices = previous._notices;
+    A._noticeSeq = previous._noticeSeq || 0;
+  }
+
   try {
-    A._obs = new MutationObserver(function (records) { if (A.relevant(records)) A._dirty = true; });
+    A._obs = new MutationObserver(function (records) {
+      A.noticeRecords(records);
+      if (A.relevant(records)) A._dirty = true;
+    });
     A.observe();
     window.__MSFSBA_A330_EFB_OBS = A._obs;
   } catch (e) {
