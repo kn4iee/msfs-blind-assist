@@ -1,0 +1,5509 @@
+{
+ "source": {
+  "date": "2026-11-29",
+  "simulator": "MSFS 2024"
+ },
+ "controls": {
+  "ACMS_PRINT": {
+   "title": "ACMS PRINT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ADIR1": {
+   "title": "ADIR1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ADIR2": {
+   "title": "ADIR2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ADIR3": {
+   "title": "ADIR3",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ADIRS1_MODE": {
+   "title": "ADIRS1 IR MODE",
+   "positions": {
+    "0": "OFF",
+    "1": "NAV",
+    "2": "ATT"
+   }
+  },
+  "ADIRS2_MODE": {
+   "title": "ADIRS2 IR MODE",
+   "positions": {
+    "0": "OFF",
+    "1": "NAV",
+    "2": "ATT"
+   }
+  },
+  "ADIRS3_MODE": {
+   "title": "ADIRS3 IR MODE",
+   "positions": {
+    "0": "OFF",
+    "1": "NAV",
+    "2": "ATT"
+   }
+  },
+  "AFT_AGENT": {
+   "title": "AFT AGENT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "AFT_AGENT_GAURD": {
+   "title": "AFT AGENT GUARD",
+   "positions": {
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "AFT_CRG": {
+   "title": "AFT CRG",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "AFT_ISO_VALVE": {
+   "title": "ISO VALVE",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "AIRCOND_RESET": {
+   "title": "AIRCOND RESET",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "AIR_APU_BLEED": {
+   "title": "APU BLEED",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "AIR_DATA_SELECT": {
+   "title": "AIR DATA SELECT",
+   "positions": {
+    "0": "CAPT ON 3",
+    "1": "NORM",
+    "2": "F/O ON 3"
+   }
+  },
+  "ALT_PUSH": {
+   "title": "AP ALT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ANNLT_TOGGLE": {
+   "title": "ANN LT",
+   "positions": {
+    "0": "TEST",
+    "1": "BRT",
+    "2": "DIM"
+   }
+  },
+  "ANTISKD": {
+   "title": "ANTISKID",
+   "positions": {
+    "0": "OFF",
+    "1": "ON"
+   }
+  },
+  "AP1_PUSH": {
+   "title": "AP1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "AP2_PUSH": {
+   "title": "AP2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "APPR_PUSH": {
+   "title": "AP APPR",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "APU_AGENT": {
+   "title": "APU AGENT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "APU_AGENT_TEST": {
+   "title": "APU FIRE TEST",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "APU_EXTING_RESET": {
+   "title": "APU AUTO EXTING RESET",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "APU_FIRE_GAURD": {
+   "title": "APU FIRE GUARD",
+   "positions": {
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "APU_FIRE_HANDLE": {
+   "title": "APU FIRE",
+   "positions": {
+    "OFF": "PUSH",
+    "ON": "PUSH"
+   }
+  },
+  "APU_MASTER": {
+   "title": "APU MASTER",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "APU_START": {
+   "title": "APU START",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ATHR_PUSH": {
+   "title": "AP ATHR",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ATT_HDG_SELECT": {
+   "title": "ATT HDG SELECT",
+   "positions": {
+    "0": "CAPT ON 3",
+    "1": "NORM",
+    "2": "F/O ON 3"
+   }
+  },
+  "AUDIO_HEADSET": {
+   "title": "ERASE",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "AUDIO_SELECT": {
+   "title": "AUDIO SELECT",
+   "positions": {
+    "0": "CAPT ON 3",
+    "1": "NORM",
+    "2": "F/O ON 3"
+   }
+  },
+  "AUDIO_TEST": {
+   "title": "AUDIO TEST",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "AUTOBRK_HI": {
+   "title": "AUTOBRK HI",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "AUTOBRK_LO": {
+   "title": "AUTOBRK LO",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "AUTOBRK_MED": {
+   "title": "AUTOBRK MED",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "AUTO_BRK_LO": {
+   "title": "AUTO BRK LO",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "AUTO_BRK_MAX": {
+   "title": "AUTO BRK MAX",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "AUTO_BRK_MID": {
+   "title": "AUTO BRK MED",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "AVNCS_FAN": {
+   "title": "AVIONICS FAN",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "BEACON_TOGGLE": {
+   "title": "BEACON LTS",
+   "positions": {
+    "0": "OFF",
+    "1": "ON"
+   }
+  },
+  "BRK_FAN": {
+   "title": "BRK FAN",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "BULK_ISO_VALVE": {
+   "title": "ISO VALVE",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CABIN_TEMP": {
+   "title": "CABIN ZONE TEMP SELECTOR",
+   "positions": {}
+  },
+  "CAB_REST": {
+   "title": "CAB REST",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CAB_SMOKE": {
+   "title": "CABIN SMOKE",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CALL_AFT": {
+   "title": "CALL AFT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CALL_ALL": {
+   "title": "CALL ALL",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CALL_EXIT": {
+   "title": "CALL EXIT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CALL_FWD": {
+   "title": "CALL FWD",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CALL_MID": {
+   "title": "CALL MID",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CALL_PURS": {
+   "title": "CALL PURS",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CARGO_AIR_TEMP": {
+   "title": "CARGO AIR TEMP",
+   "positions": {}
+  },
+  "CARGO_AIR_TEMP1": {
+   "title": "SET CARGO AIR TEMP",
+   "positions": {}
+  },
+  "CARGO_AIR_TEMP_MODE": {
+   "title": "CARGO AIR TEMP MODE",
+   "positions": {
+    "0": "OFF",
+    "1": "NORM",
+    "2": "MAX"
+   }
+  },
+  "CARGO_FIRE_TEST": {
+   "title": "TEST CARGO FIRE",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CARGO_MAIN_TOGGLE": {
+   "title": "MAIN CARGO DOOR",
+   "positions": {
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "CARGO_SMOKE_TEST": {
+   "title": "CARGO SMOKE TEST",
+   "positions": {
+    "OFF": "SET CARGO SMOKE TEST",
+    "ON": "SET CARGO SMOKE TEST"
+   }
+  },
+  "CARGO_TEMP_PRESEL": {
+   "title": "TEMP PRESEL",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CKPT_DOOR_VIDEO": {
+   "title": "COCKPIT DOOR VIDEO",
+   "positions": {
+    "OFF": "OFF",
+    "ON": "ON"
+   }
+  },
+  "CLOCK_CHR": {
+   "title": "CHRONO",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CLOCK_GPS": {
+   "title": "CLOCK GPS",
+   "positions": {
+    "0": "SET",
+    "1": "INT",
+    "2": "GPS"
+   }
+  },
+  "CLOCK_RST": {
+   "title": "RESET",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CLOCK_RUN": {
+   "title": "CLOCK RUN",
+   "positions": {
+    "0": "RUN",
+    "1": "STP",
+    "2": "RST"
+   }
+  },
+  "CLOCK_SET": {
+   "title": "DATE/SET BUTTON",
+   "positions": {
+    "OFF": "SET TIME MODE",
+    "ON": "SET DATE MODE"
+   }
+  },
+  "CMC1": {
+   "title": "CMC1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CMC1_GAURD": {
+   "title": "CMC1 GUARD",
+   "positions": {
+    "0": "SET CMC 1 GUARD",
+    "1": "SET CMC 1 GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "COCKPITDOOR": {
+   "title": "COCKPIT DOOR",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "COCKPIT_DOOR_LOCK": {
+   "title": "COCKPIT DOOR SWITCH",
+   "positions": {
+    "0": "LOCK",
+    "1": "NORM",
+    "2": "UNLOCK"
+   }
+  },
+  "COCKPIT_TEMP": {
+   "title": "COCKPIT ZONE TEMP SELECTOR",
+   "positions": {}
+  },
+  "COM3_ADF1": {
+   "title": "COM3 ADF1 VOL",
+   "positions": {}
+  },
+  "COM3_ADF1_BUTTON": {
+   "title": "COM3 ADF1 VOL KNOB",
+   "positions": {}
+  },
+  "COM3_ADF1_PUSH": {
+   "title": "RADIO 3 ADF1 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_ADF1_VOL": {
+   "title": "COM3 ADF1 VOL",
+   "positions": {}
+  },
+  "COM3_ADF1_VOL_BUTTON": {
+   "title": "COM3 ADF1 VOL KNOB",
+   "positions": {}
+  },
+  "COM3_ADF2": {
+   "title": "COM3 ADF2 VOL",
+   "positions": {}
+  },
+  "COM3_ADF2_BUTTON": {
+   "title": "COM3 ADF2 VOL KNOB",
+   "positions": {}
+  },
+  "COM3_ADF2_PUSH": {
+   "title": "RADIO 3 ADF2 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_ADF2_VOL": {
+   "title": "COM3 ADF2 VOL",
+   "positions": {}
+  },
+  "COM3_ADF2_VOL_BUTTON": {
+   "title": "COM3 ADF2 VOL KNOB",
+   "positions": {}
+  },
+  "COM3_BTN_CAB": {
+   "title": "COM3 BTN CAB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_BTN_HF1": {
+   "title": "COM3 BTN HF1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_BTN_HF2": {
+   "title": "COM3 BTN HF2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_BTN_INT": {
+   "title": "COM3 BTN INT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_BTN_PA": {
+   "title": "COM3 BTN PA",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_BTN_SAT1": {
+   "title": "COM3 BTN SAT1",
+   "positions": {
+    "OFF": "SET",
+    "ON": "SET"
+   }
+  },
+  "COM3_BTN_SAT2": {
+   "title": "COM3 BTN SAT2",
+   "positions": {
+    "OFF": "SET",
+    "ON": "SET"
+   }
+  },
+  "COM3_BTN_TRANSFER": {
+   "title": "COM3 TRANSFER FREQ",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_BTN_VHF1": {
+   "title": "COM3 BTN VHF1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_BTN_VHF2": {
+   "title": "COM3 BTN VHF 2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_BTN_VHF3": {
+   "title": "COM3 BTN VHF3",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_CAB": {
+   "title": "COM3 CAB VOL",
+   "positions": {}
+  },
+  "COM3_CAB_BUTTON": {
+   "title": "COM3 CAB VOL KNOB",
+   "positions": {}
+  },
+  "COM3_CAB_PUSH": {
+   "title": "RADIO 3 CAB RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_CAB_VOL": {
+   "title": "COM3 CAB VOL",
+   "positions": {}
+  },
+  "COM3_CAB_VOL_BUTTON": {
+   "title": "COM3 CAB VOL KNOB",
+   "positions": {}
+  },
+  "COM3_COMM_KHZ": {
+   "title": "COM3 RADIO KHZ",
+   "positions": {}
+  },
+  "COM3_COMM_MHZ": {
+   "title": "COM3 RADIO MHZ",
+   "positions": {}
+  },
+  "COM3_COM_ADF": {
+   "title": "COM3 BTN ADF",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_COM_AM": {
+   "title": "COM3 BTN AM",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_COM_BFO": {
+   "title": "COM3 BTN BFO",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_COM_HF1": {
+   "title": "COM3 BTN HF1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_COM_HF2": {
+   "title": "COM3 BTN HF2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_COM_LS": {
+   "title": "COM3 BTN LS",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_COM_NAV": {
+   "title": "COM3 COM NAV",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_COM_VHF1": {
+   "title": "COM3 BTN VHF1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_COM_VHF2": {
+   "title": "COM3 BTN VHF2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_COM_VHF3": {
+   "title": "COM3 BTN VHF3",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_COM_VOR": {
+   "title": "COM3 BTN VOR",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_HF1": {
+   "title": "COM3 HF1 VOL",
+   "positions": {}
+  },
+  "COM3_HF1_BUTTON": {
+   "title": "COM3 HF1 VOL KNOB",
+   "positions": {}
+  },
+  "COM3_HF1_PUSH": {
+   "title": "RADIO 3 HF1 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_HF1_VOL": {
+   "title": "COM3 HF1 VOL",
+   "positions": {}
+  },
+  "COM3_HF1_VOL_BUTTON": {
+   "title": "COM3 HF1 VOL KNOB",
+   "positions": {}
+  },
+  "COM3_HF2": {
+   "title": "COM3 HF2 VOL",
+   "positions": {}
+  },
+  "COM3_HF2_BUTTON": {
+   "title": "COM3 HF2 VOL KNOB",
+   "positions": {}
+  },
+  "COM3_HF2_PUSH": {
+   "title": "RADIO 3 HF2 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_HF2_VOL": {
+   "title": "COM3 HF2 VOL",
+   "positions": {}
+  },
+  "COM3_HF2_VOL_BUTTON": {
+   "title": "COM3 HF2 VOL KNOB",
+   "positions": {}
+  },
+  "COM3_INT": {
+   "title": "COM3 INT VOL",
+   "positions": {}
+  },
+  "COM3_INTRAD": {
+   "title": "COM3 INTRAD",
+   "positions": {
+    "0": "RAD",
+    "1": "OFF",
+    "2": "INT"
+   }
+  },
+  "COM3_INT_BUTTON": {
+   "title": "COM3 INT VOL KNOB",
+   "positions": {}
+  },
+  "COM3_INT_PUSH": {
+   "title": "RADIO 3 INT RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_INT_SWITCH": {
+   "title": "RADIO 3 INT SWITCH",
+   "positions": {
+    "0": "INT",
+    "1": "OFF",
+    "2": "RAD"
+   }
+  },
+  "COM3_INT_VOL": {
+   "title": "COM3 INT VOL",
+   "positions": {}
+  },
+  "COM3_INT_VOL_BUTTON": {
+   "title": "COM3 INT VOL KNOB",
+   "positions": {}
+  },
+  "COM3_LS": {
+   "title": "COM3 LS VOL",
+   "positions": {}
+  },
+  "COM3_LS_BUTTON": {
+   "title": "COM3 LS VOL KNOB",
+   "positions": {}
+  },
+  "COM3_LS_PUSH": {
+   "title": "RADIO 3 LS RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_LS_VOL": {
+   "title": "COM3 LS VOL",
+   "positions": {}
+  },
+  "COM3_LS_VOL_BUTTON": {
+   "title": "COM3 LS VOL KNOB",
+   "positions": {}
+  },
+  "COM3_MKR": {
+   "title": "COM3 MKR VOL",
+   "positions": {}
+  },
+  "COM3_MKR_BUTTON": {
+   "title": "COM3 MKR VOL KNOB",
+   "positions": {}
+  },
+  "COM3_MKR_PUSH": {
+   "title": "RADIO 3 MKR RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_MKR_VOL": {
+   "title": "COM3 MKR VOL",
+   "positions": {}
+  },
+  "COM3_MKR_VOL_BUTTON": {
+   "title": "COM3 MKR VOL KNOB",
+   "positions": {}
+  },
+  "COM3_NAV": {
+   "title": "COM3 NAV",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_NAV_COVER": {
+   "title": "CPT COM3 NAV GUARD",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_NAV_GLASS": {
+   "title": "COM3 COM NAV GUARD",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_PA": {
+   "title": "RADIO 3 PA VOL",
+   "positions": {}
+  },
+  "COM3_PA_PUSH": {
+   "title": "RADIO 3 PA RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_PA_VOL": {
+   "title": "RADIO 3 PA VOL",
+   "positions": {}
+  },
+  "COM3_PA_VOL_BUTTON": {
+   "title": "COM3 PA VOL BUTTON",
+   "positions": {}
+  },
+  "COM3_SAT1": {
+   "title": "COM3 SAT1 VOL",
+   "positions": {}
+  },
+  "COM3_SAT1_BUTTON": {
+   "title": "COM3 SAT1 VOL KNOB",
+   "positions": {}
+  },
+  "COM3_SAT1_PUSH": {
+   "title": "RADIO 3 SATCOM1 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_SAT1_VOL": {
+   "title": "COM3 SAT1 VOL",
+   "positions": {}
+  },
+  "COM3_SAT1_VOL_BUTTON": {
+   "title": "COM3 SAT1 VOL KNOB",
+   "positions": {}
+  },
+  "COM3_SAT2": {
+   "title": "COM3 SAT2 VOL",
+   "positions": {}
+  },
+  "COM3_SAT2_BUTTON": {
+   "title": "COM3 SAT2 VOL KNOB",
+   "positions": {}
+  },
+  "COM3_SAT2_PUSH": {
+   "title": "RADIO 3 SATCOM2 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_SAT2_VOL": {
+   "title": "COM3 SAT2 VOL",
+   "positions": {}
+  },
+  "COM3_SAT2_VOL_BUTTON": {
+   "title": "COM3 SAT2 VOL KNOB",
+   "positions": {}
+  },
+  "COM3_VHF1": {
+   "title": "COM3 VHF1 VOL",
+   "positions": {}
+  },
+  "COM3_VHF1_BUTTON": {
+   "title": "COM3 VHF1 VOL KNOB",
+   "positions": {}
+  },
+  "COM3_VHF1_PUSH": {
+   "title": "RADIO 3 VHF1 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_VHF1_VOL": {
+   "title": "COM3 VHF1 VOL",
+   "positions": {}
+  },
+  "COM3_VHF1_VOL_BUTTON": {
+   "title": "COM3 VHF1 VOL KNOB",
+   "positions": {}
+  },
+  "COM3_VHF2": {
+   "title": "COM3 VHF2 VOL",
+   "positions": {}
+  },
+  "COM3_VHF2_BUTTON": {
+   "title": "COM3 VHF2 VOL KNOB",
+   "positions": {}
+  },
+  "COM3_VHF2_PUSH": {
+   "title": "RADIO 3 VHF2 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_VHF2_VOL": {
+   "title": "COM3 VHF2 VOL",
+   "positions": {}
+  },
+  "COM3_VHF2_VOL_BUTTON": {
+   "title": "COM3 VHF2 VOL KNOB",
+   "positions": {}
+  },
+  "COM3_VHF3": {
+   "title": "COM3 VHF3 VOL",
+   "positions": {}
+  },
+  "COM3_VHF3_BUTTON": {
+   "title": "COM3 VHF3 VOL KNOB",
+   "positions": {}
+  },
+  "COM3_VHF3_PUSH": {
+   "title": "RADIO 3 VHF3 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_VHF3_VOL": {
+   "title": "COM3 VHF3 VOL",
+   "positions": {}
+  },
+  "COM3_VHF3_VOL_BUTTON": {
+   "title": "COM3 VHF3 VOL KNOB",
+   "positions": {}
+  },
+  "COM3_VHF_ONOFF": {
+   "title": "COM3 VHF",
+   "positions": {
+    "0": "OFF",
+    "1": "ON"
+   }
+  },
+  "COM3_VOR1": {
+   "title": "COM3 VOR1 VOL",
+   "positions": {}
+  },
+  "COM3_VOR1_BUTTON": {
+   "title": "COM3 VOR1 VOL KNOB",
+   "positions": {}
+  },
+  "COM3_VOR1_PUSH": {
+   "title": "RADIO 3 VOR1 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_VOR1_VOL": {
+   "title": "COM3 VOR1 VOL",
+   "positions": {}
+  },
+  "COM3_VOR1_VOL_BUTTON": {
+   "title": "COM3 VOR1 VOL KNOB",
+   "positions": {}
+  },
+  "COM3_VOR2": {
+   "title": "COM3 VOR2 VOL",
+   "positions": {}
+  },
+  "COM3_VOR2_BUTTON": {
+   "title": "COM3 VOR2 VOL KNOB",
+   "positions": {}
+  },
+  "COM3_VOR2_PUSH": {
+   "title": "RADIO 3 VOR2 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "COM3_VOR2_VOL": {
+   "title": "COM3 VOR2 VOL",
+   "positions": {}
+  },
+  "COM3_VOR2_VOL_BUTTON": {
+   "title": "COM3 VOR2 VOL KNOB",
+   "positions": {}
+  },
+  "CPT_ADF1": {
+   "title": "ADF1 VOL",
+   "positions": {}
+  },
+  "CPT_ADF1_PUSH": {
+   "title": "ADF1 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_ADF1_VOL": {
+   "title": "CPT ADF1 VOL",
+   "positions": {}
+  },
+  "CPT_ADF1_VOL_BUTTON": {
+   "title": "PULL CPT ADF1 VOL KNOB",
+   "positions": {}
+  },
+  "CPT_ADF2": {
+   "title": "ADF2 VOL",
+   "positions": {}
+  },
+  "CPT_ADF2_PUSH": {
+   "title": "ADF2 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_ADF2_VOL": {
+   "title": "CPT ADF2 VOL",
+   "positions": {}
+  },
+  "CPT_ADF2_VOL_BUTTON": {
+   "title": "PULL CPT ADF2 VOL KNOB",
+   "positions": {}
+  },
+  "CPT_AIRVENT_SLIDER": {
+   "title": "CPT AIRVENT",
+   "positions": {}
+  },
+  "CPT_ATC_MSG": {
+   "title": "CPT ATC MSG",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_AUTOLAND": {
+   "title": "CPT AUTOLAND",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_BARO_SET": {
+   "title": "BARO REF STD/QNH",
+   "positions": {}
+  },
+  "CPT_BARO_TOGGLE": {
+   "title": "CPT BARO",
+   "positions": {
+    "0": "IN/HG",
+    "1": "HPA"
+   }
+  },
+  "CPT_BLIND_REAR_CLIP": {
+   "title": "SIDE BLIND",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "CPT_BTN_ADF": {
+   "title": "ADF SELECTION KEY",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_BTN_AM": {
+   "title": "AM SELECTION KEY",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_BTN_BFO": {
+   "title": "BFO SELECTION KEY",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_BTN_CAB": {
+   "title": "CPT BTN CAB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_BTN_HF1": {
+   "title": "CPT BTN HF1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_BTN_HF2": {
+   "title": "CPT BTN HF2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_BTN_INT": {
+   "title": "CPT BTN INT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_BTN_LS": {
+   "title": "LS SELECTION KEY",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_BTN_PA": {
+   "title": "CPT BTN PA",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_BTN_SAT1": {
+   "title": "CPT BTN SAT1",
+   "positions": {
+    "OFF": "SET",
+    "ON": "SET"
+   }
+  },
+  "CPT_BTN_SAT2": {
+   "title": "CPT BTN SAT2",
+   "positions": {
+    "OFF": "SET",
+    "ON": "SET"
+   }
+  },
+  "CPT_BTN_TRANSFER": {
+   "title": "CPT TRANSFER FREQ",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_BTN_VHF1": {
+   "title": "CPT BTN VHF1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_BTN_VHF2": {
+   "title": "CPT BTN VHF2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_BTN_VHF3": {
+   "title": "CPT BTN VHF3",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_BTN_VOR": {
+   "title": "VOR SELECTION KEY",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_CAB": {
+   "title": "CAB VOL",
+   "positions": {}
+  },
+  "CPT_CAB_PUSH": {
+   "title": "CAB RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_CAB_VOL": {
+   "title": "CPT CAB VOL",
+   "positions": {}
+  },
+  "CPT_CAB_VOL_BUTTON": {
+   "title": "CPT CAB VOL BUTTON",
+   "positions": {}
+  },
+  "CPT_CHRONO": {
+   "title": "CPT CHRONO",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_COMM_KHZ": {
+   "title": "CPT RADIO KHZ",
+   "positions": {}
+  },
+  "CPT_COMM_MHZ": {
+   "title": "CPT RADIO MHZ",
+   "positions": {}
+  },
+  "CPT_COM_ADF": {
+   "title": "CPT COM ADF",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_COM_AM": {
+   "title": "CPT COM AM",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_COM_BFO": {
+   "title": "CPT COM BFO",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_COM_HF1": {
+   "title": "CPT COM HF1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_COM_HF2": {
+   "title": "CPT COM HF2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_COM_LS": {
+   "title": "CPT COM LS",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_COM_NAV": {
+   "title": "CPT COM NAV",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_COM_VHF1": {
+   "title": "CPT COM VHF1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_COM_VHF2": {
+   "title": "CPT COM VHF2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_COM_VHF3": {
+   "title": "CPT COM VHF3",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_COM_VOR": {
+   "title": "CPT COM VOR",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_CONSOLE_TOGGLE": {
+   "title": "CPT CONSOLE LT",
+   "positions": {
+    "0": "BRT",
+    "1": "DIM",
+    "2": "OFF"
+   }
+  },
+  "CPT_DCDU_BRT": {
+   "title": "DCDU BRT/DIM",
+   "positions": {
+    "0": "DIM",
+    "1": "NEUTRAL",
+    "2": "BRT"
+   }
+  },
+  "CPT_DCDU_LSK1": {
+   "title": "CPT DCDU LSK1",
+   "positions": {
+    "0": "LSK1",
+    "1": "LSK1",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_DCDU_LSK2": {
+   "title": "CPT DCDU LSK2",
+   "positions": {
+    "0": "LSK2",
+    "1": "LSK2",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_DCDU_MSG_MINUS": {
+   "title": "CPT DCDU MSG MINUS",
+   "positions": {
+    "0": "MSG -",
+    "1": "MSG -",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_DCDU_MSG_PLUS": {
+   "title": "CPT DCDU MSG PLUS",
+   "positions": {
+    "0": "MSG +",
+    "1": "MSG +",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_DCDU_PGE_MINUS": {
+   "title": "CPT DCDU PGE MINUS",
+   "positions": {
+    "0": "PAGE -",
+    "1": "PAGE -",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_DCDU_PGE_PLUS": {
+   "title": "CPT DCDU PGE PLUS",
+   "positions": {
+    "0": "PAGE +",
+    "1": "PAGE +",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_DCDU_PRINT": {
+   "title": "CPT DCDU PRINT",
+   "positions": {
+    "0": "PRINT",
+    "1": "PRINT",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_DCDU_RSK1": {
+   "title": "CPT DCDU RSK1",
+   "positions": {
+    "0": "RSK1",
+    "1": "RSK1",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_DCDU_RSK2": {
+   "title": "CPT DCDU RSK2",
+   "positions": {
+    "0": "RSK2",
+    "1": "RSK2",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_DMC_NORM": {
+   "title": "CAPTAIN DMC SELECTOR",
+   "positions": {
+    "0": "2",
+    "1": "1",
+    "2": "NORM"
+   }
+  },
+  "CPT_EFB_BRT": {
+   "title": "EFB BRIGHTNESS",
+   "positions": {
+    "0": "BRT",
+    "1": "OFF",
+    "2": "DIM"
+   }
+  },
+  "CPT_EFB_HOME": {
+   "title": "POWER ON/OFF",
+   "positions": {
+    "OFF": "ON",
+    "ON": "OFF"
+   }
+  },
+  "CPT_EFIS_DMC_NORM": {
+   "title": "EFIS DMC SELECTOR",
+   "positions": {
+    "0": "NORM",
+    "1": "3",
+    "2": "2",
+    "3": "3"
+   }
+  },
+  "CPT_EMERGENCY": {
+   "title": "CPT EMERGENCY",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_FD": {
+   "title": "CPT FD",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_FOOTREST_CLICK": {
+   "title": "CPT TRAY PEDALS",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "CPT_FOOT_WARMER_TOGGLE": {
+   "title": "CPT FOOT WARMER",
+   "positions": {
+    "0": "OFF",
+    "1": "ON",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_FRONTBLIND_CLICK": {
+   "title": "SIDE BLIND",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "CPT_HEATER": {
+   "title": "CPT HEATER",
+   "positions": {
+    "0": "HI",
+    "1": "LOW",
+    "2": "OFF"
+   }
+  },
+  "CPT_HF1": {
+   "title": "HF1 VOL",
+   "positions": {}
+  },
+  "CPT_HF1_PUSH": {
+   "title": "HF1 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_HF1_VOL": {
+   "title": "CPT HF1 VOL",
+   "positions": {}
+  },
+  "CPT_HF1_VOL_BUTTON": {
+   "title": "CPT HF1 VOL BUTTON",
+   "positions": {}
+  },
+  "CPT_HF2": {
+   "title": "HF2 VOL",
+   "positions": {}
+  },
+  "CPT_HF2_PUSH": {
+   "title": "HF2 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_HF2_VOL": {
+   "title": "CPT HF2 VOL",
+   "positions": {}
+  },
+  "CPT_HF2_VOL_BUTTON": {
+   "title": "CPT HF2 VOL BUTTON",
+   "positions": {}
+  },
+  "CPT_INT": {
+   "title": "INT VOL",
+   "positions": {}
+  },
+  "CPT_INTRAD": {
+   "title": "CPT INTRAD ",
+   "positions": {
+    "0": "RAD",
+    "1": "OFF",
+    "2": "INT"
+   }
+  },
+  "CPT_INT_PUSH": {
+   "title": "INT RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_INT_SWITCH": {
+   "title": "INT SWITCH",
+   "positions": {
+    "0": "INT",
+    "1": "OFF",
+    "2": "RAD"
+   }
+  },
+  "CPT_INT_VOL": {
+   "title": "CPT INT VOL",
+   "positions": {}
+  },
+  "CPT_INT_VOL_BUTTON": {
+   "title": "CPT INT VOL BUTTON",
+   "positions": {}
+  },
+  "CPT_JOY_DISCO": {
+   "title": "CPT AP DISCONNECT",
+   "positions": {
+    "OFF": "DISCONNECT",
+    "ON": "DISCONNECT"
+   }
+  },
+  "CPT_KHZ": {
+   "title": "FREQUENCY SELECTOR KNOB KHZ",
+   "positions": {}
+  },
+  "CPT_LEFT_ARMREST": {
+   "title": "CPT LEFT ARMREST",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "CPT_LOUDSPEAKER": {
+   "title": "LOUDSPEAKER VOLUME",
+   "positions": {}
+  },
+  "CPT_LS": {
+   "title": "CPT LS",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_LS_PUSH": {
+   "title": "LS RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_LS_VOL": {
+   "title": "CPT LS VOL",
+   "positions": {}
+  },
+  "CPT_LS_VOL_BUTTON": {
+   "title": "PULL CPT LS VOL KNOB",
+   "positions": {}
+  },
+  "CPT_LT_CEILING_TOGGLE": {
+   "title": "CEILING LIGHT SWITCH",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_LT_CONSOLE_TOGGLE": {
+   "title": "CONSOLE LIGHT SWITCH",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_LT_MAP_TOGGLE": {
+   "title": "MAP LIGHT SWITCH",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_LT_TOGGLE": {
+   "title": "CPT OVHD LT",
+   "positions": {
+    "0": "OFF",
+    "1": "ON"
+   }
+  },
+  "CPT_MAP_TOGGLE": {
+   "title": "CPT MAP LT",
+   "positions": {
+    "0": "OFF",
+    "1": "ON"
+   }
+  },
+  "CPT_MASTER_CAUT": {
+   "title": "MASTER CAUTION LIGHT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_MASTER_WARN": {
+   "title": "MASTER WARNING LIGHT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_MCDU_AIRPORT": {
+   "title": "AIRPORT KEY",
+   "positions": {}
+  },
+  "CPT_MCDU_ATC": {
+   "title": "ATC COM KEY",
+   "positions": {}
+  },
+  "CPT_MCDU_BRT": {
+   "title": "MCDU BRT KEY",
+   "positions": {
+    "0": "INCREASE",
+    "1": "NEUTRAL",
+    "2": "DECREASE"
+   }
+  },
+  "CPT_MCDU_CLR": {
+   "title": "CLEAR KEY",
+   "positions": {}
+  },
+  "CPT_MCDU_DATA": {
+   "title": "DATA KEY",
+   "positions": {}
+  },
+  "CPT_MCDU_DIR": {
+   "title": "DIR KEY",
+   "positions": {}
+  },
+  "CPT_MCDU_DOWN": {
+   "title": "SLEW DOWN",
+   "positions": {}
+  },
+  "CPT_MCDU_FPLAN": {
+   "title": "F-PLN KEY",
+   "positions": {}
+  },
+  "CPT_MCDU_FUEL": {
+   "title": "FUEL PRED KEY",
+   "positions": {}
+  },
+  "CPT_MCDU_INIT": {
+   "title": "INIT KEY",
+   "positions": {}
+  },
+  "CPT_MCDU_LEFT": {
+   "title": "PREVIOUS KEY",
+   "positions": {}
+  },
+  "CPT_MCDU_LSK1": {
+   "title": "LSK 1L",
+   "positions": {}
+  },
+  "CPT_MCDU_LSK2": {
+   "title": "LSK 2L",
+   "positions": {}
+  },
+  "CPT_MCDU_LSK3": {
+   "title": "LSK 3L",
+   "positions": {}
+  },
+  "CPT_MCDU_LSK4": {
+   "title": "LSK 4L",
+   "positions": {}
+  },
+  "CPT_MCDU_LSK5": {
+   "title": "LSK 5L",
+   "positions": {}
+  },
+  "CPT_MCDU_LSK6": {
+   "title": "LSK 6L",
+   "positions": {}
+  },
+  "CPT_MCDU_MCDU": {
+   "title": "MCDU MENU KEY",
+   "positions": {}
+  },
+  "CPT_MCDU_OVFY": {
+   "title": "OVERFLY KEY",
+   "positions": {}
+  },
+  "CPT_MCDU_PERF": {
+   "title": "PERF KEY",
+   "positions": {}
+  },
+  "CPT_MCDU_PLUSMINUS": {
+   "title": "PLUS/MINUS KEY",
+   "positions": {}
+  },
+  "CPT_MCDU_POINT": {
+   "title": "POINT KEY",
+   "positions": {}
+  },
+  "CPT_MCDU_PROG": {
+   "title": "PROG KEY",
+   "positions": {}
+  },
+  "CPT_MCDU_RADNAV": {
+   "title": "RAD NAV KEY",
+   "positions": {}
+  },
+  "CPT_MCDU_RIGHT": {
+   "title": "NEXT KEY",
+   "positions": {}
+  },
+  "CPT_MCDU_RSK1": {
+   "title": "LSK 1R",
+   "positions": {}
+  },
+  "CPT_MCDU_RSK2": {
+   "title": "LSK 2R",
+   "positions": {}
+  },
+  "CPT_MCDU_RSK3": {
+   "title": "LSK 3R",
+   "positions": {}
+  },
+  "CPT_MCDU_RSK4": {
+   "title": "LSK 4R",
+   "positions": {}
+  },
+  "CPT_MCDU_RSK5": {
+   "title": "LSK 5R",
+   "positions": {}
+  },
+  "CPT_MCDU_RSK6": {
+   "title": "LSK 6R",
+   "positions": {}
+  },
+  "CPT_MCDU_SECPLAN": {
+   "title": "SEC F-PLN KEY",
+   "positions": {}
+  },
+  "CPT_MCDU_SLASH": {
+   "title": "/ KEY",
+   "positions": {}
+  },
+  "CPT_MCDU_SP": {
+   "title": "SPACE KEY",
+   "positions": {}
+  },
+  "CPT_MCDU_UP": {
+   "title": "SLEW UP",
+   "positions": {}
+  },
+  "CPT_MHZ": {
+   "title": "FREQUENCY SELECTOR KNOB MHZ",
+   "positions": {}
+  },
+  "CPT_MKR": {
+   "title": "MKR VOL",
+   "positions": {}
+  },
+  "CPT_MKR_PUSH": {
+   "title": "MKR RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_MKR_VOL": {
+   "title": "CPT MKR VOL",
+   "positions": {}
+  },
+  "CPT_MKR_VOL_BUTTON": {
+   "title": "PULL CPT MKR VOL KNOB",
+   "positions": {}
+  },
+  "CPT_NAV_GLASS": {
+   "title": "CPT COM NAV GUARD",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_ND_BRT": {
+   "title": "CPT TERR BRIGHTNESS",
+   "positions": {}
+  },
+  "CPT_OXY_COVER": {
+   "title": "OXYGEN MASK",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "CPT_OXY_TEST": {
+   "title": "OXY MASK 100% TEST",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "CPT_PA": {
+   "title": "PA VOL",
+   "positions": {}
+  },
+  "CPT_PA_PUSH": {
+   "title": "PA RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_PA_VOL": {
+   "title": "CPT PA VOL",
+   "positions": {}
+  },
+  "CPT_PA_VOL_BUTTON": {
+   "title": "CPT PA VOL BUTTON",
+   "positions": {}
+  },
+  "CPT_PFD_BRT": {
+   "title": "CPT PFD BRIGHTNESS",
+   "positions": {}
+  },
+  "CPT_PFD_ND": {
+   "title": "CPT PFD/ND",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_RAIN_RPL": {
+   "title": "CAPT RAIN RPLNT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_READING_LT_KNOB": {
+   "title": "CPT READING LT KNOB",
+   "positions": {}
+  },
+  "CPT_REARBLIND_CLICK": {
+   "title": "REAR BLIND",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "CPT_RIGHT_ARMREST": {
+   "title": "CPT RIGHT ARMREST",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "CPT_SAT1": {
+   "title": "SATCOM1 VOL",
+   "positions": {}
+  },
+  "CPT_SAT1_PUSH": {
+   "title": "SATCOM1 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_SAT1_VOL": {
+   "title": "CPT SAT1 VOL",
+   "positions": {}
+  },
+  "CPT_SAT1_VOL_BUTTON": {
+   "title": "CPT SAT1 VOL BUTTON",
+   "positions": {}
+  },
+  "CPT_SAT2": {
+   "title": "SATCOM2 VOL",
+   "positions": {}
+  },
+  "CPT_SAT2_PUSH": {
+   "title": "SATCOM2 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_SAT2_VOL": {
+   "title": "CPT SAT2 VOL",
+   "positions": {}
+  },
+  "CPT_SAT2_VOL_BUTTON": {
+   "title": "CPT SAT2 VOL BUTTON",
+   "positions": {}
+  },
+  "CPT_STICK_PRIORITY": {
+   "title": "CPT STICK PRIORITY",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_TERR_ON_ND": {
+   "title": "CPT TERR ON ND",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_TER_BRT": {
+   "title": "CPT ND BRIGHTNESS",
+   "positions": {}
+  },
+  "CPT_TILLER_DISCO": {
+   "title": "CPT TILLER DISCONNECT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_TRAY_CLICK": {
+   "title": "CPT TRAY",
+   "positions": {
+    "0": "TOGGLE",
+    "1": "TOGGLE"
+   }
+  },
+  "CPT_TRIM_DUMMY": {
+   "title": "PITCH TRIM",
+   "positions": {}
+  },
+  "CPT_VHF1": {
+   "title": "VHF1 VOL",
+   "positions": {}
+  },
+  "CPT_VHF1_PUSH": {
+   "title": "VHF1 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_VHF1_VOL": {
+   "title": "CPT VHF1 VOL",
+   "positions": {}
+  },
+  "CPT_VHF1_VOL_BUTTON": {
+   "title": "CPT VHF1 VOL BUTTON",
+   "positions": {}
+  },
+  "CPT_VHF2": {
+   "title": "VHF2 VOL",
+   "positions": {}
+  },
+  "CPT_VHF2_PUSH": {
+   "title": "VHF2 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_VHF2_VOL": {
+   "title": "CPT VHF 2 VOL",
+   "positions": {}
+  },
+  "CPT_VHF2_VOL_BUTTON": {
+   "title": "CPT VHF 2 VOL BUTTON",
+   "positions": {}
+  },
+  "CPT_VHF3": {
+   "title": "VHF3 VOL",
+   "positions": {}
+  },
+  "CPT_VHF3_PUSH": {
+   "title": "VHF3 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_VHF3_VOL": {
+   "title": "CPT VHF3 VOL",
+   "positions": {}
+  },
+  "CPT_VHF3_VOL_BUTTON": {
+   "title": "CPT VHF3 VOL BUTTON",
+   "positions": {}
+  },
+  "CPT_VHF_ONOFF": {
+   "title": "CPT VHF",
+   "positions": {
+    "0": "OFF",
+    "1": "ON"
+   }
+  },
+  "CPT_VISOR_CLICK": {
+   "title": "CAPTAIN SUN VISOR",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "CPT_VOR1": {
+   "title": "VOR1 VOL",
+   "positions": {}
+  },
+  "CPT_VOR1_PUSH": {
+   "title": "VOR1 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_VOR1_VOL": {
+   "title": "CPT VOR1 VOL",
+   "positions": {}
+  },
+  "CPT_VOR1_VOL_BUTTON": {
+   "title": "PULL CPT VOR1 VOL KNOB",
+   "positions": {}
+  },
+  "CPT_VOR2": {
+   "title": "VOR2 VOL",
+   "positions": {}
+  },
+  "CPT_VOR2_PUSH": {
+   "title": "VOR2 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_VOR2_VOL": {
+   "title": "CPT VOR2 VOL",
+   "positions": {}
+  },
+  "CPT_VOR2_VOL_BUTTON": {
+   "title": "PULL CPT VOR2 VOL KNOB",
+   "positions": {}
+  },
+  "CPT_WINDOW_HANDLE": {
+   "title": "CPT WINDOW HANDLE",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "CPT_WINDOW_PIN": {
+   "title": "CPT WINDOW PIN",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "CPT_WIPER_SWITCH": {
+   "title": "CAPT WIPER SELECTOR",
+   "positions": {
+    "0": "OFF",
+    "1": "SLOW",
+    "2": "FAST"
+   }
+  },
+  "CTL_TOGGLE": {
+   "title": "CTL TOGGLE",
+   "positions": {
+    "0": "ON",
+    "1": "OFF"
+   }
+  },
+  "CTR_VISOR_BASE": {
+   "title": "CENTER SUN VISOR",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "DFDR_EVENT": {
+   "title": "DFDR EVENT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "DITCHING": {
+   "title": "DITCHING",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "DITCHING_GAURD": {
+   "title": "DITCHING GUARD",
+   "positions": {
+    "0": "SET DITCHING GUARD",
+    "1": "SET DITCHING GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "ECAM_ALL": {
+   "title": "ECAM ALL",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ECAM_APU": {
+   "title": "ECAM APU",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ECAM_BLEED": {
+   "title": "ECAM BLEED",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ECAM_CB": {
+   "title": "ECAM CB PAGE",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ECAM_CLR": {
+   "title": "ECAM CLR",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ECAM_CLR1": {
+   "title": "FLT ECAM CLR1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ECAM_COND": {
+   "title": "ECAM COND",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ECAM_DMC_AUTO": {
+   "title": "DMC SELECTOR SWITCH",
+   "positions": {
+    "0": "1",
+    "1": "AUTO",
+    "2": "2",
+    "3": "3"
+   }
+  },
+  "ECAM_DOOR": {
+   "title": "ECAM DOOR",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ECAM_ELAC": {
+   "title": "ECAM ELAC",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ECAM_ELDC": {
+   "title": "ECAM ELDC",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ECAM_EMERCANC": {
+   "title": "EMERGENCY CANCEL",
+   "positions": {
+    "OFF": "PUSH",
+    "ON": "PUSH"
+   }
+  },
+  "ECAM_EMERCANC_GAURD": {
+   "title": "EMER CANC GUARD",
+   "positions": {
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "ECAM_ENG": {
+   "title": "ECAM ENG",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ECAM_FCTL": {
+   "title": "ECAM FCTL",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ECAM_FUEL": {
+   "title": "ECAM FUEL",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ECAM_HYD": {
+   "title": "ECAM HYD",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ECAM_LOWDISP": {
+   "title": "ECAM LOWER BRIGHTNESS",
+   "positions": {}
+  },
+  "ECAM_PRESS": {
+   "title": "ECAM PRESS",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ECAM_RCL": {
+   "title": "ECAM RCL",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ECAM_STS": {
+   "title": "ECAM STS",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ECAM_SWITCH": {
+   "title": "ECAM/ND TRANSFER SELECTOR",
+   "positions": {
+    "0": "CAPT",
+    "1": "NORM",
+    "2": "F/O"
+   }
+  },
+  "ECAM_TOCONFIG": {
+   "title": "T.O. CONFIG",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ECAM_UPDISP": {
+   "title": "ECAM UPPER BRIGHTNESS",
+   "positions": {}
+  },
+  "ECAM_WHEEL": {
+   "title": "ECAM WHEEL",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "EFIS_CPT_ARPT": {
+   "title": "CPT ARPT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "EFIS_CPT_CSTR": {
+   "title": "CPT CSTR",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "EFIS_CPT_MODE": {
+   "title": "EFIS MODE SELECT SWITCH",
+   "positions": {
+    "0": "ROSE LS",
+    "1": "ROSE VOR",
+    "2": "ROSE NAV",
+    "3": "ARC",
+    "4": "PLAN",
+    "5": "ENG"
+   }
+  },
+  "EFIS_CPT_NDB": {
+   "title": "CPT NDB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "EFIS_CPT_RANGE": {
+   "title": "EFIS RANGE SELECT SWITCH",
+   "positions": {
+    "0": "10",
+    "1": "20",
+    "2": "40",
+    "3": "80",
+    "4": "160",
+    "5": "320"
+   }
+  },
+  "EFIS_CPT_VOR": {
+   "title": "CPT VOR",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "EFIS_CPT_VOR1": {
+   "title": "EFIS CPT VOR1",
+   "positions": {
+    "0": "ADF",
+    "1": "OFF",
+    "2": "VOR"
+   }
+  },
+  "EFIS_CPT_VOR2": {
+   "title": "EFIS CPT VOR2",
+   "positions": {
+    "0": "ADF",
+    "1": "OFF",
+    "2": "VOR"
+   }
+  },
+  "EFIS_CPT_WPT": {
+   "title": "CPT WPT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "EFIS_FO_ARPT": {
+   "title": "FO ARPT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "EFIS_FO_CSTR": {
+   "title": "FO CSTR",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "EFIS_FO_MODE": {
+   "title": "EFIS MODE SELECT SWITCH",
+   "positions": {
+    "0": "ROSE LS",
+    "1": "ROSE VOR",
+    "2": "ROSE NAV",
+    "3": "ARC",
+    "4": "PLAN",
+    "5": "ENG"
+   }
+  },
+  "EFIS_FO_NDB": {
+   "title": "FO NDB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "EFIS_FO_RANGE": {
+   "title": "EFIS RANGE SELECT SWITCH",
+   "positions": {
+    "0": "10",
+    "1": "20",
+    "2": "40",
+    "3": "80",
+    "4": "160",
+    "5": "320"
+   }
+  },
+  "EFIS_FO_VOR": {
+   "title": "FO VOR",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "EFIS_FO_VOR1": {
+   "title": "EFIS FO VOR1",
+   "positions": {
+    "0": "ADF",
+    "1": "OFF",
+    "2": "VOR"
+   }
+  },
+  "EFIS_FO_VOR2": {
+   "title": "EFIS FO VOR2",
+   "positions": {
+    "0": "ADF",
+    "1": "OFF",
+    "2": "VOR"
+   }
+  },
+  "EFIS_FO_WPT": {
+   "title": "FO WPT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ELEC_AC_ESS": {
+   "title": "AC ESS FEED",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ELEC_AC_ESS_GAURD": {
+   "title": "AC ESS FEED GUARD",
+   "positions": {
+    "0": "SET AC ESS FEED GUARD",
+    "1": "SET AC ESS FEED GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "ELEC_APU_BAT": {
+   "title": "APU BAT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ELEC_APU_GEN": {
+   "title": "APU GEN",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ELEC_BAT1": {
+   "title": "BAT 1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ELEC_BAT2": {
+   "title": "BAT 2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ELEC_BATT_TOGGLE": {
+   "title": "BAT1/BAT2/APU DISPLAY",
+   "positions": {
+    "0": "1",
+    "1": "2",
+    "2": "APU"
+   }
+  },
+  "ELEC_BUS_TIE": {
+   "title": "BUS TIE",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ELEC_COMMERCIAL": {
+   "title": "COMMERCIAL ELEC",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ELEC_EXTA": {
+   "title": "EXT A",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ELEC_EXTB": {
+   "title": "EXT B",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ELEC_GALLEY": {
+   "title": "GALLEY ELEC",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ELEC_GEN1": {
+   "title": "GEN 1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ELEC_GEN2": {
+   "title": "GEN 2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ELEC_IDG1": {
+   "title": "ELEC IDG1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ELEC_IDG1_GAURD": {
+   "title": "ELEC IDG1 GUARD",
+   "positions": {
+    "0": "SET IDG1 GUARD",
+    "1": "SET IDG1 GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "ELEC_IDG2": {
+   "title": "ELEC IDG2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ELEC_IDG2_GAURD": {
+   "title": "ELEC IDG2 GUARD",
+   "positions": {
+    "0": "SET IDG2 GUARD",
+    "1": "SET IDG2 GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "ELT_TOGGLE": {
+   "title": "ELT SWITCH",
+   "positions": {
+    "0": "ON",
+    "1": "ARMED",
+    "2": "TEST/RESET"
+   }
+  },
+  "EMER_CALL": {
+   "title": "EMERGENCY CALL",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "EMER_EXIT_TOGGLE": {
+   "title": "EMER EXIT LTS",
+   "positions": {
+    "0": "ON",
+    "1": "ARM",
+    "2": "OFF"
+   }
+  },
+  "EMER_GAURD": {
+   "title": "CPT EMERGENCY GUARD",
+   "positions": {
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "EMER_GEN": {
+   "title": "EMER GEN",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "EMER_GEN_TEST_BUTTON": {
+   "title": "EMER GEN TEST",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "EMER_GEN_TEST_GAURD": {
+   "title": "EMER GEN TEST GUARD",
+   "positions": {
+    "0": "SET EMER GEN TEST GUARD",
+    "1": "SET EMER GEN TEST GUARD",
+    "OFF": "CLOSED",
+    "ON": "OPEN"
+   }
+  },
+  "ENG1_AGENT1": {
+   "title": "ENG1 AGENT 1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ENG1_AGENT2": {
+   "title": "ENG1 AGENT 2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ENG1_ATDISCO": {
+   "title": "AUTOTHROTTLE DISCONNECT",
+   "positions": {
+    "OFF": "DISCONNECT",
+    "ON": "DISCONNECT"
+   }
+  },
+  "ENG1_BLEED": {
+   "title": "ENG1 BLEED",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ENG1_CUTOFF": {
+   "title": "ENG1 MASTER CUTOFF",
+   "positions": {
+    "0": "OFF",
+    "1": "ON"
+   }
+  },
+  "ENG1_DUMMY": {
+   "title": "THROTTLE 1",
+   "positions": {}
+  },
+  "ENG1_FIRE_GAURD": {
+   "title": "ENG1 FIRE GUARD",
+   "positions": {
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "ENG1_FIRE_HANDLE": {
+   "title": "ENG1 FIRE ",
+   "positions": {
+    "OFF": "PUSH",
+    "ON": "PUSH"
+   }
+  },
+  "ENG1_ICE": {
+   "title": "ENG1 ICE",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ENG2_AGENT1": {
+   "title": "ENG2 AGENT 1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ENG2_AGENT2": {
+   "title": "ENG2 AGENT 2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ENG2_ATDISCO": {
+   "title": "AUTOTHROTTLE DISCONNECT",
+   "positions": {
+    "OFF": "DISCONNECT",
+    "ON": "DISCONNECT"
+   }
+  },
+  "ENG2_BLEED": {
+   "title": "ENG2 BLEED",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ENG2_CUTOFF": {
+   "title": "ENG2 MASTER CUTOFF",
+   "positions": {
+    "0": "OFF",
+    "1": "ON"
+   }
+  },
+  "ENG2_DUMMY": {
+   "title": "THROTTLE 2",
+   "positions": {}
+  },
+  "ENG2_FIRE_GAURD": {
+   "title": "ENG2 FIRE GUARD",
+   "positions": {
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "ENG2_FIRE_HANDLE": {
+   "title": "ENG2 FIRE",
+   "positions": {
+    "OFF": "PUSH",
+    "ON": "PUSH"
+   }
+  },
+  "ENG2_ICE": {
+   "title": "ENG2 ICE",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ENGINE_FIRE_TEST": {
+   "title": "ENGINE FIRE TEST",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ENG_START": {
+   "title": "ENGINE START SELECTOR",
+   "positions": {
+    "0": "CRANK",
+    "1": "NORM",
+    "2": "IGN START"
+   }
+  },
+  "EVAC_COMMAND": {
+   "title": "EVAC COMMAND",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "EVAC_COMMAND_GAURD": {
+   "title": "EVAC COMMAND GUARD",
+   "positions": {
+    "0": "SET EVAC COMMAND GUARD",
+    "1": "SET EVAC COMMAND GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "EVAC_CPT_TOGGLE": {
+   "title": "CPT EVAC",
+   "positions": {
+    "0": "CAPT/PURS",
+    "1": "CAPT"
+   }
+  },
+  "EVAC_HORN": {
+   "title": "EVAC HORN SHUTOFF",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FADEC_ENG1": {
+   "title": "FADEC ENG1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FADEC_ENG1_GAURD": {
+   "title": "FADEC ENG1 GUARD",
+   "positions": {
+    "0": "SET ENG1 FADEC GND PWR GUARD",
+    "1": "SET ENG1 FADEC GND PWR GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "FADEC_ENG2": {
+   "title": "FADEC ENG2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FADEC_ENG2_GAURD": {
+   "title": "FADEC ENG2 GUARD",
+   "positions": {
+    "0": "SET ENG2 FADEC GND PWR GUARD",
+    "1": "SET ENG2 FADEC GND PWR GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "FLAP_LEVER": {
+   "title": "FLAP LEVER",
+   "positions": {}
+  },
+  "FLAP_MODE": {
+   "title": "FLAP MODE",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FLOOD_LT_PED_KNOB": {
+   "title": "PEDESTAL FLOOD LIGHT",
+   "positions": {}
+  },
+  "FLOOD_MAIN_PNL_KNOB": {
+   "title": "MAIN PANEL FLOOD LIGHT",
+   "positions": {}
+  },
+  "FLTCTL_PRIM1": {
+   "title": "FLT CTL PRIM1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FLTCTL_SEC1": {
+   "title": "SEC 1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FLT_RESET": {
+   "title": "FLT RESET",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FM_SELECT": {
+   "title": "FM SELECT",
+   "positions": {
+    "0": "BOTH ON 2",
+    "1": "NORM",
+    "2": "BOTH ON 1"
+   }
+  },
+  "FO_ADF1": {
+   "title": "ADF1 VOL",
+   "positions": {}
+  },
+  "FO_ADF1_PUSH": {
+   "title": "ADF1 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_ADF1_VOL": {
+   "title": "FO ADF1 VOL",
+   "positions": {}
+  },
+  "FO_ADF1_VOL_BUTTON": {
+   "title": "PULL FO ADF1 VOL KNOB",
+   "positions": {}
+  },
+  "FO_ADF2": {
+   "title": "ADF2 VOL",
+   "positions": {}
+  },
+  "FO_ADF2_PUSH": {
+   "title": "ADF2 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_ADF2_VOL": {
+   "title": "FO ADF2 VOL",
+   "positions": {}
+  },
+  "FO_ADF2_VOL_BUTTON": {
+   "title": "PULL FO ADF2 VOL KNOB",
+   "positions": {}
+  },
+  "FO_AIRVENT_SLIDER": {
+   "title": "FO AIRVENT",
+   "positions": {}
+  },
+  "FO_ATC_MSG": {
+   "title": "F/O ATC MSG",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_AUTOLAND": {
+   "title": "FO AUTOLAND",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_BARO_SET": {
+   "title": "BARO REF STD/QNH",
+   "positions": {}
+  },
+  "FO_BARO_TOGGLE": {
+   "title": "FO BARO",
+   "positions": {
+    "0": "IN/HG",
+    "1": "HPA"
+   }
+  },
+  "FO_BLIND_REAR_CLIP": {
+   "title": "SIDE BLIND",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "FO_BTN_ADF": {
+   "title": "ADF SELECTION KEY",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_BTN_AM": {
+   "title": "AM SELECTION KEY",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_BTN_BFO": {
+   "title": "BFO SELECTION KEY",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_BTN_CAB": {
+   "title": "FO BTN CAB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_BTN_HF1": {
+   "title": "FO BTN HF1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_BTN_HF2": {
+   "title": "FO BTN HF2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_BTN_INT": {
+   "title": "FO BTN INT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_BTN_LS": {
+   "title": "LS SELECTION KEY",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_BTN_PA": {
+   "title": "FO BTN PA",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_BTN_SAT1": {
+   "title": "FO BTN SAT1",
+   "positions": {
+    "OFF": "SET",
+    "ON": "SET"
+   }
+  },
+  "FO_BTN_SAT2": {
+   "title": "FO BTN SAT2",
+   "positions": {
+    "OFF": "SET",
+    "ON": "SET"
+   }
+  },
+  "FO_BTN_TRANSFER": {
+   "title": "FO TRANSFER FREQ",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_BTN_VHF1": {
+   "title": "FO BTN VHF1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_BTN_VHF2": {
+   "title": "FO BTN VHF2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_BTN_VHF3": {
+   "title": "FO BTN VHF3",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_BTN_VOR": {
+   "title": "VOR SELECTION KEY",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_CAB": {
+   "title": "CAB VOL",
+   "positions": {}
+  },
+  "FO_CAB_PUSH": {
+   "title": "CAB RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_CAB_VOL": {
+   "title": "FO CAB VOL",
+   "positions": {}
+  },
+  "FO_CAB_VOL_BUTTON": {
+   "title": "FO CAB VOL BUTTON",
+   "positions": {}
+  },
+  "FO_CHRONO": {
+   "title": "FO CHRONO",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_COMM_KHZ": {
+   "title": "FO RADIO KHZ",
+   "positions": {}
+  },
+  "FO_COMM_MHZ": {
+   "title": "FO RADIO MHZ",
+   "positions": {}
+  },
+  "FO_COM_ADF": {
+   "title": "FO COM ADF",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_COM_AM": {
+   "title": "FO COM AM",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_COM_BFO": {
+   "title": "FO COM BFO",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_COM_HF1": {
+   "title": "FO COM HF1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_COM_HF2": {
+   "title": "FO COM HF2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_COM_LS": {
+   "title": "FO COM LS",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_COM_NAV": {
+   "title": "FO COM NAV",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_COM_VHF1": {
+   "title": "FO COM VHF1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_COM_VHF2": {
+   "title": "FO COM VHF2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_COM_VHF3": {
+   "title": "FO COM VHF3",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_COM_VOR": {
+   "title": "FO COM VOR",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_CONSOLE_TOGGLE": {
+   "title": "FO CONSOLE LT",
+   "positions": {
+    "0": "BRT",
+    "1": "DIM",
+    "2": "OFF"
+   }
+  },
+  "FO_DCDU_BRT": {
+   "title": "DCDU BRT/DIM",
+   "positions": {
+    "0": "DIM",
+    "1": "NEUTRAL",
+    "2": "BRT"
+   }
+  },
+  "FO_DCDU_LSK1": {
+   "title": "FO DCDU LSK1",
+   "positions": {
+    "0": "LSK1",
+    "1": "LSK1",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_DCDU_LSK2": {
+   "title": "FO DCDU LSK2",
+   "positions": {
+    "0": "LSK2",
+    "1": "LSK2",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_DCDU_MSG_MINUS": {
+   "title": "FO DCDU MSG MINUS",
+   "positions": {
+    "0": "MSG -",
+    "1": "MSG -",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_DCDU_MSG_PLUS": {
+   "title": "FO DCDU MSG PLUS",
+   "positions": {
+    "0": "MSG +",
+    "1": "MSG +",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_DCDU_PGE_MINUS": {
+   "title": "FO DCDU PGE MINUS",
+   "positions": {
+    "0": "PAGE -",
+    "1": "PAGE -",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_DCDU_PGE_PLUS": {
+   "title": "FO DCDU PGE PLUS",
+   "positions": {
+    "0": "PAGE +",
+    "1": "PAGE +",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_DCDU_PRINT": {
+   "title": "FO DCDU PRINT",
+   "positions": {
+    "0": "PRINT",
+    "1": "PRINT",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_DCDU_RSK1": {
+   "title": "FO DCDU RSK1",
+   "positions": {
+    "0": "RSK1",
+    "1": "RSK1",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_DCDU_RSK2": {
+   "title": "FO DCDU RSK2",
+   "positions": {
+    "0": "RSK2",
+    "1": "RSK2",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_DMC_NORM": {
+   "title": "FIRST OFFICER DMC SELECTOR",
+   "positions": {
+    "0": "NORM",
+    "1": "1",
+    "2": "2"
+   }
+  },
+  "FO_EFB_BRT": {
+   "title": "EFB BRIGHTNESS",
+   "positions": {
+    "0": "BRT",
+    "1": "OFF",
+    "2": "DIM"
+   }
+  },
+  "FO_EFB_HOME": {
+   "title": "POWER ON/OFF",
+   "positions": {
+    "OFF": "ON",
+    "ON": "OFF"
+   }
+  },
+  "FO_EFIS_DMC_NORM": {
+   "title": "EFIS DMC SELECTOR",
+   "positions": {
+    "0": "1",
+    "1": "3",
+    "2": "NORM"
+   }
+  },
+  "FO_FD": {
+   "title": "FO FD",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_FOOTREST_CLICK": {
+   "title": "FO TRAY PEDALS",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "FO_FOOT_WARMER_TOGGLE": {
+   "title": "FO FOOT WARMER",
+   "positions": {
+    "0": "OFF",
+    "1": "ON",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_FRONTBLIND_CLICK": {
+   "title": "SIDE BLIND",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "FO_HEATER": {
+   "title": "FO HEATER",
+   "positions": {
+    "0": "HI",
+    "1": "LOW",
+    "2": "OFF"
+   }
+  },
+  "FO_HF1": {
+   "title": "HF1 VOL",
+   "positions": {}
+  },
+  "FO_HF1_PUSH": {
+   "title": "HF1 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_HF1_VOL": {
+   "title": "FO HF1 VOL",
+   "positions": {}
+  },
+  "FO_HF1_VOL_BUTTON": {
+   "title": "FO HF1 VOL BUTTON",
+   "positions": {}
+  },
+  "FO_HF2": {
+   "title": "HF2 VOL",
+   "positions": {}
+  },
+  "FO_HF2_PUSH": {
+   "title": "HF2 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_HF2_VOL": {
+   "title": "FO HF2 VOL",
+   "positions": {}
+  },
+  "FO_HF2_VOL_BUTTON": {
+   "title": "FO HF2 VOL BUTTON",
+   "positions": {}
+  },
+  "FO_INT": {
+   "title": "INT VOL",
+   "positions": {}
+  },
+  "FO_INTRAD": {
+   "title": "F/O INTRAD",
+   "positions": {
+    "0": "RAD",
+    "1": "OFF",
+    "2": "INT"
+   }
+  },
+  "FO_INT_PUSH": {
+   "title": "INT RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_INT_SWITCH": {
+   "title": "INT SWITCH",
+   "positions": {
+    "0": "INT",
+    "1": "OFF",
+    "2": "RAD"
+   }
+  },
+  "FO_INT_VOL": {
+   "title": "FO INT VOL",
+   "positions": {}
+  },
+  "FO_INT_VOL_BUTTON": {
+   "title": "FO INT VOL BUTTON",
+   "positions": {}
+  },
+  "FO_JOY_DISCO": {
+   "title": "F/O AP DISCONNECT",
+   "positions": {
+    "OFF": "DISCONNECT",
+    "ON": "DISCONNECT"
+   }
+  },
+  "FO_KHZ": {
+   "title": "FREQUENCY SELECTOR KNOB KHZ",
+   "positions": {}
+  },
+  "FO_LEFT_ARMREST": {
+   "title": "FO LEFT ARMREST",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "FO_LOUDSPEAKER": {
+   "title": "LOUDSPEAKER VOLUME KNOB",
+   "positions": {}
+  },
+  "FO_LS": {
+   "title": "FO LS",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_LS_PUSH": {
+   "title": "LS RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_LS_VOL": {
+   "title": "FO LS VOL",
+   "positions": {}
+  },
+  "FO_LS_VOL_BUTTON": {
+   "title": "PULL FO LS VOL KNOB",
+   "positions": {}
+  },
+  "FO_LT_CEILING_TOGGLE": {
+   "title": "FO LIGHT",
+   "positions": {
+    "0": "OFF",
+    "1": "ON",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_LT_CONSOLE_TOGGLE": {
+   "title": "CONSOLE LIGHT SWITCH",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_LT_MAP_TOGGLE": {
+   "title": "MAP LIGHT SWITCH",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_LT_TOGGLE": {
+   "title": "FO OVHD LIGHT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_MAP_TOGGLE": {
+   "title": "FO MAP LIGHT",
+   "positions": {
+    "0": "OFF",
+    "1": "ON",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_MASTER_CAUT": {
+   "title": "MASTER CAUTION LIGHT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_MASTER_WARN": {
+   "title": "MASTER WARNING LIGHT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_MCDU_AIRPORT": {
+   "title": "AIRPORT KEY",
+   "positions": {}
+  },
+  "FO_MCDU_ATC": {
+   "title": "ATC COM KEY",
+   "positions": {}
+  },
+  "FO_MCDU_BRT": {
+   "title": "MCDU BRT KEY",
+   "positions": {
+    "0": "INCREASE",
+    "1": "NEUTRAL",
+    "2": "DECREASE"
+   }
+  },
+  "FO_MCDU_CLR": {
+   "title": "CLEAR KEY",
+   "positions": {}
+  },
+  "FO_MCDU_DATA": {
+   "title": "DATA KEY",
+   "positions": {}
+  },
+  "FO_MCDU_DIR": {
+   "title": "DIR KEY",
+   "positions": {}
+  },
+  "FO_MCDU_DOWN": {
+   "title": "SLEW DOWN",
+   "positions": {}
+  },
+  "FO_MCDU_FPLAN": {
+   "title": "F-PLN KEY",
+   "positions": {}
+  },
+  "FO_MCDU_FUEL": {
+   "title": "FUEL PRED KEY",
+   "positions": {}
+  },
+  "FO_MCDU_INIT": {
+   "title": "INIT KEY",
+   "positions": {}
+  },
+  "FO_MCDU_LEFT": {
+   "title": "PREVIOUS KEY",
+   "positions": {}
+  },
+  "FO_MCDU_LSK1": {
+   "title": "LSK 1L",
+   "positions": {}
+  },
+  "FO_MCDU_LSK2": {
+   "title": "LSK 2L",
+   "positions": {}
+  },
+  "FO_MCDU_LSK3": {
+   "title": "LSK 3L",
+   "positions": {}
+  },
+  "FO_MCDU_LSK4": {
+   "title": "LSK 4L",
+   "positions": {}
+  },
+  "FO_MCDU_LSK5": {
+   "title": "LSK 5L",
+   "positions": {}
+  },
+  "FO_MCDU_LSK6": {
+   "title": "LSK 6L",
+   "positions": {}
+  },
+  "FO_MCDU_MCDU": {
+   "title": "MCDU MENU KEY",
+   "positions": {}
+  },
+  "FO_MCDU_OVFY": {
+   "title": "OVERFLY KEY",
+   "positions": {}
+  },
+  "FO_MCDU_PERF": {
+   "title": "PERF KEY",
+   "positions": {}
+  },
+  "FO_MCDU_PLUSMINUS": {
+   "title": "PLUS/MINUS KEY",
+   "positions": {}
+  },
+  "FO_MCDU_POINT": {
+   "title": "POINT KEY",
+   "positions": {}
+  },
+  "FO_MCDU_PROG": {
+   "title": "PROG KEY",
+   "positions": {}
+  },
+  "FO_MCDU_RADNAV": {
+   "title": "RAD NAV KEY",
+   "positions": {}
+  },
+  "FO_MCDU_RIGHT": {
+   "title": "NEXT KEY",
+   "positions": {}
+  },
+  "FO_MCDU_RSK1": {
+   "title": "LSK 1R",
+   "positions": {}
+  },
+  "FO_MCDU_RSK2": {
+   "title": "LSK 2R",
+   "positions": {}
+  },
+  "FO_MCDU_RSK3": {
+   "title": "LSK 3R",
+   "positions": {}
+  },
+  "FO_MCDU_RSK4": {
+   "title": "LSK 4R",
+   "positions": {}
+  },
+  "FO_MCDU_RSK5": {
+   "title": "LSK 5R",
+   "positions": {}
+  },
+  "FO_MCDU_RSK6": {
+   "title": "LSK 6R",
+   "positions": {}
+  },
+  "FO_MCDU_SECPLAN": {
+   "title": "SEC F-PLN KEY",
+   "positions": {}
+  },
+  "FO_MCDU_SLASH": {
+   "title": "/ KEY",
+   "positions": {}
+  },
+  "FO_MCDU_SP": {
+   "title": "SPACE KEY",
+   "positions": {}
+  },
+  "FO_MCDU_UP": {
+   "title": "SLEW UP",
+   "positions": {}
+  },
+  "FO_MHZ": {
+   "title": "FREQUENCY SELECTOR KNOB MHZ",
+   "positions": {}
+  },
+  "FO_MKR": {
+   "title": "MKR VOL",
+   "positions": {}
+  },
+  "FO_MKR_PUSH": {
+   "title": "MKR RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_MKR_VOL": {
+   "title": "FO MKR VOL",
+   "positions": {}
+  },
+  "FO_MKR_VOL_BUTTON": {
+   "title": "PULL FO MKR VOL KNOB",
+   "positions": {}
+  },
+  "FO_NAV_GLASS": {
+   "title": "FO COM NAV GUARD",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_ND_BRT": {
+   "title": "FO TERR BRIGHTNESS",
+   "positions": {}
+  },
+  "FO_OXY_COVER": {
+   "title": "OXYGEN MASK",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "FO_OXY_TEST": {
+   "title": "OXY MASK 100% TEST",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "FO_PA": {
+   "title": "PA VOL",
+   "positions": {}
+  },
+  "FO_PA_PUSH": {
+   "title": "PA RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_PA_VOL": {
+   "title": "FO PA VOL",
+   "positions": {}
+  },
+  "FO_PA_VOL_BUTTON": {
+   "title": "FO PA VOL BUTTON",
+   "positions": {}
+  },
+  "FO_PFD_BRT": {
+   "title": "FO PFD BRIGHTNESS",
+   "positions": {}
+  },
+  "FO_PFD_ND": {
+   "title": "FO PFD/ND",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_RAIN_RPL": {
+   "title": "FO RAIN RPLNT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_READING_LT_KNOB": {
+   "title": "FO READING LT KNOB",
+   "positions": {}
+  },
+  "FO_REARBLIND_CLICK": {
+   "title": "REAR BLIND",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "FO_RIGHT_ARMREST": {
+   "title": "FO RIGHT ARMREST",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "FO_SAT1": {
+   "title": "SATCOM1 VOL",
+   "positions": {}
+  },
+  "FO_SAT1_PUSH": {
+   "title": "SATCOM1 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_SAT1_VOL": {
+   "title": "FO SAT1 VOL",
+   "positions": {}
+  },
+  "FO_SAT1_VOL_BUTTON": {
+   "title": "FO SAT1 VOL BUTTON",
+   "positions": {}
+  },
+  "FO_SAT2": {
+   "title": "SATCOM2 VOL",
+   "positions": {}
+  },
+  "FO_SAT2_PUSH": {
+   "title": "SATCOM2 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_SAT2_VOL": {
+   "title": "FO SAT2 VOL",
+   "positions": {}
+  },
+  "FO_SAT2_VOL_BUTTON": {
+   "title": "FO SAT2 VOL BUTTON",
+   "positions": {}
+  },
+  "FO_STICK_PRIORITY": {
+   "title": "FO STICK PRIORITY",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_TERR_ON_ND": {
+   "title": "FO TERR ON ND",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_TER_BRT": {
+   "title": "FO ND BRIGHTNESS",
+   "positions": {}
+  },
+  "FO_TILLER_DISCO": {
+   "title": "FO TILLER DISCONNECT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_TRAY_CLICK": {
+   "title": "FO TRAY",
+   "positions": {
+    "0": "TOGGLE",
+    "1": "TOGGLE"
+   }
+  },
+  "FO_TRIM_DUMMY": {
+   "title": "PITCH TRIM",
+   "positions": {}
+  },
+  "FO_VHF1": {
+   "title": "VHF1 VOL",
+   "positions": {}
+  },
+  "FO_VHF1_PUSH": {
+   "title": "VHF1 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_VHF1_VOL": {
+   "title": "FO VHF1 VOL",
+   "positions": {}
+  },
+  "FO_VHF1_VOL_BUTTON": {
+   "title": "FO VHF1 VOL BUTTON",
+   "positions": {}
+  },
+  "FO_VHF2": {
+   "title": "VHF2 VOL",
+   "positions": {}
+  },
+  "FO_VHF2_PUSH": {
+   "title": "VHF2 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_VHF2_VOL": {
+   "title": "FO VHF 2 VOL",
+   "positions": {}
+  },
+  "FO_VHF2_VOL_BUTTON": {
+   "title": "FO VHF 2 VOL BUTTON",
+   "positions": {}
+  },
+  "FO_VHF3": {
+   "title": "VHF3 VOL",
+   "positions": {}
+  },
+  "FO_VHF3_PUSH": {
+   "title": "VHF3 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_VHF3_VOL": {
+   "title": "FO VHF3 VOL",
+   "positions": {}
+  },
+  "FO_VHF3_VOL_BUTTON": {
+   "title": "FO VHF3 VOL BUTTON",
+   "positions": {}
+  },
+  "FO_VHF_ONOFF": {
+   "title": "FO VHF",
+   "positions": {
+    "0": "OFF",
+    "1": "ON"
+   }
+  },
+  "FO_VISOR_CLICK": {
+   "title": "FO SUN VISOR",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "FO_VOR1": {
+   "title": "VOR1 VOL",
+   "positions": {}
+  },
+  "FO_VOR1_PUSH": {
+   "title": "VOR1 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_VOR1_VOL": {
+   "title": "FO VOR1 VOL",
+   "positions": {}
+  },
+  "FO_VOR1_VOL_BUTTON": {
+   "title": "PULL FO VOR1 VOL KNOB",
+   "positions": {}
+  },
+  "FO_VOR2": {
+   "title": "VOR2 VOL",
+   "positions": {}
+  },
+  "FO_VOR2_PUSH": {
+   "title": "VOR2 RECEPTION KNOB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_VOR2_VOL": {
+   "title": "FO VOR2 VOL",
+   "positions": {}
+  },
+  "FO_VOR2_VOL_BUTTON": {
+   "title": "PULL FO VOR2 VOL KNOB",
+   "positions": {}
+  },
+  "FO_WINDOW_HANDLE": {
+   "title": "FO WINDOW HANDLE",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FO_WINDOW_PIN": {
+   "title": "FO WINDOW PIN",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "FO_WIPER_SWITCH": {
+   "title": "FO WIPER SELECTOR",
+   "positions": {
+    "0": "OFF",
+    "1": "SLOW",
+    "2": "FAST"
+   }
+  },
+  "FTL_CTL_PRIM2": {
+   "title": "FLT CTL PRIM2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FTL_CTL_PRIM2_GUARD": {
+   "title": "ELECT PRIM2 GUARD",
+   "positions": {
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "FTL_CTL_PRIM3": {
+   "title": "FLT CTL PRIM3",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FTL_CTL_PRIM3_GUARD": {
+   "title": "ELEC PRIM3 GUARD",
+   "positions": {
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "FTL_CTL_SEC2": {
+   "title": "FLT CTL SEC2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FTL_CTL_SEC2_GUARD": {
+   "title": "ELEC SEC2 GUARD",
+   "positions": {
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "FUEL_CTR_L": {
+   "title": "CTR L",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FUEL_CTR_R": {
+   "title": "CTR R",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FUEL_CTR_XFR": {
+   "title": "CTR XFR",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FUEL_ENG1_L1": {
+   "title": "FUEL PUMP ENG1 L1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FUEL_ENG1_L2": {
+   "title": "FUEL PUMP ENG1 L2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FUEL_ENG1_LSTBY": {
+   "title": "FUEL PUMP ENG1 L STBY",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FUEL_ENG2_R1": {
+   "title": "FUEL PUMP ENG2 R1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FUEL_ENG2_R2": {
+   "title": "FUEL PUMP ENG2 R2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FUEL_ENG2_RSTBY": {
+   "title": "FUEL PUMP ENG2 R STBY",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FUEL_FEED_TOGGLE": {
+   "title": "TRIM TANK FEED SELECTOR",
+   "positions": {
+    "0": "ISOL",
+    "1": "AUTO",
+    "2": "OPEN"
+   }
+  },
+  "FUEL_FEED_TOGGLE_GAURD": {
+   "title": "TRIM TANK FEED GUARD",
+   "positions": {
+    "0": "CLOSED",
+    "1": "OPEN"
+   }
+  },
+  "FUEL_MODE": {
+   "title": "FUEL MODE",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FUEL_TK_XFR": {
+   "title": "FUEL TNK XFER",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FUEL_TK_XFR_GAURD": {
+   "title": "FUEL TNK XFER GUARD",
+   "positions": {
+    "0": "SET OUTR TK XFR GUARD",
+    "1": "SET OUTR TK XFR GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "FUEL_XFEED": {
+   "title": "FUEL XFEED",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FWD_AGENT": {
+   "title": "FWD AGENT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "FWD_AGENT_GAURD": {
+   "title": "FWD AGENT GUARD",
+   "positions": {
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "FWD_ISO_VALVE": {
+   "title": "ISO VALVE",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "GEAR_LEVER": {
+   "title": "L/G LEVER",
+   "positions": {}
+  },
+  "GND_COOL": {
+   "title": "GND COOL",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "GND_CTL": {
+   "title": "GND CTL",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "GND_HF_DATA": {
+   "title": "GND HF DATALINK",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "GPWS_SYS": {
+   "title": "GPWS SYS",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "GPWS_TERR": {
+   "title": "GPWS TERR",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "GRAVITY_GEAR_LEFT_GAURD": {
+   "title": "LEFT GEAR EXTN GUARD",
+   "positions": {
+    "0": "OPEN/CLOSE GUARD",
+    "1": "OPEN/CLOSE GUARD"
+   }
+  },
+  "GRAVITY_GEAR_OUTER_GAURD": {
+   "title": "LDG GEAR GRAVITY EXTN GUARD",
+   "positions": {
+    "0": "OPEN/CLOSE GUARD",
+    "1": "OPEN/CLOSE GUARD"
+   }
+  },
+  "GRAVITY_GEAR_RIGHT_GAURD": {
+   "title": "RIGHT GEAR EXTN GUARD",
+   "positions": {
+    "0": "OPEN/CLOSE GUARD",
+    "1": "OPEN/CLOSE GUARD"
+   }
+  },
+  "GRAVITY_GEAR_TOGGLE": {
+   "title": "LDG GEAR GRAVITY EXTN HANDLE",
+   "positions": {
+    "0": "RESET",
+    "1": "OFF",
+    "2": "DOWN"
+   }
+  },
+  "GS_MODE": {
+   "title": "GS MODE",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "HDVS": {
+   "title": "HDVS",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "HOT_AIR": {
+   "title": "HOT AIR",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "HOT_AIR1": {
+   "title": "HOT AIR 1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "HOT_AIR2": {
+   "title": "HOT AIR 2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "HYD_BLUE": {
+   "title": "HYD BLUE",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "HYD_BLUE_ELEC": {
+   "title": "HYD BLUE ELEC",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "HYD_BLUE_ELEC_GAURD": {
+   "title": "HYD BLUE ELEC GUARD",
+   "positions": {
+    "0": "SET BLUE ELEC PUMP ON GUARD",
+    "1": "SET BLUE ELEC PUMP ON GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "HYD_BLUE_GAURD": {
+   "title": "HYD BLUE GUARD",
+   "positions": {
+    "0": "SET ENGINE 1 BLUE HYD PUMP GUARD",
+    "1": "SET ENGINE 1 BLUE HYD PUMP GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "HYD_BLUE_OFF": {
+   "title": "BLUE OFF",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "HYD_GREEN": {
+   "title": "HYD GREEN",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "HYD_GREEN_ELEC": {
+   "title": "HYD GREEN ELEC",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "HYD_GREEN_ELEC_GAURD": {
+   "title": "HYD GREEN ELEC GUARD",
+   "positions": {
+    "0": "SET GREEN HYD ELEC PUMP ON GUARD",
+    "1": "SET GREEN HYD ELEC PUMP ON GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "HYD_GREEN_ENG2": {
+   "title": "HYD GREEN ENG2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "HYD_GREEN_ENG2_GAURD": {
+   "title": "HYD GREEN ENG2 GUARD",
+   "positions": {
+    "0": "SET ENGINE 2 HYD PUMP GUARD",
+    "1": "SET ENGINE 2 HYD PUMP GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "HYD_GREEN_GAURD": {
+   "title": "HYD GREEN GUARD",
+   "positions": {
+    "0": "SET ENGINE 1 GREEN HYD PUMP GUARD",
+    "1": "SET ENGINE 1 GREEN HYD PUMP GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "HYD_GREEN_OFF": {
+   "title": "GREEN OFF",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "HYD_RAT_MAN": {
+   "title": "SET RAT MAN ON",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "HYD_RAT_MAN_GAURD": {
+   "title": "OPEN/CLOSE GUARD",
+   "positions": {
+    "OFF": "SET RAT MAN ON GUARD",
+    "ON": "SET RAT MAN ON GUARD"
+   }
+  },
+  "HYD_YELLOW": {
+   "title": "HYD YELLOW",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "HYD_YELLOW_ELEC": {
+   "title": "HYD YELLOW ELEC",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "HYD_YELLOW_ELEC_GAURD": {
+   "title": "HYD YELLOW ELEC GUARD",
+   "positions": {
+    "0": "SET YELLOW ELEC PUMP ON GUARD",
+    "1": "SET YELLOW ELEC PUMP ON GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "HYD_YELLOW_GAURD": {
+   "title": "HYD YELLOW GUARD",
+   "positions": {
+    "0": "SET ENGINE 1 YELLOW HYD PUMP GUARD",
+    "1": "SET ENGINE 1 YELLOW HYD PUMP GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "HYD_YELLOW_OFF": {
+   "title": "YELLOW OFF",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "IFEC": {
+   "title": "IFEC",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "INR_TK_L": {
+   "title": "INNER TK L",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "INR_TK_L_GAURD": {
+   "title": "INNER TK L GUARD",
+   "positions": {
+    "0": "SET LEFT INNER TANK SPLIT GUARD",
+    "1": "SET LEFT INNER TANK SPLIT GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "INR_TK_R": {
+   "title": "INNER TK R",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "INR_TK_R_GAURD": {
+   "title": "INNER TK R GUARD",
+   "positions": {
+    "0": "SET RIGHT INNER TANK SPLIT GUARD",
+    "1": "SET RIGHT INNER TANK SPLIT GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "INTEG_LT_KNOB": {
+   "title": "INTEGRAL LIGHT",
+   "positions": {}
+  },
+  "IR1": {
+   "title": "IR1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "IR2": {
+   "title": "IR2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "IR3": {
+   "title": "IR3",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ISIS_BARO_INNER": {
+   "title": "ISIS BARO INNER",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ISIS_BARO_OUTER": {
+   "title": "BUGS/QNH VALUE SELECTION KNOB",
+   "positions": {}
+  },
+  "ISIS_BUGS": {
+   "title": "ISIS BUGS",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ISIS_LS": {
+   "title": "ISIS LS",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ISIS_MINUS": {
+   "title": "ISIS MINUS",
+   "positions": {
+    "0": "MINUS",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ISIS_PLUS": {
+   "title": "ISIS PLUS",
+   "positions": {
+    "0": "PLUS",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ISIS_RST": {
+   "title": "ISIS RST",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "LAND_RECOVERY": {
+   "title": "LAND RECOVERY",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "LDGLIGHT_TOGGLE": {
+   "title": "LANDING LTS",
+   "positions": {
+    "0": "OFF",
+    "1": "ON"
+   }
+  },
+  "LDG_ELEV": {
+   "title": "ADJUST LANDING ELEVATION",
+   "positions": {}
+  },
+  "LDG_SYS_TOGGLE": {
+   "title": "LDG SYS",
+   "positions": {
+    "0": "OFF",
+    "1": "BK UP",
+    "2": "NORM"
+   }
+  },
+  "LDG_SYS_TOGGLE_GAURD": {
+   "title": "LDG SYS GUARD",
+   "positions": {
+    "0": "SET LDG SYS GUARD",
+    "1": "SET LDG SYS GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "LEAK_B": {
+   "title": "LEAK B",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "LEAK_B_GAURD": {
+   "title": "LEAK B GUARD",
+   "positions": {
+    "0": "SET B LEAK MEASUREMENT VALVES GUARD",
+    "1": "SET B LEAK MEASUREMENT VALVES GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "LEAK_G": {
+   "title": "LEAK G",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "LEAK_G_GAURD": {
+   "title": "LEAK G GUARD",
+   "positions": {
+    "0": "SET G LEAK MEASUREMENT VALVES GUARD",
+    "1": "SET G LEAK MEASUREMENT VALVES GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "LEAK_Y": {
+   "title": "LEAK Y",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "LEAK_Y_GAURD": {
+   "title": "LEAK Y GUARD",
+   "positions": {
+    "0": "SET Y LEAK MEASUREMENT VALVES GUARD",
+    "1": "SET Y LEAK MEASUREMENT VALVES GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "LOC_PUSH": {
+   "title": "AP LOC",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "MAN_ON": {
+   "title": "MAN ON",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "MAN_ON_BUTTON": {
+   "title": "MAN ON",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "MAN_ON_COVER": {
+   "title": "MAN ON GUARD",
+   "positions": {
+    "OFF": "CLOSED",
+    "ON": "OPEN"
+   }
+  },
+  "MAN_START_1": {
+   "title": "MAN START 1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "MAN_START_1_GAURD": {
+   "title": "MAN START 1 GUARD",
+   "positions": {
+    "0": "SET ENGINE 1 MAN START GUARD",
+    "1": "SET ENGINE 1 MAN START GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "MAN_START_2": {
+   "title": "MAN START 2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "MAN_START_2_GAURD": {
+   "title": "MAN START 2 GUARD",
+   "positions": {
+    "0": "SET ENGINE 2 MAN START GUARD",
+    "1": "SET ENGINE 2 MAN START GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "MASK_MAN_BUTTON": {
+   "title": "MASK MAN ON",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "MASK_MAN_GAURD": {
+   "title": "MASK MAN ON GUARD",
+   "positions": {
+    "OFF": "CLOSED",
+    "ON": "OPEN"
+   }
+  },
+  "MCU_ALT": {
+   "title": "ALT SELECTOR KNOB",
+   "positions": {}
+  },
+  "MCU_ALTSELECT": {
+   "title": "MCU ALTSELECT",
+   "positions": {
+    "OFF": "1000",
+    "ON": "100"
+   }
+  },
+  "MCU_BRT_KNOB": {
+   "title": "FCU BRIGHTNESS",
+   "positions": {}
+  },
+  "MCU_HDG": {
+   "title": "HDG/TRK SELECTOR KNOB",
+   "positions": {}
+  },
+  "MCU_INT_KNOB": {
+   "title": "FCU INT",
+   "positions": {}
+  },
+  "MCU_SPEED": {
+   "title": "SPEED/MACH SELECTOR KNOB",
+   "positions": {}
+  },
+  "MCU_VS": {
+   "title": "V/S OR FPA SELECTOR KNOB",
+   "positions": {}
+  },
+  "MECH_CALL": {
+   "title": "MECH CALL",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "METRIC": {
+   "title": "METRIC",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "MODE_SEL": {
+   "title": "MODE SEL",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "N1_MODE_1": {
+   "title": "N1 MODE 1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "N1_MODE_1_GAURD": {
+   "title": "N1 MODE 1 GUARD",
+   "positions": {
+    "0": "SET ENGINE 1 N1 MODE GUARD",
+    "1": "SET ENGINE 1 N1 MODE GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "N1_MODE_2": {
+   "title": "N1 MODE 2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "N1_MODE_2_GAURD": {
+   "title": "N1 MODE 2 GUARD",
+   "positions": {
+    "0": "SET ENGINE 2 N1 MODE GUARD",
+    "1": "SET ENGINE 2 N1 MODE GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "NAVLOGO_TOGGLE": {
+   "title": "NAV LOGO LTS",
+   "positions": {
+    "0": "2",
+    "1": "1",
+    "2": "OFF"
+   }
+  },
+  "NORTH_REF": {
+   "title": "NORTH REF",
+   "positions": {
+    "0": "TRUE",
+    "1": "MAG",
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "NOSMOKING_TOGGLE": {
+   "title": "NO SMOKING LTS",
+   "positions": {
+    "0": "ON",
+    "1": "AUTO",
+    "2": "OFF"
+   }
+  },
+  "NWS_BUTTON": {
+   "title": "NWS TOWING",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "NWS_BUTTON_GAURD": {
+   "title": "NWS TOWING GUARD",
+   "positions": {
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "NWS_GAURD": {
+   "title": "NWS TOWING GUARD",
+   "positions": {
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "OXYGEN_CREW": {
+   "title": "OXYGEN CREW",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "OXY_TEST_BLACK": {
+   "title": "OXY MASK OVERPRESSURE TEST",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "OXY_TEST_BLACK_CPT": {
+   "title": "CPT OXY MASK PRESSURE TEST",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "OXY_TEST_BLACK_FO": {
+   "title": "FO OXY MASK PRESSURE TEST",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "OXY_TEST_RED": {
+   "title": "OXY MASK OVERPRESSURE TEST",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "OXY_TEST_RED_CPT": {
+   "title": "CPT OXY MASK OVERPRESSURE TEST",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "OXY_TEST_RED_FO": {
+   "title": "FO OXY MASK OVERPRESSURE TEST",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "PACK1": {
+   "title": "PACK 1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "PACK2": {
+   "title": "PACK 2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "PACK_FLOW": {
+   "title": "PACK FLOW SELECTOR",
+   "positions": {
+    "0": "LO",
+    "1": "NORM",
+    "2": "HI"
+   }
+  },
+  "PAPER_ALARM": {
+   "title": "PAPER ALARM",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "PARKINGBRAKE": {
+   "title": "PARK BRK HANDLE",
+   "positions": {
+    "OFF": "ON",
+    "ON": "OFF"
+   }
+  },
+  "PAX_SYS": {
+   "title": "PAX SYS",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "PRINTER_OFF": {
+   "title": "PRINTER OFF",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "PRINTER_SLEW": {
+   "title": "PRINTER SLEW",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "PRINTER_TEST": {
+   "title": "PRINTER TEST",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "PROBE_HEAT": {
+   "title": "PROBE HEAT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "RAM_AIR": {
+   "title": "RAM AIR",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "RAM_AIR_GAURD": {
+   "title": "RAM AIR GUARD",
+   "positions": {
+    "0": "SET RAM AIR GUARD",
+    "1": "SET RAM AIR GUARD",
+    "OFF": "OPEN",
+    "ON": "CLOSED"
+   }
+  },
+  "ROPS_ROW": {
+   "title": "ROPS ROW",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "ROW_SELECT": {
+   "title": "ROW/ROP SELECTOR",
+   "positions": {
+    "0": "WET & GRVD",
+    "1": "WET",
+    "2": "DRY"
+   }
+  },
+  "RUDDER_TRIM": {
+   "title": "RUDDER TRIM",
+   "positions": {
+    "0": "NOSE LEFT",
+    "1": "CENTER",
+    "2": "NOSE RIGHT"
+   }
+  },
+  "RWYTURN_TOGGLE": {
+   "title": "RWYTURN LTS",
+   "positions": {
+    "0": "OFF",
+    "1": "ON"
+   }
+  },
+  "SEATBELTS_TOGGLE": {
+   "title": "SEATBELT LTS",
+   "positions": {
+    "0": "OFF",
+    "1": "ON"
+   }
+  },
+  "SMOKE_TEST": {
+   "title": "SMOKE TEST",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "SPDMACH": {
+   "title": "SPDMACH",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "SPOILER_LEVER": {
+   "title": "SPEEDBRAKE LEVER",
+   "positions": {}
+  },
+  "STBYCOMPASS_LIGHT": {
+   "title": "STBY COMPASS LT",
+   "positions": {
+    "0": "OFF",
+    "1": "ON"
+   }
+  },
+  "STBY_MCDU_AIRPORT": {
+   "title": "AIRPORT KEY",
+   "positions": {}
+  },
+  "STBY_MCDU_ATC": {
+   "title": "ATC COM KEY",
+   "positions": {}
+  },
+  "STBY_MCDU_BRT": {
+   "title": "MCDU BRT KEY",
+   "positions": {
+    "0": "INCREASE",
+    "1": "NEUTRAL",
+    "2": "DECREASE"
+   }
+  },
+  "STBY_MCDU_CLR": {
+   "title": "CLEAR KEY",
+   "positions": {}
+  },
+  "STBY_MCDU_DATA": {
+   "title": "DATA KEY",
+   "positions": {}
+  },
+  "STBY_MCDU_DIR": {
+   "title": "DIR KEY",
+   "positions": {}
+  },
+  "STBY_MCDU_DOWN": {
+   "title": "SLEW DOWN",
+   "positions": {}
+  },
+  "STBY_MCDU_FPLAN": {
+   "title": "F-PLN KEY",
+   "positions": {}
+  },
+  "STBY_MCDU_FUEL": {
+   "title": "FUEL PRED KEY",
+   "positions": {}
+  },
+  "STBY_MCDU_INIT": {
+   "title": "INIT KEY",
+   "positions": {}
+  },
+  "STBY_MCDU_LEFT": {
+   "title": "PREVIOUS KEY",
+   "positions": {}
+  },
+  "STBY_MCDU_LSK1": {
+   "title": "LSK 1L",
+   "positions": {}
+  },
+  "STBY_MCDU_LSK2": {
+   "title": "LSK 2L",
+   "positions": {}
+  },
+  "STBY_MCDU_LSK3": {
+   "title": "LSK 3L",
+   "positions": {}
+  },
+  "STBY_MCDU_LSK4": {
+   "title": "LSK 4L",
+   "positions": {}
+  },
+  "STBY_MCDU_LSK5": {
+   "title": "LSK 5L",
+   "positions": {}
+  },
+  "STBY_MCDU_LSK6": {
+   "title": "LSK 6L",
+   "positions": {}
+  },
+  "STBY_MCDU_MCDU": {
+   "title": "MCDU MENU KEY",
+   "positions": {}
+  },
+  "STBY_MCDU_OVFY": {
+   "title": "OVERFLY KEY",
+   "positions": {}
+  },
+  "STBY_MCDU_PERF": {
+   "title": "PERF KEY",
+   "positions": {}
+  },
+  "STBY_MCDU_POINT": {
+   "title": "POINT KEY",
+   "positions": {}
+  },
+  "STBY_MCDU_PROG": {
+   "title": "PROG KEY",
+   "positions": {}
+  },
+  "STBY_MCDU_RADNAV": {
+   "title": "RAD NAV KEY",
+   "positions": {}
+  },
+  "STBY_MCDU_RIGHT": {
+   "title": "NEXT KEY",
+   "positions": {}
+  },
+  "STBY_MCDU_RSK1": {
+   "title": "LSK 1R",
+   "positions": {}
+  },
+  "STBY_MCDU_RSK2": {
+   "title": "LSK 2R",
+   "positions": {}
+  },
+  "STBY_MCDU_RSK3": {
+   "title": "LSK 3R",
+   "positions": {}
+  },
+  "STBY_MCDU_RSK4": {
+   "title": "LSK 4R",
+   "positions": {}
+  },
+  "STBY_MCDU_RSK5": {
+   "title": "LSK 5R",
+   "positions": {}
+  },
+  "STBY_MCDU_RSK6": {
+   "title": "LSK 6R",
+   "positions": {}
+  },
+  "STBY_MCDU_SECPLAN": {
+   "title": "SEC F-PLN KEY",
+   "positions": {}
+  },
+  "STBY_MCDU_SLASH": {
+   "title": "/ KEY",
+   "positions": {}
+  },
+  "STBY_MCDU_SP": {
+   "title": "SPACE KEY",
+   "positions": {}
+  },
+  "STBY_MCDU_UP": {
+   "title": "SLEW UP",
+   "positions": {}
+  },
+  "STBY_OXY_TEST": {
+   "title": "OXY MASK 100% TEST",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "STORM_TOGGLE": {
+   "title": "DOME LTS",
+   "positions": {
+    "0": "STORM",
+    "1": "BRT",
+    "2": "DIM"
+   }
+  },
+  "STROBE_TOGGLE": {
+   "title": "STROBE LTS",
+   "positions": {
+    "0": "ON",
+    "1": "AUTO",
+    "2": "OFF"
+   }
+  },
+  "SVCE_OVRD": {
+   "title": "SVC OVRD",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "TAXILIGHT_TOGGLE": {
+   "title": "NOSE LTS",
+   "positions": {
+    "0": "T.O.",
+    "1": "TAXI",
+    "2": "OFF"
+   }
+  },
+  "TCAS_1": {
+   "title": "TCAS 1",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "TCAS_2": {
+   "title": "TCAS 2",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "TCAS_3": {
+   "title": "TCAS 3",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "TCAS_4": {
+   "title": "TCAS 4",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "TCAS_5": {
+   "title": "TCAS 5",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "TCAS_6": {
+   "title": "TCAS 6",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "TCAS_7": {
+   "title": "TCAS 7",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "TCAS_ABV": {
+   "title": "TRAFFIC SELECTOR",
+   "positions": {
+    "0": "THRT",
+    "1": "ALL",
+    "2": "ABV",
+    "3": "BLW"
+   }
+  },
+  "TCAS_ALT": {
+   "title": "TCAS ALT",
+   "positions": {
+    "0": "OFF",
+    "1": "ON"
+   }
+  },
+  "TCAS_ATC": {
+   "title": "TCAS ATC",
+   "positions": {
+    "0": "1",
+    "1": "2"
+   }
+  },
+  "TCAS_CLR": {
+   "title": "TCAS CLR",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "TCAS_IDENT": {
+   "title": "TCAS IDENT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "TCAS_MODE": {
+   "title": "TCAS MODE",
+   "positions": {
+    "0": "STBY",
+    "1": "AUTO",
+    "2": "ON"
+   }
+  },
+  "TCAS_STBY": {
+   "title": "TCAS MODE SELECTOR",
+   "positions": {
+    "0": "STBY",
+    "1": "TA",
+    "2": "TA/RA"
+   }
+  },
+  "TCAS_ZERO": {
+   "title": "TCAS ZERO",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "TMR_RESET": {
+   "title": "TMR RESET",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "TO_SURV": {
+   "title": "T.O SURV",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "TRIM_RESET": {
+   "title": "TRIM RESET",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "TURB_DAMP": {
+   "title": "TURB DAMP",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "VALVE_SEL": {
+   "title": "MAN VALVE SEL",
+   "positions": {
+    "0": "AFT",
+    "1": "BOTH",
+    "2": "FWD"
+   }
+  },
+  "VALVE_SEL_GAURD": {
+   "title": "MAN VALVE SEL GUARD",
+   "positions": {
+    "0": "CLOSED",
+    "1": "OPEN"
+   }
+  },
+  "VENT_AVIO": {
+   "title": "VENT AVIO",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "VENT_CAB": {
+   "title": "VENT CAB",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "VENT_EXTRACT": {
+   "title": "VENT EXTRACT",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "VENT_TEST": {
+   "title": "VENT TEST",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "VIDEO_BUTTON": {
+   "title": "VIDEO BUTTON",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "VOR_TOGGLE1": {
+   "title": "DDRMI SELECTOR 1",
+   "positions": {
+    "0": "VOR1",
+    "1": "ADF1"
+   }
+  },
+  "VOR_TOGGLE2": {
+   "title": "DDRMI SELECTOR 2",
+   "positions": {
+    "0": "VOR2",
+    "1": "ADF2"
+   }
+  },
+  "VS_CTL": {
+   "title": "V/S CTL SWITCH",
+   "positions": {
+    "0": "UP",
+    "1": "NEUTRAL",
+    "2": "DOWN"
+   }
+  },
+  "WASTE_FO": {
+   "title": "WASTE FO",
+   "positions": {
+    "0": "PRESS",
+    "1": "PRESS"
+   }
+  },
+  "WINDOW_CAPT": {
+   "title": "CPT WINDOW",
+   "positions": {
+    "OFF": "CRANK",
+    "ON": "CRANK"
+   }
+  },
+  "WINDOW_FO": {
+   "title": "FO WINDOW",
+   "positions": {
+    "OFF": "CRANK",
+    "ON": "CRANK"
+   }
+  },
+  "WING_ICE": {
+   "title": "WING ICE",
+   "positions": {
+    "OFF": "PRESS",
+    "ON": "PRESS"
+   }
+  },
+  "WING_TOGGLE": {
+   "title": "WING LTS",
+   "positions": {
+    "0": "OFF",
+    "1": "ON"
+   }
+  },
+  "WX_CTRL": {
+   "title": "WX CTRL",
+   "positions": {
+    "0": "OFF",
+    "1": "ON"
+   }
+  },
+  "WX_GAIN": {
+   "title": "GAIN KNOB",
+   "positions": {}
+  },
+  "WX_MODE": {
+   "title": "DISPLAY MODE SELECTOR",
+   "positions": {
+    "0": "WX",
+    "1": "WX+T",
+    "2": "TURB",
+    "3": "MAP"
+   }
+  },
+  "WX_PWS": {
+   "title": "WX PWS",
+   "positions": {
+    "0": "AUTO",
+    "1": "OFF"
+   }
+  },
+  "WX_SYS": {
+   "title": "WX SYS",
+   "positions": {
+    "0": "1",
+    "1": "OFF",
+    "2": "2"
+   }
+  },
+  "WX_TILT": {
+   "title": "TILT KNOB",
+   "positions": {}
+  },
+  "XBLEED": {
+   "title": "X-BLEED SELECTOR",
+   "positions": {
+    "0": "CLOSE",
+    "1": "AUTO",
+    "2": "OPEN"
+   }
+  }
+ }
+}
