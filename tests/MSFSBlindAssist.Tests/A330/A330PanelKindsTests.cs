@@ -210,6 +210,23 @@ public class A330PanelKindsTests
     }
 
     [Fact]
+    public void An_automated_pick_of_the_copy_arms_no_echo()
+    {
+        // the First Officer's write (announcer suppressed) is not the pilot's: nothing was said, so nothing is muted
+        var io = new A330PanelSetTests.FakeIo();
+        io.Cache[Copy] = 0;
+        var (def, clock) = NewDef(io);
+        var said = new A330PanelSetTests.Spoken();
+        Seed(def, clock, 0, said, First, Copy);
+        said.Suppressed = true;
+        Assert.True(Pick(def, Copy, 1, said));
+        said.Suppressed = false;
+        Assert.Equal(new[] { "set AIRLINER_TEST_COPY 1" }, io.Sent);
+        Assert.True(Deliver(def, First, 1, said));
+        Assert.Equal(new[] { "Test first: On" }, said.Lines);
+    }
+
+    [Fact]
     public void A_pick_that_sent_nothing_mutes_nothing()
     {
         var io = new A330PanelSetTests.FakeIo();

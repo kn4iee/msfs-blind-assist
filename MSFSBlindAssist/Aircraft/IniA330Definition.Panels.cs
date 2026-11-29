@@ -710,11 +710,12 @@ public partial class IniA330Definition
     }
 
     /// <summary>A selector's pick. A copy's pick that wrote marks its first row's change as that pick's echo, which the
-    /// screen reader said for the copy's combo ([CORE-7]); the first row's own pick is MainForm's echo (its own combo).</summary>
+    /// screen reader said for the copy's combo ([CORE-7]); the first row's own pick is MainForm's echo (its own combo). An
+    /// automated pick (the First Officer's: announcer suppressed) is not the pilot's: nothing was said, so nothing is muted.</summary>
     private void PickSelector(string key, SimVarDefinition varDef, double value, A330WritePlan plan, A330PanelIo io, ScreenReaderAnnouncer announcer)
     {
         if (SendPick(key, varDef, value, plan, io, announcer) && plan.Outcome == A330WriteOutcome.Writes
-            && _sharedReadFirst.TryGetValue(key, out var first))
+            && !announcer.Suppressed && _sharedReadFirst.TryGetValue(key, out var first))
             _pressEchoUntil[first] = NowMs() + 2L * ReadBackDelayMs;
     }
 
