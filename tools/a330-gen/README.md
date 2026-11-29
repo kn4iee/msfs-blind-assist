@@ -46,8 +46,14 @@ Python 3, standard library only. Every path resolves from the file's own locatio
   the order the simulator's own procedures first use them (`data/procedure_order.json`), one item's left
   and right, or 1 and 2, together; then tier 2, then tier 3, each in the order of `controls` (a test
   checks); a guard just before the switch it covers, in its switch's tier. The rule is the
-  BlueBird 757's; each control's tier and the item that placed it are in `docs/a330/evidence/04-panels.md`
-  ("Order"). `panel_order` does not follow the procedures (the A32NX/Fenix order stays, [INI-2]).
+  BlueBird 757's, with its one exception (the generator's `TIER_THREE_FIRST`, a test pins it; the
+  ruling of 2026-11-29, the owner's to reverse): the Fire panel lists its fire handles (each just after
+  its guard) and agents before the fire tests, and Warnings its master warning and master caution keys
+  first, so tier 3, then 1, then 2 there, "so a key pressed on the panel's first control during a fire
+  is no test bell" (`docs/b757.md`). A match that rests on recall, never seen in the sim, places
+  nothing: the item is a question for the owner. Each control's tier and the item that placed it are
+  in `docs/a330/evidence/04-panels.md` ("Order"). `panel_order` does not follow the procedures (the
+  A32NX/Fenix order stays, [INI-2]).
 - `controls`: an object of every control; a guard's entry sits just before its switch's. Its id is the
   control's input event, as the simulator names it (`AIRLINER_...`); a control with no event (a
   read-out) uses its own key as the id. Fields:
@@ -135,7 +141,7 @@ the list again is refused.
 - Order: a control without a tier (1, 2 or 3); a panel but an own panel without its `control_order`;
   one that misses, repeats or names a control not in it; a `control_order` for an own panel or for a
   panel `panel_order` does not list; a guard not just before its switch or of another tier; and a tier
-  after a higher one are refused. The tests also check that tier 1 is what `data/procedure_order.json`
+  after a higher one (in the Fire and Warnings panels, out of the order 3, 1, 2) are refused. The tests also check that tier 1 is what `data/procedure_order.json`
   names (and the guards over those), in its first-use order.
 
 ## Names

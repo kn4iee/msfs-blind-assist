@@ -1391,8 +1391,8 @@ class ControlOrderTests(unittest.TestCase):
         listed = list(by_key)   # the curation's own order, the panels' order before Task 6
         for section, panels in curation["control_order"].items():
             for panel, keys in panels.items():
-                tiers = [by_key[k]["tier"] for k in keys]
-                self.assertEqual(sorted(tiers), tiers, panel)   # tier 1, then 2, then 3
+                ranks = [gen.tier_rank(section, panel, by_key[k]["tier"]) for k in keys]
+                self.assertEqual(sorted(ranks), ranks, panel)   # tier 1, then 2, then 3 (the Fire and Warnings: 3, 1, 2)
                 one = [k for k in keys if by_key[k]["tier"] == 1]
                 self.assertEqual(sorted(one, key=place), one, panel)
                 for t in (2, 3):   # in the order the panel had, unless a reason is written
@@ -1409,8 +1409,38 @@ class ControlOrderTests(unittest.TestCase):
         # a guarded switch a procedure moves: its guard just before it, in tier 1
         self.assertEqual(["A330_FUEL_TRIM_MODE", "A330_TRIM_TANK_FEED_COVER", "A330_TRIM_TANK_FEED"],
                          order["Overhead"]["Fuel"][8:11])
-        # the Fire panel's tests are what a procedure presses; the handles and agents follow (tier 3)
-        self.assertEqual(["A330_APU_FIRE_TEST", "A330_ENG_FIRE_TEST", "A330_ENG1_FIRE_COVER"], order["Overhead"]["Fire"][:3])
+        # a reading that rests on recall places nothing (the ruling of 2026-11-29): the third audio panel's knobs, the
+        # hot air and engine bleed push-buttons, and the SD page keys a procedure only checks keep their tier 2 or 3 places
+        for k in ("A330_COM3_RX_PA", "A330_COM3_VOL_PA", "A330_HOT_AIR1", "A330_ENG1_BLEED", "A330_ECAM_HYD", "A330_ECAM_ENG"):
+            self.assertNotIn(k, first, k)
+            self.assertNotEqual(1, by_key[k]["tier"], k)
+        self.assertEqual(order["Pedestal"]["Third Audio"],
+                         [k for k in listed if by_key[k]["panel"] == "Third Audio"])   # its order before Task 6
+
+    def test_the_fire_and_warnings_panels_open_with_their_emergency_controls(self):
+        # the BlueBird 757's exception (docs/b757.md: "so a key pressed on the panel's first control during a fire is no
+        # test bell"), named in the generator: these two panels list tier 3, then 1, then 2
+        gen = load_generator()
+        self.assertEqual({("Overhead", "Fire"), ("Glareshield", "Warnings")}, set(gen.TIER_THREE_FIRST))
+        order = gen.load_curation()["control_order"]
+        self.assertEqual(["A330_ENG1_FIRE_COVER", "A330_ENG1_FIRE", "A330_ENG1_AGENT1", "A330_ENG1_AGENT2",
+                          "A330_APU_FIRE_COVER", "A330_APU_FIRE", "A330_APU_AGENT",
+                          "A330_ENG2_FIRE_COVER", "A330_ENG2_FIRE", "A330_ENG2_AGENT1", "A330_ENG2_AGENT2",
+                          "A330_APU_FIRE_TEST", "A330_ENG_FIRE_TEST"], order["Overhead"]["Fire"])
+        self.assertEqual(["A330_MASTER_WARN", "A330_MASTER_CAUT", "A330_FO_MASTER_WARN", "A330_FO_MASTER_CAUT"],
+                         order["Glareshield"]["Warnings"][:4])
+        # in memory: a panel of the exception takes tier 3 first and refuses it after tier 1, naming the exception; any
+        # other panel refuses tier 3 first
+        c = small_curation()
+        c["controls"]["A330_DEMO_LT"]["tier"] = 3
+        c["control_order"]["Overhead"]["Demo"] = ["A330_DEMO_LT", "A330_DEMO"]
+        with self.assertRaisesRegex(gen.CurationError, "A330_DEMO .tier 1. comes after A330_DEMO_LT .tier 3.*tier 1, then 2"):
+            gen.check_curation(c)
+        gen.TIER_THREE_FIRST = {("Overhead", "Demo"): "a test exception"}
+        gen.check_curation(c)
+        c["control_order"]["Overhead"]["Demo"] = ["A330_DEMO", "A330_DEMO_LT"]
+        with self.assertRaisesRegex(gen.CurationError, "A330_DEMO_LT .tier 3. comes after A330_DEMO .tier 1.*a test exception"):
+            gen.check_curation(c)
 
     def test_the_map_follows_the_control_order(self):
         gen = load_generator()

@@ -37,7 +37,8 @@ in parentheses.
 
 Order (plan 04 Task 6): the map holds the sections and panels in panel_order's order and each panel's controls in its
 control_order (check_order, ordered_entries): what the simulator's own procedures move first, in the order they first
-use it (data/procedure_order.json), then what is set once, then the non-normal controls, by each control's `tier`.
+use it (data/procedure_order.json), then what is set once, then the non-normal controls, by each control's `tier`;
+the Fire and Warnings panels open with their non-normal controls (TIER_THREE_FIRST, the BlueBird 757's exception).
 
 Run:  python tools/a330-gen/generate_a330_map.py
 """
@@ -64,6 +65,18 @@ STRUCTURAL = {"key", "section", "panel", "tier", "kind", "mode", "read", "positi
 # order they first use it; 2, what is set once or as needed, tests, display options and read-outs; 3, the non-normal,
 # emergency and maintenance controls. A panel's control_order lists tier 1, then 2, then 3.
 TIERS = (1, 2, 3)
+# The one exception, the BlueBird 757's (docs/b757.md, control_order; the ruling of 2026-11-29, the owner's to reverse):
+# these panels open with their tier 3 controls, then tier 1 and tier 2, "so a key pressed on the panel's first control
+# during a fire is no test bell". The Fire panel's handles (each behind its guard) and agents come before the two tests a
+# procedure presses; Warnings' master warning and master caution keys come first.
+TIER_THREE_FIRST = {("Overhead", "Fire"): "the fire handles and agents before the fire tests",
+                    ("Glareshield", "Warnings"): "the master warning and master caution keys first"}
+
+
+def tier_rank(section, panel, tier):
+    """Where a tier sits in a panel's control_order: 1, 2, 3, except a TIER_THREE_FIRST panel's 3, 1, 2."""
+    order = (3, 1, 2) if (section, panel) in TIER_THREE_FIRST else TIERS
+    return order.index(tier)
 
 # An aircraft string that names what the pilot does, never a state: it is never a position's label.
 ACTION_STRINGS = ("PRESS", "PUSH", "PULL", "TURN", "OPEN/CLOSE GUARD")
@@ -564,8 +577,9 @@ def check_curation(curation, names=None):
 
 def check_order(curation):
     """Every control has a tier, and every panel but the definition's own lists each of its controls once in its
-    `control_order` (section to panel to keys): tier 1, then 2, then 3, each guard just before its switch and in its
-    switch's tier. An own panel is not ordered here; its controls keep the curation's order."""
+    `control_order` (section to panel to keys): tier 1, then 2, then 3 (a TIER_THREE_FIRST panel: 3, then 1, then 2),
+    each guard just before its switch and in its switch's tier. An own panel is not ordered here; its controls keep the
+    curation's order."""
     controls = curation["controls"]
     sections = curation["panel_order"]
     own = set(curation.get("own_panels", []))
@@ -607,11 +621,13 @@ def check_order(curation):
                 if by_key[guard]["tier"] != by_key[k]["tier"]:
                     raise CurationError(f"{guard} is tier {by_key[guard]['tier']} but the switch it guards, {k}, is tier "
                                         f"{by_key[k]['tier']}: a guard takes its switch's tier")
+            exception = TIER_THREE_FIRST.get((section, panel))
             for before, k in zip(keys, keys[1:]):
-                if by_key[k]["tier"] < by_key[before]["tier"]:
+                if tier_rank(section, panel, by_key[k]["tier"]) < tier_rank(section, panel, by_key[before]["tier"]):
+                    rule = (f"tier 3, then 1, then 2 (the exception: {exception})" if exception
+                            else "tier 1, then 2, then 3")
                     raise CurationError(f"{k} (tier {by_key[k]['tier']}) comes after {before} (tier "
-                                        f"{by_key[before]['tier']}) in {section}/{panel}'s control_order: tier 1, then 2, "
-                                        f"then 3")
+                                        f"{by_key[before]['tier']}) in {section}/{panel}'s control_order: {rule}")
 
 
 def ordered_entries(curation):

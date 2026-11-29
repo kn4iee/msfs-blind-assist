@@ -17,12 +17,6 @@
     "A330_APU_MASTER",
     "A330_APU_START",
     "A330_APU_BLEED",
-    "A330_ENG1_BLEED",
-    "A330_ENG2_BLEED",
-    "A330_PACK1",
-    "A330_PACK2",
-    "A330_HOT_AIR1",
-    "A330_HOT_AIR2",
     "A330_XBLEED",
     "A330_CKPT_TEMP",
     "A330_CABIN_TEMP",
@@ -43,9 +37,6 @@
     "A330_MAIN_PNL_FLOOD_LT",
     "A330_INTEG_LT",
     "A330_FCU_INTEG_LT",
-    "A330_ECAM_DOOR",
-    "A330_ECAM_HYD",
-    "A330_ECAM_ENG",
     "A330_FADEC1",
     "A330_FADEC2"
    ]
@@ -85,8 +76,6 @@
     "A330_FUEL_TRIM_MODE",
     "A330_TRIM_TANK_FEED",
     "A330_ENG_FIRE_TEST",
-    "A330_COM3_RX_PA",
-    "A330_COM3_VOL_PA",
     "A330_ISIS_MINUS",
     "A330_ISIS_PLUS",
     "A330_ISIS_RST",
@@ -185,7 +174,6 @@
     "A330_ENG1_ANTI_ICE",
     "A330_ENG2_ANTI_ICE",
     "A330_WING_ANTI_ICE",
-    "A330_ECAM_STS",
     "A330_RUD_TRIM_RESET"
    ]
   },
@@ -237,8 +225,7 @@
     "A330_NOSE_LT",
     "A330_RWY_TURNOFF",
     "A330_LANDING_LT",
-    "A330_CHRONO",
-    "A330_FO_CHRONO",
+    "A330_CLOCK_CHR",
     "A330_PACK1",
     "A330_PACK2",
     "A330_WING_LT",
@@ -293,14 +280,6 @@
   {
    "id": "CRUISE",
    "controls": [
-    "A330_ECAM_ENG",
-    "A330_ECAM_BLEED",
-    "A330_ECAM_ELAC",
-    "A330_ECAM_HYD",
-    "A330_ECAM_COND",
-    "A330_ECAM_DOOR",
-    "A330_ECAM_FCTL",
-    "A330_ECAM_FUEL",
     "A330_WX_TILT"
    ]
   },
@@ -318,9 +297,7 @@
   },
   {
    "id": "DESCENT",
-   "controls": [
-    "A330_ECAM_STS"
-   ]
+   "controls": []
   },
   {
    "id": "FL100DESCENT",
@@ -354,7 +331,6 @@
     "A330_TCAS_MODE",
     "A330_NOSE_LT",
     "A330_RWY_TURNOFF",
-    "A330_ECAM_WHEEL",
     "A330_WING_ANTI_ICE"
    ]
   },

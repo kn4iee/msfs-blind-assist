@@ -145,6 +145,12 @@ public class A330ControlMapTests
         // the first rows of a cold and dark cockpit: the batteries, then external power (PRELIMINARY COCKPIT PREP)
         Assert.Equal(new[] { "A330_BAT1", "A330_BAT2", "A330_APU_BAT", "A330_EXT_B", "A330_EXT_A" },
             Map.Controls.Where(c => c.Panel == "Electrical").Select(c => c.Key).Take(5));
+        // the BlueBird 757's exception: the Fire panel opens with a fire handle's guard and ends with the two tests, and
+        // Warnings opens with master warning, so a key pressed on a panel's first control during a fire is no test bell
+        var fire = Map.Controls.Where(c => c.Panel == "Fire").Select(c => c.Key).ToList();
+        Assert.Equal("A330_ENG1_FIRE_COVER", fire[0]);
+        Assert.Equal(new[] { "A330_APU_FIRE_TEST", "A330_ENG_FIRE_TEST" }, fire.TakeLast(2));
+        Assert.Equal("A330_MASTER_WARN", Map.Controls.First(c => c.Panel == "Warnings").Key);
     }
 
     /// <summary>The 73 push-buttons the 2026-11-27 sweep measured as toggles (tools/a330-gen/README.md).</summary>

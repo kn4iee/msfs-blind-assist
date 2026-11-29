@@ -1184,26 +1184,6 @@
    "press": 1
   },
   {
-   "key": "A330_APU_FIRE_TEST",
-   "section": "Overhead",
-   "panel": "Fire",
-   "label": "APU Fire Test",
-   "kind": "button",
-   "event": "AIRLINER_APU_AGENT_TEST",
-   "mode": "push",
-   "holdMs": 5000
-  },
-  {
-   "key": "A330_ENG_FIRE_TEST",
-   "section": "Overhead",
-   "panel": "Fire",
-   "label": "Engine Fire Test",
-   "kind": "button",
-   "event": "AIRLINER_ENGINE_FIRE_TEST",
-   "mode": "push",
-   "holdMs": 5000
-  },
-  {
    "key": "A330_ENG1_FIRE_COVER",
    "section": "Overhead",
    "panel": "Fire",
@@ -1459,6 +1439,26 @@
      "legend": "discharged"
     }
    ]
+  },
+  {
+   "key": "A330_APU_FIRE_TEST",
+   "section": "Overhead",
+   "panel": "Fire",
+   "label": "APU Fire Test",
+   "kind": "button",
+   "event": "AIRLINER_APU_AGENT_TEST",
+   "mode": "push",
+   "holdMs": 5000
+  },
+  {
+   "key": "A330_ENG_FIRE_TEST",
+   "section": "Overhead",
+   "panel": "Fire",
+   "label": "Engine Fire Test",
+   "kind": "button",
+   "event": "AIRLINER_ENGINE_FIRE_TEST",
+   "mode": "push",
+   "holdMs": 5000
   },
   {
    "key": "A330_HYD_GREEN_COVER",
@@ -2426,118 +2426,6 @@
    "guard": "A330_INR_TK_R_COVER"
   },
   {
-   "key": "A330_PACK1",
-   "section": "Overhead",
-   "panel": "Air Conditioning",
-   "label": "Pack 1",
-   "kind": "select",
-   "event": "AIRLINER_PACK1",
-   "mode": "toggle",
-   "read": "INI_PACK1_BUTTON",
-   "positions": [
-    {
-     "value": 1,
-     "input": 0,
-     "label": "On",
-     "proven": false
-    },
-    {
-     "value": 0,
-     "input": 1,
-     "label": "Off",
-     "proven": false
-    }
-   ],
-   "press": 1,
-   "lamps": [
-    {
-     "read": "INI_PACK1_FAULT",
-     "legend": "fault"
-    }
-   ]
-  },
-  {
-   "key": "A330_PACK2",
-   "section": "Overhead",
-   "panel": "Air Conditioning",
-   "label": "Pack 2",
-   "kind": "select",
-   "event": "AIRLINER_PACK2",
-   "mode": "toggle",
-   "read": "INI_PACK2_BUTTON",
-   "positions": [
-    {
-     "value": 1,
-     "input": 0,
-     "label": "On",
-     "proven": false
-    },
-    {
-     "value": 0,
-     "input": 1,
-     "label": "Off",
-     "proven": false
-    }
-   ],
-   "press": 1,
-   "lamps": [
-    {
-     "read": "INI_PACK2_FAULT",
-     "legend": "fault"
-    }
-   ]
-  },
-  {
-   "key": "A330_HOT_AIR1",
-   "section": "Overhead",
-   "panel": "Air Conditioning",
-   "label": "Hot Air 1",
-   "kind": "select",
-   "event": "AIRLINER_HOT_AIR1",
-   "mode": "toggle",
-   "read": "INI_HOT_AIR_SUPPLY1_ON",
-   "positions": [
-    {
-     "value": 1,
-     "input": 0,
-     "label": "On",
-     "proven": false
-    },
-    {
-     "value": 0,
-     "input": 1,
-     "label": "Off",
-     "proven": false
-    }
-   ],
-   "press": 1
-  },
-  {
-   "key": "A330_HOT_AIR2",
-   "section": "Overhead",
-   "panel": "Air Conditioning",
-   "label": "Hot Air 2",
-   "kind": "select",
-   "event": "AIRLINER_HOT_AIR2",
-   "mode": "toggle",
-   "read": "INI_HOT_AIR_SUPPLY2_ON",
-   "positions": [
-    {
-     "value": 1,
-     "input": 0,
-     "label": "On",
-     "proven": false
-    },
-    {
-     "value": 0,
-     "input": 1,
-     "label": "Off",
-     "proven": false
-    }
-   ],
-   "press": 1
-  },
-  {
    "key": "A330_CKPT_TEMP",
    "section": "Overhead",
    "panel": "Air Conditioning",
@@ -2620,6 +2508,68 @@
    ]
   },
   {
+   "key": "A330_PACK1",
+   "section": "Overhead",
+   "panel": "Air Conditioning",
+   "label": "Pack 1",
+   "kind": "select",
+   "event": "AIRLINER_PACK1",
+   "mode": "toggle",
+   "read": "INI_PACK1_BUTTON",
+   "positions": [
+    {
+     "value": 1,
+     "input": 0,
+     "label": "On",
+     "proven": false
+    },
+    {
+     "value": 0,
+     "input": 1,
+     "label": "Off",
+     "proven": false
+    }
+   ],
+   "press": 1,
+   "lamps": [
+    {
+     "read": "INI_PACK1_FAULT",
+     "legend": "fault"
+    }
+   ]
+  },
+  {
+   "key": "A330_PACK2",
+   "section": "Overhead",
+   "panel": "Air Conditioning",
+   "label": "Pack 2",
+   "kind": "select",
+   "event": "AIRLINER_PACK2",
+   "mode": "toggle",
+   "read": "INI_PACK2_BUTTON",
+   "positions": [
+    {
+     "value": 1,
+     "input": 0,
+     "label": "On",
+     "proven": false
+    },
+    {
+     "value": 0,
+     "input": 1,
+     "label": "Off",
+     "proven": false
+    }
+   ],
+   "press": 1,
+   "lamps": [
+    {
+     "read": "INI_PACK2_FAULT",
+     "legend": "fault"
+    }
+   ]
+  },
+  {
    "key": "A330_CARGO_TEMP_PRESEL",
    "section": "Overhead",
    "panel": "Air Conditioning",
@@ -2657,6 +2607,56 @@
      "proven": false
     }
    ]
+  },
+  {
+   "key": "A330_HOT_AIR1",
+   "section": "Overhead",
+   "panel": "Air Conditioning",
+   "label": "Hot Air 1",
+   "kind": "select",
+   "event": "AIRLINER_HOT_AIR1",
+   "mode": "toggle",
+   "read": "INI_HOT_AIR_SUPPLY1_ON",
+   "positions": [
+    {
+     "value": 1,
+     "input": 0,
+     "label": "On",
+     "proven": false
+    },
+    {
+     "value": 0,
+     "input": 1,
+     "label": "Off",
+     "proven": false
+    }
+   ],
+   "press": 1
+  },
+  {
+   "key": "A330_HOT_AIR2",
+   "section": "Overhead",
+   "panel": "Air Conditioning",
+   "label": "Hot Air 2",
+   "kind": "select",
+   "event": "AIRLINER_HOT_AIR2",
+   "mode": "toggle",
+   "read": "INI_HOT_AIR_SUPPLY2_ON",
+   "positions": [
+    {
+     "value": 1,
+     "input": 0,
+     "label": "On",
+     "proven": false
+    },
+    {
+     "value": 0,
+     "input": 1,
+     "label": "Off",
+     "proven": false
+    }
+   ],
+   "press": 1
   },
   {
    "key": "A330_CARGO_HOT_AIR",
@@ -2760,6 +2760,41 @@
    "press": 1
   },
   {
+   "key": "A330_XBLEED",
+   "section": "Overhead",
+   "panel": "Bleed Air",
+   "label": "X-Bleed Selector",
+   "kind": "select",
+   "event": "AIRLINER_XBLEED",
+   "mode": "set",
+   "read": "INI_XBLEED_MODE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Close",
+     "proven": true
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Auto",
+     "proven": false
+    },
+    {
+     "value": 2,
+     "input": 2,
+     "label": "Open",
+     "proven": false
+    }
+   ],
+   "proof": {
+    "kind": "measured",
+    "text": "with the APU bleed alone, pack 2 faults at SHUT and not at OPEN",
+    "measured": "2026-11-29"
+   }
+  },
+  {
    "key": "A330_ENG1_BLEED",
    "section": "Overhead",
    "panel": "Bleed Air",
@@ -2808,41 +2843,6 @@
     }
    ],
    "press": 1
-  },
-  {
-   "key": "A330_XBLEED",
-   "section": "Overhead",
-   "panel": "Bleed Air",
-   "label": "X-Bleed Selector",
-   "kind": "select",
-   "event": "AIRLINER_XBLEED",
-   "mode": "set",
-   "read": "INI_XBLEED_MODE",
-   "positions": [
-    {
-     "value": 0,
-     "input": 0,
-     "label": "Close",
-     "proven": true
-    },
-    {
-     "value": 1,
-     "input": 1,
-     "label": "Auto",
-     "proven": false
-    },
-    {
-     "value": 2,
-     "input": 2,
-     "label": "Open",
-     "proven": false
-    }
-   ],
-   "proof": {
-    "kind": "measured",
-    "text": "with the APU bleed alone, pack 2 faults at SHUT and not at OPEN",
-    "measured": "2026-11-29"
-   }
   },
   {
    "key": "A330_LDG_ELEV",
@@ -5908,28 +5908,46 @@
    "mode": "push"
   },
   {
-   "key": "A330_CHRONO",
+   "key": "A330_MASTER_WARN",
    "section": "Glareshield",
    "panel": "Warnings",
-   "label": "Captain Chronometer",
+   "label": "Captain Master Warning Light (silence)",
    "kind": "button",
-   "event": "AIRLINER_CPT_CHRONO",
+   "event": "AIRLINER_CPT_MASTER_WARN",
    "mode": "push",
    "press": 1,
-   "state": "INI_CPT_CHONO_STATE",
-   "pressesToCycle": 3
+   "state": "INI_MASTER_WARNING_ACTIVE"
   },
   {
-   "key": "A330_FO_CHRONO",
+   "key": "A330_MASTER_CAUT",
    "section": "Glareshield",
    "panel": "Warnings",
-   "label": "First Officer Chronometer",
+   "label": "Captain Master Caution Light (silence)",
    "kind": "button",
-   "event": "AIRLINER_FO_CHRONO",
+   "event": "AIRLINER_CPT_MASTER_CAUT",
    "mode": "push",
    "press": 1,
-   "state": "INI_FO_CHONO_STATE",
-   "pressesToCycle": 3
+   "state": "INI_MASTER_CAUTION_ACTIVE"
+  },
+  {
+   "key": "A330_FO_MASTER_WARN",
+   "section": "Glareshield",
+   "panel": "Warnings",
+   "label": "First Officer Master Warning Light (silence)",
+   "kind": "button",
+   "event": "AIRLINER_FO_MASTER_WARN",
+   "mode": "push",
+   "press": 1
+  },
+  {
+   "key": "A330_FO_MASTER_CAUT",
+   "section": "Glareshield",
+   "panel": "Warnings",
+   "label": "First Officer Master Caution Light (silence)",
+   "kind": "button",
+   "event": "AIRLINER_FO_MASTER_CAUT",
+   "mode": "push",
+   "press": 1
   },
   {
    "key": "A330_MASTER_WARN_LT",
@@ -5978,6 +5996,30 @@
      "proven": false
     }
    ]
+  },
+  {
+   "key": "A330_CHRONO",
+   "section": "Glareshield",
+   "panel": "Warnings",
+   "label": "Captain Chronometer",
+   "kind": "button",
+   "event": "AIRLINER_CPT_CHRONO",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_CPT_CHONO_STATE",
+   "pressesToCycle": 3
+  },
+  {
+   "key": "A330_FO_CHRONO",
+   "section": "Glareshield",
+   "panel": "Warnings",
+   "label": "First Officer Chronometer",
+   "kind": "button",
+   "event": "AIRLINER_FO_CHRONO",
+   "mode": "push",
+   "press": 1,
+   "state": "INI_FO_CHONO_STATE",
+   "pressesToCycle": 3
   },
   {
    "key": "A330_CPT_CHRONO_STATE",
@@ -6129,48 +6171,6 @@
      "proven": false
     }
    ],
-   "press": 1
-  },
-  {
-   "key": "A330_MASTER_WARN",
-   "section": "Glareshield",
-   "panel": "Warnings",
-   "label": "Captain Master Warning Light (silence)",
-   "kind": "button",
-   "event": "AIRLINER_CPT_MASTER_WARN",
-   "mode": "push",
-   "press": 1,
-   "state": "INI_MASTER_WARNING_ACTIVE"
-  },
-  {
-   "key": "A330_MASTER_CAUT",
-   "section": "Glareshield",
-   "panel": "Warnings",
-   "label": "Captain Master Caution Light (silence)",
-   "kind": "button",
-   "event": "AIRLINER_CPT_MASTER_CAUT",
-   "mode": "push",
-   "press": 1,
-   "state": "INI_MASTER_CAUTION_ACTIVE"
-  },
-  {
-   "key": "A330_FO_MASTER_WARN",
-   "section": "Glareshield",
-   "panel": "Warnings",
-   "label": "First Officer Master Warning Light (silence)",
-   "kind": "button",
-   "event": "AIRLINER_FO_MASTER_WARN",
-   "mode": "push",
-   "press": 1
-  },
-  {
-   "key": "A330_FO_MASTER_CAUT",
-   "section": "Glareshield",
-   "panel": "Warnings",
-   "label": "First Officer Master Caution Light (silence)",
-   "kind": "button",
-   "event": "AIRLINER_FO_MASTER_CAUT",
-   "mode": "push",
    "press": 1
   },
   {
@@ -7441,39 +7441,6 @@
    "notes": "the Set takes the position by value (measured 2026-11-19); pressed only when the read differs"
   },
   {
-   "key": "A330_ECAM_DOOR",
-   "section": "Pedestal",
-   "panel": "ECAM",
-   "label": "ECAM Door",
-   "kind": "button",
-   "event": "AIRLINER_ECAM_DOOR",
-   "mode": "push",
-   "state": "INI_ECAM_ACTIVE_PAGE",
-   "selects": 11
-  },
-  {
-   "key": "A330_ECAM_HYD",
-   "section": "Pedestal",
-   "panel": "ECAM",
-   "label": "ECAM HYD",
-   "kind": "button",
-   "event": "AIRLINER_ECAM_HYD",
-   "mode": "push",
-   "state": "INI_ECAM_ACTIVE_PAGE",
-   "selects": 2
-  },
-  {
-   "key": "A330_ECAM_ENG",
-   "section": "Pedestal",
-   "panel": "ECAM",
-   "label": "ECAM Engine",
-   "kind": "button",
-   "event": "AIRLINER_ECAM_ENG",
-   "mode": "push",
-   "state": "INI_ECAM_ACTIVE_PAGE",
-   "selects": 1
-  },
-  {
    "key": "A330_ECAM_ELDC",
    "section": "Pedestal",
    "panel": "ECAM",
@@ -7483,6 +7450,17 @@
    "mode": "push",
    "state": "INI_ECAM_ACTIVE_PAGE",
    "selects": 4
+  },
+  {
+   "key": "A330_ECAM_DOOR",
+   "section": "Pedestal",
+   "panel": "ECAM",
+   "label": "ECAM Door",
+   "kind": "button",
+   "event": "AIRLINER_ECAM_DOOR",
+   "mode": "push",
+   "state": "INI_ECAM_ACTIVE_PAGE",
+   "selects": 11
   },
   {
    "key": "A330_ECAM_PRESS",
@@ -7515,6 +7493,17 @@
    "holdMs": 3000
   },
   {
+   "key": "A330_ECAM_ENG",
+   "section": "Pedestal",
+   "panel": "ECAM",
+   "label": "ECAM Engine",
+   "kind": "button",
+   "event": "AIRLINER_ECAM_ENG",
+   "mode": "push",
+   "state": "INI_ECAM_ACTIVE_PAGE",
+   "selects": 1
+  },
+  {
    "key": "A330_ECAM_BLEED",
    "section": "Pedestal",
    "panel": "ECAM",
@@ -7537,6 +7526,37 @@
    "selects": 3
   },
   {
+   "key": "A330_ECAM_HYD",
+   "section": "Pedestal",
+   "panel": "ECAM",
+   "label": "ECAM HYD",
+   "kind": "button",
+   "event": "AIRLINER_ECAM_HYD",
+   "mode": "push",
+   "state": "INI_ECAM_ACTIVE_PAGE",
+   "selects": 2
+  },
+  {
+   "key": "A330_ECAM_CB",
+   "section": "Pedestal",
+   "panel": "ECAM",
+   "label": "ECAM CB Page",
+   "kind": "button",
+   "event": "AIRLINER_ECAM_CB",
+   "mode": "push"
+  },
+  {
+   "key": "A330_ECAM_APU",
+   "section": "Pedestal",
+   "panel": "ECAM",
+   "label": "ECAM APU",
+   "kind": "button",
+   "event": "AIRLINER_ECAM_APU",
+   "mode": "push",
+   "state": "INI_ECAM_ACTIVE_PAGE",
+   "selects": 9
+  },
+  {
    "key": "A330_ECAM_COND",
    "section": "Pedestal",
    "panel": "ECAM",
@@ -7546,6 +7566,17 @@
    "mode": "push",
    "state": "INI_ECAM_ACTIVE_PAGE",
    "selects": 6
+  },
+  {
+   "key": "A330_ECAM_WHEEL",
+   "section": "Pedestal",
+   "panel": "ECAM",
+   "label": "ECAM Wheel",
+   "kind": "button",
+   "event": "AIRLINER_ECAM_WHEEL",
+   "mode": "push",
+   "state": "INI_ECAM_ACTIVE_PAGE",
+   "selects": 12
   },
   {
    "key": "A330_ECAM_FCTL",
@@ -7568,37 +7599,6 @@
    "mode": "push",
    "state": "INI_ECAM_ACTIVE_PAGE",
    "selects": 8
-  },
-  {
-   "key": "A330_ECAM_WHEEL",
-   "section": "Pedestal",
-   "panel": "ECAM",
-   "label": "ECAM Wheel",
-   "kind": "button",
-   "event": "AIRLINER_ECAM_WHEEL",
-   "mode": "push",
-   "state": "INI_ECAM_ACTIVE_PAGE",
-   "selects": 12
-  },
-  {
-   "key": "A330_ECAM_CB",
-   "section": "Pedestal",
-   "panel": "ECAM",
-   "label": "ECAM CB Page",
-   "kind": "button",
-   "event": "AIRLINER_ECAM_CB",
-   "mode": "push"
-  },
-  {
-   "key": "A330_ECAM_APU",
-   "section": "Pedestal",
-   "panel": "ECAM",
-   "label": "ECAM APU",
-   "kind": "button",
-   "event": "AIRLINER_ECAM_APU",
-   "mode": "push",
-   "state": "INI_ECAM_ACTIVE_PAGE",
-   "selects": 9
   },
   {
    "key": "A330_ECAM_ALL",
@@ -10896,48 +10896,6 @@
    "press": 1
   },
   {
-   "key": "A330_COM3_RX_PA",
-   "section": "Pedestal",
-   "panel": "Third Audio",
-   "label": "COM 3 PA Volume Button",
-   "kind": "select",
-   "event": "AIRLINER_COM3_PA_VOL_BUTTON",
-   "mode": "set",
-   "read": "XMLVAR_PA_1_COM3_SWITCH_DOWN",
-   "positions": [
-    {
-     "value": 0,
-     "input": 0,
-     "label": "Off",
-     "proven": false
-    },
-    {
-     "value": 1,
-     "input": 1,
-     "label": "On",
-     "proven": false
-    }
-   ]
-  },
-  {
-   "key": "A330_COM3_VOL_PA",
-   "section": "Pedestal",
-   "panel": "Third Audio",
-   "label": "Radio 3 PA Volume",
-   "kind": "continuous",
-   "event": "AIRLINER_COM3_PA_VOL",
-   "mode": "set",
-   "read": "XMLVAR_PA_1_VOLUME_COM3",
-   "min": 0,
-   "max": 100,
-   "step": 10,
-   "unit": {
-    "name": "percent",
-    "min": 0,
-    "max": 100
-   }
-  },
-  {
    "key": "A330_COM3_BTN_VHF1",
    "section": "Pedestal",
    "panel": "Third Audio",
@@ -11325,6 +11283,30 @@
    ]
   },
   {
+   "key": "A330_COM3_RX_PA",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "COM 3 PA Volume Button",
+   "kind": "select",
+   "event": "AIRLINER_COM3_PA_VOL_BUTTON",
+   "mode": "set",
+   "read": "XMLVAR_PA_1_COM3_SWITCH_DOWN",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ]
+  },
+  {
    "key": "A330_COM3_RX_SAT1",
    "section": "Pedestal",
    "panel": "Third Audio",
@@ -11633,6 +11615,24 @@
    "event": "AIRLINER_COM3_CAB_VOL",
    "mode": "set",
    "read": "XMLVAR_CAB_1_VOLUME_COM3",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "unit": {
+    "name": "percent",
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "A330_COM3_VOL_PA",
+   "section": "Pedestal",
+   "panel": "Third Audio",
+   "label": "Radio 3 PA Volume",
+   "kind": "continuous",
+   "event": "AIRLINER_COM3_PA_VOL",
+   "mode": "set",
+   "read": "XMLVAR_PA_1_VOLUME_COM3",
    "min": 0,
    "max": 100,
    "step": 10,
