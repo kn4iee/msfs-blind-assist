@@ -131,17 +131,58 @@ different aircraft built on the FlyByWire A32NX.
   PLUS is the +/- key (first press a minus, second press turns it into a plus); CLR deletes a character,
   or a queued message first; OVERFLY marks and unmarks a waypoint. AIRPORT is not a page: it moves the
   flight plan to the destination, then the alternate, then back to the origin.
-* **EFB:** Coherent HTML page "iniEfbA330", `Resources/coherent-a330-efb-agent.js` +
-  `CoherentPmdgEfbClient.ForIniA330()`. Side-bar buttons, door state from the
-  `door-open`/`door-transit` class or the tile's gradient, the GPU from `INI_GPU_AVAIL`. The Chocks,
-  Engine Covers and Pitot Covers buttons read what the EFB's own code reads: in MSFS 2024
-  (`L:IS2024` = 1) the SIMULATOR's chocks and covers, `COVER ON:0`, `:1` and `:2` (see below);
-  otherwise the aircraft's own `INI_CHOCKS_ENABLED` / `INI_COVERS_ENABLED`, which read 0 in 2024
-  even with all three on. The two cover buttons share one element id, so the label tells them apart.
-  Live-verified scrape + click (Ground tab) and the Payload page. `A.FIELDS` must have ONE key per
-  element id — an object literal keeps the last duplicate, and a stray second `zfw` entry renamed the
-  cargo slider "Zero fuel weight". Units come from the page's unit box (kg or lb), never from the
-  field name.
+* **EFB** (plan 07): the tablet is the Coherent view "iniEfbA330", read and driven by
+  `Resources/coherent-a330-efb-agent.js` through `CoherentPmdgEfbClient.ForIniA330()` and shown in the shared
+  shell, `FbwEfbForm`. One inspector connection a view: it is released when the window hides (`SetActive(false)`)
+  and closed on an aircraft switch (`CloseEfb`). The agent lists what the page shows, from the page itself.
+  - **Pages** (the seven side-bar buttons, the open one marked "(current page)", then the two clocks as times):
+    Dashboard (SimBrief import, flight details, the departure and arrival weather updates, METAR search); OFP
+    (the downloaded plan, one row a line, separator lines and the scroll buttons dropped); Ground (eleven
+    doors with their state, Close all, Loading config, cabin lights, GPU, chocks, covers, jetway, catering,
+    luggage, pushback); Payload (the three boxes, Apply load, the Load Sheet and Planned Weight as one row
+    each, CG); Panel State (the four cards, as buttons); Take Off (conditions, config, the Performance
+    read-outs as text); Options (the seven Settings choices named by their heading, the SimBrief ID, Reset Brake
+    Temp). Four overlays are listed alone: the loading dialog (Preparing Aircraft), Enter a ZFW, the throttle
+    settings and the runway list ("No runways listed." when the FMS has no departure). Keys stay on a control's
+    identity, not its value, so a change updates a row in place.
+  - **How a field takes a value** (measured 2026-11-29, `docs/a330/evidence/07-efb.md`, "How each field takes a
+    value"): the Payload boxes act on `keyup` (the agent's set); the METAR box and Enter a ZFW are read when
+    their button is pressed; the SimBrief ID is saved on `keyup`; the cabin lights slider acts on `mousemove`.
+    The Payload sliders (and the ZFW-mode slider) run their handler only after a mouse-down: nothing the agent
+    sends moves them, so they are not offered; the box beside each takes the value. The Take Off boxes are not
+    yet proven: Calculate read none of them with no runway, and the runway list is empty until the FMS holds a
+    departure. Options choices are a click on the radio; no capture proves a changed setting.
+  - **Notices** are notie toasts appended to `<body>`, outside the tablet root, on screen for about 0.5 to
+    3.5 s against BA's 600 ms poll (1,500 ms idle). The agent copies each as the page adds it and lists it as
+    an alert while shown and for 4 s after, once per appearance.
+  - **Pictures:** the aircraft on the Dashboard bar, the SimBrief and update icons, the side-bar icons, the
+    logo, the battery, the CG marker, the door map and the runway picture are decoration and are not
+    listed; the state or figure they sit beside is a text row (each door's own button, "27% - 4.0UP"). The
+    runway picture after a computation and a draining battery have not been seen.
+  - **Units** are the page's own (kg or lb, m or ft, hPa or inHg, "T" or "lb x1000" for the take-off weight),
+    read beside each box, never converted. When planned ZFW plus fuel passes the page's Max Weight, one row says
+    so in the page's unit.
+  - **The SimBrief ID box** is masked like a password box ("SimBrief pilot ID, set" or "not set"; the value is
+    never listed); typing into it still saves. While it is empty, the Dashboard and Payload imports carry a
+    line saying so (the tablet's handlers read the saved ID, so the buttons stay buttons).
+  - **Wholesale presses ask first.** The tablet asks nothing: one press of a Panel State card loads the cockpit,
+    and Apply Load empties the aircraft (fuel 500 kg) before the loading speed is chosen. BA's listing
+    therefore answers a press of a Panel State card, Apply Load, or pushback left, right or aft with one
+    alert question and virtual "Yes" and "No" buttons (no element on the page; keys `confirm:*`). Yes
+    presses the original control once, No drops it. Not asked: pushback STOP, the three loading speeds,
+    chocks and covers ([INI-9]). A tablet's own `#confirm-box` is answered as before.
+  - **Harness:** `tools/a330-efb-test` (jsdom, the real agent over captured pages). `npm ci`, then `npm test`.
+    Capture a fixture with MSFSBA closed (one inspector connection a view) using `tools/coherent-eval.ps1`
+    with the agent and `capture.js`; the steps and the redaction rules are in the folder's README. Redaction:
+    the credential fields and every typed Options field outside the throttle panel are blanked by
+    `capture.js`; a downloaded plan is cut to its first 53 lines with placeholders for the flight, airports
+    and registration; `secrets.test.js` fails on any fixture holding one.
+  - **Door and equipment state** read from the `door-open`/`door-transit` class or the tile's gradient, the
+    GPU from `INI_GPU_AVAIL`. The Chocks, Engine Covers and Pitot Covers buttons read what the EFB's own code
+    reads: in MSFS 2024 (`L:IS2024` = 1) the SIMULATOR's chocks and covers, `COVER ON:0`, `:1` and `:2` (see
+    below); otherwise the aircraft's own `INI_CHOCKS_ENABLED` / `INI_COVERS_ENABLED`, which read 0 in 2024
+    even with all three on. The two cover buttons share one element id, so the label tells them apart.
+    `A.FIELDS` must have ONE key per element id: an object literal keeps the last duplicate.
 * **Camera views (0-based):** ECAM 3, PFD/ND 6, EFB 4/5, captain MCDU 12, F/O MCDU 13, pedestal 22. (The MCDU's
   views were the removed pixel reader's; the MCDU window moves no camera.)
 * **MSFS 2024 chocks and covers** (measured 2026-11-19, A330-200 (GE) loaded cold and dark): the
