@@ -569,16 +569,17 @@ public class IniAirbusFoEvaluatorTests
     [Fact]
     public void Fuel_pumps_read_on_only_with_every_pump_on()
     {
-        // the centre pumps read 0 = On from their input event: each pump is judged against its own On value
+        // the centre pumps read their own input event, which cannot show the pumps (EchoReads): unread whatever it holds,
+        // so ALL ON and ALL OFF are never 1, and 0 as soon as a wing pump reads the other way
         var k = IniAirbusKeys.A330;
         var s = new S(k);
         s.SetSimConnect(SeededSimConnectCache.With(k.FuelPumps.Select(p => (p.Key, (double)p.On)).ToArray()));
-        Assert.Equal(1, s.GetValue(S.FuelPumpsOn));
+        Assert.True(double.IsNaN(s.GetValue(S.FuelPumpsOn)));
         s.SetSimConnect(SeededSimConnectCache.With(k.FuelPumps.Select((p, i) => (p.Key, (double)(i == 3 ? p.Off : p.On))).ToArray()));
         Assert.Equal(0, s.GetValue(S.FuelPumpsOn));
         Assert.Equal(0, s.GetValue(S.FuelPumpsOff));
         s.SetSimConnect(SeededSimConnectCache.With(k.FuelPumps.Select(p => (p.Key, (double)p.Off)).ToArray()));
-        Assert.Equal(1, s.GetValue(S.FuelPumpsOff));
+        Assert.True(double.IsNaN(s.GetValue(S.FuelPumpsOff)));
     }
 
     [Fact]

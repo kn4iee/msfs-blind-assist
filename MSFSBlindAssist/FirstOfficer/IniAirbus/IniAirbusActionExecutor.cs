@@ -24,7 +24,9 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 /// After each write the executor reads the control back itself, in its own window (<see cref="ReadBackWindowMs"/>),
 /// never the shared flow's 2.6 s verify: a step is done only once the control's read shows the position written, and
 /// fails otherwise, so the flow says "Skipping" and keeps its lines out of the latch (FO-6, FO-7). A momentary key
-/// (APU START, T.O CONFIG, CALL ALL) has no position: its press is the step.
+/// (APU START, T.O CONFIG, CALL ALL) has no position: its press is the step. A control whose read cannot show the write
+/// (<see cref="IniAirbusKeys.EchoReads"/>: the centre tank pumps, altitude reporting, the first officer's wiper) is never
+/// read back: its write is said "sent, not confirmed" (<see cref="SentSentence"/>), never "set".
 ///
 /// Pseudo-key: <c>ECAM_PAGE_&lt;page&gt;</c> (a system-display page; left alone when that page already
 /// shows, because a second press of a selected ECP key returns the display to automatic).
@@ -110,6 +112,8 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         foreach (var (key, value) in writes) WriteAsked?.Invoke(key, value);
         var notPressed = new List<string>();
         var toRead = new List<(string Key, double Wanted)>();
+        var unconfirmed = new List<string>();
+        var left = new List<string>();
         List<string> notSet;
         await _gate.WaitAsync();
         try
@@ -117,19 +121,41 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
             foreach (var (key, value) in writes)
             {
                 var sent = await SendCoreAsync(key, value);
-                if (sent.Outcome == Written.NotPressed) notPressed.Add(RowName(key));
-                else if (sent.Outcome == Written.ToRead) toRead.Add((sent.ReadKey!, sent.Wanted));
+                switch (sent.Outcome)
+                {
+                    case Written.NotPressed: notPressed.Add(RowName(key)); break;
+                    case Written.ToRead: toRead.Add((sent.ReadKey!, sent.Wanted)); break;
+                    case Written.Unconfirmed: unconfirmed.Add(RowName(key)); break;
+                    case Written.LeftUnconfirmed: left.Add(RowName(key)); break;
+                }
             }
             notSet = (await ReadBackAsync(toRead)).Select(r => RowName(r.Key)).ToList();
         }
         finally { _gate.Release(); }
+        if (unconfirmed.Count > 0) SayProgress(SentSentence(unconfirmed));
+        if (left.Count > 0) _announcer?.Announce(LeftSentence(left));
         if (notPressed.Count + notSet.Count > 0) _announcer?.Announce(GroupSentence(notPressed, notSet, writes.Count));
         return notPressed.Count + notSet.Count == 0;
     }
 
-    /// <summary>The control's row name, as its panel says it; the key itself when the definition has no such row.</summary>
-    private string RowName(string key) =>
-        _def?.GetVariables().TryGetValue(key, out var v) == true && !string.IsNullOrWhiteSpace(v.DisplayName) ? v.DisplayName : key;
+    /// <summary>The control's row name, as its panel says it (an ECAM page pseudo-key: its page key's); the key itself
+    /// when the definition has no such row.</summary>
+    private string RowName(string key)
+    {
+        if (key.StartsWith(EcamPagePrefix, StringComparison.Ordinal)) key = _keys.EcamKey(key[EcamPagePrefix.Length..]);
+        return _def?.GetVariables().TryGetValue(key, out var v) == true && !string.IsNullOrWhiteSpace(v.DisplayName) ? v.DisplayName : key;
+    }
+
+    // The flow's "Speak flow progress" (FlowManager hands it over): a step-by-step line of the executor's own, such as
+    // "sent, not confirmed", is dropped while it is off (FO-26); a write that did not take always speaks.
+    private Func<bool>? _speaksProgress;
+
+    public void AttachFlowProgressSpeech(Func<bool> speaksProgress) => _speaksProgress = speaksProgress;
+
+    private void SayProgress(string text)
+    {
+        if (_speaksProgress?.Invoke() != false) _announcer?.Announce(text);
+    }
 
     public Task<bool> SetSeatbeltSign(bool on) => DispatchAsync(_keys.SeatBelts, on ? 1 : 0);
     public Task<bool> SetLandingLights(bool on) => DispatchAsync(_keys.LandingLight, on ? 1 : 0);
@@ -144,19 +170,30 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     }
 
     /// <summary>What one write came to before any read-back: not pressed (refused, by the executor or the panel),
-    /// pressed (a momentary key, which has no position to read), or sent with a read to wait for.</summary>
-    private enum Written { NotPressed, Pressed, ToRead }
+    /// pressed (a momentary key, which has no position to read), sent with a read to wait for, sent with nothing that
+    /// can read it (<see cref="IniAirbusKeys.EchoReads"/>), or not sent because that read already showed the position
+    /// (the panel plans from it), so the switch is left as it is with nothing to say where it is.</summary>
+    private enum Written { NotPressed, Pressed, ToRead, Unconfirmed, LeftUnconfirmed }
 
     // Must be called inside _gate. One write, then its read-back.
     private async Task<bool> DispatchCoreAsync(string key, int value)
     {
         var sent = await SendCoreAsync(key, value);
-        return sent.Outcome switch
+        switch (sent.Outcome)
         {
-            Written.Pressed => true,
-            Written.ToRead => (await ReadBackAsync(new[] { (sent.ReadKey!, sent.Wanted) })).Count == 0,
-            _ => false,
-        };
+            case Written.Pressed:
+                return true;
+            case Written.ToRead:
+                return (await ReadBackAsync(new[] { (sent.ReadKey!, sent.Wanted) })).Count == 0;
+            case Written.Unconfirmed:
+                SayProgress(SentSentence(new[] { RowName(key) }));
+                return true;
+            case Written.LeftUnconfirmed:
+                _announcer?.Announce(LeftSentence(new[] { RowName(key) }));
+                return true;
+            default:
+                return false;
+        }
     }
 
     // Must be called inside _gate. The write, and what then reads it back.
@@ -196,6 +233,16 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
             return Written.NotPressed;
         }
 
+        // A read that cannot show the switch (EchoReads) is never read back. Where it already shows the position the
+        // panel plans from it and sends nothing (a freshly loaded aircraft's centre pumps read On whatever they show),
+        // so the switch is left as it is, and said so: never a success read from the echo.
+        bool echo = _keys.EchoReads.Contains(key);
+        if (echo && sc.GetCachedVariableValue(key) is double read && double.IsFinite(read) && Math.Abs(read - value) < 0.01)
+        {
+            Log.Info("fo_ini_airbus", $"A330: {key}={value} not sent: its own read already shows it, which says nothing of the switch");
+            return Written.LeftUnconfirmed;
+        }
+
         bool prior = _announcer.Suppressed;
         _announcer.Suppressed = true;
         bool ok;
@@ -209,7 +256,8 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         // its hold; the step lasts as long, so the pilot hears the test while the step is on.
         if (route!.Value.HoldMs > 0) await Task.Delay(route.Value.HoldMs);
         // a momentary key (a button row: APU START, T.O CONFIG, CALL ALL) has no position to read: its press is the step
-        return vars[key].RenderAsButton ? Written.Pressed : Written.ToRead;
+        if (vars[key].RenderAsButton) return Written.Pressed;
+        return echo ? Written.Unconfirmed : Written.ToRead;
     }
 
     /// <summary>The window a write of <paramref name="key"/> is read back in.</summary>
@@ -277,6 +325,15 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         string said = string.Join("; ", parts);
         return notPressed.Count + notSet.Count < groupSize ? $"{said}; the others went through." : $"{said}.";
     }
+
+    /// <summary>What is said of switches written whose read cannot show the write (<see cref="IniAirbusKeys.EchoReads"/>):
+    /// "TCAS Altitude sent, not confirmed." Never "set": nothing has read them. A step-by-step line. Words only.</summary>
+    internal static string SentSentence(IReadOnlyList<string> names) => $"{ListOf(names)} sent, not confirmed.";
+
+    /// <summary>What is said of such switches whose read already showed the position, so the panel sent nothing: "Center L
+    /// and Center R left as they are, not confirmed." Always said: the pilot is to check them. Words only.</summary>
+    internal static string LeftSentence(IReadOnlyList<string> names) =>
+        $"{ListOf(names)} left as {(names.Count == 1 ? "it is" : "they are")}, not confirmed.";
 
     /// <summary>"A", "A and B", "A, B and C".</summary>
     private static string ListOf(IReadOnlyList<string> names) =>

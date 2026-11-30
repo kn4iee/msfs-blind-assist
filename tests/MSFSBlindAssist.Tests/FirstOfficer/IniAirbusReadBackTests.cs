@@ -574,6 +574,127 @@ public class IniAirbusReadBackTests
         Assert.Contains("EPU_BATS", flowManager.UnfinishedChecklistItemIds);
     }
 
+    // ---------------------------------------------------------------- reads that cannot show a write (defects 1 and 4)
+
+    private static string RowName(string key) => new IniA330Definition().GetVariables()[key].DisplayName;
+
+    /// <summary>
+    /// A write nothing can read back is said "sent, not confirmed", never "set", and is never read back. Every control
+    /// the First Officer writes whose map read is its own input event is in <see cref="IniAirbusKeys.EchoReads"/> (with
+    /// the first officer's wiper, whose read was never seen to follow a write), and each listed one is written by the
+    /// First Officer. The evaluator reads each as unread whatever its cache holds, and a write of each, over a read that
+    /// differs, is sent and said so, with no wait on its read.
+    /// </summary>
+    [Fact]
+    public async Task A_step_with_no_read_back_says_sent_not_set()
+    {
+        var map = MapControls();
+        var written = (await AllWrites()).Select(w => ControlKey(w.Key)).ToHashSet();
+        foreach (var key in written.Where(k => map.TryGetValue(k, out var c) && c.Read is { Length: > 0 } r
+                     && A330ControlMap.ParseReadKind(r).kind == A330ControlMap.ReadKind.InputEvent))
+            Assert.Contains(key, Keys.EchoReads);
+        Assert.All(Keys.EchoReads, key => Assert.Contains(key, written));
+
+        foreach (var key in Keys.EchoReads)
+        {
+            Assert.True(double.IsNaN(Reading((key, 1)).GetValue(key)), $"{key} reads as if its echo were the switch");
+            var io = new A330PanelSetTests.FakeIo();
+            var (exec, _, speech, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(key) }, (key, 1));
+            Assert.True(await exec.Set(key, 0), $"{key}: a write that was sent failed");
+            Assert.Single(io.Sent);
+            Assert.Equal(new[] { $"{RowName(key)} sent, not confirmed." }, speech.All);
+            Assert.Equal(0, aircraft.Waited);   // never read back
+        }
+    }
+
+    /// <summary>
+    /// Altitude reporting reads its own input event, so a read of On after a write of On says nothing about the switch
+    /// (defect 4). The Preflight step is never "Already set" from that echo; its write is sent and said "sent, not
+    /// confirmed", and its checklist line is not ticked from the echo: only the flow's send ticks it. Over an echo that
+    /// already reads On the panel sends nothing (it plans from its read), and the step says the switch is left as it
+    /// is. The wipers' step reads the captain's wiper back and says the first officer's (FO_WIPER_SWITCH, never seen to
+    /// follow a write) sent.
+    /// </summary>
+    [Fact]
+    public async Task A_step_read_from_its_own_input_event_says_sent_not_set()
+    {
+        const string alt = "A330_XPDR_ALT_RPTG";
+        var line = Line("PREFLIGHT", "PF_ALTRPTG");
+
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(alt) }, (alt, 0));
+        var flowManager = await RunStep(exec, state, speech, "PREFLIGHT", "PF_ALTRPTG");
+        Assert.Equal(new[] { $"set {EventOf(alt)} 1" }, io.Sent);
+        Assert.Contains($"{RowName(alt)} sent, not confirmed.", speech.All);
+        Assert.DoesNotContain(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal));
+        Assert.DoesNotContain("PF_ALTRPTG", flowManager.UnfinishedChecklistItemIds);   // the flow's send ticks it
+        Assert.False(Done(line, Reading((alt, 1))), "the line is ticked from the echo of a write");
+
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(alt) }, (alt, 1));
+        await RunStep(exec, state, speech, "PREFLIGHT", "PF_ALTRPTG");
+        Assert.DoesNotContain("Already set: Altitude reporting: ON", speech.All);
+        Assert.Empty(io.Sent);
+        Assert.Contains($"{RowName(alt)} left as it is, not confirmed.", speech.All);
+
+        string[] wipers = { "A330_CPT_WIPER", "A330_FO_WIPER" };
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, wipers.Select(EventOf).ToArray(), (wipers[0], 2), (wipers[1], 2));
+        await RunStep(exec, state, speech, "ELECTRICAL_POWER_UP", "EPU_CHK_WIPERS");
+        Assert.Equal(2, io.Sent.Count);
+        Assert.Contains($"{RowName(wipers[1])} sent, not confirmed.", speech.All);
+        Assert.DoesNotContain(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal));
+        Assert.Equal(0, state.GetValue(wipers[0]));   // the captain's: read back
+        Assert.True(double.IsNaN(state.GetValue(S.WipersOff)), "the wipers line reads done from the first officer's wiper");
+    }
+
+    /// <summary>
+    /// The centre tank pumps read their own input event (defect 1): a freshly loaded aircraft reads 0, "On", whatever
+    /// the pumps show. "Fuel pumps: ALL ON" over wing pumps that read On is never "Already set" from that echo; the
+    /// centre pumps, whose read already shows On, are not pressed (the panel plans from its read) and are said to be
+    /// left as they are, not confirmed. Over an echo of Off they are sent and said so. The three lines that read the
+    /// pumps (Before Start, Shutdown, Parking) are never ticked from the echo: unread while the wing pumps are right,
+    /// not done as soon as one is wrong.
+    /// </summary>
+    [Fact]
+    public async Task A_centre_pump_step_is_not_done_by_its_own_input_event()
+    {
+        const string left = "A330_FUEL_CTR_L", right = "A330_FUEL_CTR_R";
+        var wing = Keys.FuelPumps.Where(p => p.Key is not (left or right)).ToArray();
+        var events = Keys.FuelPumps.Select(p => EventOf(p.Key)).ToArray();
+        string centres = $"{RowName(left)} and {RowName(right)}";
+        (string, double)[] WingOnAnd(double echo) =>
+            wing.Select(p => (p.Key, (double)p.On)).Append((left, echo)).Append((right, echo)).ToArray();
+
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, events, WingOnAnd(0));
+        await RunStep(exec, state, speech, "BEFORE_START", "BS_FUELPUMPS");
+        Assert.DoesNotContain("Already set: Fuel pumps: ALL ON", speech.All);
+        Assert.Empty(io.Sent);
+        Assert.Contains($"{centres} left as they are, not confirmed.", speech.All);
+
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, events, WingOnAnd(1));
+        await RunStep(exec, state, speech, "BEFORE_START", "BS_FUELPUMPS");
+        Assert.Equal(new[] { $"set {EventOf(left)} 0", $"set {EventOf(right)} 0" }, io.Sent);
+        Assert.Contains($"{centres} sent, not confirmed.", speech.All);
+        Assert.DoesNotContain(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal));
+
+        foreach (var (group, id, on) in new[] { ("BEFORE_START", "BS_FUELPUMPS", true), ("SHUTDOWN", "SD_FUELPUMPS_OFF", false),
+                     ("PARKING_CL", "PKC_FUELPUMPS", false) })
+        {
+            var line = Line(group, id);
+            foreach (double echo in new[] { 0.0, 1.0 })
+            {
+                var pumps = wing.Select(p => (p.Key, (double)(on ? p.On : p.Off))).Append((left, echo)).Append((right, echo)).ToArray();
+                Assert.True(double.IsNaN(Reading(pumps).GetValue(line.StateFieldName!)), $"{id} reads from the centre pumps' echo {echo}");
+                Assert.False(Done(line, Reading(pumps)));
+                pumps[0] = (pumps[0].Item1, on ? 0.0 : 1.0);   // one wing pump the other way
+                Assert.Equal(0, Reading(pumps).GetValue(line.StateFieldName!));
+            }
+        }
+    }
+
     // ---------------------------------------------------------------- the panel's refusal (defect 9)
 
     private static FlowStep<S> Switch(string key, int value) =>
@@ -653,5 +774,12 @@ public class IniAirbusReadBackTests
             () => IniAirbusActionExecutor.GroupSentence(Array.Empty<string>(), new[] { "Battery 2" }, groupSize: 3)));
         Assert.Equal("APU Battery not pressed; Battery 1 and Battery 2 not set.", TestCulture.Run(culture,
             () => IniAirbusActionExecutor.GroupSentence(new[] { "APU Battery" }, new[] { "Battery 1", "Battery 2" }, groupSize: 3)));
+        // a write nothing can read back
+        Assert.Equal("TCAS Altitude sent, not confirmed.", TestCulture.Run(culture,
+            () => IniAirbusActionExecutor.SentSentence(new[] { "TCAS Altitude" })));
+        Assert.Equal("Center L and Center R left as they are, not confirmed.", TestCulture.Run(culture,
+            () => IniAirbusActionExecutor.LeftSentence(new[] { "Center L", "Center R" })));
+        Assert.Equal("TCAS Altitude left as it is, not confirmed.", TestCulture.Run(culture,
+            () => IniAirbusActionExecutor.LeftSentence(new[] { "TCAS Altitude" })));
     }
 }

@@ -213,6 +213,13 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
     protected override bool TryGetSyntheticValue(string field, out double value)
     {
         var k = Keys;
+        // a read that cannot show the switch (its own input event: the last value written, whether the switch moved or
+        // not) is unread, never the switch's state: nothing is "Already set" and no line is ticked from it
+        if (k.EchoReads.Contains(field))
+        {
+            value = double.NaN;
+            return true;
+        }
         switch (field)
         {
             case Eng1Running: value = RunningFrom(EngineAvail(1), EngineN2(1)); return true;
@@ -318,6 +325,8 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
         return anyNaN ? double.NaN : 0;
     }
 
+    /// <summary>Every pump at its ON (or OFF) value: 0 as soon as one reads otherwise, NaN while one is unread. The
+    /// centre pumps always read unread (<see cref="IniAirbusKeys.EchoReads"/>), so ALL ON and ALL OFF are never 1.</summary>
     private double AllPumps(bool on)
     {
         bool anyNaN = false;
