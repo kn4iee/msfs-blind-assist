@@ -9,7 +9,8 @@ public partial class IniA330Definition
 {
     /// <summary>The First Officer's own read-only keys (FirstOfficer/IniAirbus).</summary>
     internal const string FoEng1AvailKey = "A330_FO_ENG1_AVAIL", FoEng2AvailKey = "A330_FO_ENG2_AVAIL",
-        FoApuFlapKey = "A330_FO_APU_FLAP", FoGearLeftKey = "A330_FO_GEAR_LEFT", FoGearRightKey = "A330_FO_GEAR_RIGHT";
+        FoApuFlapKey = "A330_FO_APU_FLAP", FoGearLeftKey = "A330_FO_GEAR_LEFT", FoGearRightKey = "A330_FO_GEAR_RIGHT",
+        FoEngineCoversKey = "A330_FO_ENGINE_COVERS";
 
     /// <summary>The flap schedule's speeds (FirstOfficer/IniAirbus/IniAirbusFlapSchedule).</summary>
     internal const string FoFSpeedKey = "A330_FO_F_SPEED", FoSSpeedKey = "A330_FO_S_SPEED", FoGreenDotKey = "A330_FO_GREEN_DOT";
@@ -21,6 +22,10 @@ public partial class IniA330Definition
         (FoApuFlapKey, "INI_APU_FLAP_PERCENT", "APU air intake flap", "number", SimVarType.LVar),
         (FoGearLeftKey, "GEAR LEFT POSITION", "Left main gear", "percent", SimVarType.SimVar),
         (FoGearRightKey, "GEAR RIGHT POSITION", "Right main gear", "percent", SimVarType.SimVar),
+        // The simulator's engine covers: A:COVER ON:1, the index the EFB agent's Engine Covers button reads and writes
+        // (coherent-a330-efb-agent.js, A.EQUIP_STATE: 0 chocks, 1 engine covers, 2 pitot covers; INI-9). Stock, never an
+        // L:var (VAR-2). An engine start with them on holds N2 at 0 for a minute (measured), so the start flow reads them first.
+        (FoEngineCoversKey, "COVER ON:1", "Engine covers", "bool", SimVarType.SimVar),
         // The aircraft's own F, S and green dot speeds (plan 04's evidence, 2026-11-28): INI_F_SPEED, INI_S_SPEED and
         // INI_GREENDOT_SPEED, which the read-outs use, are not in the aircraft's list at load and read 0, while these
         // read 147, 173 and 209 kt on the ground, the MCDU PERF TAKE OFF page's F, S and O. Whether they are the speed

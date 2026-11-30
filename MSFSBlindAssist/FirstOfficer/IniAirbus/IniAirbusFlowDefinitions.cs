@@ -205,6 +205,11 @@ public static class IniAirbusFlowDefinitions
         {
             // the First Officer starts engines on the ground only (an airborne relight is the Captain's)
             OnGroundGuard("ES_ON_GROUND"),
+            // read-only, Stop: with the simulator's engine covers on an engine start holds N2 at 0 for a minute (measured),
+            // so the flow says so and stops before any write, never a silent wait. Only a cover definitely read on stops it:
+            // an unread cover is not a cut guard (FO-25), covers on only make a start slow. 0 s: read once, no wait.
+            WaitForField("ES_COVERS", "Engine covers: OFF", S.EngineCoversOff, v => v > 0.5, 0,
+                onTimeout: FlowStepFailurePolicy.Stop),
             Done(SW("ES_ECAMENG", "ECAM page: engine", IniAirbusActionExecutor.EcamPagePrefix + "ENG", 1), "ES_ECAMENG"),
             // STOPS the flow when the selector does not read IGN START: a master opened with the selector
             // at NORM gets fuel with no start sequence, and a selector that never moved would leave every

@@ -27,7 +27,7 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
         {
             // OnRequest keys (never on the continuous batch): the FO's own reads and the altimeter.
             IniAirbusKeys.Eng1Avail, IniAirbusKeys.Eng2Avail, IniAirbusKeys.ApuFlap,
-            IniAirbusKeys.GearLeft, IniAirbusKeys.GearRight,
+            IniAirbusKeys.GearLeft, IniAirbusKeys.GearRight, IniAirbusKeys.EngineCovers,
             IniAirbusKeys.BaroMb, IniAirbusKeys.BaroMode,
         };
         // the flap schedule's speeds, only once it may act (IniAirbusFOAutoManager): no reads for a schedule that is off
@@ -47,6 +47,9 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
     /// <summary>Engine n STARTED: running (its AVAIL) and settled — the engine-start waits read these.</summary>
     public const string Eng1Started = "FO_ENG1_STARTED", Eng2Started = "FO_ENG2_STARTED";
     public const string EnginesOff = "FO_ENGINES_OFF";
+    /// <summary>1 unless the engine covers definitely read on (an unread cover is not "on": covers only make a start slow,
+    /// so this is no cut guard under FO-25); 0 with a cover read on.</summary>
+    public const string EngineCoversOff = "FO_ENGINE_COVERS_OFF";
     public const string MastersOff = "FO_MASTERS_OFF";
     public const string ApuOrExtPower = "FO_APU_OR_EXT_POWER";
     public const string ExtPowerAvailable = "FO_EXT_POWER_AVAILABLE";
@@ -223,6 +226,7 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
             case Eng1Started: value = Started(1); return true;
             case Eng2Started: value = Started(2); return true;
             case EnginesOff: value = EnginesOffFrom(EngineN2(1), EngineN2(2), EngineAvail(1), EngineAvail(2)); return true;
+            case EngineCoversOff: value = GetValue(IniAirbusKeys.EngineCovers) > 0.5 ? 0 : 1; return true;
             case MastersOff: value = All(k.EngineMasters, v => v < 0.5); return true;
             case ExtPowerAvailable:
             {

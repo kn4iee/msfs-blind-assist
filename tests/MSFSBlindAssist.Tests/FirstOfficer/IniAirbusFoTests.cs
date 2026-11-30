@@ -436,7 +436,7 @@ public class IniAirbusFoTests
     {
         var steps = IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == "ENGINE_START").Steps;
         Assert.Equal(new[] { 2, 1 }, Keys.StartOrder);
-        var expected = new List<string> { "ES_ON_GROUND", "ES_ECAMENG", "ES_MODE" };
+        var expected = new List<string> { "ES_ON_GROUND", "ES_COVERS", "ES_ECAMENG", "ES_MODE" };
         foreach (int n in Keys.StartOrder) { expected.Add($"ES_ENG{n}"); expected.Add($"ES_ENG{n}_WAIT"); }
         expected.Add("ES_MODE_NORM");
         Assert.Equal(expected, steps.Select(s => s.Id));

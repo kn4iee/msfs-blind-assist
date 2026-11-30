@@ -241,6 +241,8 @@ public sealed class IniAirbusKeys
     public const string BaroMb = "A330_BARO_FRESH";           // KOHLSMAN SETTING MB:1
     public const string BaroMode = "A330_BARO_MODE_FRESH";    // XMLVAR_Baro1_Mode, 2/3 = STD
     public const string Eng1Avail = IniA330Definition.FoEng1AvailKey, Eng2Avail = IniA330Definition.FoEng2AvailKey;
+    /// <summary>The simulator's engine covers (A:COVER ON:1, 1 = on): read only; the Engine Start flow stops while they read on.</summary>
+    public const string EngineCovers = IniA330Definition.FoEngineCoversKey;
     public const string ApuFlap = IniA330Definition.FoApuFlapKey;
     /// <summary>The flap schedule's F, S and green dot speeds (knots; 0 where the aircraft has none).</summary>
     public const string FSpeed = IniA330Definition.FoFSpeedKey, SSpeed = IniA330Definition.FoSSpeedKey,
