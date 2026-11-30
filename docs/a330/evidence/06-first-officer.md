@@ -631,3 +631,75 @@ No unproven value the First Officer writes makes aviation sense only the other w
 - External power's AVAIL lamp: EPU_EXTPWR reads INI_GPU_AVAIL about 2 s after the batteries' write, and the batteries settle in 2.1 to 2.3 s from cold. If the lamp reads dark until they do, external power is left off with "No external power available".
 - The right fuel pumps' reads: right pump 1 reads INNER and right pump 2 OUTER, the left side the other way round. Only left pump 1 is measured. A crossed read on a toggle presses the pump that is already right whenever the two differ.
 - The autobrake's press (defect 15), the STS page (defect 6) and the start flow's settle times (defect 7) need the sim.
+
+## Since the sweep (2026-11-30)
+
+### The defects
+
+- 1, the centre tank pumps: their read is never taken as the pumps. It is never read back, never "Already set", and ticks no line (ddb9ff425); where it already shows the position the panel sends nothing, and the step fails (54ad9713b). Still open, for Task 4: whether a set of these events is a press, and a read that follows each pump.
+- 2, the dome light: fixed by 343062574.
+- 3, a switch step done when sent: fixed by 719f7e285.
+- 4, altitude reporting and the first officer's wiper: said "sent", and no line is ticked from their reads (ddb9ff425, 54ad9713b). Still open, for Task 4: a read of each that follows the switch.
+- 5, the ECAM page presses: fixed by ab876901b.
+- 6, the status page's number: fixed by ab876901b. The number is now the map's, and the map names none for STS, so an STS press is said "sent". Still open, for Task 4: whether STS shows page 14.
+- 7, the start flow's 2.6 s window: fixed by 33ff1c74c, with a provisional 5 s window. Still open, for Task 4: the masters' and the start selector's measured settle time.
+- 8, a group refused on one key: fixed by 657e0bc51.
+- 9, a write the panel refuses: fixed by 667f040c6.
+- 10, Electrical Power Up in flight: fixed by d9dbaa40b. The cut-guard sweep's opening-guard check pins it; no separate test.
+- 11, three Captain lines ticked with nothing read: for Task 3 (Step 7).
+- 12, the Landing reminder over an extended speed brake: for Task 3.
+- 13, both masters open together: for Task 6 (Step 1).
+- 14, the lines the Headwind A330 has and this profile lacks: for Task 3 (Step 7).
+- 15, the autobrake's route: fixed by 3364fa8e6.
+
+### What is read back now
+
+- Every write is read back by the First Officer itself, never by the shared flow's 2.6 s verify; no A330 flow step uses that verify any more.
+- A switch's window is 4 s: the batteries from cold, the slowest switch plan 04 measured, settle in 2.1 to 2.3 s. The ECAM page presses use it too.
+- The engine masters and the start selector, wherever they are written, have 5 s. It is provisional until Task 4 measures them in the sim.
+- A step is done only once its control reads the position written. Otherwise it fails: the flow says "Skipping: <step>" and keeps its lines out of the latch. A group names a switch that never moved: "Battery 2 not set; the others went through."
+- An ECAM page press is done once INI_ECAM_ACTIVE_PAGE shows the page the map's key selects; a page already showing is still left alone.
+- A momentary key (APU START, T.O CONFIG, CALL ALL) has no position: its press is the step, as on the other Airbus profiles. APU START is followed by the AVAIL wait.
+- The 10,000 ft landing and nose light writes are read back too; the call-out itself is still said as the altitude is crossed.
+
+### What says "sent"
+
+- The reads that cannot show their switch: the centre tank pumps (their own input event), altitude reporting (its own input event) and the first officer's wiper (a variable never seen to follow a write). None has a read elsewhere in the app yet; the FUEL page and the ND are later plans.
+- The STS page press: the map names no page for it.
+- A write of one of these is said "<row> sent, not confirmed." It is a step-by-step line, so "Speak flow progress" silences it.
+- Where one of the three switches already reads the position, nothing is sent: "<row> left as it is, not confirmed." is always said, and the step fails.
+- The steps: BS_FUELPUMPS and SD_FUELPUMPS_OFF (the centre pumps, flow and checklist), PF_ALTRPTG (flow and checklist), EPU_CHK_WIPERS (the first officer's wiper, flow and checklist), AS_ECAMSTS (flow and checklist).
+- Lines never ticked from those reads: BS_FUELPUMPS, SD_FUELPUMPS_OFF, PKC_FUELPUMPS, PF_ALTRPTG, EPU_CHK_WIPERS. Only the flow's send or a hand tick ticks them.
+- These sentences are the A330's own; the Fenix and the FlyByWire A32NX have none for a write nothing can read. A failed single switch says the same as theirs: "Skipping: <step>" in a flow, "Unable to complete: <line>" on a hand tick.
+
+### The proof gate
+
+- `AwaitingProof` lists 73 pairs for Task 4. Nothing this round added or proved one.
+- `ProofNotReadable` lists 2: A330_FUEL1L1 and A330_TCAS_MODE, whose proof variables the definition does not register.
+
+### The cross-profile tests
+
+The A330 joined these:
+
+- FoCutGuardSweepTests: the A320 family sweep, and the securing and cold-and-dark opening guards.
+- FoDepartureGroupsTests.
+- FlowStepDependencyIdTests and FlowStepRunOnlyIfSentIdTests.
+- RelatedFlowTests.
+- BeforeStartAcarsReadbackTests.
+- FoChecklistRefinementTests.
+- FoEngineAndGroundGuardTests.
+- A320FamilyLabelWordingTests.
+- A320FamilyTaxiAndRunwayEntryFlowTests.
+- A320FamilyTaxiMemoCheckTests.
+- A320FamilyReadbackLinkTests and A320FamilyReadbackLinkBehaviourTests.
+- AirbusSecuringPowerOffTests and AirbusSecuringApuBehaviourTests.
+- Already covering it before: FirstOfficerWindowsTests, FoPollSilenceTests, TransitionAltimetersTests.
+
+Left out, each with its reason:
+
+- A320FamilyLandingFlowTests and A320FamilyLandingFlowBehaviourTests: the Landing flow writes no spoiler arm; the spoilers stay the Captain's until Task 4 measures the arm.
+- A320FamilyTakeoffFlapsNoPlanTests: no takeoff flaps write; the flaps stay the Captain's.
+- A320FamilyLabelWordingTests' cockpit lights and CVR theory: the aircraft has no cockpit lighting scene and no CVR test control.
+- A320FamilyReadbackLinkTests' rudder trim row, and the behaviour tests' AS_RUDDERTRIM and LD_SPOILERS_ARM rows: no rudder trim reset control, and no spoiler arm write until Task 4.
+- FoEngineAndGroundGuardTests' engine and IRS ticks: the two master ticks only; SC_ADIRS writes nothing, as the ADIRS are the Captain's.
+- A320FamilyParityTests: it compares a Fenix side with an A32NX side, and the A330 is a copy of neither.
