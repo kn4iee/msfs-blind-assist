@@ -135,7 +135,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         }
         finally { _gate.Release(); }
         if (unconfirmed.Count > 0) SayProgress(SentSentence(unconfirmed));
-        if (left.Count > 0) _announcer?.Announce(LeftSentence(left));
+        if (left.Count > 0) _announcer?.Announce(CaptainCheckSentence(ListOf(left)));
         if (notPressed.Count + notSet.Count > 0) _announcer?.Announce(GroupSentence(notPressed, notSet, writes.Count));
         // a switch left as its echo shows was never sent, so nothing may tick the group's line
         return notPressed.Count + notSet.Count + left.Count == 0;
@@ -192,8 +192,9 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
                 SayProgress(SentSentence(new[] { RowName(key) }));
                 return true;
             case Written.LeftUnconfirmed:
-                // nothing was sent, so nothing may tick the line: the step fails, after saying why
-                _announcer?.Announce(LeftSentence(new[] { RowName(key) }));
+                // nothing was sent, so nothing may tick the line: the Captain is asked to check it. A flow step never
+                // gets here (its leave-alone rule, EchoShows, hands it to the Captain first); a hand tick does
+                _announcer?.Announce(CaptainCheckSentence(RowName(key)));
                 return false;
             default:
                 return false;
@@ -253,7 +254,8 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
 
         // A read that cannot show the switch (EchoReads) is never read back. Where it already shows the position the
         // panel plans from it and sends nothing (a freshly loaded aircraft's centre pumps read On whatever they show),
-        // so the switch is left as it is, said so, and the step fails: never a success read from the echo.
+        // so nothing is sent, the Captain is asked to check it, and it is never a success read from the echo. Never a
+        // forced send: if these controls toggle, a send would flip one that is right.
         bool echo = _keys.EchoReads.Contains(key);
         if (echo && sc.GetCachedVariableValue(key) is double read && double.IsFinite(read) && Math.Abs(read - value) < 0.01)
         {
@@ -356,11 +358,11 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     /// "TCAS Altitude sent, not confirmed." Never "set": nothing has read them. A step-by-step line. Words only.</summary>
     internal static string SentSentence(IReadOnlyList<string> names) => $"{ListOf(names)} sent, not confirmed.";
 
-    /// <summary>What is said of such switches whose read already showed the position, so the panel sent nothing: "Center L
-    /// and Center R left as they are, not confirmed." Always said, before the step's skip: the pilot is to check them.
-    /// Words only.</summary>
-    internal static string LeftSentence(IReadOnlyList<string> names) =>
-        $"{ListOf(names)} left as {(names.Count == 1 ? "it is" : "they are")}, not confirmed.";
+    /// <summary>What is said when such a switch's read already shows the position wanted, so the panel would send nothing
+    /// and nothing shows where the switch is: the Captain checks it, in the words FlowManager says a Captain reminder in
+    /// ("Captain action required: Check the centre tank pumps ON"). A flow step says it as its leave-alone text; a hand
+    /// tick names the rows ("Captain action required: Check Center L and Center R"). Always said. Words only.</summary>
+    internal static string CaptainCheckSentence(string what) => $"Captain action required: Check {what}";
 
     /// <summary>"A", "A and B", "A, B and C".</summary>
     private static string ListOf(IReadOnlyList<string> names) =>

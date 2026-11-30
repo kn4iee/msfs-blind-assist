@@ -299,6 +299,15 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
         return false;
     }
 
+    /// <summary>
+    /// Whether the raw read of a control in <see cref="IniAirbusKeys.EchoReads"/> already shows <paramref name="value"/>.
+    /// That read is the last value written (its own input event), never the switch's state, so this says only that the
+    /// panel, which plans from it, would send nothing for a write of that value: the step then leaves the control to the
+    /// Captain to check. Never a reading of the switch: <see cref="LVarStateEvaluator.GetValue"/> reads these as unread.
+    /// </summary>
+    public bool EchoShows(string key, double value) =>
+        Keys.EchoReads.Contains(key) && Sc?.GetCachedVariableValue(key) is double v && double.IsFinite(v) && Math.Abs(v - value) < 0.01;
+
     /// <summary>"Dome light: BRIGHT": 0 as soon as either switch reads otherwise, NaN while either is unread, else 1.</summary>
     internal static double DomeBrightFrom(double dome, double domeLts)
     {

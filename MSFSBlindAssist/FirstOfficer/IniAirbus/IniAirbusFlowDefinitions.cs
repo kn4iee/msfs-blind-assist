@@ -77,8 +77,11 @@ public static class IniAirbusFlowDefinitions
                 s => s.GetValue(IniAirbusKeys.GearLever) > 0.5), "EPU_CHK_GEAR"),
             Done(Skip(WaitForField("EPU_CHK_PARK", "Parking brake: SET", IniAirbusKeys.ParkingBrake, v => v > 0.5, 5),
                 s => s.GetValue(IniAirbusKeys.ParkingBrake) > 0.5), "EPU_CHK_PARK"),
-            Done(Skip(Multi("EPU_CHK_WIPERS", "Wipers: OFF", k.Wipers.Select(w => (w, (int?)0)).ToArray()),
-                s => s.GetValue(S.WipersOff) > 0.5), "EPU_CHK_WIPERS"),
+            // the wipers: the captain's is read back; the first officer's reads FO_WIPER_SWITCH, which cannot show a write
+            // (EchoStep). Only the first officer's step carries the line, after the captain's
+            Skip(SW("EPU_CHK_WIPER_CPT", "Captain's wiper: OFF", k.Wipers[0], 0), s => s.IsPosition(k.Wipers[0], 0)),
+            Done(EchoStep(SW("EPU_CHK_WIPERS", "First officer's wiper: OFF", k.Wipers[1], 0), "EPU_CHK_WIPER_CPT",
+                "the first officer's wiper OFF"), "EPU_CHK_WIPERS"),
             Done(Skip(SW("EPU_CHK_WXR", "Weather radar: OFF", k.WxSystem, 1),
                 s => s.IsPosition(k.WxSystem, 1)), "EPU_CHK_WXR"),
             Done(Skip(Multi("EPU_BATS", "Batteries: ON", k.Batteries.Select(b => (b, (int?)1)).ToArray()),
@@ -131,8 +134,8 @@ public static class IniAirbusFlowDefinitions
                 s => s.IsPosition(k.NoSmoking, 1)), "PF_NOSMOKE"),
             Done(Skip(SW("PF_EMEREXIT", "Emergency exit lights: ARM", k.EmerExit, 1),
                 s => s.IsPosition(k.EmerExit, 1)), "PF_EMEREXIT"),
-            Done(Skip(SW("PF_ALTRPTG", "Altitude reporting: ON", k.AltReporting, 1),
-                s => s.IsOn(k.AltReporting)), "PF_ALTRPTG"),
+            // its read is its own input event (EchoStep): never "Already set" from it
+            Done(EchoStep(SW("PF_ALTRPTG", "Altitude reporting: ON", k.AltReporting, 1), null, "altitude reporting ON"), "PF_ALTRPTG"),
             Done(Skip(SW("PF_TCASTRAFFIC", "TCAS traffic: ALL", k.TcasTraffic, 1),
                 s => s.IsPosition(k.TcasTraffic, 1)), "PF_TCASTRAFFIC"),
             Done(Skip(Multi("PF_FDS", "Flight directors: ON", (k.CaptFd, 1), (k.FoFd, 1)),
@@ -165,8 +168,12 @@ public static class IniAirbusFlowDefinitions
                 onTimeout: FlowStepFailurePolicy.Stop), "BS_APU"),
             Done(Skip(SW("BS_APUBLEED", "APU bleed: ON", k.ApuBleed, 1),
                 s => s.IsOn(k.ApuBleed)), "BS_APUBLEED"),
-            Done(Skip(Multi("BS_FUELPUMPS", "Fuel pumps: ALL ON", k.FuelPumps.Select(p => (p.Key, (int?)p.On)).ToArray()),
-                s => s.GetValue(S.FuelPumpsOn) > 0.5), "BS_FUELPUMPS"),
+            // the wing pumps are read back; the centre pumps read their own input event (EchoStep). Only the centre step
+            // carries the line, after the wing step, so the line is ticked only once both are done
+            Skip(Multi("BS_FUELPUMPS_WING", "Wing tank pumps: ON", WingPumps(k).Select(p => (p.Key, (int?)p.On)).ToArray()),
+                s => WingPumps(k).All(p => s.IsPosition(p.Key, p.On))),
+            Done(EchoStep(Multi("BS_FUELPUMPS", "Centre tank pumps: ON", CentrePumps(k).Select(p => (p.Key, (int?)p.On)).ToArray()),
+                "BS_FUELPUMPS_WING", "the centre tank pumps ON"), "BS_FUELPUMPS"),
             Done(Skip(Multi("BS_EXTPWR_OFF", "External power: OFF", k.ExtPower.Select(e => (e, (int?)0)).ToArray()),
                 s => s.GetValue(S.ExtPowerOff) > 0.5), "BS_EXTPWR_OFF"),
             Done(Skip(SW("BS_SEATBELTS", "Seat belts: ON", k.SeatBelts, 1),
@@ -449,8 +456,11 @@ public static class IniAirbusFlowDefinitions
                 s => s.IsPosition(k.Beacon, 0)), "SD_BEACON_OFF"),
             Done(Skip(SW("SD_WING_LT_OFF", "Wing lights: OFF", k.WingLights, 0),
                 s => s.IsPosition(k.WingLights, 0)), "SD_WING_LT_OFF"),
-            Done(Skip(Multi("SD_FUELPUMPS_OFF", "Fuel pumps: ALL OFF", k.FuelPumps.Select(p => (p.Key, (int?)p.Off)).ToArray()),
-                s => s.GetValue(S.FuelPumpsOff) > 0.5), "SD_FUELPUMPS_OFF"),
+            // as Before Start's: the wing pumps read back, then the centre pumps, which alone carry the line
+            Skip(Multi("SD_FUELPUMPS_OFF_WING", "Wing tank pumps: OFF", WingPumps(k).Select(p => (p.Key, (int?)p.Off)).ToArray()),
+                s => WingPumps(k).All(p => s.IsPosition(p.Key, p.Off))),
+            Done(EchoStep(Multi("SD_FUELPUMPS_OFF", "Centre tank pumps: OFF", CentrePumps(k).Select(p => (p.Key, (int?)p.Off)).ToArray()),
+                "SD_FUELPUMPS_OFF_WING", "the centre tank pumps OFF"), "SD_FUELPUMPS_OFF"),
             Done(Skip(SW("SD_NOSE_OFF", "Nose light: OFF", k.NoseLight, 2),
                 s => s.IsPosition(k.NoseLight, 2)), "SD_NOSE_OFF"),
             Done(Skip(SW("SD_TURNOFF_OFF", "Runway turn-off lights: OFF", k.RunwayTurnoff, 0),
@@ -543,6 +553,37 @@ public static class IniAirbusFlowDefinitions
         TimeoutSeconds = timeoutSec,
         FailurePolicy = onTimeout,
     };
+
+    /// <summary>
+    /// A step that writes only controls whose read cannot show a write (<see cref="IniAirbusKeys.EchoReads"/>). Where any
+    /// of those reads already shows the position wanted, the panel would send nothing and nothing shows where the
+    /// control is: the step is the Captain's to check, through FlowManager's leave-alone (nothing sent, the check said
+    /// in a Captain reminder's words, the step's lines unticked and out of the latch), neither failed nor done. Never a
+    /// forced send: if these controls toggle, one that is right would flip. Otherwise the executor sends them, says
+    /// "sent, not confirmed", and the step ticks its line. <paramref name="requires"/>: the readable part of the same
+    /// line, written first; when it did not complete, this part is the Captain's too, so the line is never ticked over
+    /// a readable switch that failed.
+    /// </summary>
+    private static Step EchoStep(Step step, string? requires, string what)
+    {
+        var writes = step.ActionType == FlowStepActionType.SetSwitchMultiple
+            ? step.MultiActions.Select(a => (Key: a.EventName, Value: a.TargetValue ?? 1)).ToArray()
+            : new[] { (Key: step.EventName!, Value: step.TargetValue ?? 1) };
+        string check = IniAirbusActionExecutor.CaptainCheckSentence(what);
+        step.LeaveAloneWhen = s => writes.Any(w => s.EchoShows(w.Key, w.Value));
+        step.LeaveAloneText = check;
+        if (requires != null)
+        {
+            step.RequiresStepId = requires;
+            step.RequiresStepSkipText = check;
+        }
+        return step;
+    }
+
+    /// <summary>The fuel pumps whose read follows them (the wing pumps), and those read from their own input event (the
+    /// centre pumps, <see cref="IniAirbusKeys.EchoReads"/>).</summary>
+    private static (string Key, int On, int Off)[] WingPumps(IniAirbusKeys k) => k.FuelPumps.Where(p => !k.EchoReads.Contains(p.Key)).ToArray();
+    private static (string Key, int On, int Off)[] CentrePumps(IniAirbusKeys k) => k.FuelPumps.Where(p => k.EchoReads.Contains(p.Key)).ToArray();
 
     /// <summary>One step per engine, engine 1 first.</summary>
     private static Step[] Masters(Func<int, Step> step) => new[] { step(1), step(2) };
