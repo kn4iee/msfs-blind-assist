@@ -218,10 +218,10 @@ Done in one commit with plan 04's Task 2a (the map's fix), by whichever plan is 
 
 Kept in this file only, so no other plan's push ever touches it.
 
-- **Status:** not started
-- **Claimed by:** none
-- **Worked by:**
-- **Started:**
+- **Status:** in progress
+- **Claimed by:** wolfman1360
+- **Worked by:** wolfman1360, with Claude (subagent-driven development: an implementer and a review a task, a whole-plan review)
+- **Started:** 2026-11-30, from 15e1478a5 (the branch tip, plans 01 to 04 and 07 landed)
 - **Landed:**
 - **Tests at landing:**
 - **Tasks:**
