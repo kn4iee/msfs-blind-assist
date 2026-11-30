@@ -8,6 +8,7 @@ using MSFSBlindAssist.FirstOfficer.FBWA320;
 using MSFSBlindAssist.FirstOfficer.Fenix;
 using MSFSBlindAssist.FirstOfficer.Generic;
 using MSFSBlindAssist.FirstOfficer.HWA330;
+using MSFSBlindAssist.FirstOfficer.IniAirbus;
 using MSFSBlindAssist.FirstOfficer.Models;
 using Xunit;
 
@@ -18,10 +19,10 @@ namespace MSFSBlindAssist.Tests.FirstOfficer;
 /// and a real <see cref="FlowManager{TExec, TState}"/> run in real time, so a run that passes a
 /// step's 2 s inter-step pause ([FO-5], deliberate and never shortened) or waits out the 5 s timeout
 /// of the radar check or the takeoff-memo check takes seconds. xUnit runs the tests of ONE class one
-/// after the other and different classes in parallel, so the three aircraft each have a class of
-/// their own below
+/// after the other and different classes in parallel, so each aircraft has a class of its own below
 /// (<see cref="A320FamilyReadbackLinkBehaviourFenixTests"/>, <see cref="A320FamilyReadbackLinkBehaviourA32nxTests"/>,
-/// <see cref="A320FamilyReadbackLinkBehaviourA330Tests"/>), and each run drives a SHORT flow built from
+/// <see cref="A320FamilyReadbackLinkBehaviourA330Tests"/>, <see cref="A320FamilyReadbackLinkBehaviourIniA330Tests"/>),
+/// and each run drives a SHORT flow built from
 /// only the real steps under test (see <see cref="Subset"/>), the way
 /// <c>FlowManagerStepDependencyTests</c> and its siblings do. The pure structural link and pairing tests
 /// stay in <see cref="A320FamilyReadbackLinkTests"/>. Do not merge the classes back into one: that is the
@@ -73,8 +74,19 @@ public abstract class A320FamilyReadbackLinkBehaviourTests<TExec, TState>
     // The TCAS switch at TA/RA.
     protected abstract (string Key, double Value) TcasTaRa { get; }
 
+    // The predictive windshear switch's raw OFF and AUTO. The default is the Fenix's and the FlyByWire
+    // jets' encoding (0 OFF, 1 AUTO); an aircraft that encodes it the other way round overrides both.
+    protected virtual double WindshearOffRaw => 0;
+    protected virtual double WindshearAutoRaw => 1;
+
     public static IEnumerable<object[]> FlowRuns() =>
         Rows.Select(r => new object[] { r.Flow, r.Steps, r.Lines });
+
+    // The write steps of the rows above that an aircraft does not have, each with its reason where it is
+    // overridden. A theory's member data is static and xUnit reads it from the base, so every aircraft
+    // gets every row; a row made only of such steps checks that its flow really lacks them, so the
+    // exemption fails once the step is added. Empty by default.
+    protected virtual IReadOnlyCollection<string> StepsThisAircraftLacks => Array.Empty<string>();
 
     /// <summary>The bug itself, on the real steps, checklists and a real FlowManager (no sim, so
     /// every write fails: "Sim not connected"). A step that is skipped aloud must leave EVERY line it
@@ -86,6 +98,14 @@ public abstract class A320FamilyReadbackLinkBehaviourTests<TExec, TState>
     public async Task A_failed_write_leaves_its_lines_unticked_and_unlatched(
         string flowId, string[] stepIds, string[] lineIds)
     {
+        var lacks = stepIds.Where(StepsThisAircraftLacks.Contains).ToArray();
+        if (lacks.Length > 0)
+        {
+            Assert.Equal(stepIds, lacks);   // a row is exempt whole or not at all
+            Assert.DoesNotContain(BuildFlows().Single(f => f.Id == flowId).Steps, s => lacks.Contains(s.Id));
+            return;
+        }
+
         var state = NewState();
         var executor = NewExecutor();
         var groups = BuildChecklists();
@@ -138,8 +158,9 @@ public abstract class A320FamilyReadbackLinkBehaviourTests<TExec, TState>
         var executor = NewExecutor();
         var groups = BuildChecklists();
 
-        // The same encoding on all three: radar 1 = OFF; predictive windshear 0 = OFF, 1 = AUTO.
-        state.SetSimConnect(SeededSimConnectCache.ConnectedWith((RadarVar, 1), (WindshearVar, windshearOff ? 0 : 1)));
+        // Radar 1 = OFF on every aircraft; predictive windshear in the aircraft's own encoding.
+        state.SetSimConnect(SeededSimConnectCache.ConnectedWith((RadarVar, 1),
+            (WindshearVar, windshearOff ? WindshearOffRaw : WindshearAutoRaw)));
         Assert.False(executor.IsAvailable);
 
         string[] stepIds = { "AL_WXR_OFF", "AL_PWS_OFF", RadarCheck };
@@ -311,8 +332,8 @@ public abstract class A320FamilyReadbackLinkBehaviourTests<TExec, TState>
         var executor = NewExecutor();
         var groups = BuildChecklists();
 
-        // The same encoding on all three: radar 0 = system 1, 1 = OFF; predictive windshear 1 = AUTO.
-        state.SetSimConnect(SeededSimConnectCache.ConnectedWith((RadarVar, 1), (WindshearVar, 1)));
+        // Radar 0 = system 1, 1 = OFF on every aircraft; predictive windshear AUTO in its own encoding.
+        state.SetSimConnect(SeededSimConnectCache.ConnectedWith((RadarVar, 1), (WindshearVar, WindshearAutoRaw)));
         Assert.False(executor.IsAvailable);
 
         string[] stepIds = { "TX_WXR", "TX_PWS", WxrOnCheck };
@@ -356,7 +377,7 @@ public abstract class A320FamilyReadbackLinkBehaviourTests<TExec, TState>
         Assert.False(items["TX_PWS"].ExemptFromCompletionLatch);
 
         // The pilot turns the radar on: the line follows the aircraft and ticks itself.
-        state.SetSimConnect(SeededSimConnectCache.ConnectedWith((RadarVar, 0), (WindshearVar, 1)));
+        state.SetSimConnect(SeededSimConnectCache.ConnectedWith((RadarVar, 0), (WindshearVar, WindshearAutoRaw)));
         checklist.EvaluateAutoDetection();
         Assert.True(line.IsChecked);
         Assert.False(line.ExemptFromCompletionLatch);
@@ -515,13 +536,37 @@ public sealed class A320FamilyReadbackLinkBehaviourA32nxTests
     protected override (string Key, double Value) TcasTaRa => ("A32NX_SWITCH_TCAS_POSITION", 2.0);
 }
 
-// The iniBuilds A330-200 (IniA330Definition) has no class here yet. The runs above are shared by every
-// subclass and fixed to the A32NX's shape: their flow rows include AS_RUDDERTRIM (the A330 has no rudder
-// trim reset, no control) and LD_SPOILERS_ARM (no arm write until plan 06 Task 4 measures it), and the
-// radar runs seed predictive windshear in the A32NX's encoding (0 OFF, 1 AUTO), which on the A330 is the
-// other way round (0 AUTO, 1 OFF, measured 2026-11-22). Joining needs those made per aircraft in the
-// shared base, beyond the A330's own rows. Its read-back links are pinned by A320FamilyReadbackLinkTests,
-// its windshear values by IniAirbusFoTests.
+/// <summary>The iniBuilds A330-200, IniA330Definition, not the Headwind A330 below [INI-8] (see
+/// <see cref="A320FamilyReadbackLinkBehaviourTests{TExec, TState}"/>), on its own keys.</summary>
+public sealed class A320FamilyReadbackLinkBehaviourIniA330Tests
+    : A320FamilyReadbackLinkBehaviourTests<IniAirbusActionExecutor, IniAirbusStateEvaluator>
+{
+    private static readonly IniAirbusKeys K = IniAirbusKeys.A330;
+
+    // Its own rows: the shared ones less AS_RUDDERTRIM (no rudder trim reset on this aircraft: no control)
+    // and LD_SPOILERS_ARM (no arm write: the ground spoilers stay the Captain's until plan 06 Task 4
+    // measures the arm; a read-only check completes its lines, pinned in A320FamilyReadbackLinkTests).
+    protected override IReadOnlyCollection<string> StepsThisAircraftLacks => new[] { "AS_RUDDERTRIM", "LD_SPOILERS_ARM" };
+
+    protected override IniAirbusStateEvaluator NewState() => new(K);
+    protected override IniAirbusActionExecutor NewExecutor() => new(K);
+    protected override List<ChecklistGroup<IniAirbusActionExecutor, IniAirbusStateEvaluator>> BuildChecklists() =>
+        IniAirbusChecklistDefinitions.Build(K);
+    protected override List<FlowDefinition<IniAirbusStateEvaluator>> BuildFlows() => IniAirbusFlowDefinitions.Build(K);
+    protected override string RadarVar => K.WxSystem;   // 0 system 1, 1 OFF
+    protected override string WindshearVar => K.Pws;
+    // Measured 2026-11-22 (plan 06): 1 shows PRED W/S OFF, 0 is AUTO, the other way round from the A32NX.
+    protected override double WindshearOffRaw => IniAirbusKeys.PwsOff;
+    protected override double WindshearAutoRaw => IniAirbusKeys.PwsAuto;
+    protected override (string Key, double Value)[] TaxiReady(double flapLever) => new[]
+    {
+        (K.WxSystem, 0.0), (K.Pws, (double)IniAirbusKeys.PwsAuto),   // system 1, AUTO
+        (IniAirbusKeys.SpoilersArmed, 1.0),
+        (IniAirbusKeys.Flaps, flapLever),
+        (K.SeatBelts, 1.0), (K.NoSmoking, 1.0),                   // seat belts ON, no smoking AUTO
+    };
+    protected override (string Key, double Value) TcasTaRa => (K.TcasMode, 2.0);
+}
 
 /// <summary>The Headwind A330 (see <see cref="A320FamilyReadbackLinkBehaviourTests{TExec, TState}"/>).</summary>
 public sealed class A320FamilyReadbackLinkBehaviourA330Tests
