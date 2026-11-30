@@ -646,10 +646,10 @@ No unproven value the First Officer writes makes aviation sense only the other w
 - 8, a group refused on one key: fixed by 657e0bc51.
 - 9, a write the panel refuses: fixed by 667f040c6.
 - 10, Electrical Power Up in flight: fixed by d9dbaa40b. The cut-guard sweep's opening-guard check pins it; no separate test.
-- 11, three Captain lines ticked with nothing read: for Task 3 (Step 7).
-- 12, the Landing reminder over an extended speed brake: for Task 3.
+- 11, three Captain lines ticked with nothing read: fixed by 0af1d78b2. After Takeoff's and After Landing's "Ground spoilers: DISARM" and After Landing's "Flaps: UP" are each a Captain reminder followed by a read-only check, and the line is ticked only when its state reads true (`A_captain_line_is_ticked_only_when_its_state_reads_true`).
+- 12, the Landing reminder over an extended speed brake: fixed by e56550200. While the arm is the Captain's, the reminder reads `A330_SPDBRK` and says the shared leave-alone words over an extended speed brake instead of ARM (`The_arm_reminder_warns_over_an_extended_speed_brake`). The First Officer's own arm, as the Fenix's, waits for Task 4 to measure it.
 - 13, both masters open together: for Task 6 (Step 1).
-- 14, the lines the Headwind A330 has and this profile lacks: fixed by a2d5ff582 (Preflight's "Recorder ground control: ON"), 3b20d0d87 (Before Start's FCU managed pushes) and 03f4ff8ed (the Taxi and Approach engine mode lines say the selector). Below, "Task 3's parity items".
+- 14, the lines the Headwind A330 has and this profile lacks: fixed by a2d5ff582 (Preflight's "Recorder ground control: ON"), 3b20d0d87 (Before Start's FCU managed pushes) and 03f4ff8ed with 0ee15753e (the Taxi and Approach engine mode lines say the selector, in the panel's words). Below, "Task 3's parity items".
 - 15, the autobrake's route: fixed by 3364fa8e6.
 
 ### What is read back now
