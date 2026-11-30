@@ -64,6 +64,9 @@ public partial class IniA330Definition
         if (!_controlsByKey.TryGetValue(key, out var c) || c.Kind == "status") return null;
         return c.Mode switch
         {
+            // a key with a press value is pressed by ONE set of that value through its input event, as the panel presses
+            // it (A330Write.Press: the rudder trim reset), never its _Push/_Release
+            "push" when !string.IsNullOrEmpty(c.Event) && c.Press is not null => (false, c.Event, false, 0),
             "push" when !string.IsNullOrEmpty(c.Event) => (true, null, false, c.HoldMs ?? 0),
             "rpn" when !string.IsNullOrEmpty(c.Rpn) => (true, null, false, c.HoldMs ?? 0),
             // the push-buttons are pressed by value through their input event (measured by the panel sweep, 2026-11-27)

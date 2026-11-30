@@ -254,7 +254,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildAfterStart(IniAirbusKeys k) => new()
     {
         Id = "AFTER_START", Name = "After Start",
-        Description = "Engine mode NORM, APU bleed and APU off, spoilers and flaps for the Captain, nose light taxi, lights dim, ECAM status.",
+        Description = "Engine mode NORM, APU bleed and APU off, spoilers and flaps for the Captain, rudder trim reset, nose light taxi, lights dim, ECAM status.",
         RelatedChecklistGroupIds = new[] { "AFTER_START" },
         Steps = Steps(
             Done(Skip(SW("AS_MODE_NORM", "Engine mode selector: NORM", k.EngineModeSelector, IniAirbusKeys.ModeNorm),
@@ -267,6 +267,9 @@ public static class IniAirbusFlowDefinitions
             Skip(Captain("AS_SPOILERS_CAPT", "Ground spoilers: ARM"), s => s.IsOn(IniAirbusKeys.SpoilersArmed)),
             Done(Skip(WaitForField("AS_SPOILERS_CHECK", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, v => v > 0.5, 15),
                 s => s.IsOn(IniAirbusKeys.SpoilersArmed)), "AS_SPOILERS_ARM"),
+            // the rudder trim reset, where the Headwind A330's is: a press, the step itself; it completes the After Start
+            // Checklist's "Rudder trim: NEUTRAL" too, as theirs does, so a reset not sent keeps that line out of the latch (FO-6)
+            Also(Done(SW("AS_RUDDERTRIM", "Rudder trim: RESET", k.RudderTrimReset, 1), "AS_RUDDERTRIM"), "ASC_RUDDER"),
             Skip(Captain("AS_FLAPS_CAPT", "Flaps: set for takeoff"), s => S.IsTakeoffFlaps(s.GetValue(IniAirbusKeys.Flaps))),
             Done(Skip(WaitForField("AS_FLAPS_CHECK", "Flaps: takeoff setting", IniAirbusKeys.Flaps, S.IsTakeoffFlaps, 20),
                 s => S.IsTakeoffFlaps(s.GetValue(IniAirbusKeys.Flaps))), "AS_FLAPS"),

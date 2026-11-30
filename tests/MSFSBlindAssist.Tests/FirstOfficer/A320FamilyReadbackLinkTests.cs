@@ -78,9 +78,8 @@ public class A320FamilyReadbackLinkTests
         {
             bool ini = aircraft == IniA330;
             yield return new object?[] { aircraft, "BEFORE_START", "BS_BEACON", "BS_BEACON", "BSC_BEACON" };
-            // The iniBuilds A330 has no rudder trim reset (no control: plan 06 Task 3 Step 7c), so its
-            // "Rudder trim: NEUTRAL" is a line the pilot confirms, with no step behind it.
-            if (!ini) yield return new object?[] { aircraft, "AFTER_START", "AS_RUDDERTRIM", "AS_RUDDERTRIM", "ASC_RUDDER" };
+            // The iniBuilds A330's reset is the Trim Reset key plan 04 added (plan 06 Task 3 Step 7c).
+            yield return new object?[] { aircraft, "AFTER_START", "AS_RUDDERTRIM", "AS_RUDDERTRIM", "ASC_RUDDER" };
             // Each engine-start wait completes its own "Engine n: running" line (the line reads the
             // state the wait waits for; a timeout stops the flow, so nothing is latched). The iniBuilds
             // A330's waits read the engine STARTED (its own AVAIL held, N2 steady), not an N2.

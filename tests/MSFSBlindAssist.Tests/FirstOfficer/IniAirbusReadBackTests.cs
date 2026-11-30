@@ -831,6 +831,30 @@ public class IniAirbusReadBackTests
         Assert.All(steps, id => Assert.Contains(id, flow.UnfinishedChecklistItemIds));
     }
 
+    /// <summary>
+    /// The rudder trim reset is pressed as the panel presses a key with a press value: one set of that value through its
+    /// input event, with no calculator line, so a calculator path that is down does not refuse it, and an aircraft with
+    /// no such input event does. Its press is the step: nothing is said and nothing is read back.
+    /// </summary>
+    [Fact]
+    public async Task The_rudder_trim_reset_is_pressed_through_its_input_event()
+    {
+        const string reset = "A330_RUD_TRIM_RESET";
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, _, speech, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(reset) });
+        exec.CalcCanLand = _ => false;
+        Assert.True(await exec.ExecuteStepAsync(FlowStep("AFTER_START", "AS_RUDDERTRIM")), "the reset was refused");
+        Assert.Equal(new[] { $"set {EventOf(reset)} 1" }, io.Sent);
+        Assert.Empty(speech.All);
+        Assert.Equal(0, aircraft.Waited);
+
+        io = new A330PanelSetTests.FakeIo();
+        (exec, _, _, _) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>());
+        exec.CalcCanLand = _ => true;
+        Assert.False(await exec.ExecuteStepAsync(FlowStep("AFTER_START", "AS_RUDDERTRIM")), "a reset with no input event was done");
+        Assert.Empty(io.Sent);
+    }
+
     /// <summary>The step said the Captain check, and only that of it: not failed ("Skipping"), not "left as", not "sent";
     /// the flow went on to its end; the line is unticked, out of the latch, and stays unticked once the flow's group is
     /// marked complete.</summary>

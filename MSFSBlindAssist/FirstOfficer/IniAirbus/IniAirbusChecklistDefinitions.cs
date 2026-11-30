@@ -197,6 +197,7 @@ public static class IniAirbusChecklistDefinitions
             Auto("AS_APUMASTER_OFF", "AFTER_START", "APU master: OFF", k.ApuMaster, v => v < 0.5, (e, _) => e.Set(k.ApuMaster, 0)),
             // read only: the Captain arms the spoilers and sets the flaps
             Auto("AS_SPOILERS_ARM", "AFTER_START", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, v => v > 0.5, null),
+            ActionManual("AS_RUDDERTRIM", "AFTER_START", "Rudder trim: RESET", (e, _) => e.Set(k.RudderTrimReset, 1)),
             Auto("AS_FLAPS", "AFTER_START", "Flaps: takeoff setting", IniAirbusKeys.Flaps, S.IsTakeoffFlaps, null),
             Auto("AS_NOSE_TAXI", "AFTER_START", "Nose light: TAXI", k.NoseLight, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.NoseLight, 1)),
             Reminder("AS_ANTIICE", "AFTER_START", "Set engine and wing anti-ice as required"),
@@ -412,7 +413,8 @@ public static class IniAirbusChecklistDefinitions
                 s => s.AntiIceText()),
             Reminder("ASC_ECAMSTS", "AFTER_START_CL", "ECAM status: CHECKED"),
             Reminder("ASC_PITCH", "AFTER_START_CL", "Pitch trim: SET"),
-            // no rudder trim the First Officer can read on this aircraft
+            // the pilot confirms it, as on the Fenix; the After Start flow's reset (AS_RUDDERTRIM) is linked to it, so a reset
+            // not sent leaves it unticked
             Reminder("ASC_RUDDER", "AFTER_START_CL", "Rudder trim: NEUTRAL"))
     };
 

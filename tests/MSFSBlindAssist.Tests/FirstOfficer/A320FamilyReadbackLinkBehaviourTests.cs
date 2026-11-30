@@ -543,10 +543,10 @@ public sealed class A320FamilyReadbackLinkBehaviourIniA330Tests
 {
     private static readonly IniAirbusKeys K = IniAirbusKeys.A330;
 
-    // Its own rows: the shared ones less AS_RUDDERTRIM (no rudder trim reset on this aircraft: no control)
-    // and LD_SPOILERS_ARM (no arm write: the ground spoilers stay the Captain's until plan 06 Task 4
-    // measures the arm; a read-only check completes its lines, pinned in A320FamilyReadbackLinkTests).
-    protected override IReadOnlyCollection<string> StepsThisAircraftLacks => new[] { "AS_RUDDERTRIM", "LD_SPOILERS_ARM" };
+    // Its own rows: the shared ones less LD_SPOILERS_ARM (no arm write: the ground spoilers stay the
+    // Captain's until plan 06 Task 4 measures the arm; a read-only check completes its lines, pinned in
+    // A320FamilyReadbackLinkTests). Its AS_RUDDERTRIM presses the Trim Reset key plan 04 added.
+    protected override IReadOnlyCollection<string> StepsThisAircraftLacks => new[] { "LD_SPOILERS_ARM" };
 
     protected override IniAirbusStateEvaluator NewState() => new(K);
     protected override IniAirbusActionExecutor NewExecutor() => new(K);

@@ -194,8 +194,8 @@ public sealed class IniAirbusKeys
     /// <summary>
     /// The momentary keys whose result the app reads nothing of yet: the FCU's knob pushes (plan 05's managed and
     /// selected reads are not registered). A press of one is said "sent, not confirmed", as a write to an
-    /// <see cref="EchoReads"/> control is, never "set". The other momentary keys (APU START, T.O CONFIG, CALL ALL) are
-    /// the step itself, as on the other Airbus profiles.
+    /// <see cref="EchoReads"/> control is, never "set". The other momentary keys (APU START, T.O CONFIG, CALL ALL, the
+    /// rudder trim reset) are the step itself, as on the other Airbus profiles.
     /// </summary>
     public required IReadOnlyList<string> PressesNotReadBack { get; init; }
 
@@ -218,6 +218,9 @@ public sealed class IniAirbusKeys
     public required string TakeoffConfigTest { get; init; }
     /// <summary>The cabin CALL ALL push key.</summary>
     public required string CabinCallAll { get; init; }
+    /// <summary>The rudder trim's RESET push key (plan 04's Trim Reset: one set of its press value through its input
+    /// event; the trim angle follows it with the hydraulics on, measured 2026-11-29).</summary>
+    public required string RudderTrimReset { get; init; }
 
     /// <summary>What INI_AUTOBRAKE_LEVEL reads at MAX (0 off, 1 low, 2 medium, 3 max).</summary>
     public const int AutobrakeMax = 3;
@@ -325,6 +328,7 @@ public sealed class IniAirbusKeys
         // start selector, ADIRS, IR/ADR, fire handles and agents, IDG, RAT, gear, parking brake).
         TakeoffConfigTest = "A330_TO_CONFIG",
         CabinCallAll = "A330_CALL_ALL",
+        RudderTrimReset = "A330_RUD_TRIM_RESET",
     };
 
     /// <summary>Every key the First Officer may WRITE (IniAirbusFoTests: each is a registered, writable
@@ -357,6 +361,7 @@ public sealed class IniAirbusKeys
         foreach (var page in EcamPages) yield return EcamKey(page);
         yield return TakeoffConfigTest;
         yield return CabinCallAll;
+        yield return RudderTrimReset;
         yield return Autobrake;
         if (SpoilerArmWriteMeasured) yield return SpoilersArmed;
         if (FlapWriteMeasured) yield return Flaps;

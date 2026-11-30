@@ -149,6 +149,43 @@ public class IniAirbusParityLinesTests
         }
     }
 
+    // ---------------------------------------------------------------- the rudder trim reset (Step 7c)
+
+    private const string TrimReset = "A330_RUD_TRIM_RESET";
+
+    /// <summary>
+    /// After Start resets the rudder trim, as the Headwind A330, the Fenix and the FlyByWire A32NX do (the simulator's
+    /// After Engine Start presses the trim's RESET push-button too): plan 04 added the aircraft's Trim Reset key. The
+    /// step comes where the Headwind A330's does, after the ground spoilers; it presses the key once (its press is the
+    /// step, as APU START's), and completes its own line and the After Start Checklist's "Rudder trim: NEUTRAL", as theirs
+    /// do, so a reset that could not be sent leaves both unticked. "Rudder trim: NEUTRAL" stays a line the pilot confirms.
+    /// The route is the panel's own press of a key with a press value: one set through its input event.
+    /// </summary>
+    [Fact]
+    public async Task The_rudder_trim_is_reset_after_start_as_the_headwind_a330()
+    {
+        var headwindStep = HwA330FlowDefinitions.Build().Single(f => f.Id == "AFTER_START").Steps.Single(s => s.Id == "AS_RUDDERTRIM");
+        var headwindLine = HwA330ChecklistDefinitions.Build().Single(g => g.Id == "AFTER_START").Items.Single(i => i.Id == "AS_RUDDERTRIM");
+        var steps = Flow("AFTER_START").Steps;
+        var ids = steps.Select(s => s.Id).ToList();
+        Assert.Equal(ids.IndexOf("AS_SPOILERS_CHECK") + 1, ids.IndexOf("AS_RUDDERTRIM"));
+        var step = steps.Single(s => s.Id == "AS_RUDDERTRIM");
+        Assert.Equal((headwindStep.Label, FlowStepActionType.SetSwitch, TrimReset, 1),
+            (step.Label, step.ActionType, step.EventName, step.TargetValue));
+        Assert.Equal(new[] { "AS_RUDDERTRIM", "ASC_RUDDER" }, step.LinkedChecklistItemIds);
+
+        var line = Line("AFTER_START", "AS_RUDDERTRIM");
+        Assert.Equal((headwindLine.Label, ChecklistItemType.Actionable), (line.Label, line.Type));
+        var asked = new System.Collections.Generic.List<(string, int)>();
+        await line.CheckAction!(new IniAirbusActionExecutor(Keys) { WriteAsked = (k, v) => asked.Add((k, v)) }, new S(Keys));
+        Assert.Equal(new[] { (TrimReset, 1) }, asked);
+        Assert.Equal(ChecklistItemType.CaptainReminder, Line("AFTER_START_CL", "ASC_RUDDER").Type);
+
+        Assert.Contains(TrimReset, Keys.WriteKeys());
+        var route = new IniA330Definition().FoWriteRoute(TrimReset);
+        Assert.True(route is { Calc: false, InputEvent: "AIRLINER_TRIM_RESET", Toggle: false, HoldMs: 0 }, $"route {route}");
+    }
+
     [Theory]
     [InlineData("de-DE")]
     [InlineData("sv-SE")]
