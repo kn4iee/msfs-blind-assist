@@ -137,7 +137,8 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         if (unconfirmed.Count > 0) SayProgress(SentSentence(unconfirmed));
         if (left.Count > 0) _announcer?.Announce(LeftSentence(left));
         if (notPressed.Count + notSet.Count > 0) _announcer?.Announce(GroupSentence(notPressed, notSet, writes.Count));
-        return notPressed.Count + notSet.Count == 0;
+        // a switch left as its echo shows was never sent, so nothing may tick the group's line
+        return notPressed.Count + notSet.Count + left.Count == 0;
     }
 
     /// <summary>The control's row name, as its panel says it (an ECAM page pseudo-key: its page key's); the key itself
@@ -191,8 +192,9 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
                 SayProgress(SentSentence(new[] { RowName(key) }));
                 return true;
             case Written.LeftUnconfirmed:
+                // nothing was sent, so nothing may tick the line: the step fails, after saying why
                 _announcer?.Announce(LeftSentence(new[] { RowName(key) }));
-                return true;
+                return false;
             default:
                 return false;
         }
@@ -251,7 +253,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
 
         // A read that cannot show the switch (EchoReads) is never read back. Where it already shows the position the
         // panel plans from it and sends nothing (a freshly loaded aircraft's centre pumps read On whatever they show),
-        // so the switch is left as it is, and said so: never a success read from the echo.
+        // so the switch is left as it is, said so, and the step fails: never a success read from the echo.
         bool echo = _keys.EchoReads.Contains(key);
         if (echo && sc.GetCachedVariableValue(key) is double read && double.IsFinite(read) && Math.Abs(read - value) < 0.01)
         {
@@ -355,7 +357,8 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     internal static string SentSentence(IReadOnlyList<string> names) => $"{ListOf(names)} sent, not confirmed.";
 
     /// <summary>What is said of such switches whose read already showed the position, so the panel sent nothing: "Center L
-    /// and Center R left as they are, not confirmed." Always said: the pilot is to check them. Words only.</summary>
+    /// and Center R left as they are, not confirmed." Always said, before the step's skip: the pilot is to check them.
+    /// Words only.</summary>
     internal static string LeftSentence(IReadOnlyList<string> names) =>
         $"{ListOf(names)} left as {(names.Count == 1 ? "it is" : "they are")}, not confirmed.";
 

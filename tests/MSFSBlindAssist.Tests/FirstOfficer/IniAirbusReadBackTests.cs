@@ -632,10 +632,13 @@ public class IniAirbusReadBackTests
 
         io = new A330PanelSetTests.FakeIo();
         (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(alt) }, (alt, 1));
-        await RunStep(exec, state, speech, "PREFLIGHT", "PF_ALTRPTG");
+        flowManager = await RunStep(exec, state, speech, "PREFLIGHT", "PF_ALTRPTG");
         Assert.DoesNotContain("Already set: Altitude reporting: ON", speech.All);
         Assert.Empty(io.Sent);
-        Assert.Contains($"{RowName(alt)} left as it is, not confirmed.", speech.All);
+        // nothing sent, so nothing ticks the line: the step is skipped, after it says why
+        int left = speech.All.IndexOf($"{RowName(alt)} left as it is, not confirmed."), skipped = speech.All.IndexOf("Skipping: Altitude reporting: ON");
+        Assert.True(left >= 0 && skipped > left, "a switch left as its echo shows was done: " + string.Join(" | ", speech.All));
+        Assert.Contains("PF_ALTRPTG", flowManager.UnfinishedChecklistItemIds);
 
         string[] wipers = { "A330_CPT_WIPER", "A330_FO_WIPER" };
         io = new A330PanelSetTests.FakeIo();
@@ -668,10 +671,13 @@ public class IniAirbusReadBackTests
 
         var io = new A330PanelSetTests.FakeIo();
         var (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, events, WingOnAnd(0));
-        await RunStep(exec, state, speech, "BEFORE_START", "BS_FUELPUMPS");
+        var flowManager = await RunStep(exec, state, speech, "BEFORE_START", "BS_FUELPUMPS");
         Assert.DoesNotContain("Already set: Fuel pumps: ALL ON", speech.All);
         Assert.Empty(io.Sent);
-        Assert.Contains($"{centres} left as they are, not confirmed.", speech.All);
+        // nothing sent to them, so nothing ticks the line: the step is skipped, after it says why
+        int leftAlone = speech.All.IndexOf($"{centres} left as they are, not confirmed."), skipped = speech.All.IndexOf("Skipping: Fuel pumps: ALL ON");
+        Assert.True(leftAlone >= 0 && skipped > leftAlone, "the step was done by the centre pumps' echo: " + string.Join(" | ", speech.All));
+        Assert.Contains("BS_FUELPUMPS", flowManager.UnfinishedChecklistItemIds);
 
         io = new A330PanelSetTests.FakeIo();
         (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, events, WingOnAnd(1));
