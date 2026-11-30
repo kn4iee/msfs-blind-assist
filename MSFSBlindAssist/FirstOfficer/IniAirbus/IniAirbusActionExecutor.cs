@@ -65,18 +65,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
             case FlowStepActionType.SetSwitch:
                 return step.EventName != null && await DispatchAsync(step.EventName, step.TargetValue ?? 1);
             case FlowStepActionType.SetSwitchMultiple:
-                await _gate.WaitAsync();
-                try
-                {
-                    bool ok = true;
-                    foreach (var (ev, tv) in step.MultiActions)
-                    {
-                        WriteAsked?.Invoke(ev, tv ?? 1);
-                        ok &= await DispatchCoreAsync(ev, tv ?? 1);
-                    }
-                    return ok;
-                }
-                finally { _gate.Release(); }
+                return await SetGroupAsync(step.MultiActions.Select(a => (a.EventName, a.TargetValue ?? 1)).ToList());
             default:
                 return false;
         }
@@ -84,6 +73,33 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
 
     /// <summary>One write by key (the checklist CheckAction path).</summary>
     public Task<bool> Set(string key, int value) => DispatchAsync(key, value);
+
+    /// <summary>
+    /// A group of switches: a flow's multi-switch step, a checklist line's SetAll / SetPumps / dome BRIGHT. Each is
+    /// written in turn under one hold of the write gate. A switch that could not be pressed (refused, or refused by the
+    /// panel) is named once, after the group (<see cref="NotPressedSentence"/>), so a partial press is never silent and
+    /// a flow's "Skipping" is never heard alone over switches that moved. Said whatever "Speak flow progress" is: a write
+    /// that did not take always speaks (FO-26). True only when every switch was written or already where it is wanted,
+    /// so a group that is short of one still fails and its lines stay out of the latch (FO-6, FO-7).
+    /// </summary>
+    public async Task<bool> SetGroupAsync(IReadOnlyList<(string Key, int Value)> writes)
+    {
+        foreach (var (key, value) in writes) WriteAsked?.Invoke(key, value);
+        var notPressed = new List<string>();
+        await _gate.WaitAsync();
+        try
+        {
+            foreach (var (key, value) in writes)
+                if (!await DispatchCoreAsync(key, value)) notPressed.Add(RowName(key));
+        }
+        finally { _gate.Release(); }
+        if (notPressed.Count > 0) _announcer?.Announce(NotPressedSentence(notPressed, writes.Count));
+        return notPressed.Count == 0;
+    }
+
+    /// <summary>The control's row name, as its panel says it; the key itself when the definition has no such row.</summary>
+    private string RowName(string key) =>
+        _def?.GetVariables().TryGetValue(key, out var v) == true && !string.IsNullOrWhiteSpace(v.DisplayName) ? v.DisplayName : key;
 
     public Task<bool> SetSeatbeltSign(bool on) => DispatchAsync(_keys.SeatBelts, on ? 1 : 0);
     public Task<bool> SetLandingLights(bool on) => DispatchAsync(_keys.LandingLight, on ? 1 : 0);
@@ -159,6 +175,15 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         if (r.InputEvent != null && !hasInputEvent(r.InputEvent)) return $"this aircraft has no input event {r.InputEvent}";
         if (r.Toggle && cached is null) return "a toggling key whose state is not read yet";
         return null;
+    }
+
+    /// <summary>What a group says of the switches it could not press, by their row names: "APU Battery not pressed; the
+    /// others went through." when some of the group's <paramref name="groupSize"/> did, "... not pressed." when none
+    /// did. Words only, so no PC culture changes it.</summary>
+    internal static string NotPressedSentence(IReadOnlyList<string> names, int groupSize)
+    {
+        string list = names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1];
+        return names.Count < groupSize ? $"{list} not pressed; the others went through." : $"{list} not pressed.";
     }
 
     private async Task PaceAsync()

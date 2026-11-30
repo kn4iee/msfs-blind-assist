@@ -62,22 +62,17 @@ public static class IniAirbusChecklistDefinitions
     /// <summary>One item per engine in the start order.</summary>
     private static Item[] InStartOrder(IniAirbusKeys k, Func<int, Item> item) => k.StartOrder.Select(item).ToArray();
 
-    private static CheckFn SetAll(IEnumerable<string> keys, int value) => async (e, _) =>
-    {
-        foreach (var key in keys) await e.Set(key, value);
-    };
+    // A line that sets several switches is a group, as its flow step is: a switch it could not press is named
+    // (IniAirbusActionExecutor.SetGroupAsync), never left for the revert's "Unable to complete" alone.
+    private static CheckFn SetAll(IEnumerable<string> keys, int value) =>
+        (e, _) => e.SetGroupAsync(keys.Select(key => (key, value)).ToList());
 
-    private static CheckFn SetPumps(IniAirbusKeys k, bool on) => async (e, _) =>
-    {
-        foreach (var (key, onV, offV) in k.FuelPumps) await e.Set(key, on ? onV : offV);
-    };
+    private static CheckFn SetPumps(IniAirbusKeys k, bool on) =>
+        (e, _) => e.SetGroupAsync(k.FuelPumps.Select(p => (p.Key, on ? p.On : p.Off)).ToList());
 
     /// <summary>"Dome light: BRIGHT", as the flow does it: the dome on and DOME LTS at Bright.</summary>
-    private static CheckFn SetDomeBright(IniAirbusKeys k) => async (e, _) =>
-    {
-        await e.Set(k.Dome, IniAirbusKeys.DomeOn);
-        await e.Set(k.DomeLts, IniAirbusKeys.DomeLtsBright);
-    };
+    private static CheckFn SetDomeBright(IniAirbusKeys k) =>
+        (e, _) => e.SetGroupAsync(new[] { (k.Dome, IniAirbusKeys.DomeOn), (k.DomeLts, IniAirbusKeys.DomeLtsBright) });
 
     // -----------------------------------------------------------------------
     private static Group BuildElectricalPowerUp(IniAirbusKeys k) => new()

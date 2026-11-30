@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using MSFSBlindAssist.Aircraft;
 using MSFSBlindAssist.Aircraft.A330;
+using MSFSBlindAssist.FirstOfficer;
 using MSFSBlindAssist.FirstOfficer.IniAirbus;
 using MSFSBlindAssist.FirstOfficer.Models;
 using Xunit;
@@ -340,5 +341,105 @@ public class IniAirbusReadBackTests
         Assert.False(Done(line, Reading((DomeKey, 0), (DomeLtsKey, 2))));
         Assert.False(Done(line, Reading((DomeKey, 1), (DomeLtsKey, 1))));
         Assert.Equal(expected, await ActionWrites(line));
+    }
+
+    // ---------------------------------------------------------------- writes through the panel, with no sim
+
+    // The input events the aircraft has (SimConnect's enumeration), seeded the way SeededSimConnectCache seeds the
+    // variable cache: a direct field access, never reflection.
+    [System.Runtime.CompilerServices.UnsafeAccessor(System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "inputEventHashes")]
+    private static extern ref Dictionary<string, ulong> InputEvents(MSFSBlindAssist.SimConnect.SimConnectManager manager);
+
+    /// <summary>An executor that writes through a definition on <paramref name="map"/> whose panel sends go to
+    /// <paramref name="io"/> (A330PanelSetTests' fake), over a manager that reads as connected, has
+    /// <paramref name="events"/> and holds <paramref name="cached"/> (the executor's own reads); the panel plans from
+    /// the fake's cache, seeded the same.</summary>
+    private static (IniAirbusActionExecutor Exec, S State, GatedSpeechCapture Speech) Rig(
+        A330PanelSetTests.FakeIo io, A330ControlMap map, string[] events, params (string Key, double Value)[] cached)
+    {
+        var sc = SeededSimConnectCache.ConnectedWith(cached);
+        foreach (var (e, i) in events.Select((e, i) => (e, i))) InputEvents(sc)[e] = (ulong)(i + 1);
+        foreach (var (k, v) in cached) io.Cache[k] = v;
+        var speech = new GatedSpeechCapture();
+        var exec = new IniAirbusActionExecutor(Keys);
+        exec.SetSimConnect(sc);
+        exec.SetDefinition(new A330PanelSetTests.Def(io, map));
+        exec.SetAnnouncer(speech);
+        var state = new S(Keys);
+        state.SetSimConnect(sc);
+        return (exec, state, speech);
+    }
+
+    private static async Task RunToEnd(FlowManager<IniAirbusActionExecutor, S> flowManager, FlowDefinition<S> flow)
+    {
+        flowManager.StartFlow(flow);
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        while (flowManager.IsRunning)
+        {
+            Assert.True(sw.Elapsed < TimeSpan.FromSeconds(20), "flow did not finish");
+            await Task.Delay(20);
+        }
+    }
+
+    // ---------------------------------------------------------------- a group step (defect 8)
+
+    /// <summary>
+    /// Electrical Power Up's "Batteries: ON" with batteries 1 and 2 read Off and the APU battery unread: the APU
+    /// battery, a toggle whose state is unknown, is refused, after the other two were pressed. The step still fails, so
+    /// its line stays out of the latch (FO-6, FO-7), but the First Officer first names the switch it could not press, so
+    /// "Skipping: Batteries: ON" is never heard alone over two batteries that moved. The checklist line's action says
+    /// the same. The names are the definition's own row names.
+    /// </summary>
+    [Fact]
+    public async Task A_group_step_says_which_switches_it_could_not_press()
+    {
+        string[] events = { "AIRLINER_ELEC_BAT1", "AIRLINER_ELEC_BAT2", "AIRLINER_ELEC_APU_BAT" };
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech) = Rig(io, A330ControlMap.Embedded, events, ("A330_BAT1", 0), ("A330_BAT2", 0));
+        string apuBattery = new IniA330Definition().GetVariables()["A330_APU_BAT"].DisplayName;
+        string said = IniAirbusActionExecutor.NotPressedSentence(new[] { apuBattery }, groupSize: 3);
+        Assert.Contains(apuBattery, said);
+
+        // the flow
+        var groups = IniAirbusChecklistDefinitions.Build(Keys);
+        var flow = IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == "ELECTRICAL_POWER_UP");
+        flow.Steps = flow.Steps.Where(s => s.Id == "EPU_BATS").ToList();
+        var flowManager = new FlowManager<IniAirbusActionExecutor, S>(state, exec,
+            new ChecklistManager<IniAirbusActionExecutor, S>(state, exec, groups), speech);
+        await RunToEnd(flowManager, flow);
+
+        Assert.Equal(new[] { "set AIRLINER_ELEC_BAT1 1", "set AIRLINER_ELEC_BAT2 1" }, io.Sent);
+        int named = speech.All.IndexOf(said), skipped = speech.All.IndexOf("Skipping: Batteries: ON");
+        Assert.True(named >= 0, "the switch it could not press was never named: " + string.Join(" | ", speech.All));
+        Assert.True(skipped > named, "the step's skip was not said after the switch it could not press: " + string.Join(" | ", speech.All));
+        Assert.Contains("EPU_BATS", flowManager.UnfinishedChecklistItemIds);   // a failed step stays out of the latch
+
+        // the checklist line's action
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech) = Rig(io, A330ControlMap.Embedded, events, ("A330_BAT1", 0), ("A330_BAT2", 0));
+        await Line("ELEC_POWER_UP", "EPU_BATS").CheckAction!(exec, state);
+        Assert.Equal(new[] { "set AIRLINER_ELEC_BAT1 1", "set AIRLINER_ELEC_BAT2 1" }, io.Sent);
+        Assert.Equal(new[] { said }, speech.All);
+
+        // every switch read: all pressed, nothing more said
+        io = new A330PanelSetTests.FakeIo();
+        (exec, _, speech) = Rig(io, A330ControlMap.Embedded, events, ("A330_BAT1", 0), ("A330_BAT2", 0), ("A330_APU_BAT", 0));
+        Assert.True(await exec.ExecuteStepAsync(IniAirbusFlowDefinitions.Build(Keys)
+            .Single(f => f.Id == "ELECTRICAL_POWER_UP").Steps.Single(s => s.Id == "EPU_BATS")));
+        Assert.Equal(3, io.Sent.Count);
+        Assert.Empty(speech.All);
+    }
+
+    [Theory]
+    [InlineData("de-DE")]
+    [InlineData("sv-SE")]
+    public void The_switches_a_group_could_not_press_are_named_in_any_culture(string culture)
+    {
+        Assert.Equal("APU Battery not pressed; the others went through.", TestCulture.Run(culture,
+            () => IniAirbusActionExecutor.NotPressedSentence(new[] { "APU Battery" }, groupSize: 3)));
+        Assert.Equal("Battery 2 and APU Battery not pressed; the others went through.", TestCulture.Run(culture,
+            () => IniAirbusActionExecutor.NotPressedSentence(new[] { "Battery 2", "APU Battery" }, groupSize: 3)));
+        Assert.Equal("Battery 1, Battery 2 and APU Battery not pressed.", TestCulture.Run(culture,
+            () => IniAirbusActionExecutor.NotPressedSentence(new[] { "Battery 1", "Battery 2", "APU Battery" }, groupSize: 3)));
     }
 }
