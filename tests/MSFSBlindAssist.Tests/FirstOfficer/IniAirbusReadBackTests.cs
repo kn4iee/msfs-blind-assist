@@ -430,6 +430,46 @@ public class IniAirbusReadBackTests
         Assert.Empty(speech.All);
     }
 
+    // ---------------------------------------------------------------- the panel's refusal (defect 9)
+
+    private static FlowStep<S> Switch(string key, int value) =>
+        new() { Id = "T", Label = "T", ActionType = FlowStepActionType.SetSwitch, EventName = key, TargetValue = value };
+
+    /// <summary>
+    /// A write the panel refuses fails the step. (a) A selector the executor may write (registered, its input event
+    /// there) whose send the panel refuses: <c>HandleUIVariableSet</c> answers true for it (handled, so MainForm never
+    /// writes the read variable), and the First Officer took that as sent. (b) A toggle whose cached reading is not a
+    /// number: the panel's planner calls it unread and refuses it, the executor's own check only knew null. On the
+    /// panel rows of A330PanelSetTests' in-memory map.
+    /// </summary>
+    [Fact]
+    public async Task A_write_the_panel_refuses_fails_the_step()
+    {
+        var map = A330PanelSetTests.Map();
+
+        // (a) the panel's send fails
+        var io = new A330PanelSetTests.FakeIo { TrySetResult = false };
+        var (exec, _, _) = Rig(io, map, new[] { "AIRLINER_TEST_SELECTOR" }, ("TEST_SELECTOR", 0));
+        Assert.False(await exec.Set("TEST_SELECTOR", 1), "a write the panel refused answered true");
+        Assert.False(await exec.ExecuteStepAsync(Switch("TEST_SELECTOR", 1)), "a step the panel refused was done");
+        Assert.Empty(io.Sent);
+
+        // ...and the same write that lands is still true
+        io = new A330PanelSetTests.FakeIo();
+        (exec, _, _) = Rig(io, map, new[] { "AIRLINER_TEST_SELECTOR" }, ("TEST_SELECTOR", 0));
+        Assert.True(await exec.Set("TEST_SELECTOR", 1));
+        Assert.Equal(new[] { "set AIRLINER_TEST_SELECTOR 0" }, io.Sent);   // On's input is 0 in that map
+
+        // (b) a toggle read as NaN is unread: never pressed
+        io = new A330PanelSetTests.FakeIo();
+        (exec, _, _) = Rig(io, map, new[] { "AIRLINER_TEST_PUSH" }, ("TEST_PUSH_TOGGLE", double.NaN));
+        Assert.False(await exec.Set("TEST_PUSH_TOGGLE", 1), "a toggle read as NaN was pressed as if read");
+        Assert.Empty(io.Sent);
+        foreach (double unread in new[] { double.NaN, double.PositiveInfinity })
+            Assert.Equal("a toggling key whose state is not read yet",
+                IniAirbusActionExecutor.Refusal("K", true, (false, "E", true, 0), true, _ => true, unread));
+    }
+
     [Theory]
     [InlineData("de-DE")]
     [InlineData("sv-SE")]

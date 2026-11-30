@@ -150,10 +150,11 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         bool prior = _announcer.Suppressed;
         _announcer.Suppressed = true;
         bool ok;
-        try { ok = _def.HandleUIVariableSet(key, value, vars[key], sc, _announcer); }
+        // FoSet: a pick the panel refused (its send failed, or its planner found the control unread) is false, never sent
+        try { ok = _def.FoSet(key, value, vars[key], sc, _announcer); }
         finally { _announcer.Suppressed = prior; }
         _lastWriteUtc = DateTime.UtcNow;
-        Log.Debug("fo_ini_airbus", $"A330: {key}={value} -> {(ok ? "sent" : "not claimed")}");
+        Log.Debug("fo_ini_airbus", $"A330: {key}={value} -> {(ok ? "sent" : "not claimed, or refused by the panel")}");
         // A held momentary key (the fire and T.O CONFIG tests): the definition releases it itself after
         // its hold; the step lasts as long, so the pilot hears the test while the step is on.
         if (ok && route!.Value.HoldMs > 0) await Task.Delay(route.Value.HoldMs);
@@ -163,7 +164,8 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     /// <summary>
     /// Why a write must not be sent, or null when it may. Pure: the definition's route, whether the
     /// key is registered, the calculator path, the input events this aircraft has and the key's cached
-    /// state are passed in (IniAirbusFoEvaluatorTests.A_write_that_cannot_land_is_refused).
+    /// state are passed in (IniAirbusFoEvaluatorTests.A_write_that_cannot_land_is_refused). A cached
+    /// state that is not a finite number is unread, as the panel's planner reads it (A330Write.Known).
     /// </summary>
     internal static string? Refusal(string key, bool registered,
         (bool Calc, string? InputEvent, bool Toggle, int HoldMs)? route,
@@ -173,7 +175,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         if (route is not { } r) return "not a control the First Officer may write";
         if (r.Calc && !calcCanLand) return "the MobiFlight calculator path is not available";
         if (r.InputEvent != null && !hasInputEvent(r.InputEvent)) return $"this aircraft has no input event {r.InputEvent}";
-        if (r.Toggle && cached is null) return "a toggling key whose state is not read yet";
+        if (r.Toggle && (cached is not double read || !double.IsFinite(read))) return "a toggling key whose state is not read yet";
         return null;
     }
 

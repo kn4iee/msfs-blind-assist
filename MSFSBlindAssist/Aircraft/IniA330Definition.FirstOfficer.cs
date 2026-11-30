@@ -48,6 +48,19 @@ public partial class IniA330Definition
         };
     }
 
+    /// <summary>
+    /// The First Officer's write: the panel's own (<see cref="HandleUIVariableSet"/>), true only when a hook claimed it
+    /// AND the panel did not refuse it. A refused pick is still "handled" (so MainForm never writes the read variable
+    /// itself), so HandleUIVariableSet alone answers true for it; the panel marks the refusal, as a window's press reads
+    /// it (<see cref="PressFromWindow"/>). Cleared first, so a hook that never touches it cannot leave an old one.
+    /// </summary>
+    internal bool FoSet(string key, double value, SimVarDefinition varDef, SimConnectManager sim,
+        Accessibility.ScreenReaderAnnouncer announcer)
+    {
+        _writeRefused = false;
+        return HandleUIVariableSet(key, value, varDef, sim, announcer) && !_writeRefused;
+    }
+
     /// <summary>The read-back value of the generated control <paramref name="key"/> for the position
     /// labelled <paramref name="label"/>, or null when the control or label does not exist (tests pin the
     /// First Officer's values against the measured map).</summary>
