@@ -470,6 +470,29 @@ public class IniAirbusReadBackTests
                 IniAirbusActionExecutor.Refusal("K", true, (false, "E", true, 0), true, _ => true, unread));
     }
 
+    // ---------------------------------------------------------------- the autobrake (defect 15)
+
+    /// <summary>The autobrake's levels are pressed, and a press of the level already armed turns it off, so its route
+    /// is a toggle: refused while INI_AUTOBRAKE_LEVEL is unread, whatever the step's own leave-alone rule says. With a
+    /// level read it is written as before.</summary>
+    [Fact]
+    public async Task The_autobrake_is_refused_while_its_level_is_unread()
+    {
+        var route = new IniA330Definition().FoWriteRoute(IniAirbusKeys.Autobrake);
+        Assert.True(route is { Calc: false, InputEvent: "AIRLINER_AUTOBRK_HI", Toggle: true }, $"route {route}");
+
+        var (exec, _, _) = Rig(new A330PanelSetTests.FakeIo(), A330ControlMap.Embedded, new[] { "AIRLINER_AUTOBRK_HI" });
+        Assert.False(await exec.Set(IniAirbusKeys.Autobrake, IniAirbusKeys.AutobrakeMax), "MAX was pressed over an unread level");
+
+        (exec, _, _) = Rig(new A330PanelSetTests.FakeIo(), A330ControlMap.Embedded, new[] { "AIRLINER_AUTOBRK_HI" },
+            (IniAirbusKeys.Autobrake, double.NaN));
+        Assert.False(await exec.Set(IniAirbusKeys.Autobrake, IniAirbusKeys.AutobrakeMax), "MAX was pressed over a level read as NaN");
+
+        // a level read may be pressed (pure: the press itself is the definition's SetAutobrake, which only the sim takes)
+        Assert.Null(IniAirbusActionExecutor.Refusal(IniAirbusKeys.Autobrake, true, route, true, _ => true, 0));
+        Assert.NotNull(IniAirbusActionExecutor.Refusal(IniAirbusKeys.Autobrake, true, route, true, _ => true, null));
+    }
+
     [Theory]
     [InlineData("de-DE")]
     [InlineData("sv-SE")]

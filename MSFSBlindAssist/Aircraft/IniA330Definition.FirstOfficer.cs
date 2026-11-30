@@ -33,8 +33,10 @@ public partial class IniA330Definition
     internal (bool Calc, string? InputEvent, bool Toggle, int HoldMs)? FoWriteRoute(string key)
     {
         GetVariables();
+        // a level is pressed, and a press of the level already armed turns it off (SetAutobrake): a toggle, so never
+        // pressed while INI_AUTOBRAKE_LEVEL is unread
         if (key == A330SharedKeys.Autobrake)
-            return (false, AutobrakeEvent(3), false, 0);
+            return (false, AutobrakeEvent(3), true, 0);
         if (!_controlsByKey.TryGetValue(key, out var c) || c.Kind == "status") return null;
         return c.Mode switch
         {
