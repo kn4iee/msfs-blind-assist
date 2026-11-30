@@ -1719,7 +1719,7 @@ Position labels, "listed for the sweep (see Pairings to check in the sim)" (6):
 - A330_EFIS_DMC: 1 Captain on 3 (3), 2 First officer on 3 (2)
 - A330_NORTH_REF: 0 Magnetic (TRUE), 1 True (MAG)
 
-Position labels, "the aircraft lists no string for this position; it moves nothing measurable" (1):
+Position labels, "the aircraft lists no string for this position; the dome lights read 0 there, as at 1 (Off)" (1; until the evening's measurement, "it moves nothing measurable"):
 
 - A330_DOME: 2 Position 2
 
@@ -1743,9 +1743,9 @@ Positions the aircraft lists that the map does not offer:
 
 Listed for the owner:
 
-- `A330_DOME`: what CTL TOGGLE drives is not known. Measured 2026-11-29: its three values move only `INI_DOME_LIGHT_SWITCH`, no light variable or potentiometer. The aircraft's strings name 0 ON and 1 OFF; value 2 has none ("Position 2").
-- `A330_DOME` and the First Officer (plan 06): its flows set the dome to 0 for "Dome light: BRIGHT" and 2 for "Dome light: OFF", while the aircraft's own OFF is its key 1.
-- `A330_CPT_INT_RAD`, `A330_FO_INT_RAD`, `A330_COM3_INT_RAD` (Task 5): positions from the measured event's own strings (0 RAD, 1 OFF, 2 INT); the aircraft's other string sets for these switches (`CPT_INT_SWITCH`, `FO_INT_SWITCH`, `COM3_INT_SWITCH`, no input event) name the ends the other way round (0 INT, 2 RAD). Unproven.
+- `A330_DOME`: CTL TOGGLE is the dome lights' switch (measured 2026-11-29, evening, "Measured on 2026-11-29, evening" below): the simulator's dome lights (`LIGHT POTENTIOMETER:7` and `:8`) read 100 at 0 and 0 at 1 and at 2, so the aircraft's 0 ON and 1 OFF are proven; value 2 has no string and leaves them off too ("Position 2"). The morning's diff saw only `INI_DOME_LIGHT_SWITCH` move because it read the aircraft's variables, not the simulator's lights. For the owner, a naming point: "CTL Toggle" (the aircraft's title) could read "Dome Light", beside "Dome Lights" (the DOME LTS selector, which sets their brightness).
+- `A330_DOME` and the First Officer (plan 06): its flows set the dome to 0 for "Dome light: BRIGHT" and 2 for "Dome light: OFF", while the aircraft's own OFF is its key 1. Measured that evening: 2 leaves the dome lights off, as 1 does, so the flow's OFF turns them off; its BRIGHT at 0 turns them on, and their brightness is the DOME LTS selector's (`A330_STORM_LT`: BRT 100, DIM 30).
+- `A330_CPT_INT_RAD`, `A330_FO_INT_RAD`, `A330_COM3_INT_RAD` (Task 5): positions from the measured event's own strings (0 RAD, 1 OFF, 2 INT); the aircraft's other string sets for these switches (`CPT_INT_SWITCH`, `FO_INT_SWITCH`, `COM3_INT_SWITCH`, no input event) name the ends the other way round (0 INT, 2 RAD). Unproven: measured that evening, powered, the captain's 0, 1 and 2 moved only `INI_CPT_INT_RAD_SWITCH`, and the simulator's intercom and transmit variables stayed as they were. All three rest at 0 when the aircraft loads.
 - `A330_CPT_EFB_POWER`, `A330_FO_EFB_POWER` (Task 5): the aircraft's strings are crossed (its key OFF says ON); value 1 (`INI_EFB_STATE` 1 at the start, the EFB on) is paired with the string ON. Unproven.
 - `A330_CKPT_DOOR_LOCK` (Task 5): at 0 (the aircraft's LOCK) the door opened (`INI_COCKPIT_DOOR_OPEN` 1) and stayed open after the switch went back to 1 (NORM); no write closed it. Positions unproven; denied in the sweep.
 
@@ -1877,6 +1877,7 @@ Measured with each guard open (its variable at 1) and closed (0): at 0 the selec
 
 - The rudder trim knob (`RUDDER_TRIM`): never written (it would trim the rudder): a selector reading its own event, 0 Nose Left, 1 Center, 2 Nose Right (the aircraft's strings), first in Flight Controls, beside its reset. It is spring-loaded in the aircraft, so a pick away from CENTER keeps trimming until CENTER is picked (the README says so); in the sweep's deny list.
 - Left out after the whole-plan review (2026-11-29, Claude's ruling, the owner's to reverse): a selector stays where a pick puts it, so a pilot who picked Nose Left to trim a little would get trim that keeps running, and the aircraft gives no trim read-out to hear it by. `AIRLINER_RUDDER_TRIM` is in `left_out` until a momentary press and a read-out are measured; the key `A330_RUD_TRIM` is retired (`retired_keys`), and its deny-list line is gone with it. The reset key (`TRIM_RESET`) stays. The cost: for now a pilot cannot trim the rudder from BA's panels.
+- Measured that evening ("Measured on 2026-11-29, evening", below): the aircraft has trim variables (`RUDDER_TRIM_ACTUAL_ANGLE`, `RUDDER_TRIM_TARGET_ANGLE`), but the trim did not run on the ground with the batteries, external power and the ADIRS, so neither is proven a read-out yet; "gives no trim read-out" now reads "no trim read-out is proven".
 
 ### Landing Gear: the nose wheel towing cover
 
@@ -1898,7 +1899,7 @@ Measured with each guard open (its variable at 1) and closed (0): at 0 the selec
 - `AIRLINER_CPT_OXY_COVER`, `AIRLINER_FO_OXY_COVER`: an oxygen mask's stowage door: moves only its own variable.
 - `AIRLINER_CMC1`, `AIRLINER_CMC1_COVER`: the maintenance computer's key: not written (it may start a maintenance test); its cover moves nothing.
 - `DOOR_LOCK_BACK`, `DOOR_LOCK_BULK`, `DOOR_LOCK_FRONT`, `DOOR_LOCK_LEFT`, `DOOR_LOCK_RIGHT`: not the cockpit's controls: no aircraft string, not written (door locks).
-- `AIRLINER_RUDDER_TRIM` (after the whole-plan review, 2026-11-29): the rudder trim knob is spring-loaded: a set away from CENTER keeps trimming, and the aircraft gives no trim read-out; left out until a momentary press and a read-out are measured ("Flight Controls: the rudder trim", above).
+- `AIRLINER_RUDDER_TRIM` (after the whole-plan review, 2026-11-29): the rudder trim knob is spring-loaded: a set away from CENTER keeps trimming, and no trim read-out is proven (that evening's words; it read "the aircraft gives no trim read-out"); left out until a momentary press and a read-out are measured ("Flight Controls: the rudder trim", above).
 
 With these, every catalogued event is a control or in `left_out`: the `not_yet_offered` list and the generator's allowance for it (`PLAN_04_OPEN`) are gone, and a curation that holds the list again is refused.
 
@@ -2344,3 +2345,17 @@ Task 6 Step 2's rule for panels, recorded as the order it would give; `panel_ord
   Today: Landing Gear, Brakes, Standby Instrument, Instrument Switching, Clocks, Display Brightness.
 - Pedestal: Engine Masters, Weather Radar, ECAM, Captain Audio, First Officer Audio, Transponder and TCAS, Flight Controls; then Flaps and Speedbrake, Parking Brake, Captain Radio Panel, First Officer Radio Panel, Third Radio Panel, Third Audio, Printer.
   Today: Flaps and Speedbrake, Parking Brake, Flight Controls, Engine Masters, ECAM, Weather Radar, Transponder and TCAS, Captain Radio Panel, Captain Audio, First Officer Radio Panel, First Officer Audio, Third Radio Panel, Third Audio, Printer.
+
+## Measured on 2026-11-29, evening (the pairings in doubt, a volume knob, the rudder trim)
+
+MSFS 2024, the A330-300 (GE) at a gate, loaded cold and dark again by the owner; powered by Claude on both batteries and external power A, later the ADIRS in NAV; MSFSBA closed. Writes by calculator code (each a set of the input event by value), read by a diff of every L:var, the simulator's own variables (light circuits, potentiometers, intercom and radio) and the display reader's frames (E/WD, SD, the captain's ND and MCDU). Everything was put back (below).
+
+- The dome light switch (`A330_DOME`, CTL TOGGLE): at 0 the simulator's dome lights (`LIGHT POTENTIOMETER:7` and `:8`) went from 0 to 100; at 1 and at 2 they read 0. So 0 is On and 1 is Off (the aircraft's strings), both proven; 2 leaves them off too and keeps its own label. Of the 120 circuits (switched, on and power setting) and 60 potentiometers read, only those two moved.
+- The dome brightness selector (`A330_STORM_LT`, DOME LTS), with the dome light on: 1 (BRT) 100, 2 (DIM) 30 on both dome lights and `INI_POTENTIOMETER_7`; 0 (STORM) 100, as BRT. BRT is now proven beside DIM; STORM is not told apart (it may light more than the dome, which was not read).
+- The FM selector (`A330_FM_SW`): the E/WD's memo FM SWTG showed at 0 and at 2 and went at 1, which proves NORM at 1. The captain's MCDU menu read "FM1" at both ends, also after its MENU key, and the ND showed nothing new, so which end is BOTH ON 1 stays open (`pairings.txt`).
+- The EFIS DMC selectors (`A330_EFIS_DMC`, `A330_FO_EFIS_DMC`): each value moved only the selector's own variable; the E/WD, the SD, the captain's ND and the captain's MCDU showed nothing new. No proof.
+- INT/RAD (`A330_CPT_INT_RAD`): 0, 1 and 2 moved only `INI_CPT_INT_RAD_SWITCH`; the simulator's `INTERCOM SYSTEM ACTIVE`, `INTERCOM MODE`, `PILOT TRANSMITTING`, `PILOT TRANSMITTER TYPE` and `COM TRANSMIT:1` stayed as they were. No proof; the three INT/RAD switches rest at 0 when the aircraft loads.
+- A volume knob (`A330_CPT_VOL_VHF1`): sets of 50, 100, 30 and 0 put `XMLVAR_VHF_1_VOLUME_CPT` at exactly that value, so the map's 0 to 100 in steps of 10 is the knob's own scale; the simulator's `COM VOLUME:1` stayed 100 throughout (the knob is the aircraft's own audio, not the simulator's COM volume).
+- The rudder trim knob (`AIRLINER_RUDDER_TRIM`, left out): a set of 0 put the aircraft's trim input `HUMAN_RUDDER_TRIM` at -1 and `XMLVAR_RUDDERTRIM_SWITCH_1` at 0, a set of 2 at 1 and 2, a set of 1 back to 0 and 1; the input stayed where it was set until the next set (2 s at Nose Left, 1 s at Nose Right). The trim itself did not run: `RUDDER_TRIM_ACTUAL_ANGLE`, `RUDDER_TRIM_TARGET_ANGLE`, the simulator's `RUDDER TRIM` and `RUDDER TRIM PCT` stayed 0, with external power alone and again with the ADIRS aligned (`INI_RUDDER_TRIM_ACTUATOR1_FAILURE` read 1 throughout, `INI_RUD_TRIM_CONTROLED` 0). The reset key (`_Push`, `_Release`) and the simulator's `RUDDER_TRIM_LEFT` and `RUDDER_TRIM_RESET` moved no trim either (the stock event moved only the knob's `XMLVAR_RudderTrim`). So a momentary press and a read-out are still not measured: they need the hydraulics or the engines running, which this session did not start. The knob is left at Center, the trim at 0.
+
+Put back: the dome light (1, off) and DOME LTS (1, BRT), the FM selector (1), both EFIS DMC selectors (0 and 2), INT/RAD (0), the volume (0), the rudder trim knob (1); then the ADIRS, external power A and the batteries off, ending cold and dark (the main bus at 0 V, the parking brake set). A dump of every L:var against the start's: no switch differs; what does is what the aircraft set itself while powered (the SD's page, DOOR before and ELEC DC after; an ECAM status flag; the MCDU's last page; both VOR frequencies, which the FMS tuned from 115.15 to 116.90) and continuous values (temperatures and the like).

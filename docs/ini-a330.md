@@ -248,9 +248,12 @@ Every other event in the catalogue is a control. By group:
   oxygen mask stowage doors, the maintenance computer's key and its cover (the key may start a
   maintenance test), and the five door locks (not the cockpit's controls).
 * The rudder trim knob: 1, until it is measured. It is spring-loaded: a set away from CENTER keeps
-  trimming, and the aircraft gives no trim read-out, so a selector that stays where a pick puts it would
-  keep trimming with nothing to hear (Claude's ruling after the whole-plan review, 2026-11-29). Its key,
-  `A330_RUD_TRIM`, is retired; the reset key stays.
+  trimming, and no trim read-out is proven, so a selector that stays where a pick puts it would keep
+  trimming with nothing to hear (Claude's ruling after the whole-plan review, 2026-11-29). Its key,
+  `A330_RUD_TRIM`, is retired; the reset key stays. Measured that evening: the knob moves the aircraft's
+  own trim input (`HUMAN_RUDDER_TRIM`, -1, 0 and 1), but on the ground with the batteries, external power
+  and the ADIRS the trim did not run (`RUDDER_TRIM_ACTUAL_ANGLE` stayed 0), so the momentary press and
+  the read-out wait for the hydraulics or the engines.
 
 **Guards.** 41 controls are covers: each is named as `guard` by the switch it covers, sits just before
 that switch, and carries `open`, the value of its open position. The app finds a cover by these fields,
