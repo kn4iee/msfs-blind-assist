@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using MSFSBlindAssist.Aircraft;
 using MSFSBlindAssist.FirstOfficer.Airbus;
 using MSFSBlindAssist.FirstOfficer.FBWA320;
@@ -91,6 +92,61 @@ public class IniAirbusParityLinesTests
         var echoOn = new S(Keys);
         echoOn.SetSimConnect(SeededSimConnectCache.With((GndCtl, 1)));
         Assert.True(double.IsNaN(echoOn.GetValue(line.StateFieldName!)), "the line reads its echo as the switch");
+    }
+
+    // ---------------------------------------------------------------- the FCU managed pushes (Step 7b)
+
+    private static readonly (string Id, string? Key)[] FcuSteps =
+    {
+        ("BS_FCUSPD", "A330_SPD_PUSH"), ("BS_FCUHDG", "A330_HDG_PUSH"), ("BS_ALT", null), ("BS_FCUALT", "A330_ALT_PUSH"),
+    };
+
+    /// <summary>
+    /// Before Start pushes the FCU knobs as the Headwind A330 (and the Fenix and the FlyByWire A32NX) do: speed managed,
+    /// heading managed, the Captain sets the cleared altitude, then the altitude pushed, one after the other where the
+    /// single Captain reminder "Set the FCU: ..." was. Each push is the definition's own FCU knob push (plan 05's press
+    /// flag, through the calculator), the panel's own write; ids, words and order are the Headwind A330's, flow and
+    /// checklist alike. A push nothing reads back yet is said sent (IniAirbusReadBackTests).
+    /// </summary>
+    [Fact]
+    public async Task Before_start_pushes_the_fcu_knobs_as_the_headwind_a330()
+    {
+        var def = new IniA330Definition();
+        var headwindSteps = HwA330FlowDefinitions.Build().Single(f => f.Id == "BEFORE_START").Steps;
+        var headwindLines = HwA330ChecklistDefinitions.Build().Single(g => g.Id == "BEFORE_START").Items;
+        var steps = Flow("BEFORE_START").Steps;
+        var lines = IniAirbusChecklistDefinitions.Build(Keys).Single(g => g.Id == "BEFORE_START").Items;
+        Assert.DoesNotContain(steps, s => s.Id == "BS_FCU");
+        Assert.DoesNotContain(lines, i => i.Id == "BS_FCU");
+
+        var stepIds = steps.Select(s => s.Id).ToList();
+        int first = stepIds.IndexOf("BS_FCUSPD");
+        Assert.Equal(FcuSteps.Select(f => f.Id), stepIds.Skip(first).Take(FcuSteps.Length));
+        var lineIds = lines.Select(i => i.Id).ToList();
+        Assert.Equal(FcuSteps.Select(f => f.Id), lineIds.Skip(lineIds.IndexOf("BS_FCUSPD")).Take(FcuSteps.Length));
+
+        foreach (var (id, key) in FcuSteps)
+        {
+            var step = steps.Single(s => s.Id == id);
+            var line = lines.Single(i => i.Id == id);
+            Assert.Equal(headwindSteps.Single(s => s.Id == id).Label, step.Label);
+            Assert.Equal(headwindLines.Single(i => i.Id == id).Label, line.Label);
+            if (key == null)
+            {
+                Assert.Equal(FlowStepActionType.CaptainReminder, step.ActionType);
+                Assert.Equal(ChecklistItemType.CaptainReminder, line.Type);
+                continue;
+            }
+            Assert.Equal((FlowStepActionType.SetSwitch, key, 1), (step.ActionType, step.EventName, step.TargetValue));
+            Assert.Equal(new[] { id }, step.LinkedChecklistItemIds);
+            Assert.Equal(ChecklistItemType.Actionable, line.Type);
+            var asked = new System.Collections.Generic.List<(string, int)>();
+            var exec = new IniAirbusActionExecutor(Keys) { WriteAsked = (k, v) => asked.Add((k, v)) };
+            await line.CheckAction!(exec, new S(Keys));
+            Assert.Equal(new[] { (key, 1) }, asked);
+            Assert.Contains(key, Keys.WriteKeys());
+            Assert.True(def.FoWriteRoute(key) is { Calc: true, InputEvent: null, Toggle: false, HoldMs: 0 }, $"{key}: {def.FoWriteRoute(key)}");
+        }
     }
 
     [Theory]

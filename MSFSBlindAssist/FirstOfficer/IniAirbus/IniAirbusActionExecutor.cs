@@ -27,7 +27,8 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 /// (APU START, T.O CONFIG, CALL ALL) has no position: its press is the step. A control whose read cannot show the write
 /// (<see cref="IniAirbusKeys.EchoReads"/>: the centre tank pumps, altitude reporting, recorder ground control, the first
 /// officer's wiper) is never
-/// read back: its write is said "sent, not confirmed" (<see cref="SentSentence"/>), never "set".
+/// read back: its write is said "sent, not confirmed" (<see cref="SentSentence"/>), never "set"; so is a press whose result
+/// nothing reads yet (<see cref="IniAirbusKeys.PressesNotReadBack"/>: the FCU knob pushes).
 ///
 /// Pseudo-key: <c>ECAM_PAGE_&lt;page&gt;</c> (a system-display page; left alone when that page already
 /// shows, because a second press of a selected ECP key returns the display to automatic). A page press is read back by
@@ -289,8 +290,9 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         // A held momentary key (the fire and T.O CONFIG tests): the definition releases it itself after
         // its hold; the step lasts as long, so the pilot hears the test while the step is on.
         if (route!.Value.HoldMs > 0) await Task.Delay(route.Value.HoldMs);
-        // a momentary key (a button row: APU START, T.O CONFIG, CALL ALL) has no position to read: its press is the step
-        if (vars[key].RenderAsButton) return Written.Pressed;
+        // a momentary key (a button row: APU START, T.O CONFIG, CALL ALL) has no position to read: its press is the step;
+        // one whose result the app reads nothing of yet (the FCU knob pushes) is said sent, never set
+        if (vars[key].RenderAsButton) return _keys.PressesNotReadBack.Contains(key) ? Written.Unconfirmed : Written.Pressed;
         return echo ? Written.Unconfirmed : Written.ToRead;
     }
 

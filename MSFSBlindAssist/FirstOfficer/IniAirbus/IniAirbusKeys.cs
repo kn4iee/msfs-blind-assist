@@ -185,6 +185,19 @@ public sealed class IniAirbusKeys
     public required string FoLs { get; init; }
     /// <summary>The captain's altimeter unit (0 inches, 1 hectopascals).</summary>
     public required string CaptBaroUnit { get; init; }
+    /// <summary>The FCU's speed, heading and altitude knob pushes (the definition's own FCU buttons, plan 05: each pulses
+    /// its press flag through the calculator). Before Start pushes them, as the Headwind A330 does.</summary>
+    public required string FcuSpeedPush { get; init; }
+    public required string FcuHeadingPush { get; init; }
+    public required string FcuAltitudePush { get; init; }
+
+    /// <summary>
+    /// The momentary keys whose result the app reads nothing of yet: the FCU's knob pushes (plan 05's managed and
+    /// selected reads are not registered). A press of one is said "sent, not confirmed", as a write to an
+    /// <see cref="EchoReads"/> control is, never "set". The other momentary keys (APU START, T.O CONFIG, CALL ALL) are
+    /// the step itself, as on the other Airbus profiles.
+    /// </summary>
+    public required IReadOnlyList<string> PressesNotReadBack { get; init; }
 
     // ---- Transponder / weather ----
     public required string XpdrMode { get; init; }                           // 0 Stby, 1 Auto, 2 On
@@ -293,6 +306,10 @@ public sealed class IniAirbusKeys
         CaptLs = "A330_CPT_LS",
         FoLs = "A330_FO_LS",
         CaptBaroUnit = "A330_CPT_BARO_UNIT",
+        FcuSpeedPush = "A330_SPD_PUSH",
+        FcuHeadingPush = "A330_HDG_PUSH",
+        FcuAltitudePush = "A330_ALT_PUSH",
+        PressesNotReadBack = Of("SPD_PUSH", "HDG_PUSH", "ALT_PUSH"),
         XpdrMode = "A330_XPDR_MODE",
         TcasMode = "A330_TCAS_MODE",
         TcasTraffic = "A330_TCAS_TRAFFIC",
@@ -334,6 +351,7 @@ public sealed class IniAirbusKeys
         foreach (var k in EngAntiIce) yield return k;
         yield return WingAntiIce;
         yield return CaptFd; yield return FoFd; yield return CaptLs; yield return FoLs;
+        yield return FcuSpeedPush; yield return FcuHeadingPush; yield return FcuAltitudePush;
         yield return XpdrMode; yield return TcasMode; yield return TcasTraffic; yield return AltReporting;
         yield return WxSystem; yield return Pws;
         foreach (var page in EcamPages) yield return EcamKey(page);

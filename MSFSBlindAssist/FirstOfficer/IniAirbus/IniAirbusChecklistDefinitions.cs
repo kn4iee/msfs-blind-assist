@@ -154,7 +154,11 @@ public static class IniAirbusChecklistDefinitions
                 "External power left on: the APU is not available."),
             Auto("BS_SEATBELTS", "BEFORE_START", "Seat belts: ON", S.SeatBeltsOn, v => v > 0.5, (e, _) => e.SetSeatbeltSign(true)),
             Auto("BS_BEACON", "BEFORE_START", "Beacon: ON", k.Beacon, v => v > 0.5, (e, _) => e.Set(k.Beacon, 1)),
-            Reminder("BS_FCU", "BEFORE_START", "Set the FCU: cleared altitude, speed and heading managed"),
+            // the Headwind A330's FCU lines: each push is said sent, nothing reads it back yet
+            ActionManual("BS_FCUSPD", "BEFORE_START", "FCU speed: managed", (e, _) => e.Set(k.FcuSpeedPush, 1)),
+            ActionManual("BS_FCUHDG", "BEFORE_START", "FCU heading: managed", (e, _) => e.Set(k.FcuHeadingPush, 1)),
+            Reminder("BS_ALT", "BEFORE_START", "Set cleared altitude on the FCU"),
+            ActionManual("BS_FCUALT", "BEFORE_START", "FCU altitude: pushed", (e, _) => e.Set(k.FcuAltitudePush, 1)),
             Reminder("BS_DOORS", "BEFORE_START", "Close doors and remove ground services on the EFB"),
             Reminder("BS_THRLEVERS", "BEFORE_START", "Confirm thrust levers idle"),
             // the fleet's Before Start tail: ACARS, then the clearance (FoChecklistRefinementTests)

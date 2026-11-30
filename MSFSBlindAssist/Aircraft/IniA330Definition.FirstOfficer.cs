@@ -57,6 +57,10 @@ public partial class IniA330Definition
         // writes nothing to it while that is false (plan 06 Task 3, spec D6)
         if (key == A330SharedKeys.Flaps)
             return (true, null, false, 0);
+        // an FCU button that pulses its press flag (plan 05's, not in the map; the First Officer presses the knob pushes
+        // before start): PressAutopilot sends it through the calculator, so the calculator path must be up
+        if (AutopilotButtons.Any(b => b.key == key && b.pulse != null))
+            return (true, null, false, 0);
         if (!_controlsByKey.TryGetValue(key, out var c) || c.Kind == "status") return null;
         return c.Mode switch
         {

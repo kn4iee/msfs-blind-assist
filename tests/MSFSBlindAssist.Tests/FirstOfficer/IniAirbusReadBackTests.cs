@@ -36,6 +36,8 @@ public class IniAirbusReadBackTests
         "measured 2026-11-19 on the ground (an engine 2 start reached ENGINE_2_AVAIL); never swept, so the map's proof is to come: plan 04 Task 4";
     private const string OwnInputEvent =
         "read is its own input event (a write the aircraft ignored still reads as done): defect 1 / 4, plan 04 Task 4";
+    private const string FcuPush =
+        "the definition's own FCU knob push, not in the map: a press flag nothing reads back yet (plan 05's managed reads), said sent: for Task 4";
 
     /// <summary>
     /// The First Officer's writes to a position the map does not mark proven, today: the record. Each (key, value) is
@@ -100,7 +102,8 @@ public class IniAirbusReadBackTests
         // recorders (1 On)
         ("A330_CVR_GND_CTL", 1, "read is its own input event (B:AIRLINER_GND_CTL), so its write is said sent: defect 14, a read that follows it for Task 4"),
         ("A330_WX_SYS", 0, "selector; the ND shows WX at 0 and at 2 alike, so which system 0 is stays open (Off at 1 proven 2026-11-29): plan 04 Task 4"),
-        // the definition's own control
+        // the definition's own controls
+        ("A330_SPD_PUSH", 1, FcuPush), ("A330_HDG_PUSH", 1, FcuPush), ("A330_ALT_PUSH", 1, FcuPush),
         ("A330_AUTOBRAKE", 3, "the definition's own control, not in the map: INI_AUTOBRAKE_LEVEL 3 = MAX, its HI press never swept (defect 15)"),
     };
 
@@ -797,6 +800,35 @@ public class IniAirbusReadBackTests
         (flow, checklist) = await RunSteps(exec, state, speech, "PREFLIGHT", "PF_GNDCTL");
         Assert.Empty(io.Sent);
         AssertCaptainChecks(speech, flow, checklist, "PREFLIGHT", "PF_GNDCTL", "recorder ground control ON");
+    }
+
+    /// <summary>
+    /// Before Start's FCU knob pushes (defect 14) have nothing the app reads back yet: plan 05's managed and selected
+    /// reads are not registered. Each press is said "sent, not confirmed", never "set", with no wait on a read, and the
+    /// flow's send ticks its line. With the calculator path down each is refused: the flow says "Skipping" and the line
+    /// stays out of the latch.
+    /// </summary>
+    [Fact]
+    public async Task An_fcu_push_is_said_sent_not_confirmed()
+    {
+        string[] steps = { "BS_FCUSPD", "BS_FCUHDG", "BS_FCUALT" };
+        string[] keys = { "A330_SPD_PUSH", "A330_HDG_PUSH", "A330_ALT_PUSH" };
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>());
+        exec.CalcCanLand = _ => true;
+        var (flow, checklist) = await RunSteps(exec, state, speech, "BEFORE_START", steps);
+        foreach (var key in keys) Assert.Contains($"{RowName(key)} sent, not confirmed.", speech.All);
+        Assert.DoesNotContain(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal));
+        Assert.Equal(0, aircraft.Waited);   // never read back
+        Assert.All(steps, id => Assert.True(checklist.FindItem("BEFORE_START", id)!.IsChecked, $"the flow's send did not tick {id}"));
+
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>());
+        exec.CalcCanLand = _ => false;
+        (flow, _) = await RunSteps(exec, state, speech, "BEFORE_START", steps);
+        Assert.Contains("Skipping: FCU speed: managed", speech.All);
+        Assert.DoesNotContain(speech.All, l => l.Contains(" sent, ", StringComparison.Ordinal));
+        Assert.All(steps, id => Assert.Contains(id, flow.UnfinishedChecklistItemIds));
     }
 
     /// <summary>The step said the Captain check, and only that of it: not failed ("Skipping"), not "left as", not "sent";

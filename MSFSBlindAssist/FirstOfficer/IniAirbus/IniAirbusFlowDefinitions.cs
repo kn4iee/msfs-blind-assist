@@ -155,7 +155,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildBeforeStart(IniAirbusKeys k) => new()
     {
         Id = "BEFORE_START", Name = "Before Start",
-        Description = "ECAM APU page, APU start, APU bleed, fuel pumps, external power off, seat belts, beacon.",
+        Description = "ECAM APU page, APU start, APU bleed, fuel pumps, external power off, seat belts, beacon, FCU managed modes.",
         RelatedChecklistGroupIds = new[] { "BEFORE_START" },
         Steps = Steps(
             Done(SW("BS_ECAMAPU", "ECAM page: APU", IniAirbusActionExecutor.EcamPagePrefix + "APU", 1), "BS_ECAMAPU"),
@@ -184,7 +184,12 @@ public static class IniAirbusFlowDefinitions
                 s => s.GetValue(S.SeatBeltsOn) > 0.5), "BS_SEATBELTS"),
             Also(Done(Skip(SW("BS_BEACON", "Beacon: ON", k.Beacon, 1),
                 s => s.IsOn(k.Beacon)), "BS_BEACON"), "BSC_BEACON"),
-            Captain("BS_FCU", "Set the FCU: cleared altitude, speed and heading managed"),
+            // the FCU managed pushes, as the Headwind A330's (and the Fenix's and the A32NX's): nothing reads a push back yet,
+            // so each is said sent (IniAirbusKeys.PressesNotReadBack)
+            Done(SW("BS_FCUSPD", "FCU speed: managed", k.FcuSpeedPush, 1), "BS_FCUSPD"),
+            Done(SW("BS_FCUHDG", "FCU heading: managed", k.FcuHeadingPush, 1), "BS_FCUHDG"),
+            Captain("BS_ALT", "Set cleared altitude on the FCU"),
+            Done(SW("BS_FCUALT", "FCU altitude: pushed", k.FcuAltitudePush, 1), "BS_FCUALT"),
             Captain("BS_DOORS", "Close doors and remove ground services on the EFB"),
             Captain("BS_THRLEVERS", "Confirm thrust levers idle"),
             // the fleet's Before Start tail: ACARS, then the clearance (FoChecklistRefinementTests)
