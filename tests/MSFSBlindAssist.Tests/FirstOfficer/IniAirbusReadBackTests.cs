@@ -791,6 +791,51 @@ public class IniAirbusReadBackTests
         Assert.Equal(0, aircraft.Waited);
     }
 
+    // ---------------------------------------------------------------- the start flow's settle time (defect 7)
+
+    /// <summary>
+    /// The engine masters and the start selector are read back in their own window (StartReadBackMs, 5 s, provisional
+    /// until plan 04's Task 4 measures them in the sim), longer than a switch's and never the shared flow's 2.6 s verify:
+    /// no A330 step leaves its read-back to that verify. A selector or a master that reads its position 4.5 s after the
+    /// write still opens the start; a light switch that slow fails.
+    /// </summary>
+    [Fact]
+    public async Task The_start_flow_waits_the_measured_settle_time()
+    {
+        foreach (var f in IniAirbusFlowDefinitions.Build(Keys))
+            foreach (var s in f.Steps)
+                Assert.True(s.VerifyFieldName == null, $"{f.Id}.{s.Id} is read back by the shared flow's 2.6 s verify");
+
+        var start = IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == "ENGINE_START").Steps
+            .Where(s => s.ActionType == FlowStepActionType.SetSwitch
+                && !s.EventName!.StartsWith(IniAirbusActionExecutor.EcamPagePrefix, StringComparison.Ordinal)).ToList();
+        Assert.Equal(new[] { "ES_MODE", "ES_ENG2", "ES_ENG1", "ES_MODE_NORM" }, start.Select(s => s.Id));
+        var windows = new IniAirbusActionExecutor(Keys);
+        foreach (var s in start)
+            Assert.True(windows.ReadBackWindowMs(s.EventName!) == IniAirbusActionExecutor.StartReadBackMs,
+                $"{s.Id} ({s.EventName}) waits {windows.ReadBackWindowMs(s.EventName!)} ms, not the start window");
+        Assert.True(IniAirbusActionExecutor.StartReadBackMs > IniAirbusActionExecutor.SwitchReadBackMs);
+
+        string selector = Keys.EngineModeSelector;
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, _, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(selector) }, (selector, IniAirbusKeys.ModeNorm));
+        aircraft.LagMs = 4500;
+        Assert.True(await exec.ExecuteStepAsync(FlowStep("ENGINE_START", "ES_MODE")), "a selector that read IGN START 4.5 s after its write stopped the start");
+        Assert.Equal(IniAirbusKeys.ModeIgnStart, state.GetValue(selector));
+
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, _, aircraft) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), (Keys.Master(2), 0));
+        exec.CalcCanLand = _ => true;
+        aircraft.LagMs = 4500;
+        Assert.True(await exec.ExecuteStepAsync(FlowStep("ENGINE_START", "ES_ENG2")), "a master that read ON 4.5 s after its write stopped the start");
+        Assert.Equal(1, state.GetValue(Keys.Master(2)));
+
+        io = new A330PanelSetTests.FakeIo();
+        (exec, _, _, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(Keys.Beacon) }, (Keys.Beacon, 0));
+        aircraft.LagMs = 4500;
+        Assert.False(await exec.ExecuteStepAsync(FlowStep("BEFORE_START", "BS_BEACON")), "a light switch 4.5 s slow was done");
+    }
+
     // ---------------------------------------------------------------- the panel's refusal (defect 9)
 
     private static FlowStep<S> Switch(string key, int value) =>

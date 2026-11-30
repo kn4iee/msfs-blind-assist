@@ -192,17 +192,18 @@ public static class IniAirbusFlowDefinitions
             Done(SW("ES_ECAMENG", "ECAM page: engine", IniAirbusActionExecutor.EcamPagePrefix + "ENG", 1), "ES_ECAMENG"),
             // STOPS the flow when the selector does not read IGN START: a master opened with the selector
             // at NORM gets fuel with no start sequence, and a selector that never moved would leave every
-            // master refused and a long wait on nothing.
-            Stop(Done(Skip(Verify(SW("ES_MODE", "Engine mode selector: IGN START", k.EngineModeSelector, IniAirbusKeys.ModeIgnStart),
-                    k.EngineModeSelector, v => Math.Abs(v - IniAirbusKeys.ModeIgnStart) < 0.5),
+            // master refused and a long wait on nothing. Read back by the executor, in the start window
+            // (IniAirbusActionExecutor.StartReadBackMs), never the shared flow's 2.6 s verify.
+            Stop(Done(Skip(SW("ES_MODE", "Engine mode selector: IGN START", k.EngineModeSelector, IniAirbusKeys.ModeIgnStart),
                 s => s.IsPosition(k.EngineModeSelector, IniAirbusKeys.ModeIgnStart)), "ES_MODE")),
         };
         foreach (int n in k.StartOrder)
         {
             string master = k.Master(n);
-            // a master that does not read ON stops the flow, never a wait on a dead start; skipped (never
-            // pressed) over an engine already running, so a toggling master is never pressed OFF
-            steps.Add(Requires(Stop(Done(Skip(Verify(SW($"ES_ENG{n}", $"Engine {n} master: ON", master, 1), master, v => v > 0.5),
+            // a master that does not read ON (the executor's read-back, in the start window) stops the flow, never a
+            // wait on a dead start; skipped (never pressed) over an engine already running, so a toggling master is
+            // never pressed OFF
+            steps.Add(Requires(Stop(Done(Skip(SW($"ES_ENG{n}", $"Engine {n} master: ON", master, 1),
                     s => s.IsOn(master) || s.GetValue(S.RunningField(n)) > 0.5), $"ES_ENG{n}")),
                 "ES_MODE", $"Engine mode selector not at IGN START, so engine {n} master stays off."));
             // 180 s, Stop on a timeout (nothing latched): the engine must read started — its AVAIL held
@@ -211,8 +212,7 @@ public static class IniAirbusFlowDefinitions
                 onTimeout: FlowStepFailurePolicy.Stop), $"ES_ENG{n}_RUN"));
         }
         // every engine started: the selector back to NORM (After Start checks it again)
-        steps.Add(Skip(Verify(SW("ES_MODE_NORM", "Engine mode selector: NORM", k.EngineModeSelector, IniAirbusKeys.ModeNorm),
-                k.EngineModeSelector, v => Math.Abs(v - IniAirbusKeys.ModeNorm) < 0.5),
+        steps.Add(Skip(SW("ES_MODE_NORM", "Engine mode selector: NORM", k.EngineModeSelector, IniAirbusKeys.ModeNorm),
             s => s.IsPosition(k.EngineModeSelector, IniAirbusKeys.ModeNorm)));
         return new Flow
         {
@@ -546,13 +546,6 @@ public static class IniAirbusFlowDefinitions
 
     /// <summary>One step per engine, engine 1 first.</summary>
     private static Step[] Masters(Func<int, Step> step) => new[] { step(1), step(2) };
-
-    private static Step Verify(Step step, string field, Func<double, bool> condition)
-    {
-        step.VerifyFieldName = field;
-        step.VerifyCondition = condition;
-        return step;
-    }
 
     private static Step Stop(Step step)
     {

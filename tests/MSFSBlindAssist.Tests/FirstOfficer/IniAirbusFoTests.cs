@@ -441,14 +441,14 @@ public class IniAirbusFoTests
         Assert.Equal(expected, steps.Select(s => s.Id));
         AssertGuard(steps[0], "SIM_ON_GROUND");
 
-        // the selector: IGN START, read back, a failure STOPS the flow
+        // the selector: IGN START, read back (by the executor, in the start window: IniAirbusReadBackTests'
+        // The_start_flow_waits_the_measured_settle_time), a failure STOPS the flow
+        var exec = new IniAirbusActionExecutor(Keys);
         var mode = steps.Single(s => s.Id == "ES_MODE");
         Assert.Equal((Keys.EngineModeSelector, IniAirbusKeys.ModeIgnStart), (mode.EventName, mode.TargetValue ?? -1));
         Assert.Equal(FlowStepFailurePolicy.Stop, mode.FailurePolicy);
-        Assert.Equal(Keys.EngineModeSelector, mode.VerifyFieldName);
-        Assert.True(mode.VerifyCondition!(2));
-        Assert.False(mode.VerifyCondition!(1));
-        Assert.False(mode.VerifyCondition!(double.NaN));
+        Assert.Null(mode.VerifyFieldName);
+        Assert.Equal(IniAirbusActionExecutor.StartReadBackMs, exec.ReadBackWindowMs(mode.EventName!));
 
         foreach (int n in Keys.StartOrder)
         {
@@ -457,8 +457,8 @@ public class IniAirbusFoTests
             Assert.Equal((Keys.Master(n), 1), (master.EventName, master.TargetValue ?? -1));
             Assert.Equal(FlowStepFailurePolicy.Stop, master.FailurePolicy);
             Assert.Equal("ES_MODE", master.RequiresStepId);
-            Assert.Equal(Keys.Master(n), master.VerifyFieldName);
-            Assert.False(master.VerifyCondition!(0));
+            Assert.Null(master.VerifyFieldName);
+            Assert.Equal(IniAirbusActionExecutor.StartReadBackMs, exec.ReadBackWindowMs(master.EventName!));
             var running = new S(Keys);
             running.SetSimConnect(SeededSimConnectCache.With((Keys.EngineAvail[n - 1], 1.0), (Keys.Master(n), 0.0)));
             Assert.True(master.SkipCondition!(running), $"engine {n} running: never pressed");

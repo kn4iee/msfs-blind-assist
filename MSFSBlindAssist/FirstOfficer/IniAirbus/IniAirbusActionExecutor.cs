@@ -276,8 +276,16 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         return echo ? Written.Unconfirmed : Written.ToRead;
     }
 
-    /// <summary>The window a write of <paramref name="key"/> is read back in.</summary>
-    internal static int ReadBackWindowMs(string key) => SwitchReadBackMs;
+    /// <summary>How long an engine master or the start selector has to read the position written before its step fails
+    /// (a failed ES_MODE or ES_ENGn stops the start). PROVISIONAL until plan 04's Task 4 measures their settle time in
+    /// the sim: plan 04's sweep never reached them, and the shared flow's 2.6 s verify stopped starts that may only have
+    /// settled late. Longer than a switch's window, which the slowest measured switch (2.1 to 2.3 s) fits.</summary>
+    internal const int StartReadBackMs = 5000;
+
+    /// <summary>The window a write of <paramref name="key"/> is read back in: the start window for the engine masters
+    /// and the start selector (wherever the First Officer writes them), the switch window for everything else.</summary>
+    internal int ReadBackWindowMs(string key) =>
+        key == _keys.EngineModeSelector || _keys.EngineMasters.Contains(key) ? StartReadBackMs : SwitchReadBackMs;
 
     /// <summary>
     /// Looks at each read until it reads its wanted position, or its window has passed since the writes: the ones
