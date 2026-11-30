@@ -453,8 +453,11 @@
     "A330_RUD_TRIM_RESET",
     "A330_CPT_AP_DISC",
     "A330_FO_AP_DISC",
+    "A330_RUD_TRIM_POS",
     "A330_ATHR_DISC1",
     "A330_ATHR_DISC2",
+    "A330_RUD_TRIM_LEFT",
+    "A330_RUD_TRIM_RIGHT",
     "A330_CPT_TILLER_DISC",
     "A330_FO_TILLER_DISC"
    ],
@@ -1156,7 +1159,7 @@
      "value": 0,
      "input": 0,
      "name": "0",
-     "proven": false
+     "proven": true
     },
     {
      "value": 1,
@@ -1168,9 +1171,14 @@
      "value": 2,
      "input": 2,
      "name": "2",
-     "proven": false
+     "proven": true
     }
-   ]
+   ],
+   "proof": {
+    "kind": "measured",
+    "text": "from NORM, a set of 0 opened the cockpit door (INI_COCKPIT_DOOR_OPEN 0 to 1) and a set of 2 closed it (1 to 0); NORM leaves it as it is",
+    "measured": "2026-11-29"
+   }
   },
   "AIRLINER_CKPT_DOOR_VIDEO": {
    "key": "A330_CKPT_DOOR_VIDEO",
@@ -11891,7 +11899,38 @@
    "panel": "Flight Controls",
    "tier": 1,
    "kind": "button",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
+  },
+  "A330_RUD_TRIM_POS": {
+   "key": "A330_RUD_TRIM_POS",
+   "section": "Pedestal",
+   "panel": "Flight Controls",
+   "tier": 2,
+   "kind": "status",
+   "mode": "set",
+   "read": "RUDDER_TRIM_ACTUAL_ANGLE",
+   "notes": "the trim angle in degrees, negative nose left: it follows the knob, the nudges and the reset key (measured 2026-11-29 with the hydraulics on; with them off the trim does not run)"
+  },
+  "A330_RUD_TRIM_LEFT": {
+   "key": "A330_RUD_TRIM_LEFT",
+   "section": "Pedestal",
+   "panel": "Flight Controls",
+   "tier": 3,
+   "kind": "button",
+   "mode": "rpn",
+   "rpn": "(>K:RUDDER_TRIM_LEFT)",
+   "notes": "the simulator's own RUDDER_TRIM_LEFT, which the aircraft's trim answers: about 0.55 degrees nose left a press (measured 2026-11-29), as the A32NX's and the A380's nudges"
+  },
+  "A330_RUD_TRIM_RIGHT": {
+   "key": "A330_RUD_TRIM_RIGHT",
+   "section": "Pedestal",
+   "panel": "Flight Controls",
+   "tier": 3,
+   "kind": "button",
+   "mode": "rpn",
+   "rpn": "(>K:RUDDER_TRIM_RIGHT)",
+   "notes": "the simulator's own RUDDER_TRIM_RIGHT, which the aircraft's trim answers: about 0.55 degrees nose right a press (measured 2026-11-29), as the A32NX's and the A380's nudges"
   },
   "AIRLINER_CPT_JOY_DISCO": {
    "key": "A330_CPT_AP_DISC",
@@ -12682,6 +12721,21 @@
    "label": "ISIS Brightness",
    "aircraft_says": null,
    "why": "the aircraft has no string for it: a read-out, not one of the aircraft's controls; in Title Case"
+  },
+  "A330_RUD_TRIM_POS": {
+   "label": "Rudder Trim",
+   "aircraft_says": null,
+   "why": "the aircraft has no string for it: a read-out, not one of the aircraft's controls; in Title Case"
+  },
+  "A330_RUD_TRIM_LEFT": {
+   "label": "Rudder Trim Left",
+   "aircraft_says": null,
+   "why": "the aircraft has no string for it: the simulator's own event, named as the A32NX and the Fenix name it"
+  },
+  "A330_RUD_TRIM_RIGHT": {
+   "label": "Rudder Trim Right",
+   "aircraft_says": null,
+   "why": "the aircraft has no string for it: the simulator's own event, named as the A32NX and the Fenix name it"
   },
   "A330_EFIS_DMC": {
    "label": "Captain EFIS DMC Selector",
@@ -14059,6 +14113,18 @@
     "label": "First officer on 3",
     "aircraft_says": "2",
     "why": "the aircraft's key 2 says 2; unproven, listed for the sweep"
+   }
+  },
+  "A330_CKPT_DOOR_LOCK": {
+   "0": {
+    "label": "Unlock",
+    "aircraft_says": "LOCK",
+    "why": "the aircraft's key 0 says LOCK; Unlock is proven (measured: the door opens at 0), listed for the sweep"
+   },
+   "2": {
+    "label": "Lock",
+    "aircraft_says": "UNLOCK",
+    "why": "the aircraft's key 2 says UNLOCK; Lock is proven (measured: the door closes at 2), listed for the sweep"
    }
   },
   "A330_NORTH_REF": {
@@ -15563,7 +15629,7 @@
   "DOOR_LOCK_FRONT": "not the cockpit's controls: no aircraft string, not written (door locks)",
   "DOOR_LOCK_LEFT": "not the cockpit's controls: no aircraft string, not written (door locks)",
   "DOOR_LOCK_RIGHT": "not the cockpit's controls: no aircraft string, not written (door locks)",
-  "AIRLINER_RUDDER_TRIM": "the rudder trim knob is spring-loaded: a set away from CENTER keeps trimming, and no trim read-out is proven (the trim did not run on the ground with the batteries, external power and the ADIRS, so RUDDER_TRIM_ACTUAL_ANGLE stayed 0); left out until a momentary press and a read-out are measured (2026-11-29)"
+  "AIRLINER_RUDDER_TRIM": "the rudder trim knob is spring-loaded: a set away from CENTER keeps trimming, about 2 degrees a second until CENTER (measured 2026-11-29 with the hydraulics on), so it is never offered as a selector; BA trims the rudder by the simulator's own RUDDER_TRIM_LEFT and RUDDER_TRIM_RIGHT, which the aircraft's trim answers (A330_RUD_TRIM_LEFT, A330_RUD_TRIM_RIGHT), and reads the trim from RUDDER_TRIM_ACTUAL_ANGLE (A330_RUD_TRIM_POS)"
  },
  "retired_keys": {
   "A330_RUD_TRIM": "fix(a330): the rudder trim knob is left out until measured (2026-11-29): the knob is spring-loaded, so a set away from CENTER keeps trimming, and the aircraft gives no trim read-out; its event, AIRLINER_RUDDER_TRIM, is in left_out until a momentary press and a read-out are measured"

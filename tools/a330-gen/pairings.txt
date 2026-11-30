@@ -1,4 +1,6 @@
 # Positions whose label the aircraft's own string for that position does not say, kept and listed for a look in the sim (generated from curation.json by generate_a330_map.py; do not edit): key<TAB>value<TAB>label<TAB>proven or unproven<TAB>the aircraft's string
+A330_CKPT_DOOR_LOCK	0	Unlock	proven	LOCK
+A330_CKPT_DOOR_LOCK	2	Lock	proven	UNLOCK
 A330_EFIS_DMC	1	Captain on 3	unproven	3
 A330_EFIS_DMC	2	First officer on 3	unproven	2
 A330_FM_SW	0	Both on 1	unproven	BOTH ON 2

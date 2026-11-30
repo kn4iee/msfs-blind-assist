@@ -32,7 +32,7 @@ different aircraft built on the FlyByWire A32NX.
   numbered from the TOP (0 = top), a 2-position switch has 1 = top. Never assume the L:var value
   equals the input value — use `A330ControlMap.InputFor`.
 * **The panel map is GENERATED** — `tools/a330-gen/generate_a330_map.py` →
-  `Resources/a330_control_map.json` (545 controls), from a differential probe that fired every
+  `Resources/a330_control_map.json` (548 controls), from a differential probe that fired every
   input event and diffed all 1,936 L:vars. Regenerate it; never hand-edit. A control's `read` is
   an L:var, a stock SimVar (`A:NAME, unit`), or — where no L:var moves — its own input event
   (`B:NAME`).
@@ -236,7 +236,7 @@ different aircraft built on the FlyByWire A32NX.
 
 Where the panels come from: `tools/a330-gen/curation.json` is read by the generator
 (`tools/a330-gen/generate_a330_map.py`), which writes `MSFSBlindAssist/Resources/a330_control_map.json`
-(545 controls in 50 panels). Never hand-edit the map ([INI-2]). The curation file holds every control's
+(548 controls in 50 panels). Never hand-edit the map ([INI-2]). The curation file holds every control's
 kind, panel, tier, guard, state read and proof, the panel order, each panel's control order, the naming
 tables and overrides, and what is left out and why. `tools/a330-gen/README.md` describes every field and
 every check. The generator has three data inputs, all in the repository:
@@ -271,12 +271,13 @@ in each of the captain's and first officer's radio panels (`K:COM_STBY_RADIO_SET
 aircraft follows all of them (measured 2026-11-28). COM 3, the data radio, follows none, so the Third
 Radio Panel has no typed field. Everything else comes from the map.
 
-**Controls.** Of the 545 controls, 307 are selectors, 144 are buttons, 74 are continuous controls and 20
-are status read-outs. By write mode: 279 set a position by value, 143 are momentary keys, 122 are
-toggles (120 of them push-buttons the aircraft toggles, pressed by one input-event set) and one is the
-APU START line. Every control's id is its input event, as the simulator names it. A read-out with no
-event uses its own key. Keys are listed in `tools/a330-gen/keys.txt` (546: every control's, and one
-retired, below).
+**Controls.** Of the 548 controls, 307 are selectors, 146 are buttons, 74 are continuous controls and 21
+are status read-outs. By write mode: 280 set a position by value, 143 are momentary keys, 122 are
+toggles (120 of them push-buttons the aircraft toggles, pressed by one input-event set) and three write
+their own calculator line (the APU START line, and the rudder trim's two nudges, the simulator's own
+`RUDDER_TRIM_LEFT` and `RUDDER_TRIM_RIGHT`). Every control's id is its input event, as the simulator
+names it. A read-out with no event, and the two nudges, use their own keys. Keys are listed in
+`tools/a330-gen/keys.txt` (549: every control's, and one retired, below).
 
 **What is left out, and why.** The curation's `left_out` holds 124 input events, each with its reason.
 Every other event in the catalogue is a control. By group:
@@ -300,13 +301,16 @@ Every other event in the catalogue is a control. By group:
   trim wheel (moved nothing measurable), the cockpit door's own key (its effect is not known), the two
   oxygen mask stowage doors, the maintenance computer's key and its cover (the key may start a
   maintenance test), and the five door locks (not the cockpit's controls).
-* The rudder trim knob: 1, until it is measured. It is spring-loaded: a set away from CENTER keeps
-  trimming, and no trim read-out is proven, so a selector that stays where a pick puts it would keep
-  trimming with nothing to hear (Claude's ruling after the whole-plan review, 2026-11-29). Its key,
-  `A330_RUD_TRIM`, is retired; the reset key stays. Measured that evening: the knob moves the aircraft's
-  own trim input (`HUMAN_RUDDER_TRIM`, -1, 0 and 1), but on the ground with the batteries, external power
-  and the ADIRS the trim did not run (`RUDDER_TRIM_ACTUAL_ANGLE` stayed 0), so the momentary press and
-  the read-out wait for the hydraulics or the engines.
+* The rudder trim knob: 1. It is spring-loaded: a set away from CENTER keeps trimming (about 2 degrees a
+  second, measured 2026-11-29 with the hydraulics on, until CENTER), so a selector that stays where a pick
+  puts it would keep trimming (Claude's ruling after the whole-plan review, 2026-11-29). Its key,
+  `A330_RUD_TRIM`, is retired. The rudder is trimmed instead as on the A32NX and the A380: Flight Controls
+  offers "Rudder Trim Left" and "Rudder Trim Right" (`A330_RUD_TRIM_LEFT`, `_RIGHT`), each one press of the
+  simulator's own `RUDDER_TRIM_LEFT` or `RUDDER_TRIM_RIGHT`, which the aircraft's trim answers (about 0.55
+  degrees a press), saying "pressed"; the read-out "Rudder Trim" (`A330_RUD_TRIM_POS`, the aircraft's
+  `RUDDER_TRIM_ACTUAL_ANGLE`, negative nose left) in the A32NX's words ("Neutral", "Left 0.6 degrees");
+  and the reset key, now pressed by one set of its input event (its `_Push` and `_Release` did nothing).
+  The trim runs only with hydraulic pressure: with external power and the ADIRS alone it stayed at 0.
 
 **Guards.** 41 controls are covers: each is named as `guard` by the switch it covers, sits just before
 that switch, and carries `open`, the value of its open position. The app finds a cover by these fields,
@@ -337,7 +341,7 @@ simulator's own audio is not known (its COM volume did not follow, 2026-11-28). 
 pairs of keys read one variable (both EFB power keys, both EFB brightness rockers, both autoland keys):
 the first is the variable's row and the second a silent copy.
 
-**`keys.txt`.** `tools/a330-gen/keys.txt` is the committed list of every key the map has ever had (546).
+**`keys.txt`.** `tools/a330-gen/keys.txt` is the committed list of every key the map has ever had (549).
 A key never changes or disappears: Ctrl+M settings, the First Officer (`IniAirbusKeys`), the FCU plan and
 the display windows hold them. A test fails when a regenerated map lacks one. A control that must go is
 listed in `retired_keys` with its commit and reason (one so far: `A330_RUD_TRIM`, the rudder trim knob,
@@ -346,7 +350,7 @@ left out above).
 **`unproven.txt`.** `tools/a330-gen/unproven.txt` lists every position (key, value, label) not yet proven
 by an indication the control does not write itself (an E/WD memo, a lower ECAM page, a lamp, or a
 simulator variable the aircraft drives). A control's own read proves nothing here: it reads back what was
-written. The map has 766 positions; 45 are proven and 721 are listed. Proven so far, by control:
+written. The map has 766 positions; 51 are proven and 715 are listed. Proven so far, by control:
 
 * Predictive windshear (2026-11-22, in flight: the E/WD memo PRED W/S OFF).
 * 2026-11-28: north reference (the RMI heading), the standby baro (standard pressure at STD) and five
@@ -356,6 +360,10 @@ written. The map has 766 positions; 45 are proven and 721 are listed. Proven so 
   radar Off, the captain's wiper Off, crossbleed SHUT, left outer fuel pump (both positions), storm
   lights Dim, the trim tank feed and its cover, the pressurization valve selector's cover, the landing
   gear system cover and the gravity gear's outer cover.
+* 2026-11-29, evening: the dome light's On and Off (the simulator's dome lights), the dome brightness
+  selector's Bright, the FM selector's Norm (the E/WD memo FM SWTG shows at either end) and the cockpit
+  door lock's Unlock and Lock (the door opens at 0 and closes at 2: the aircraft's strings say the
+  reverse, so these two are named by the measurement).
 
 **The naming rule** (the owner's ruling of 2026-11-29, "same as the Fenix"): every name is the aircraft's
 own text, written the way the Fenix A320's rows write theirs. A control's label is its title in
@@ -370,13 +378,14 @@ own text, written the way the Fenix A320's rows write theirs. A control's label 
 * Where two rows of a panel, or two rows of the Ctrl+M list, would read alike, the side comes first
   ("Captain ...", "First Officer ...").
 * A string that names an action ("PRESS", "PULL", "SET ...") is never a label; today's state word stays.
-* A label that differs from the aircraft's text is an override (52 label overrides, and 465 position
-  overrides on 209 controls) with the aircraft's own string and a reason the generator allows. A read-out
-  the aircraft has no string for keeps its label the same way.
-* Pairings the aircraft's strings put in doubt (the dome light, the FM selector, the EFIS DMC selectors,
-  the cockpit door lock, the INT/RAD switches) keep their labels and are listed in
-  `docs/a330/evidence/04-panels.md` for a look in the cockpit; those whose label the aircraft's position
-  string does not say are also in the generated `tools/a330-gen/pairings.txt`.
+* A label that differs from the aircraft's text is an override (55 label overrides, and 467 position
+  overrides on 210 controls) with the aircraft's own string and a reason the generator allows. A read-out
+  the aircraft has no string for keeps its label the same way, and so do the rudder trim's two nudges.
+* Pairings the aircraft's strings put in doubt (the FM selector's two ends, the EFIS DMC selectors, the
+  INT/RAD switches) keep their labels and are listed in `docs/a330/evidence/04-panels.md` for a look in
+  the cockpit; those whose label the aircraft's position string does not say are also in the generated
+  `tools/a330-gen/pairings.txt`, with the north reference and the cockpit door lock, whose crossed strings
+  the measurement settled.
 
 **The order rule** (the BlueBird 757's, [INI-2]): inside a panel the map lists three tiers.
 
@@ -453,14 +462,13 @@ displays itself; the app only receives frames (`Aircraft/A330/Display/`, measure
 ## Unverified (needs a flight)
 * FMA words for each mode number (`fma.log` has the raw values).
 * A/THR, AP1/AP2, LOC and APPR pulses do nothing on the ground — expected, but unproven in the air.
-* The dome light's pairing: the switch moves only its own variable, and the aircraft's strings name only
-  0 and 1.
-* 721 of the map's 766 positions are unproven (`tools/a330-gen/unproven.txt`). The 2026-11-27 sweep proved
-  none by an independent indication; the 2026-11-29 measurements and the earlier ones proved 45 (the
+* 715 of the map's 766 positions are unproven (`tools/a330-gen/unproven.txt`). The 2026-11-27 sweep proved
+  none by an independent indication; the 2026-11-29 measurements and the earlier ones proved 51 (the
   list under `unproven.txt` above). Every other pairing of a position's name with its value stands on the
   aircraft's own strings and the probe, and is not seen in the cockpit.
-* The pairings the aircraft's strings put in doubt: the dome light, the FM selector, the EFIS DMC
-  selectors, the cockpit door lock switch and the INT/RAD switches (`docs/a330/evidence/04-panels.md`).
+* The pairings the aircraft's strings put in doubt: the FM selector's two ends, the EFIS DMC selectors and
+  the INT/RAD switches. None shows anything on the E/WD, the SD, either ND or either MCDU menu, or in the
+  simulator's intercom and radio variables (measured 2026-11-29, evening; `docs/a330/evidence/04-panels.md`).
 * MCDU OVERFLY (needs a flight plan).
 * The First Officer's engine start and shutdown flows end to end (their writes are measured on the
   ground, see First Officer above).

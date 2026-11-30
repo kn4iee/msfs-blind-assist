@@ -62,7 +62,8 @@ Python 3, standard library only. Every path resolves from the file's own locatio
   A32NX/Fenix order stays, [INI-2]).
 - `controls`: an object of every control; a guard's entry sits just before its switch's. Its id is the
   control's input event, as the simulator names it (`AIRLINER_...`); a control with no event (a
-  read-out) uses its own key as the id. Fields:
+  read-out, or an `rpn` key that sends one of the simulator's own events: the rudder trim's nudges) uses
+  its own key as the id. Fields:
   `key` (never changes), `section`, `panel`, `tier` (1, 2 or 3, never written to the map: 1, what a
   procedure moves, with the guard of a guarded one; 2, what is set once or as needed, tests, display
   options and read-outs; 3, non-normal, emergency and maintenance), `kind` (`select`, `button`, `continuous`, `status`),
@@ -121,8 +122,9 @@ Python 3, standard library only. Every path resolves from the file's own locatio
 - `left_out`: input event to the reason the map does not offer it: the events the definition's own
   code presses (the FCU window, the baro knobs, the autobrake levels, the parking brake), those a
   typed field or a lever row replaces, cockpit furniture and model parts by name, and the ones the
-  2026-11-29 survey found doing nothing a pilot uses (plan 04 Task 5), and the rudder trim knob until
-  it is measured (below). The MCDU keys' events are added when the catalogue gives their names.
+  2026-11-29 survey found doing nothing a pilot uses (plan 04 Task 5), and the rudder trim knob, which
+  the simulator's own trim events replace (below). The MCDU keys' events are added when the catalogue
+  gives their names.
 - `retired_keys`: key to the commit that removed it (by its subject: a commit cannot name its own hash) and
   the reason. One so far: `A330_RUD_TRIM`, the rudder trim knob (2026-11-29, below).
 
@@ -340,7 +342,9 @@ Measured since:
     none was written.
   - A survey of 190 events the map did not offer yet moved other variables the app does not write: the DCDU
     and EFB brightness rockers jump the brightness (DIM to 0, BRT to 100), and the cockpit door lock
-    switch left `INI_COCKPIT_DOOR_OPEN` at 1, which no event closed (left as it was).
+    switch left `INI_COCKPIT_DOOR_OPEN` at 1. Measured that evening, each from NORM: a set of 0 opens the
+    door and a set of 2 closes it, so 0 is UNLOCK and 2 is LOCK, the reverse of the aircraft's strings; the
+    door lock stays in the sweep's deny list (a put-back to NORM leaves the door as it is).
 - Plan 04 Task 5 offered the survey's events (the list and how each reads: `docs/a330/evidence/04-panels.md`,
   "Task 5, the rest"). What a pilot should know about some of them:
   - The DCDU BRT/DIM rockers are by value (0 DIM, 1 NEUTRAL, 2 BRT), but the aircraft acts on the move: DIM
@@ -352,8 +356,13 @@ Measured since:
     `INI_AUTOLAND_LIGHT_TEST`. The app makes the first the variable's row and the second a silent copy
     (`IniA330Definition.Panels.cs`), so a change is said once.
   - The rudder trim knob (`AIRLINER_RUDDER_TRIM`, NOSE LEFT, CENTER, NOSE RIGHT) is spring-loaded in the aircraft:
-    a set away from CENTER keeps trimming the rudder, and no trim read-out is proven (`RUDDER_TRIM_ACTUAL_ANGLE`
-    stayed 0: on the ground with the batteries, external power and the ADIRS the trim did not run). Offered first as a
-    selector (`A330_RUD_TRIM`, never written), it would have stayed where a pick put it, trimming with nothing to
-    hear, so after the whole-plan review (2026-11-29) it is in `left_out` and its key is retired, until a momentary
-    press and a read-out are measured. Its reset key (`A330_RUD_TRIM_RESET`) stays.
+    a set away from CENTER keeps trimming the rudder (about 2 degrees a second, measured with the hydraulics on).
+    Offered first as a selector (`A330_RUD_TRIM`, never written), it would have stayed where a pick put it, so
+    after the whole-plan review (2026-11-29) it is in `left_out` and its key is retired. Measured that evening, with
+    the hydraulics on (the trim does not run without them): the simulator's own `RUDDER_TRIM_LEFT` and
+    `RUDDER_TRIM_RIGHT` step the aircraft's trim about 0.55 degrees a press, and `RUDDER_TRIM_ACTUAL_ANGLE` reads it
+    (degrees, negative nose left). So Flight Controls offers the A32NX's and the A380's: two `rpn` keys with no input
+    event, "Rudder Trim Left" and "Rudder Trim Right" (`A330_RUD_TRIM_LEFT`, `_RIGHT`), and a read-out, "Rudder
+    Trim" (`A330_RUD_TRIM_POS`), which the definition words ("Neutral", "Left 0.6 degrees"). The reset key
+    (`A330_RUD_TRIM_RESET`) ignores its `_Push` and `_Release`; any one set of its input event resets the trim, so
+    it carries `press` 1.

@@ -19,12 +19,17 @@ public class A330ControlMapTests
         => Assert.True(Map.Controls.Count > 200, $"only {Map.Controls.Count} controls in the embedded map");
 
     [Fact]
-    public void Every_map_control_has_an_input_event_and_every_select_has_two_positions()
+    public void Every_map_control_has_an_input_event_or_its_own_key_line_and_every_select_has_two_positions()
     {
-        var bad = Map.Controls.Where(c => c.Kind != "status" && string.IsNullOrEmpty(c.Event)).Select(c => c.Key)
+        // a control with no input event of the aircraft's writes its own calculator line: only the rudder trim nudges, the
+        // simulator's RUDDER_TRIM_LEFT and _RIGHT, which the aircraft's trim answers (measured 2026-11-29)
+        var bad = Map.Controls.Where(c => c.Kind != "status" && string.IsNullOrEmpty(c.Event)
+                                         && !(c.Mode == "rpn" && !string.IsNullOrWhiteSpace(c.Rpn))).Select(c => c.Key)
             .Concat(Map.Controls.Where(c => c.Kind == "select" && (c.Positions?.Count ?? 0) < 2).Select(c => c.Key + " (positions)"))
             .ToList();
         Assert.True(bad.Count == 0, string.Join(", ", bad));
+        Assert.Equal(new[] { "A330_RUD_TRIM_LEFT", "A330_RUD_TRIM_RIGHT" },
+            Map.Controls.Where(c => c.Kind != "status" && string.IsNullOrEmpty(c.Event)).Select(c => c.Key).ToArray());
     }
 
     [Fact]
@@ -331,6 +336,42 @@ public class A330ControlMapCultureTests
             Assert.Equal("2.5 down", Display(def, "A330_TRIM", -2.5));
             return 0;
         });
+
+    // the rudder trim read-out (RUDDER_TRIM_ACTUAL_ANGLE, negative nose left: measured 2026-11-29 with the hydraulics on),
+    // in the A32NX's words: "Neutral" under a tenth of a degree, else the side and the degrees with a point
+    [Theory]
+    [MemberData(nameof(Cultures))]
+    public void The_rudder_trim_reads_left_and_right_with_a_point_on_every_culture(string culture) =>
+        _ = TestCulture.Run(culture, () =>
+        {
+            Assert.Equal("Left 1.1 degrees", IniA330Definition.FormatRudderTrim(-1.0987));
+            Assert.Equal("Right 0.5 degrees", IniA330Definition.FormatRudderTrim(0.5298));
+            Assert.Equal("Neutral", IniA330Definition.FormatRudderTrim(-0.05));
+            Assert.Equal("Neutral", IniA330Definition.FormatRudderTrim(0));
+            var (def, _) = Shown();
+            Assert.Equal("Left 5.6 degrees", Display(def, "A330_RUD_TRIM_POS", -5.572));
+            return 0;
+        });
+
+    [Fact]
+    public void The_rudder_trim_keys_reach_the_aircraft_by_their_measured_routes()
+    {
+        // measured 2026-11-29 (evening), hydraulics on: the reset key's _Push / _Release did nothing and one set of its
+        // input event reset the trim; the simulator's RUDDER_TRIM_LEFT and _RIGHT step it about 0.55 degrees a press
+        var byKey = A330ControlMap.Embedded.Controls.ToDictionary(c => c.Key);
+        var reset = A330Write.Press(byKey["A330_RUD_TRIM_RESET"], 1);
+        Assert.Equal(A330WriteOutcome.Writes, reset.Outcome);
+        Assert.Equal(new A330InputEventPressCall("AIRLINER_TRIM_RESET", 1), Assert.Single(reset.Calls));
+        foreach (var (key, rpn) in new[] { ("A330_RUD_TRIM_LEFT", "(>K:RUDDER_TRIM_LEFT)"), ("A330_RUD_TRIM_RIGHT", "(>K:RUDDER_TRIM_RIGHT)") })
+        {
+            var plan = A330Write.Press(byKey[key], 1);
+            Assert.Equal(new A330CalcCall(rpn), Assert.Single(plan.Calls));
+            Assert.Null(byKey[key].State);   // stateless: the press says "<label> pressed", as the A32NX's nudges
+        }
+        var pos = byKey["A330_RUD_TRIM_POS"];
+        Assert.Equal(("status", "RUDDER_TRIM_ACTUAL_ANGLE", "Rudder Trim"), (pos.Kind, pos.Read, pos.Label));
+        Assert.Equal("Flight Controls", pos.Panel);
+    }
 }
 
 /// <summary>The landing elevation read-out is a silent display row: no lamp positions, so no spoken change and no Ctrl+M row.</summary>

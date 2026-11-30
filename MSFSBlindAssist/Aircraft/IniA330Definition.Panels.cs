@@ -112,6 +112,13 @@ public partial class IniA330Definition
     internal static string FormatTrim(double deg) =>
         Math.Abs(deg) < 0.05 ? "0.0" : $"{Math.Abs(deg).ToString("0.0", CultureInfo.InvariantCulture)} {(deg > 0 ? "up" : "down")}";
 
+    /// <summary>The rudder trim read-out (A330_RUD_TRIM_POS, the aircraft's RUDDER_TRIM_ACTUAL_ANGLE in degrees, negative
+    /// nose left: measured 2026-11-29), in the A32NX's words ("Neutral", "Left 0.6 degrees"), with a point on any PC
+    /// ([CORE-21]).</summary>
+    internal static string FormatRudderTrim(double deg) =>
+        Math.Abs(deg) < 0.1 ? "Neutral"
+            : FormattableString.Invariant($"{(deg < 0 ? "Left" : "Right")} {Math.Abs(deg):0.0} degrees");
+
     partial void AddPanelVariables(Dictionary<string, SimVarDefinition> vars)
     {
         // ---------------- Flight controls (the definition's own) ----------------
@@ -789,6 +796,7 @@ public partial class IniA330Definition
             case A330SharedKeys.FlapAngle: case A330SharedKeys.SlatAngle: text = $"{value:0} degrees"; return;
             case "A330_GEAR_POS": text = $"{value:0} percent down"; return;
             case A330SharedKeys.Trim: text = FormatTrim(value); return;
+            case "A330_RUD_TRIM_POS": text = FormatRudderTrim(value); return;
             case "A330_COM1_ACTIVE": case "A330_COM1_STANDBY": case "A330_COM2_ACTIVE": case "A330_COM2_STANDBY":
                 text = FormatFrequency(value); return;
             case "A330_XPDR_CODE": text = FormatSquawk(value); return;

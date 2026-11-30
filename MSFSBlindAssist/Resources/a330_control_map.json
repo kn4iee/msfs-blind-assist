@@ -4339,8 +4339,8 @@
     {
      "value": 0,
      "input": 0,
-     "label": "Lock",
-     "proven": false
+     "label": "Unlock",
+     "proven": true
     },
     {
      "value": 1,
@@ -4351,10 +4351,15 @@
     {
      "value": 2,
      "input": 2,
-     "label": "Unlock",
-     "proven": false
+     "label": "Lock",
+     "proven": true
     }
-   ]
+   ],
+   "proof": {
+    "kind": "measured",
+    "text": "from NORM, a set of 0 opened the cockpit door (INI_COCKPIT_DOOR_OPEN 0 to 1) and a set of 2 closed it (1 to 0); NORM leaves it as it is",
+    "measured": "2026-11-29"
+   }
   },
   {
    "key": "A330_CKPT_DOOR_VIDEO",
@@ -7311,7 +7316,8 @@
    "label": "Trim Reset",
    "kind": "button",
    "event": "AIRLINER_TRIM_RESET",
-   "mode": "push"
+   "mode": "push",
+   "press": 1
   },
   {
    "key": "A330_CPT_AP_DISC",
@@ -7334,6 +7340,17 @@
    "press": 1
   },
   {
+   "key": "A330_RUD_TRIM_POS",
+   "section": "Pedestal",
+   "panel": "Flight Controls",
+   "label": "Rudder Trim",
+   "kind": "status",
+   "event": null,
+   "mode": "set",
+   "read": "RUDDER_TRIM_ACTUAL_ANGLE",
+   "notes": "the trim angle in degrees, negative nose left: it follows the knob, the nudges and the reset key (measured 2026-11-29 with the hydraulics on; with them off the trim does not run)"
+  },
+  {
    "key": "A330_ATHR_DISC1",
    "section": "Pedestal",
    "panel": "Flight Controls",
@@ -7350,6 +7367,28 @@
    "kind": "button",
    "event": "AIRLINER_ENG2_ATDISCO",
    "mode": "push"
+  },
+  {
+   "key": "A330_RUD_TRIM_LEFT",
+   "section": "Pedestal",
+   "panel": "Flight Controls",
+   "label": "Rudder Trim Left",
+   "kind": "button",
+   "event": null,
+   "mode": "rpn",
+   "rpn": "(>K:RUDDER_TRIM_LEFT)",
+   "notes": "the simulator's own RUDDER_TRIM_LEFT, which the aircraft's trim answers: about 0.55 degrees nose left a press (measured 2026-11-29), as the A32NX's and the A380's nudges"
+  },
+  {
+   "key": "A330_RUD_TRIM_RIGHT",
+   "section": "Pedestal",
+   "panel": "Flight Controls",
+   "label": "Rudder Trim Right",
+   "kind": "button",
+   "event": null,
+   "mode": "rpn",
+   "rpn": "(>K:RUDDER_TRIM_RIGHT)",
+   "notes": "the simulator's own RUDDER_TRIM_RIGHT, which the aircraft's trim answers: about 0.55 degrees nose right a press (measured 2026-11-29), as the A32NX's and the A380's nudges"
   },
   {
    "key": "A330_CPT_TILLER_DISC",

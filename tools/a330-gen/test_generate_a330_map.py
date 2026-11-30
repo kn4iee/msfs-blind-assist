@@ -159,18 +159,33 @@ class CatalogueTests(unittest.TestCase):
                          ("DOOR_LOCK_LEFT", "door locks"), ("DOOR_LOCK_RIGHT", "door locks")):
             self.assertIn(says, left[ev], ev)
 
-    def test_the_rudder_trim_knob_is_left_out_until_measured(self):
+    def test_the_rudder_trim_is_nudged_and_read_as_the_a32nx_does(self):
         # the whole-plan review (2026-11-29): the knob is spring-loaded, so a selector that stays where it is put would
-        # keep trimming the rudder with nothing to hear; its key is retired with its reason, never silently dropped
+        # keep trimming the rudder with nothing to hear; its key is retired with its reason, never silently dropped. That
+        # evening, with the hydraulics on: the simulator's RUDDER_TRIM_LEFT and _RIGHT step the aircraft's trim about 0.55
+        # degrees a press, and RUDDER_TRIM_ACTUAL_ANGLE reads it, so the trim comes back as the A32NX's and the A380's
         gen = load_generator()
         curation = gen.load_curation()
         self.assertIn("spring-loaded", curation["left_out"]["AIRLINER_RUDDER_TRIM"])
-        self.assertIn("no trim read-out", curation["left_out"]["AIRLINER_RUDDER_TRIM"])
         keys = {e["key"] for e in curation["controls"].values()}
         self.assertNotIn("A330_RUD_TRIM", keys)
         self.assertIn("A330_RUD_TRIM", gen.load_keys())
         self.assertIn("left out until measured", curation["retired_keys"]["A330_RUD_TRIM"])
-        self.assertIn("A330_RUD_TRIM_RESET", keys)   # its reset key stays: a stateless push
+        by = {c["key"]: c for c in gen.build_controls(curation)}
+        self.assertEqual(("button", "push", 1), (by["A330_RUD_TRIM_RESET"]["kind"], by["A330_RUD_TRIM_RESET"]["mode"],
+                                                 by["A330_RUD_TRIM_RESET"]["press"]))   # one set: its _Push does nothing
+        for key, event, label in (("A330_RUD_TRIM_LEFT", "RUDDER_TRIM_LEFT", "Rudder Trim Left"),
+                                  ("A330_RUD_TRIM_RIGHT", "RUDDER_TRIM_RIGHT", "Rudder Trim Right")):
+            c = by[key]
+            self.assertEqual(("button", "rpn", f"(>K:{event})", label), (c["kind"], c["mode"], c["rpn"], c["label"]), key)
+            self.assertIsNone(c.get("event"), key)   # the simulator's own event, no input event of the aircraft's
+            self.assertNotIn("state", c, key)        # a nudge says "pressed", as the A32NX's
+        pos = by["A330_RUD_TRIM_POS"]
+        self.assertEqual(("status", "RUDDER_TRIM_ACTUAL_ANGLE", "Rudder Trim"), (pos["kind"], pos["read"], pos["label"]))
+        self.assertNotIn("positions", pos)   # a read-out the definition words ("Left 0.6 degrees")
+        order = curation["control_order"]["Pedestal"]["Flight Controls"]
+        self.assertLess(order.index("A330_RUD_TRIM_POS"), order.index("A330_RUD_TRIM_LEFT"))
+        self.assertEqual(order.index("A330_RUD_TRIM_LEFT") + 1, order.index("A330_RUD_TRIM_RIGHT"))
 
     def test_the_catalogue_parser_reads_the_header_and_the_names(self):
         import tempfile
@@ -484,6 +499,9 @@ MEASURED_SET_KEYS = [
     # the same survey: the sidesticks' AP disconnects: a set moved INI_SIDESTICK_DISCO_SOUND_LEFT / _RIGHT (a latched sound
     # flag, not a state), their _Push / _Release nothing: the set is the route that reaches the aircraft
     "A330_CPT_AP_DISC", "A330_FO_AP_DISC",
+    # measured 2026-11-29 (evening) with the hydraulics on: the rudder trim reset's _Push / _Release left the trim where it
+    # was; one set of 1, again of 1, or of 0 each put RUDDER_TRIM_ACTUAL_ANGLE back to 0 within 3 s
+    "A330_RUD_TRIM_RESET",
 ]
 
 
@@ -550,6 +568,17 @@ class SurveyControlTests(unittest.TestCase):
         self.assertEqual(["2"], list(over))
         self.assertIsNone(over["2"]["aircraft_says"])
         self.assertEqual("the aircraft lists no string for this position; the dome lights read 0 there, as at 1 (Off)", over["2"]["why"])
+
+    def test_the_cockpit_door_lock_takes_its_names_by_what_it_does(self):
+        # measured 2026-11-29 (evening), each from NORM: a set of 0 opened the door (INI_COCKPIT_DOOR_OPEN 0 to 1), a set
+        # of 2 closed it, NORM left it; the aircraft's strings say LOCK at 0 and UNLOCK at 2, so the two ends are named by
+        # the measurement (as [INI-1]'s 3-position 0 = top: UNLOCK is the switch's top position) and listed in pairings.txt
+        door = self.by["A330_CKPT_DOOR_LOCK"]
+        self.assertEqual([(0, "Unlock", True), (1, "Norm", False), (2, "Lock", True)],
+                         [(p["value"], p["label"], p["proven"]) for p in door["positions"]])
+        self.assertEqual(("measured", "2026-11-29"), (door["proof"]["kind"], door["proof"]["measured"]))
+        over = load_generator().load_curation()["position_overrides"]["A330_CKPT_DOOR_LOCK"]
+        self.assertEqual({"0": "LOCK", "2": "UNLOCK"}, {k: v["aircraft_says"] for k, v in over.items()})
 
     def test_the_fm_selector_is_proven_at_norm_only(self):
         # measured 2026-11-29 (evening): the E/WD's FM SWTG memo shows at 0 and at 2 and goes at 1, and the captain's
@@ -1308,8 +1337,8 @@ class ClaudeRulingTests(unittest.TestCase):
                     self.assertFalse(w[:1].islower(), (e["key"], text))
             checked += 1
         # 17, and (Task 5) the third radio panel's selected radio and transmit read-outs, the emergency call cover and the
-        # ISIS brightness read-out
-        self.assertEqual(21, checked)
+        # ISIS brightness read-out; and (2026-11-29, evening) the rudder trim read-out and its two nudges
+        self.assertEqual(24, checked)
 
     def test_a_label_stays_within_the_apps_width(self):
         gen = load_generator()
