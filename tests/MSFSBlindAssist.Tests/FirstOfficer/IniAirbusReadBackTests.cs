@@ -878,6 +878,32 @@ public class IniAirbusReadBackTests
         Assert.Equal(0, aircraft.Waited);
     }
 
+    /// <summary>
+    /// The status page is left alone while INI_ECAM_ACTIVE_PAGE reads 14, the number the map's system display page row
+    /// names Status (unproven: if it is wrong, the guard only never fires): a second press of a selected key can return
+    /// the display to another page. Nothing is pressed and nothing said. Any other page: STS is pressed and said sent,
+    /// as before.
+    /// </summary>
+    [Fact]
+    public async Task A_status_page_already_showing_is_not_pressed_again()
+    {
+        Assert.Equal(14, new IniA330Definition().FoPositionValue(Keys.EcamPageRead, "Status"));
+
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, _, speech, _) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), (Keys.EcamPageRead, 14));
+        exec.CalcCanLand = _ => true;
+        Assert.True(await exec.ExecuteStepAsync(FlowStep("AFTER_START", "AS_ECAMSTS")));
+        Assert.True(io.Sent.Count == 0, "STS was pressed while the status page showed: " + string.Join(" | ", io.Sent));
+        Assert.Empty(speech.All);
+
+        io = new A330PanelSetTests.FakeIo();
+        (exec, _, speech, _) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), (Keys.EcamPageRead, 13));
+        exec.CalcCanLand = _ => true;
+        Assert.True(await exec.ExecuteStepAsync(FlowStep("AFTER_START", "AS_ECAMSTS")));
+        Assert.Equal(new[] { $"press {EventOf("A330_ECAM_STS")} {IniA330Definition.DefaultPushMs}" }, io.Sent);
+        Assert.Equal(new[] { $"{RowName("A330_ECAM_STS")} sent, not confirmed." }, speech.All);
+    }
+
     // ---------------------------------------------------------------- the start flow's settle time (defect 7)
 
     /// <summary>
