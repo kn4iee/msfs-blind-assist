@@ -328,7 +328,10 @@ public static class IniAirbusFlowDefinitions
         Description = "Ground spoilers for the Captain, packs, runway turn-off lights off; ends by confirming the gear is up.",
         RelatedChecklistGroupIds = new[] { "AFTER_TAKEOFF" },
         Steps = Steps(
+            // the Captain's, then read back: the line is ticked only when INI_SPOILERS_ARMED reads disarmed (defect 11)
             Skip(Captain("AT_SPOILERS_CAPT", "Ground spoilers: DISARM"), s => s.IsPosition(IniAirbusKeys.SpoilersArmed, 0)),
+            Done(Skip(WaitForField("AT_SPOILERS_CHECK", "Ground spoilers: DISARMED", IniAirbusKeys.SpoilersArmed, v => v < 0.5, 15),
+                s => s.IsPosition(IniAirbusKeys.SpoilersArmed, 0)), "AT_SPOILERS_DISARM"),
             Done(Skip(Multi("AT_PACKS", "Packs 1 and 2: ON", k.Packs.Select(p => (p, (int?)1)).ToArray()),
                 s => s.GetValue(S.PacksOn) > 0.5), "AT_PACKS"),
             Done(Skip(SW("AT_TURNOFF_OFF", "Runway turn-off lights: OFF", k.RunwayTurnoff, 0),
@@ -387,9 +390,6 @@ public static class IniAirbusFlowDefinitions
                 s => s.GetValue(S.GearDown) > 0.5), "LDC_MEMO_GEAR"))
     };
 
-    // -----------------------------------------------------------------------
-    private static Flow BuildAfterLanding(IniAirbusKeys k) => new()
-    {
     /// <summary>
     /// The Landing flow's ground-spoiler arm (FOA-11), the Fenix's shape through <see cref="AirbusGroundSpoilers"/>: an
     /// extended speed brake (INI_SPOILERS_HANDLE_POSITION, <see cref="IniAirbusKeys.SpeedBrake"/>) is left alone, said
@@ -419,12 +419,21 @@ public static class IniAirbusFlowDefinitions
     /// <summary>True while the speed brake lever reads extended; unread is not extended.</summary>
     internal static bool SpeedBrakeExtended(S s) => AirbusGroundSpoilers.FbwSpeedBrakeExtended(s.GetValue(IniAirbusKeys.SpeedBrake));
 
+    // -----------------------------------------------------------------------
+    private static Flow BuildAfterLanding(IniAirbusKeys k) => new()
+    {
         Id = "AFTER_LANDING", Name = "After Landing",
         Description = "Clean up after vacating: spoilers and flaps for the Captain, radar, strobes, lights, APU start, anti-ice off.",
         RelatedChecklistGroupIds = new[] { "AFTER_LANDING" },
         Steps = Steps(
+            // the Captain's, then read back, as After Start's: a line is ticked only when its state reads true (defect 11).
+            // FLAPS HANDLE INDEX 0 is Up
             Skip(Captain("AL_SPOILERS_CAPT", "Ground spoilers: DISARM"), s => s.IsPosition(IniAirbusKeys.SpoilersArmed, 0)),
+            Done(Skip(WaitForField("AL_SPOILERS_CHECK", "Ground spoilers: DISARMED", IniAirbusKeys.SpoilersArmed, v => v < 0.5, 15),
+                s => s.IsPosition(IniAirbusKeys.SpoilersArmed, 0)), "AL_SPOILERS_DISARM"),
             Skip(Captain("AL_FLAPS_CAPT", "Flaps: UP"), s => s.IsPosition(IniAirbusKeys.Flaps, 0)),
+            Done(Skip(WaitForField("AL_FLAPS_CHECK", "Flaps: UP", IniAirbusKeys.Flaps, v => v < 0.5, 20),
+                s => s.IsPosition(IniAirbusKeys.Flaps, 0)), "AL_FLAPS_UP"),
             Done(Skip(SW("AL_WXR_OFF", "Weather radar: OFF", k.WxSystem, 1),
                 s => s.IsPosition(k.WxSystem, 1)), "AL_WXR_OFF"),
             Done(Skip(SW("AL_PWS_OFF", "Predictive windshear: OFF", k.Pws, IniAirbusKeys.PwsOff),

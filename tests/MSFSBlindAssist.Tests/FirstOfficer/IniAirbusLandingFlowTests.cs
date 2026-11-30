@@ -229,6 +229,79 @@ public class IniAirbusLandingFlowTests
         Assert.Equal(new[] { (Armed, 1) }, writes.ToArray());
     }
 
+    // ------------------------------------------------------------ the Captain's lines are ticked by their read (defect 11)
+
+    public static IEnumerable<object[]> CaptainLines() => new[]
+    {
+        new object[] { "AFTER_TAKEOFF", "AFTER_TAKEOFF", "AT_SPOILERS_CAPT", "AT_SPOILERS_CHECK", "AT_SPOILERS_DISARM", Armed, 0.0, 1.0 },
+        new object[] { "AFTER_LANDING", "AFTER_LANDING", "AL_SPOILERS_CAPT", "AL_SPOILERS_CHECK", "AL_SPOILERS_DISARM", Armed, 0.0, 1.0 },
+        new object[] { "AFTER_LANDING", "AFTER_LANDING", "AL_FLAPS_CAPT", "AL_FLAPS_CHECK", "AL_FLAPS_UP", IniAirbusKeys.Flaps, 0.0, 4.0 },
+    };
+
+    /// <summary>The Captain reminder ticks nothing; the read-only check after it ticks its line, and only when the
+    /// state reads true (the disarmed spoilers, the flap handle at index 0, Up). An unread state is not true.</summary>
+    [Theory]
+    [MemberData(nameof(CaptainLines))]
+    public void A_captain_line_is_ticked_only_when_its_state_reads_true(
+        string flowId, string groupId, string captId, string checkId, string lineId, string field, double trueAt, double falseAt)
+    {
+        var steps = Flow(Off, flowId).Steps;
+        var ids = steps.Select(s => s.Id).ToList();
+        var capt = steps[ids.IndexOf(captId)];
+        var check = steps[ids.IndexOf(checkId)];
+        Assert.Equal(ids.IndexOf(captId) + 1, ids.IndexOf(checkId));
+
+        // the reminder: said, sends nothing, ticks nothing
+        Assert.Equal(FlowStepActionType.CaptainReminder, capt.ActionType);
+        Assert.Empty(capt.LinkedChecklistItemIds);
+        Assert.True(capt.SkipCondition!(Reading(Off, (field, trueAt))));
+        Assert.False(capt.SkipCondition!(Reading(Off)));
+
+        // the check: read only, on the line's own field, and nothing else ticks the line
+        Assert.Equal(FlowStepActionType.WaitForCondition, check.ActionType);
+        Assert.Equal(field, check.ConditionFieldName);
+        Assert.True(check.Condition!(trueAt));
+        Assert.False(check.Condition!(falseAt));
+        Assert.False(check.Condition!(double.NaN));
+        Assert.Equal(FlowStepFailurePolicy.Skip, check.FailurePolicy);
+        Assert.True(check.SkipCondition!(Reading(Off, (field, trueAt))));
+        Assert.False(check.SkipCondition!(Reading(Off, (field, falseAt))));
+        Assert.False(check.SkipCondition!(Reading(Off)));
+        Assert.Null(check.EventName);
+        Assert.Empty(check.MultiActions);
+        Assert.Equal(new[] { lineId }, check.LinkedChecklistItemIds);
+        Assert.Equal(new[] { checkId }, IniAirbusFlowDefinitions.Build(Off).SelectMany(f => f.Steps)
+            .Where(s => s.LinkedChecklistItemIds.Contains(lineId)).Select(s => s.Id));
+
+        // the line reads the same state and is no Captain reminder any more
+        var line = Line(Off, groupId, lineId);
+        Assert.Equal(ChecklistItemType.AutoDetectable, line.Type);
+        Assert.Equal(field, line.StateFieldName);
+        Assert.True(line.EvaluateState(trueAt));
+        Assert.False(line.EvaluateState(falseAt));
+        Assert.False(line.EvaluateState(double.NaN));
+        Assert.Null(line.CheckAction);   // the Captain's: nothing for a tick to write
+        Assert.DoesNotContain(IniAirbusChecklistDefinitions.Build(Off).SelectMany(g => g.Items), i => i.Id == captId);
+    }
+
+    /// <summary>Through a real FlowManager: a state that reads true ticks the line.</summary>
+    [Fact]
+    public async Task A_captain_line_whose_state_reads_true_is_ticked_by_the_flow()
+    {
+        var state = new S(Off);
+        state.SetSimConnect(SeededSimConnectCache.ConnectedWith((Armed, 0.0)));
+        var groups = IniAirbusChecklistDefinitions.Build(Off);
+        var exec = new IniAirbusActionExecutor(Off);
+        var checklist = new ChecklistManager<IniAirbusActionExecutor, S>(state, exec, groups);
+        var flow = Flow(Off, "AFTER_TAKEOFF");
+        flow.Steps = flow.Steps.Where(s => s.Id is "AT_SPOILERS_CAPT" or "AT_SPOILERS_CHECK").ToList();
+        var fm = new FlowManager<IniAirbusActionExecutor, S>(state, exec, checklist, new GatedSpeechCapture());
+        await RunToEnd(fm, flow);
+
+        Assert.DoesNotContain("AT_SPOILERS_DISARM", fm.UnfinishedChecklistItemIds);
+        Assert.True(checklist.FindItem("AFTER_TAKEOFF", "AT_SPOILERS_DISARM")!.IsChecked);
+    }
+
     private static async Task RunToEnd(FlowManager<IniAirbusActionExecutor, S> flowManager, FlowDefinition<S> flow)
     {
         flowManager.StartFlow(flow);
