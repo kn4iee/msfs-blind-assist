@@ -63,6 +63,16 @@ public partial class IniA330Definition
         return HandleUIVariableSet(key, value, varDef, sim, announcer) && !_writeRefused;
     }
 
+    /// <summary>The system display page the ECAM key <paramref name="key"/> selects, as the number the variable its
+    /// <c>state</c> names reads (the map's <c>selects</c>); null when the map names none (A330_ECAM_STS: plan 04 found
+    /// no key that selects the Status page). The First Officer reads a page press back by it.</summary>
+    internal int? FoEcamPage(string key)
+    {
+        GetVariables();
+        return _controlsByKey.TryGetValue(key, out var c) && !string.IsNullOrWhiteSpace(c.State) && c.Selects is double page
+            ? (int)Math.Round(page) : null;
+    }
+
     /// <summary>The read-back value of the generated control <paramref name="key"/> for the position
     /// labelled <paramref name="label"/>, or null when the control or label does not exist (tests pin the
     /// First Officer's values against the measured map).</summary>

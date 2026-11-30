@@ -29,7 +29,9 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 /// read back: its write is said "sent, not confirmed" (<see cref="SentSentence"/>), never "set".
 ///
 /// Pseudo-key: <c>ECAM_PAGE_&lt;page&gt;</c> (a system-display page; left alone when that page already
-/// shows, because a second press of a selected ECP key returns the display to automatic).
+/// shows, because a second press of a selected ECP key returns the display to automatic). A page press is read back by
+/// INI_ECAM_ACTIVE_PAGE showing the number the map's key selects (<see cref="EcamPageFor"/>); a key the map names no
+/// page for (STS) is pressed and said "sent, not confirmed".
 /// </summary>
 public sealed class IniAirbusActionExecutor : IFoActionExecutor
 {
@@ -202,16 +204,30 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         if (key.StartsWith(EcamPagePrefix, StringComparison.Ordinal))
         {
             string page = key[EcamPagePrefix.Length..];
-            if (!IniAirbusKeys.EcamPageNumber.TryGetValue(page, out int number)) return (Written.NotPressed, null, 0);
-            // already showing: a second ECP press would return the display to automatic
-            if (_sc?.GetCachedVariableValue(_keys.EcamPageRead) is double shown && Math.Abs(shown - number) < 0.5)
-                return (Written.Pressed, null, 0);
-            return (await WriteCoreAsync(_keys.EcamKey(page), 1) == Written.NotPressed ? Written.NotPressed : Written.Pressed, null, 0);
+            if (EcamPageFor(page) is int number)
+            {
+                // already showing: a second ECP press would return the display to automatic; the read already shows it
+                if (ReadsAt(_keys.EcamPageRead, number)) return (Written.ToRead, _keys.EcamPageRead, number);
+                return await WriteCoreAsync(_keys.EcamKey(page), 1) == Written.NotPressed
+                    ? (Written.NotPressed, null, 0)
+                    : (Written.ToRead, _keys.EcamPageRead, number);
+            }
+            // a page key the map names no page for (STS): pressed, and nothing reads which page that shows
+            return (await WriteCoreAsync(_keys.EcamKey(page), 1) == Written.NotPressed ? Written.NotPressed : Written.Unconfirmed, null, 0);
         }
         var written = await WriteCoreAsync(key, value);
         // a switch is read back through its own row, in the read domain the First Officer writes it in
         return (written, written == Written.ToRead ? key : null, value);
     }
+
+    /// <summary>The number INI_ECAM_ACTIVE_PAGE reads when <paramref name="page"/> (ENG, APU, DOOR, STS) shows: the map's,
+    /// as its key selects it (<see cref="IniA330Definition.FoEcamPage"/>), never a table of the executor's own. Null when
+    /// the map names none (STS), or with no definition.</summary>
+    internal int? EcamPageFor(string page) => _def?.FoEcamPage(_keys.EcamKey(page));
+
+    /// <summary>Whether a calculator write can land now (the manager's CalcWriteCanLand); tests replace it, as no test
+    /// manager has the MobiFlight module.</summary>
+    internal Func<SimConnectManager, bool> CalcCanLand { get; set; } = sc => sc.CalcWriteCanLand;
 
     private async Task<Written> WriteCoreAsync(string key, int value)
     {
@@ -224,7 +240,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
 
         var vars = _def.GetVariables();
         var route = _def.FoWriteRoute(key);
-        string? refusal = Refusal(key, vars.ContainsKey(key), route, sc.CalcWriteCanLand,
+        string? refusal = Refusal(key, vars.ContainsKey(key), route, CalcCanLand(sc),
             ev => sc.HasInputEvent(ev), sc.GetCachedVariableValue(key));
         if (refusal != null)
         {

@@ -695,6 +695,102 @@ public class IniAirbusReadBackTests
         }
     }
 
+    // ---------------------------------------------------------------- the ECAM pages (defects 5 and 6)
+
+    /// <summary>The ECAM pages the First Officer presses whose key the map names no page for, with why. Such a press is
+    /// never read back: it is said "sent, not confirmed".</summary>
+    internal static readonly (string Page, string Reason)[] EcamPagesNotNamed =
+    {
+        ("STS", "the map's A330_ECAM_STS has no selects: plan 04 found no key that selects the Status page, and nothing has shown "
+            + "that STS sets INI_ECAM_ACTIVE_PAGE to 14 (the page row's unproven Status): plan 04 Task 4"),
+    };
+
+    /// <summary>
+    /// Every ECAM page the First Officer presses is read back by the number the map's key selects (its <c>selects</c>,
+    /// on the variable its <c>state</c> names, the one the system display page row reads), never by a table of the
+    /// executor's own; a key the map names no page for is read back by none, and is on <see cref="EcamPagesNotNamed"/>.
+    /// </summary>
+    [Fact]
+    public async Task Every_ecam_page_the_first_officer_presses_is_one_the_map_names()
+    {
+        var map = MapControls();
+        string pageVar = A330ControlMap.ParseReadKind(map[Keys.EcamPageRead].Read!).name;
+        var exec = new IniAirbusActionExecutor(Keys);
+        exec.SetDefinition(new IniA330Definition());
+        var listed = EcamPagesNotNamed.ToDictionary(p => p.Page, p => p.Reason);
+        var pressed = (await AllWrites()).Select(w => w.Key)
+            .Where(k => k.StartsWith(IniAirbusActionExecutor.EcamPagePrefix, StringComparison.Ordinal))
+            .Select(k => k[IniAirbusActionExecutor.EcamPagePrefix.Length..]).ToHashSet();
+        Assert.NotEmpty(pressed);
+
+        var problems = new List<string>();
+        foreach (var page in pressed.Order())
+        {
+            var key = map[Keys.EcamKey(page)];
+            int? named = key.State is { Length: > 0 } state && A330ControlMap.ParseReadKind(state).name == pageVar
+                && key.Selects is double n ? (int)n : null;
+            int? reads = exec.EcamPageFor(page);
+            if (named != null)
+            {
+                if (reads != named) problems.Add($"ECAM_PAGE_{page}: the First Officer reads page {reads}, the map's {key.Key} selects {named}");
+                if (listed.ContainsKey(page)) problems.Add($"EcamPagesNotNamed lists {page}, which the map names: drop it");
+            }
+            else
+            {
+                if (reads != null) problems.Add($"ECAM_PAGE_{page}: the First Officer reads page {reads}, which the map does not name for {key.Key}");
+                if (!listed.ContainsKey(page)) problems.Add($"ECAM_PAGE_{page}: the map names no page for {key.Key}: list it in EcamPagesNotNamed with its reason");
+            }
+        }
+        foreach (var (page, _) in EcamPagesNotNamed)
+            if (!pressed.Contains(page)) problems.Add($"EcamPagesNotNamed lists {page}, which the First Officer does not press: drop it");
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+
+    /// <summary>
+    /// "ECAM page: door" presses DOOR, and the step is done only once the system display reads the door page (the
+    /// number the map's key selects); a page that never shows fails it, once the switch window has passed. A page
+    /// already showing is not pressed again (a second press returns the display to automatic). The status page, which
+    /// the map names no number for, is pressed, never read back, and said sent.
+    /// </summary>
+    [Fact]
+    public async Task An_ecam_page_press_reads_its_page_back()
+    {
+        string door = $"press {EventOf("A330_ECAM_DOOR")} {IniA330Definition.DefaultPushMs}";
+        int doorPage = (int)MapControls()["A330_ECAM_DOOR"].Selects!.Value;
+
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), (Keys.EcamPageRead, 1));
+        exec.CalcCanLand = _ => true;
+        aircraft.LagMs = 1000;
+        Assert.True(await exec.ExecuteStepAsync(FlowStep("PREFLIGHT", "PF_ECAMDOOR")));
+        Assert.True(aircraft.Moved && aircraft.Waited >= 1000, "the step was done before the door page showed");
+        Assert.Equal(new[] { door }, io.Sent);
+        Assert.Equal(doorPage, state.GetValue(Keys.EcamPageRead));
+
+        io = new A330PanelSetTests.FakeIo();
+        (exec, _, _, aircraft) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), (Keys.EcamPageRead, 1));
+        exec.CalcCanLand = _ => true;
+        aircraft.Stuck.Add(Keys.EcamPageRead);
+        Assert.False(await exec.ExecuteStepAsync(FlowStep("PREFLIGHT", "PF_ECAMDOOR")), "a page that never showed was done");
+        Assert.Equal(new[] { door }, io.Sent);
+        Assert.InRange(aircraft.Waited, IniAirbusActionExecutor.SwitchReadBackMs,
+            IniAirbusActionExecutor.SwitchReadBackMs + IniAirbusActionExecutor.ReadBackPollMs);
+
+        io = new A330PanelSetTests.FakeIo();
+        (exec, _, _, _) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), (Keys.EcamPageRead, doorPage));
+        exec.CalcCanLand = _ => true;
+        Assert.True(await exec.ExecuteStepAsync(FlowStep("SHUTDOWN", "SD_ECAMDOOR")));
+        Assert.Empty(io.Sent);
+
+        io = new A330PanelSetTests.FakeIo();
+        (exec, _, speech, aircraft) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), (Keys.EcamPageRead, 1));
+        exec.CalcCanLand = _ => true;
+        Assert.True(await exec.ExecuteStepAsync(FlowStep("AFTER_START", "AS_ECAMSTS")));
+        Assert.Equal(new[] { $"press {EventOf("A330_ECAM_STS")} {IniA330Definition.DefaultPushMs}" }, io.Sent);
+        Assert.Equal(new[] { $"{RowName("A330_ECAM_STS")} sent, not confirmed." }, speech.All);
+        Assert.Equal(0, aircraft.Waited);
+    }
+
     // ---------------------------------------------------------------- the panel's refusal (defect 9)
 
     private static FlowStep<S> Switch(string key, int value) =>

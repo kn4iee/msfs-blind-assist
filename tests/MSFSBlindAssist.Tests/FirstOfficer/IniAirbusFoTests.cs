@@ -102,7 +102,7 @@ public class IniAirbusFoTests
     public void The_ECAM_page_pseudo_keys_resolve_to_registered_controls()
     {
         var def = new IniA330Definition();
-        foreach (var page in IniAirbusKeys.EcamPageNumber.Keys)
+        foreach (var page in IniAirbusKeys.EcamPages)
             Assert.NotNull(def.FoWriteRoute(Keys.EcamKey(page)));
     }
 

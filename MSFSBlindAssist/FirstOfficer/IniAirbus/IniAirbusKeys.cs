@@ -178,11 +178,10 @@ public sealed class IniAirbusKeys
     /// <summary>Engine <paramref name="n"/>'s master key (1-based).</summary>
     public string Master(int n) => EngineMasters[n - 1];
 
-    /// <summary>The INI_ECAM_ACTIVE_PAGE number each page key selects (docs/ini-a330.md).</summary>
-    public static readonly IReadOnlyDictionary<string, int> EcamPageNumber = new Dictionary<string, int>
-    {
-        ["ENG"] = 1, ["APU"] = 9, ["DOOR"] = 11, ["STS"] = 14,
-    };
+    /// <summary>The system-display pages the First Officer selects. The number INI_ECAM_ACTIVE_PAGE reads for each is the
+    /// map's, as its key selects it (<c>IniA330Definition.FoEcamPage</c>), never a table here: the map names none for
+    /// STS, so an STS press is said "sent, not confirmed", never read back.</summary>
+    public static readonly IReadOnlyList<string> EcamPages = new[] { "ENG", "APU", "DOOR", "STS" };
 
     private static string[] Of(params string[] s) => s.Select(x => "A330_" + x).ToArray();
 
@@ -277,7 +276,7 @@ public sealed class IniAirbusKeys
         yield return CaptFd; yield return FoFd; yield return CaptLs; yield return FoLs;
         yield return XpdrMode; yield return TcasMode; yield return TcasTraffic; yield return AltReporting;
         yield return WxSystem; yield return Pws;
-        foreach (var page in EcamPageNumber.Keys) yield return EcamKey(page);
+        foreach (var page in EcamPages) yield return EcamKey(page);
         yield return TakeoffConfigTest;
         yield return CabinCallAll;
         yield return Autobrake;
