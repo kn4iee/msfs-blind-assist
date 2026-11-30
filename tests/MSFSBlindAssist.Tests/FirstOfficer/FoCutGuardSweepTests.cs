@@ -10,6 +10,7 @@ using A330State = MSFSBlindAssist.FirstOfficer.HWA330.HwA330StateEvaluator;
 using A380State = MSFSBlindAssist.FirstOfficer.FBWA380.FbwA380StateEvaluator;
 using FenixState = MSFSBlindAssist.FirstOfficer.Fenix.FenixStateEvaluator;
 using IFlyState = MSFSBlindAssist.FirstOfficer.IFly737.IFly737StateEvaluator;
+using IniState = MSFSBlindAssist.FirstOfficer.IniAirbus.IniAirbusStateEvaluator;
 using Md11State = MSFSBlindAssist.FirstOfficer.MD11.Md11FoStateEvaluator;
 using B757State = MSFSBlindAssist.FirstOfficer.BBS757.Bbs757FoStateEvaluator;
 using Pmdg737State = MSFSBlindAssist.FirstOfficer.PMDG737.AircraftStateEvaluator;
@@ -183,6 +184,12 @@ public class FoCutGuardSweepTests
         MSFSBlindAssist.FirstOfficer.Fenix.FenixFlowDefinitions.Build(),
         (g, r) => LVar(new FenixState(), g, r), () => new FenixState());
 
+    // The iniBuilds A330-200 (IniA330Definition), not the Headwind A330-900neo above [INI-8].
+    private static Profile<MSFSBlindAssist.FirstOfficer.IniAirbus.IniAirbusActionExecutor, IniState> IniAirbus() => new("iniBuilds A330",
+        MSFSBlindAssist.FirstOfficer.IniAirbus.IniAirbusChecklistDefinitions.Build(MSFSBlindAssist.FirstOfficer.IniAirbus.IniAirbusKeys.A330),
+        MSFSBlindAssist.FirstOfficer.IniAirbus.IniAirbusFlowDefinitions.Build(MSFSBlindAssist.FirstOfficer.IniAirbus.IniAirbusKeys.A330),
+        (g, r) => LVar(new IniState(), g, r), () => new IniState());
+
     private static Profile<MSFSBlindAssist.FirstOfficer.FBWA380.FbwA380ActionExecutor, A380State> A380() => new("A380",
         MSFSBlindAssist.FirstOfficer.FBWA380.FbwA380ChecklistDefinitions.Build(),
         MSFSBlindAssist.FirstOfficer.FBWA380.FbwA380FlowDefinitions.Build(),
@@ -251,11 +258,12 @@ public class FoCutGuardSweepTests
         () => new B757State());
 
     [Fact]
-    public void A320_family() // the A32NX, its Headwind A330 duplicate and the Fenix: one rule for all three
+    public void A320_family() // the A32NX, its Headwind A330 duplicate, the Fenix and the iniBuilds A330: one rule for all four
     {
         Sweep(A32nx());
         Sweep(HwA330());
         Sweep(Fenix());
+        Sweep(IniAirbus());
     }
 
     [Fact]
@@ -306,6 +314,7 @@ public class FoCutGuardSweepTests
         AssertOpensWithGroundAndEnginesGuards(A32nx().Flows, "SECURE", "A32NX");
         AssertOpensWithGroundAndEnginesGuards(HwA330().Flows, "SECURE", "Headwind A330");
         AssertOpensWithGroundAndEnginesGuards(Fenix().Flows, "SECURE", "Fenix");
+        AssertOpensWithGroundAndEnginesGuards(IniAirbus().Flows, "SECURE", "iniBuilds A330");
         AssertOpensWithGroundAndEnginesGuards(A380().Flows, "SECURE", "A380");
         AssertOpensWithGroundAndEnginesGuards(Pmdg737().Flows, "SECURE", "PMDG 737");
         AssertOpensWithGroundAndEnginesGuards(IFly737().Flows, "SECURE", "iFly 737");
@@ -322,6 +331,7 @@ public class FoCutGuardSweepTests
         AssertOpensWithGroundAndEnginesGuards(A32nx().Flows, "ELECTRICAL_POWER_UP", "A32NX");
         AssertOpensWithGroundAndEnginesGuards(HwA330().Flows, "ELECTRICAL_POWER_UP", "Headwind A330");
         AssertOpensWithGroundAndEnginesGuards(Fenix().Flows, "ELECTRICAL_POWER_UP", "Fenix");
+        AssertOpensWithGroundAndEnginesGuards(IniAirbus().Flows, "ELECTRICAL_POWER_UP", "iniBuilds A330");
         AssertOpensWithGroundAndEnginesGuards(A380().Flows, "COCKPIT_PREP", "A380");
         AssertOpensWithGroundAndEnginesGuards(Md11().Flows, "POWER_UP", "MD-11");
         // The 757's Power Up checks the fuel controls CUTOFF and the electric hydraulic pumps OFF, and its

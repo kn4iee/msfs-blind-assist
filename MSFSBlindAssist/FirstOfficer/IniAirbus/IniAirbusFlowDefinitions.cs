@@ -64,7 +64,10 @@ public static class IniAirbusFlowDefinitions
         RelatedChecklistGroupIds = new[] { "ELEC_POWER_UP" },
         Steps = Steps(
             EnginesStoppedGuard("EPU_ENGINES_STOPPED"),
-            // cold and dark only (behind the guard above): every master OFF and the selector NORM
+            // ...and never airborne (FO-25), as its master ticks require: with both engines out in flight
+            // the masters are what a relight needs. Links no line (the Headwind A330's EPU_ON_GROUND).
+            OnGroundGuard("EPU_ON_GROUND"),
+            // cold and dark only (behind the guards above): every master OFF and the selector NORM
             Masters(n => Done(Skip(SW($"EPU_CHK_MASTER{n}", $"Engine {n} master: OFF", k.Master(n), 0),
                 s => s.IsPosition(k.Master(n), 0)), $"EPU_CHK_MASTER{n}")),
             Done(Skip(SW("EPU_CHK_MODE", "Engine mode selector: NORM", k.EngineModeSelector, IniAirbusKeys.ModeNorm),
