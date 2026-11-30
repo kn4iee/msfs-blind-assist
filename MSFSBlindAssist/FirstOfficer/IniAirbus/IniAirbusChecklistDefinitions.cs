@@ -446,7 +446,8 @@ public static class IniAirbusChecklistDefinitions
     {
         Id = "LANDING_CL", Name = "Landing Checklist",
         Items = Items(
-            Auto("LDC_MEMO_GEAR", "LANDING_CL", "Landing gear: DOWN", S.GearDown, v => v > 0.5, null),
+            Auto("LDC_MEMO_GEAR", "LANDING_CL", "Landing gear: DOWN", S.GearDown, v => v > 0.5, null,
+                live: s => IniAirbusGearConfirmation.DownLiveText(s.GetValue)),
             Auto("LDC_MEMO_SIGNS", "LANDING_CL", "Seat belts: ON", S.SeatBeltsOn, v => v > 0.5, null),
             Reminder("LDC_MEMO_CABIN", "LANDING_CL", "Cabin: READY"),
             Auto("LDC_MEMO_SPLRS", "LANDING_CL", "Spoilers: ARMED", IniAirbusKeys.SpoilersArmed, v => v > 0.5, null),

@@ -63,6 +63,31 @@ public class IniAirbusGearConfirmationTests
         Assert.True(double.IsNaN(s.GetValue(S.GearDown)));
     }
 
+    private static string? LiveOf(params (string Key, double V)[] seeds)
+    {
+        var s = new S(IniAirbusKeys.A330);
+        s.SetSimConnect(SeededSimConnectCache.With(seeds));
+        var item = IniAirbusChecklistDefinitions.Build(IniAirbusKeys.A330).Single(g => g.Id == "LANDING_CL")
+            .Items.Single(i => i.Id == "LDC_MEMO_GEAR");
+        return item.ReadLiveValue(s);
+    }
+
+    [Fact]
+    public void The_gear_down_line_names_a_gear_not_down()
+    {
+        Assert.Equal("Left main gear not down", LiveOf(
+            (IniAirbusKeys.GearLever, 1), (IniAirbusKeys.GearNose, 100), (IniAirbusKeys.GearLeft, 40), (IniAirbusKeys.GearRight, 100)));
+        Assert.Equal("Three green", LiveOf(
+            (IniAirbusKeys.GearLever, 1), (IniAirbusKeys.GearNose, 100), (IniAirbusKeys.GearLeft, 100), (IniAirbusKeys.GearRight, 100)));
+    }
+
+    [Fact]
+    public void An_unread_gear_gives_no_live_value()
+    {
+        Assert.Null(LiveOf());
+        Assert.Null(LiveOf((IniAirbusKeys.GearLever, 1), (IniAirbusKeys.GearNose, 100), (IniAirbusKeys.GearLeft, 100)));
+    }
+
     [Fact]
     public void The_sentence_does_not_depend_on_the_culture()
     {

@@ -53,6 +53,11 @@ public static class IniAirbusGearConfirmation
     /// </summary>
     public static string? NotDownText(Func<string, double> read) => NotText(read, up: false);
 
+    /// <summary>The "Landing gear: DOWN" line's live value (A330-only: no other profile gives its
+    /// gear line one): the gear named when not down, "Three green" when all down, null when unread.</summary>
+    public static string? DownLiveText(Func<string, double> read) =>
+        NotDownText(read) ?? (DownValue(read) > 0.5 ? "Three green" : null);
+
     /// <summary>The same for the gear up: "Gear lever is down", then each leg not under 5 %
     /// ("Nose gear not up"). Null when all up or anything unread.</summary>
     public static string? NotUpText(Func<string, double> read) => NotText(read, up: true);
