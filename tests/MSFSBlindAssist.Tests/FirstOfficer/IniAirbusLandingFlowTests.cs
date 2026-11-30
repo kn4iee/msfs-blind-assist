@@ -168,13 +168,13 @@ public class IniAirbusLandingFlowTests
         Assert.False(line.LeaveAloneWhen!(Reading(On)));
     }
 
-    /// <summary>The definition has a write route for the arm, so it can land once the flag is on; the flaps never get one.</summary>
+    /// <summary>The definition has a write route for the arm, so it can land once the flag is on. (The flap lever has
+    /// one too, for the automation manager's schedule behind its own flag: IniAirbusAutoManagerTests.)</summary>
     [Fact]
-    public void The_definition_routes_the_arm_through_the_calculator_and_never_the_flaps()
+    public void The_definition_routes_the_arm_through_the_calculator()
     {
         var def = new MSFSBlindAssist.Aircraft.IniA330Definition();
         Assert.True(def.FoWriteRoute(Armed) is { Calc: true, Toggle: false, HoldMs: 0 });
-        Assert.Null(def.FoWriteRoute(IniAirbusKeys.Flaps));
     }
 
     [Fact]

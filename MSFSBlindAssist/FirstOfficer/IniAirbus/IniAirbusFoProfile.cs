@@ -43,9 +43,12 @@ public sealed class IniAirbusFoProfile : IFoProfile<IniAirbusActionExecutor, Ini
     public List<ChecklistGroup<IniAirbusActionExecutor, IniAirbusStateEvaluator>> BuildChecklists()
         => IniAirbusChecklistDefinitions.Build(_keys);
 
+    // The flap schedule acts on "Auto-manage flaps" only once IniAirbusKeys.FlapWriteMeasured is true; until then the
+    // setting is stored and never acted on, as the Fenix's is, and the settings panel does not name this aircraft among
+    // those it acts on (FO-15 gains it in plan 12, once it is switched on).
     public IFoAutoManager CreateAutoManager(IniAirbusActionExecutor exec, IniAirbusStateEvaluator state,
         ScreenReaderAnnouncer a, UserSettings s)
-        => new IniAirbusFOAutoManager { AutoFlapsEnabled = s.FOAutoFlapsEnabled };
+        => new IniAirbusFOAutoManager(exec, state, a) { AutoFlapsEnabled = s.FOAutoFlapsEnabled };
 
     public IFoPhaseMonitor CreatePhaseMonitor(IniAirbusActionExecutor exec, IniAirbusStateEvaluator state, ScreenReaderAnnouncer a)
         => new IniAirbusFlightPhaseMonitor(exec, a);

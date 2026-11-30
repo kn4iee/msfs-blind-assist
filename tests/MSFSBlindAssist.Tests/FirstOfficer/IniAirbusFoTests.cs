@@ -626,6 +626,8 @@ public class IniAirbusFoEvaluatorTests
         Assert.True(def.FoWriteRoute("A330_PACK1")!.Value is { Calc: false, InputEvent: "AIRLINER_PACK1" });
         Assert.True(def.FoWriteRoute("A330_AUTOBRAKE")!.Value is { Calc: false, InputEvent: "AIRLINER_AUTOBRK_HI" });
         Assert.Null(def.FoWriteRoute("A330_ECAM_PAGE"));   // a status row
-        Assert.Null(def.FoWriteRoute("A330_FLAPS"));        // the definition's own stock-event control
+        // the definition's own stock-event control: the panel's calculator FLAPS_SET, which the flap schedule writes
+        // only once Task 4 measures it (IniAirbusKeys.FlapWriteMeasured; IniAirbusAutoManagerTests)
+        Assert.True(def.FoWriteRoute("A330_FLAPS") is { Calc: true, Toggle: false, HoldMs: 0 });
     }
 }

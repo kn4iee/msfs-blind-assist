@@ -11,6 +11,9 @@ public partial class IniA330Definition
     internal const string FoEng1AvailKey = "A330_FO_ENG1_AVAIL", FoEng2AvailKey = "A330_FO_ENG2_AVAIL",
         FoApuFlapKey = "A330_FO_APU_FLAP", FoGearLeftKey = "A330_FO_GEAR_LEFT", FoGearRightKey = "A330_FO_GEAR_RIGHT";
 
+    /// <summary>The flap schedule's speeds (FirstOfficer/IniAirbus/IniAirbusFlapSchedule).</summary>
+    internal const string FoFSpeedKey = "A330_FO_F_SPEED", FoSSpeedKey = "A330_FO_S_SPEED", FoGreenDotKey = "A330_FO_GREEN_DOT";
+
     internal static readonly (string key, string name, string display, string units, SimVarType type)[] FoReadVars =
     {
         (FoEng1AvailKey, "ENGINE_1_AVAIL", "Engine 1 available", "number", SimVarType.LVar),
@@ -18,6 +21,13 @@ public partial class IniA330Definition
         (FoApuFlapKey, "INI_APU_FLAP_PERCENT", "APU air intake flap", "number", SimVarType.LVar),
         (FoGearLeftKey, "GEAR LEFT POSITION", "Left main gear", "percent", SimVarType.SimVar),
         (FoGearRightKey, "GEAR RIGHT POSITION", "Right main gear", "percent", SimVarType.SimVar),
+        // The aircraft's own F, S and green dot speeds (plan 04's evidence, 2026-11-28): INI_F_SPEED, INI_S_SPEED and
+        // INI_GREENDOT_SPEED, which the read-outs use, are not in the aircraft's list at load and read 0, while these
+        // read 147, 173 and 209 kt on the ground, the MCDU PERF TAKE OFF page's F, S and O. Whether they are the speed
+        // tape's in flight is plan 11's to measure; until then the flap schedule that reads them stays off.
+        (FoFSpeedKey, "FCPC_F_SPEED", "First Officer F speed", "number", SimVarType.LVar),
+        (FoSSpeedKey, "FCPC_S_SPEED", "First Officer S speed", "number", SimVarType.LVar),
+        (FoGreenDotKey, "FMGEC_GD_SPD", "First Officer green dot speed", "number", SimVarType.LVar),
     };
 
     /// <summary>
@@ -41,6 +51,11 @@ public partial class IniA330Definition
         // Landing flow can arm once IniAirbusKeys.SpoilerArmWriteMeasured is true. The First Officer writes nothing to it
         // while that is false (plan 06 Task 3)
         if (key == FirstOfficer.IniAirbus.IniAirbusKeys.SpoilersArmed)
+            return (true, null, false, 0);
+        // the flap lever (the definition's own control, the panel's calculator write of FLAPS_SET): a route so the
+        // automation manager's flap schedule can move it once IniAirbusKeys.FlapWriteMeasured is true. The First Officer
+        // writes nothing to it while that is false (plan 06 Task 3, spec D6)
+        if (key == A330SharedKeys.Flaps)
             return (true, null, false, 0);
         if (!_controlsByKey.TryGetValue(key, out var c) || c.Kind == "status") return null;
         return c.Mode switch
@@ -94,7 +109,8 @@ public partial class IniA330Definition
         // Each name is in the aircraft's own panel-state files (data/panelstates/*.ini in the streamed
         // package) with values that follow the state they name: ENGINE_n_AVAIL 0 cold and
         // dark, 1 ready for take-off (the E/WD's green AVAIL); INI_APU_FLAP_PERCENT 0 cold and dark, 1 with
-        // the APU running or still spinning down. Read only — the First Officer never writes them.
+        // the APU running or still spinning down. The speeds are plan 04's evidence (above). Read only — the
+        // First Officer never writes them.
         foreach (var (key, name, display, units, type) in FoReadVars)
             if (!vars.ContainsKey(key)) OnRequestVar(vars, key, name, display, units, type);
     }

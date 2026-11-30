@@ -17,7 +17,8 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 /// Left to the Captain, so with no write key here at all: the fire handles and fire tests, gear,
 /// parking brake, flaps and ground spoilers (the definition drives the last two with stock FLAPS_SET /
 /// SPOILERS_ARM_ON/OFF events nothing measured on this aircraft), and the ADIRS (never probed; the First
-/// Officer only reads them back).
+/// Officer only reads them back). The flaps and the spoiler arm become the First Officer's only once Task 4
+/// measures them (<see cref="FlapWriteMeasured"/>, <see cref="SpoilerArmWriteMeasured"/>).
 ///
 /// ENGINE MASTERS AND MODE SELECTOR (2026-10-28): the First Officer starts and shuts down the engines.
 /// Measured 2026-11-19 on the ground: the masters' input event takes the position by value (1 ON, 0 OFF
@@ -44,6 +45,38 @@ public sealed class IniAirbusKeys
     {
         var copy = (IniAirbusKeys)MemberwiseClone();
         copy.SpoilerArmWriteMeasured = measured;
+        return copy;
+    }
+
+    /// <summary>
+    /// Whether the automatic flap schedule may move the flap lever (spec D6: the "Auto-manage flaps" setting).
+    /// False until plan 06's Task 4 measures the lever's write (the panel's calculator FLAPS_SET, through the
+    /// First Officer's route) and its read-back; plan 11's flight says whether <see cref="FSpeed"/>,
+    /// <see cref="SSpeed"/> and <see cref="GreenDot"/> are live in flight. While false the automation manager
+    /// writes nothing, whatever the setting, and the speeds are not polled.
+    /// </summary>
+    public bool FlapWriteMeasured { get; private set; }
+
+    /// <summary>These keys with <see cref="FlapWriteMeasured"/> set (the tests' pure-logic run of the flag on).</summary>
+    internal IniAirbusKeys WithFlapWriteMeasured(bool measured)
+    {
+        var copy = (IniAirbusKeys)MemberwiseClone();
+        copy.FlapWriteMeasured = measured;
+        return copy;
+    }
+
+    /// <summary>
+    /// The registered key that reads VFE next (the VFE of the next flap configuration), or null where none is known.
+    /// Null on this aircraft: plan 10 finds its variable. The flap schedule's extension holds while VFE next is
+    /// unread, as the FlyByWire managers' does, so with null the approach extends nothing.
+    /// </summary>
+    public string? VfeNextRead { get; private set; }
+
+    /// <summary>These keys with <see cref="VfeNextRead"/> set (the tests' stand-in read).</summary>
+    internal IniAirbusKeys WithVfeNextRead(string? key)
+    {
+        var copy = (IniAirbusKeys)MemberwiseClone();
+        copy.VfeNextRead = key;
         return copy;
     }
 
@@ -189,6 +222,9 @@ public sealed class IniAirbusKeys
     public const string BaroMode = "A330_BARO_MODE_FRESH";    // XMLVAR_Baro1_Mode, 2/3 = STD
     public const string Eng1Avail = IniA330Definition.FoEng1AvailKey, Eng2Avail = IniA330Definition.FoEng2AvailKey;
     public const string ApuFlap = IniA330Definition.FoApuFlapKey;
+    /// <summary>The flap schedule's F, S and green dot speeds (knots; 0 where the aircraft has none).</summary>
+    public const string FSpeed = IniA330Definition.FoFSpeedKey, SSpeed = IniA330Definition.FoSSpeedKey,
+        GreenDot = IniA330Definition.FoGreenDotKey;
 
     /// <summary>The key of a system-display page (ENG, APU, DOOR, STS).</summary>
     public string EcamKey(string page) => EcamKeyPrefix + page;
@@ -299,5 +335,6 @@ public sealed class IniAirbusKeys
         yield return CabinCallAll;
         yield return Autobrake;
         if (SpoilerArmWriteMeasured) yield return SpoilersArmed;
+        if (FlapWriteMeasured) yield return Flaps;
     }
 }

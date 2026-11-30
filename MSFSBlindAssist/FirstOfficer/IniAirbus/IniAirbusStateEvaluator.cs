@@ -22,13 +22,20 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
     public IniAirbusStateEvaluator(IniAirbusKeys keys)
     {
         Keys = keys;
-        _poll = new[]
+        var poll = new List<string>
         {
             // OnRequest keys (never on the continuous batch): the FO's own reads and the altimeter.
             IniAirbusKeys.Eng1Avail, IniAirbusKeys.Eng2Avail, IniAirbusKeys.ApuFlap,
             IniAirbusKeys.GearLeft, IniAirbusKeys.GearRight,
             IniAirbusKeys.BaroMb, IniAirbusKeys.BaroMode,
         };
+        // the flap schedule's speeds, only once it may act (IniAirbusFOAutoManager): no reads for a schedule that is off
+        if (keys.FlapWriteMeasured)
+        {
+            poll.AddRange(new[] { IniAirbusKeys.FSpeed, IniAirbusKeys.SSpeed, IniAirbusKeys.GreenDot });
+            if (keys.VfeNextRead is { } vfe) poll.Add(vfe);
+        }
+        _poll = poll.ToArray();
     }
 
     private readonly string[] _poll;

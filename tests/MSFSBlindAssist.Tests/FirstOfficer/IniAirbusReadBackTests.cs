@@ -17,8 +17,9 @@ using S = IniAirbusStateEvaluator;
 /// What the iniBuilds A330 First Officer writes, and what it reads back (plan 06, Task 1). The proof gate: every
 /// position the First Officer writes is one plan 04 marks proven in the generated map, or it is on
 /// <see cref="AwaitingProof"/> with its reason, so a NEW write to an unproven position fails here. Pure logic on
-/// in-memory state: the flows' steps are read as written, and every checklist line's action and the phase monitor's
-/// writes are run against an executor with no sim, whose <c>WriteAsked</c> sees each write it is asked for.
+/// in-memory state: the flows' steps are read as written, and every checklist line's action, the phase monitor's and the
+/// automation manager's writes are run against an executor that sends nothing, whose <c>WriteAsked</c> sees each write
+/// it is asked for.
 /// </summary>
 public class IniAirbusReadBackTests
 {
@@ -158,8 +159,14 @@ public class IniAirbusReadBackTests
         lock (writes) return writes.ToList();
     }
 
-    /// <summary>Every write: the flows', the checklist lines' and the phase monitor's. Walked once for the class (the APU
-    /// lines' 3 s dwell runs inside it).</summary>
+    /// <summary>The automation manager's flap writes over a whole flight (IniAirbusAutoManagerTests.FlightWrites): none
+    /// while <see cref="IniAirbusKeys.FlapWriteMeasured"/> is false, so once Task 4 sets it the lever's positions come
+    /// through this gate like every other write.</summary>
+    internal static async Task<List<Write>> AutoManagerWrites() =>
+        (await IniAirbusAutoManagerTests.FlightWrites(Keys)).Select(w => new Write(w.Key, w.Value, "auto manager")).ToList();
+
+    /// <summary>Every write: the flows', the checklist lines', the phase monitor's and the automation manager's. Walked
+    /// once for the class (the APU lines' 3 s dwell runs inside it).</summary>
     internal static Task<List<Write>> AllWrites() => Walk.Value;
 
     private static readonly Lazy<Task<List<Write>>> Walk = new(async () =>
@@ -167,6 +174,7 @@ public class IniAirbusReadBackTests
         var all = FlowWrites().ToList();
         all.AddRange(await ChecklistWrites());
         all.AddRange(await PhaseMonitorWrites());
+        all.AddRange(await AutoManagerWrites());
         return all;
     });
 
