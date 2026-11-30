@@ -70,7 +70,7 @@
   // L:INI_CHOCKS_ENABLED and L:INI_COVERS_ENABLED read 0); otherwise the aircraft's own L:vars. The two
   // cover buttons share one element id, so the label tells them apart.
   A.EQUIP_STATE = {
-    groundEquip_GPU: { name: 'GPU', lvar: 'L:INI_GPU_AVAIL', on: 'connected', off: 'not connected' },
+    groundEquip_GPU: { name: 'GPU', lvar: 'L:INI_GPU_AVAIL', on: 'connected', off: 'not connected', noticed: true },
     groundEquip_CHOCKS: { name: 'Chocks', lvar: 'L:INI_CHOCKS_ENABLED', cover: 0, on: 'placed', off: 'not placed' },
     groundEquip_COVERS: { name: 'Covers', lvar: 'L:INI_COVERS_ENABLED', cover: 1, pitotCover: 2, on: 'on', off: 'off' }
   };
@@ -121,6 +121,19 @@
     brightness: 'Screen brightness', lights_cargo: 'Cargo lighting', fuelLoad: 'Fuel load'
   };
 
+  // Sliders with no way of being set from here: the Payload page's three run their handler on mousemove
+  // only while their own mouse-down flag is set, and the Fuel and Cargo ones read a bare 0 to 100
+  // position (measured live 2026-11-29). The box beside each takes the same value with its unit and
+  // commits on keyup, so the sliders are not offered. (The Ground page's cabin lights slider commits on
+  // mousemove and stays.)
+  // zfwDirect, the slider of the page's zero fuel weight mode, has the same guard (measured live
+  // 2026-11-29 after the page's own SimBrief import). Only ranges under #payloadViewer are dropped.
+  A.NO_SET_PATH = { pax: 1, zfw: 1, fuel: 1, zfwDirect: 1 };
+  A.noSetPath = function (el) {
+    var p = A.byId('payloadViewer');
+    return !!A.NO_SET_PATH[el.id] && !!p && p.contains(el);
+  };
+
   A.BUTTONS = {
     simbriefDlButtonDash: 'Import from SimBrief', simbriefDlButtonOFP: 'Download OFP from SimBrief', simbriefDlButton: 'Import from SimBrief',
     refreshDeparture: 'Update departure weather', refreshArrival: 'Update arrival weather', wxsearch: 'Search METAR',
@@ -142,11 +155,28 @@
   A.STATICS = { dep_icao: 'Departure', depcit: 'Departure city', arr_icao: 'Arrival', arrcit: 'Arrival city',
                 'payload-name': 'Load type' };
 
+  // The Dashboard's two weather boxes and its METAR search result carry no caption either: each is
+  // named after the button beside it, keyed here by that button's id.
+  A.WX_VALUES = { refreshDeparture: 'Departure weather', refreshArrival: 'Arrival weather', wxsearch: 'Search result' };
+
+  // SimBrief fetches with the SimBrief Pilot ID typed on the Options page (#simbrief_ident, its only
+  // SimBrief field). With that box empty a press of the Dashboard's import seemed to do nothing in BA's
+  // window (2026-11-20); its handler and the OFP page's download, which run the same code (read
+  // 2026-11-29), read the ID the page saved and, when it is empty, stop after a short error notice. So
+  // the reader says why right after the button, before the press. The Payload page's import is left to
+  // that page's own check. The ID itself is never read out. The Payload page's import (simbriefDlButton)
+  // reads the same saved ID and shows "SimBrief Pilot ID Not Set. Check Options Page." when it is empty
+  // (its handler, read 2026-11-29), so it gets the same line.
+  A.SIMBRIEF_FETCH = { simbriefDlButtonDash: 1, simbriefDlButtonOFP: 1, simbriefDlButton: 1 };
+  A.SIMBRIEF_ID_NOTE = 'Needs the SimBrief Pilot ID, which is empty on the Options page.';
+
   A.GAUGES = { APU_OIL_val: 'APU oil', ENG1_OIL_val: 'Engine 1 oil', ENG2_OIL_val: 'Engine 2 oil',
               HYD_BLU_val: 'Blue hydraulic quantity', HYD_GRE_val: 'Green hydraulic quantity',
               HYD_YEL_val: 'Yellow hydraulic quantity' };
 
-  A.UNITS = { 'M': 'm', 'hpa': 'hPa', 'Kts': 'knots', '°': 'degrees', 'kg': 'kg', 'lb': 'lb', 'lbs': 'lb' };
+  // 'T': the Take Off weight in kg mode is typed in tonnes (170.6 for 170,588 kg); a bare "T" reads as the
+  // letter. Only that box's unit cell reads "T" in the captures.
+  A.UNITS = { 'M': 'm', 'hpa': 'hPa', 'Kts': 'knots', '°': 'degrees', 'kg': 'kg', 'lb': 'lb', 'lbs': 'lb', 'T': 'tonnes' };
 
   // Panel states (the gear menu). The confirm box does not say WHICH state it confirms — that
   // lives only in the EFB's JS — so the reader remembers the one the pilot just pressed.
@@ -155,6 +185,47 @@
     panelstate_2: 'On APU', panelstate_3: 'On GPU'
   };
   A._pendingPanel = '';
+
+  // Presses that change the aircraft wholesale (measured live 2026-11-29): a Panel State card loads that
+  // state at once and the tablet asks nothing; Apply Load empties the aircraft before it asks a speed;
+  // the pushback starts were not pressed. BA asks Yes or No first, in its own listing (the shell is
+  // frozen): a guarded press does not click, the next scrape lists ONLY the question, and Yes performs
+  // the press once. The speed buttons after Apply Load, STOP and the cover rows ask nothing.
+  // The question replaces the page, so the shell's focus falls on its first button, and the alert can be
+  // cut off by that focus move: No comes first, and each answer says what it does, so a second Enter never
+  // starts what the pilot was asked about.
+  A.PANEL_CARD = /^panelstate_[0-3]$/;
+  A.GUARDED = {
+    applyLoadButton: { text: 'Apply the load? The tablet first empties the aircraft, then asks the loading speed.',
+                       no: 'No, do not apply the load', yes: 'Yes, apply the load' },
+    pb_left: { text: 'Start the pushback to the left?', no: 'No, do not push back', yes: 'Yes, start the pushback to the left' },
+    pb_right: { text: 'Start the pushback to the right?', no: 'No, do not push back', yes: 'Yes, start the pushback to the right' },
+    pb_aft: { text: 'Start the pushback straight?', no: 'No, do not push back', yes: 'Yes, start the pushback straight' }
+  };
+  A._ask = null;        // { id, page, text, no, yes, seq }: the press waiting for Yes or No
+  A._askSeq = 0;        // bumped with every question, so each has its own Yes and No idx
+  A.VIRTUAL_BASE = 1000000000;   // far beyond any stamp (a stamp counts the elements of one listing)
+  A._virtual = {};      // idx -> 'yes' | 'no', rebuilt by every collect; no element on the page
+  // After Yes or No: { id, idx }, the pressed element and the answered button's idx. The question's rows
+  // then go and no row of the page stayed, so the shell gives the focus to the control rebuilt in their
+  // place that carries the agent idx of the button pressed: the first listing after the answer stamps
+  // that element with it (A.stamp), and only that listing. A press of it then only asks again.
+  A._answered = null;
+  A._stampAs = null;    // the answer the listing being built stamps for
+  A.panelCaption = function (el) {
+    var h = el.querySelector('h1, h2, h3, h4, h5, h6');
+    return (h ? A.txt(h) : '') || A.PANEL_STATES[el.id] || 'Panel state';
+  };
+  // The question a press of this element asks, { text, no, yes }, or null when it asks nothing.
+  A.guard = function (el) {
+    if (!el || !el.id) return null;
+    if (A.PANEL_CARD.test(el.id)) {
+      var name = A.panelCaption(el);
+      return { text: 'Load the panel state ' + name + '? The tablet sets the cockpit at once.',
+               no: 'No, keep the cockpit as it is', yes: 'Yes, load ' + name };
+    }
+    return A.GUARDED.hasOwnProperty(el.id) ? A.GUARDED[el.id] : null;
+  };
 
   A.MAINT_MODES = { maint_disabled: 'DISABLED', maint_real: 'REALISTIC', maint_fast: 'FAST' };
 
@@ -220,8 +291,18 @@
     var n = input.nextElementSibling;
     if (!n || !A.hasClass(n, 'input-group-text')) return '';
     var u = A.txt(n);
-    if (A.UNITS.hasOwnProperty(u)) return A.UNITS[u];
-    return u.replace(/�/g, '°');
+    u = A.UNITS.hasOwnProperty(u) ? A.UNITS[u] : u.replace(/�/g, '°');
+    var m = A.multiplierEl(input);
+    return m ? u + ' ' + A.clean(A.txt(m)) : u;
+  };
+
+  // The scale word the page shows beside a box ("x1000": the Take Off weight in pounds is typed in
+  // thousands), a small note right after the box's input group. Only while shown. It is part of the box's
+  // unit, so the pilot typing into the field hears the scale in its name.
+  A.multiplierEl = function (input) {
+    var g = input.parentElement, s = g ? g.nextElementSibling : null;
+    if (!s || s.tagName !== 'SMALL' || A.isHidden(s)) return null;
+    return /^x\s*\d+$/i.test(A.clean(A.txt(s))) ? s : null;
   };
 
   // The caption of a field: the label cell in its Bootstrap row (".flight-value-title" on the
@@ -245,6 +326,35 @@
     return el.getAttribute('placeholder') || el.id || 'Field';
   };
 
+  // The caption of a Dashboard value box (".flight-value"): the title cell just before it in its row
+  // ("Flight Number" then "----"), else the title cell in the same column of the row above ("Departure"
+  // over the departure box). Null when neither is a title with text.
+  A.flightValueCaption = function (el) {
+    var c = el.previousElementSibling;
+    if (!c || !A.hasClass(c, 'flight-value-title')) {
+      var row = el.parentElement, above = row ? row.previousElementSibling : null;
+      c = above ? above.children[Array.prototype.indexOf.call(row.children, el)] : null;
+    }
+    return c && A.hasClass(c, 'flight-value-title') && A.txt(c) ? c : null;
+  };
+
+  // The name of a Dashboard weather box: the button sharing its column or card (A.WX_VALUES), or ''.
+  A.wxValueName = function (el) {
+    for (var n = el.parentElement, up = 0; n && up < 3; n = n.parentElement, up++) {
+      for (var id in A.WX_VALUES) {
+        if (!A.WX_VALUES.hasOwnProperty(id)) continue;
+        var b = A.byId(id);
+        if (b && n.contains(b)) return A.WX_VALUES[id];
+      }
+    }
+    return '';
+  };
+
+  A.simbriefIdEmpty = function () {
+    var box = A.byId('simbrief_ident');
+    return !!box && A.clean(box.value) === '';
+  };
+
   // Claim captions (label cells, unit boxes, a choice group's heading) BEFORE the walk: the caption
   // is reached before its control in DOM order, so it must be known as claimed up front or every
   // field reads its caption twice.
@@ -257,6 +367,8 @@
       if (l) l.setAttribute(A.CLAIM, '1');
       var u = ins[i].nextElementSibling;
       if (u && A.hasClass(u, 'input-group-text')) u.setAttribute(A.CLAIM, '1');
+      var mu = A.multiplierEl(ins[i]);
+      if (mu) mu.setAttribute(A.CLAIM, '1');
     }
     var rg = A.root().querySelectorAll('input[type="range"]');
     for (var r = 0; r < rg.length; r++) {
@@ -270,6 +382,11 @@
       var h = A.groupHeadingEl(gs[g]);
       if (h) h.setAttribute(A.CLAIM, '1');
     }
+    var fv = A.root().querySelectorAll('.flight-value');
+    for (var f = 0; f < fv.length; f++) {
+      var fc = A.flightValueCaption(fv[f]);
+      if (fc) fc.setAttribute(A.CLAIM, '1');
+    }
   };
 
   // ---------------------------------------------------------------------------------
@@ -277,7 +394,15 @@
   // ---------------------------------------------------------------------------------
 
   A._idx = 0;
-  A.stamp = function (node) { node.setAttribute(A.ATTR, String(++A._idx)); return A._idx; };
+  // The element a question came from carries the answered button's idx in the first listing after the
+  // answer (A._answered), once; the count goes on as usual, so every other stamp is what it would have been.
+  A.stamp = function (node) {
+    var n = ++A._idx;
+    var s = A._stampAs;
+    if (s && !s.done && node.id && node.id === s.id) { n = s.idx; s.done = true; }
+    node.setAttribute(A.ATTR, String(n));
+    return n;
+  };
 
   A.el = function (node, f) {
     var o = { idx: node ? A.stamp(node) : ++A._idx, text: '', value: '', controlType: '', kind: '',
@@ -318,11 +443,13 @@
     return l ? A.txt(l) : '';
   };
 
-  // The group's caption is the H2 just before the row that holds it ("IRS Align Time").
+  // The group's caption is the heading just before the row that holds it ("Reverse On Axis"), or, on the
+  // Settings page, the only child of the column beside the group's own column ("IRS Align Time").
   A.groupHeadingEl = function (g) {
     for (var n = g, up = 0; n && up < 5; n = n.parentElement, up++) {
       var p = n.previousElementSibling;
       if (p && /^H[1-6]$/.test(p.tagName)) return p;
+      if (p && p.children.length === 1 && /^H[1-6]$/.test(p.children[0].tagName)) return p.children[0];
       if (p) return null;
     }
     return null;
@@ -350,6 +477,23 @@
 
   A.unitText = function (s) {
     return String(s).replace(/(\d)'(\d)/g, '$1,$2').replace(/Kgs\b/g, ' kg').replace(/Lbs\b/g, ' lb');
+  };
+
+  // Boxes that hold a credential though they are plain text boxes: listed as set or not set, never by
+  // value (a password box is masked by its type). The SimBrief pilot ID is the Options page's only one in
+  // the captures; simbrief and hoppie are the other ids A.FIELDS names and capture.js redacts.
+  A.CREDENTIALS = { simbrief_ident: 1, simbrief: 1, hoppie: 1 };
+
+  // The throttle calibration's buffer boxes carry no id or caption: each is named by the button of its
+  // row ("Set TOGA") and its side, left box first (the page's "Buffer L/R %"), read from the row itself.
+  A.bufferName = function (el) {
+    var row = el.parentElement ? el.parentElement.parentElement : null, tp = A.byId('throttlePanel');
+    if (!row || !A.hasClass(row, 'row') || !tp || !tp.contains(el)) return null;
+    var b = row.querySelector('button'), boxes = row.querySelectorAll('input[type="number"]');
+    var cap = b ? A.txt(b).replace(/^Set\s+/i, '') : '';
+    if (!cap || boxes.length !== 2) return null;
+    var side = boxes[0] === el ? 'left' : 'right';
+    return { text: cap + ' buffer ' + side + ' (%)', key: 'field:buffer:' + (b.id || cap) + ':' + side };
   };
 
   A.controlFor = function (el) {
@@ -418,6 +562,7 @@
                         value: el.checked ? 'true' : 'false', disabled: !!el.disabled });
     }
     if (ty === 'range') {
+      if (A.noSetPath(el)) return null;
       var rname = A.FIELDS[id] || A.rangeName(el);
       if (id === 'lights_cargo') {
         // The same slider is the CABIN lights on a passenger airframe; the EFB says which in #lighting_title.
@@ -434,12 +579,14 @@
 
     var name = A.fieldName(el), unit = A.unit(el);
     if (unit) name += ' (' + unit + ')';
-    if (ty === 'password') {
+    if (ty === 'password' || A.CREDENTIALS[id]) {
       // Never put a logon code on screen or in a log: say whether one is stored. Tested before the
       // disabled/read-only read-out below, so a password field never exposes its value in any state.
       return A.el(el, { controlType: 'text', text: name + (el.value ? ', set' : ', not set'), value: '',
                         key: 'field:' + (id || name) });
     }
+    var buf = A.bufferName(el);
+    if (buf) return A.el(el, { controlType: 'text', text: buf.text, value: String(el.value == null ? '' : el.value), key: buf.key });
     // A disabled or read-only box is a read-out, never an edit field.
     if (el.disabled || el.readOnly || el.hasAttribute('readonly')) return A.readout(el);
     return A.el(el, { controlType: 'text', text: name, value: String(el.value == null ? '' : el.value) });
@@ -551,7 +698,9 @@
         els.push(A.el(el, { kind: 'static', text: text, key: key }));
         return;
       }
-      els.push(A.button(el, text, { key: key, announceChange: true }));
+      // The GPU press is confirmed by the tablet's own notice ("GPU Available" / "GPU Removed", listed as
+      // an alert), so its row carries no announceChange: one confirmation, never two (CORE-7, MD11-26).
+      els.push(A.button(el, text, s.noticed ? { key: key } : { key: key, announceChange: true }));
     });
 
   // Dashboard tile: a clickable DIV with rel="<page>".
@@ -560,6 +709,13 @@
     function (el, els) {
       var t = A.txt(el.querySelector('.home-button-text')) || A.txt(el) || el.getAttribute('rel') || 'Page';
       els.push(A.button(el, t, { disabled: A.hasClass(el, 'disabled') }));
+    });
+
+  // A Panel State card is a button named by its caption ("Cold & Dark"); a press goes through the question.
+  A.block('panelcard',
+    function (el) { return el.tagName === 'DIV' && A.PANEL_CARD.test(el.id || '') && A.hasClass(el, 'panelstate'); },
+    function (el, els) {
+      els.push(A.button(el, A.panelCaption(el), { key: 'panelstate:' + el.id }));
     });
 
   // The door column has no caption of its own.
@@ -639,10 +795,131 @@
     function (el) { return A.hasClass(el, 'indicator'); },
     function () {});
 
+  // The two lever readings beside the throttle track ("50%"): ids position_percent_1 and _2, named in page
+  // order and keyed on the lever, so a lever that moves is patched in place. The page does not say which
+  // lever is the left one, so the names do not either (not proven).
+  A.block('lever-position',
+    function (el) { return /^position_percent_\d+$/.test(el.id); },
+    function (el, els) {
+      var n = el.id.replace(/^position_percent_/, '');
+      els.push(A.el(el, { kind: 'static', text: 'Lever ' + n + ': ' + (A.txt(el) || '-'), key: 'readout:lever:' + n }));
+    });
+
   // The hold diagram on Weight and Balance draws the loaded hold, no text.
   A.block('weight-image',
     function (el) { return A.hasClass(el, 'weight-image'); },
     function () {});
+
+  // Dashboard value boxes, each read with its caption under a key of its own, so a value the plan import
+  // fills in is patched in place: before a plan all seven read "----" and would share one content key.
+  A.block('flight-value',
+    function (el) { return el.tagName === 'DIV' && A.hasClass(el, 'flight-value') && !!A.flightValueCaption(el); },
+    function (el, els) {
+      var cap = A.txt(A.flightValueCaption(el));
+      els.push(A.el(el, { kind: 'static', text: cap + ': ' + (A.txt(el) || '-'), key: 'readout:flight-value:' + cap }));
+    });
+
+  A.block('wx-value',
+    function (el) { return A.hasClass(el, 'wx-flight-value') && !!A.wxValueName(el); },
+    function (el, els) {
+      var name = A.wxValueName(el);
+      els.push(A.el(el, { kind: 'static', text: name + ': ' + (A.txt(el) || '-'), key: 'readout:wx:' + name }));
+    });
+
+  // A SimBrief button, then, while the Options page's SimBrief Pilot ID box is empty, why a press does
+  // nothing (A.SIMBRIEF_FETCH). The line goes once the box holds an ID; the ID is never listed.
+  A.block('simbrief-fetch',
+    function (el) { return el.tagName === 'BUTTON' && !!A.SIMBRIEF_FETCH[el.id]; },
+    function (el, els) {
+      var b = A.controlFor(el);
+      if (b) els.push(b);
+      if (A.simbriefIdEmpty()) els.push(A.el(null, { kind: 'static', text: A.SIMBRIEF_ID_NOTE, key: 'note:simbrief-ident' }));
+    });
+
+  // Payload's Load Sheet and Planned Weight: a row of two plain cells, a caption and its value
+  // ("Live Gross Weight" / "170588 kg"), is ONE line keyed on the caption, so a value that changes (the
+  // gross weight while boarding) is patched in place. The words are the tablet's own.
+  A.weightRowParts = function (el) {
+    if (el.tagName !== 'DIV' || !A.hasClass(el, 'row') || !A.hasClass(el, 'acdata') || el.children.length !== 2) return null;
+    var c = el.children[0], v = el.children[1];
+    if (c.children.length || v.children.length) return null;
+    var cap = A.txt(c), val = A.txt(v);
+    return cap && val ? { cap: cap, val: val, valueEl: v } : null;
+  };
+  // After the Planned Weight rows: when the planned total (ZFW plus Fuel Wgt) passes the page's own Max
+  // Weight, one line says so in the page's unit (the owner's ruling, 2026-11-20: never convert).
+  A.maxWeightNote = function (el, els) {
+    var rows = el.ownerDocument.querySelectorAll('#payloadViewer .row.acdata'), got = {};
+    for (var i = 0; i < rows.length; i++) {
+      var w = A.weightRowParts(rows[i]);
+      if (w) got[w.cap] = w.val;
+    }
+    var re = /^(\d+(?:\.\d+)?)\s*(\S*)$/;
+    var z = re.exec(got['ZFW'] || ''), f = re.exec(got['Fuel Wgt'] || ''), m = re.exec(got['Max Weight'] || '');
+    if (!z || !f || !m || z[2] !== f[2] || z[2] !== m[2]) return;
+    var total = Math.round((parseFloat(z[1]) + parseFloat(f[1])) * 100) / 100;
+    if (total <= parseFloat(m[1])) return;
+    var u = z[2] ? ' ' + z[2] : '';
+    els.push(A.el(null, { kind: 'static', key: 'note:max-weight',
+      text: 'Planned weight ' + total + u + ' is over the Max Weight ' + m[1] + u }));
+  };
+  A.block('weight-row',
+    function (el) { return !!A.weightRowParts(el); },
+    function (el, els) {
+      var w = A.weightRowParts(el);
+      els.push(A.el(w.valueEl, { kind: 'static', text: w.cap + ': ' + w.val, key: 'readout:weight:' + w.cap }));
+      if (w.cap === 'Fuel Wgt') A.maxWeightNote(el, els);
+    });
+
+  // Payload's "CG OUT OF LIMITS" (#cgerror), hidden until the CG leaves the limits: one alert, said at
+  // once (checklist point 10), under a key of its own so the shell speaks it once while it stays.
+  A.block('cg-error',
+    function (el) { return el.id === 'cgerror'; },
+    function (el, els) {
+      var t = A.txt(el);
+      if (t) els.push(A.el(el, { kind: 'alert', live: 'assertive', text: t, key: 'alert:cgerror' }));
+    });
+
+  // The OFP page once a plan is downloaded: #ofp holds three scroll buttons and a PRE with the whole plan as
+  // plain text, a line a row (measured 2026-11-29: 1,020 lines, 40,463 characters, which the generic walk
+  // listed as ONE row). One static row a plan line, runs of spaces collapsed, in the plan's order. An empty
+  // line and a line with no letter or digit (a dashes, equals or plus separator) are not listed. The
+  // scroll buttons are not offered: every line is listed, so scrolling the tablet's view gives nothing.
+  // Key: the line's position in the plan and its text, so an unchanged plan keeps its keys and a line the
+  // plan repeats never shares one (not the scrape idx, FPD-4).
+  A.block('ofp-plan',
+    function (el) { return el.id === 'ofp' && !!el.querySelector('pre'); },
+    function (el, els) {
+      var pre = el.querySelector('pre');
+      var lines = String(pre.textContent || '').split(/\r?\n/);
+      for (var i = 0; i < lines.length; i++) {
+        var t = A.clean(lines[i]);
+        if (!t || !/[0-9A-Za-z]/.test(t)) continue;
+        els.push(A.el(null, { kind: 'static', text: t, key: 'ofp:' + (i + 1) + ':' + t }));
+      }
+    });
+
+  // Payload's boarding card: "0:00 FUEL" and "8:52 PAYLOAD" count down. Each is a text row keyed on its
+  // caption, so the time updates in place.
+  A.block('loading-time',
+    function (el) { return /^H[1-6]$/.test(el.tagName) && !!el.querySelector('#loading-time-fuel, #loading-time-payload'); },
+    function (el, els) {
+      var cap = A.ownText(el);
+      els.push(A.el(el, { kind: 'static', text: A.txt(el), key: 'readout:loading:' + cap }));
+    });
+
+  // The Dashboard's red WARNING card, shown only while a simulator assistance function is on (hidden in
+  // every capture): ONE alert, said at once (PEFB-6), its bullet list read as a comma list.
+  A.block('assist-warning',
+    function (el) { return el.id === 'assistWarn'; },
+    function (el, els) {
+      var head = A.txt(el.querySelector('h1, h2, h3, h4, h5, h6'));
+      var parts = A.txt(el.querySelector('p')).split('\u2022'), items = [];
+      for (var i = 1; i < parts.length; i++) { var t = A.clean(parts[i]); if (t) items.push(t); }
+      var body = A.clean(parts[0]) + (items.length ? ' ' + items.join(', ') : '');
+      var text = head && body ? head + ': ' + body : (head || body);
+      if (text) els.push(A.el(el, { kind: 'alert', live: 'assertive', text: text, key: 'alert:assistWarn' }));
+    });
 
   // ---------------------------------------------------------------------------------
   // the walk
@@ -662,6 +939,16 @@
     return true;
   };
 
+  // One static row right after a Take Off button, in measured facts only (2026-11-20, 2026-11-29): where
+  // Sync takes each value, and that the MCDU still has to confirm what Send to FMS sent. Listed only while
+  // the button is (a hidden button is never reached).
+  A.NOTES = {
+    syncMetar: { key: 'note:sync-metar',
+      text: 'Sync fills the wind, temperature and altimeter from the departure\'s METAR, and the take-off weight from the FMS\'s INIT B (0.0 when INIT B holds no weights); the runway, its length and heading come from the runway list.' },
+    send: { key: 'note:send-to-fms',
+      text: 'After Send to FMS, the MCDU\'s PERF TAKE OFF page offers the speeds: confirm them there (CONFIRM TO DATA).' }
+  };
+
   A.walkInto = function (root, els, pageName) {
     A._pageName = pageName;
     function walk(el) {
@@ -673,7 +960,11 @@
 
       if (A.isControl(el)) {
         var c = A.controlFor(el);
-        if (c && (c.text || c.value || c.controlType)) els.push(c);
+        if (c && (c.text || c.value || c.controlType)) {
+          els.push(c);
+          var note = el.id && A.NOTES.hasOwnProperty(el.id) ? A.NOTES[el.id] : null;
+          if (note) els.push(A.el(null, { kind: 'static', text: note.text, key: note.key }));
+        }
         return;
       }
 
@@ -746,16 +1037,74 @@
 
   A.overlayShown = function (id) { var e = A.byId(id); return !!e && A.shownChain(e); };
 
-  // A notie toast ("Panel State Set - Cold and Dark") is appended straight to <body>.
+  // ---------------------------------------------------------------------------------
+  // notices — the tablet's notie toasts, held until read
+  // ---------------------------------------------------------------------------------
+  // notie appends each notice ("Panel State Set - Cold and Dark") straight to <body>, a fresh element
+  // every time, and removes it a moment later. Measured 2026-11-29 on the SimBrief download: "SimBrief
+  // Plan Requested" stayed about half a second and the error after it about 3.3 s, while BA's window
+  // polls every 600 ms (1500 ms when idle), so a notice read only at scrape time could come and go
+  // unheard. The observer copies each one the moment the page adds it (A.captureNotice), and a scrape
+  // lists it from that held list while it is on screen and for A.NOTICE_HOLD_MS after it goes. One
+  // appearance is ONE alert under its own key (notice:<n>), so the shell speaks it once; the same
+  // words shown again later are a new notice, spoken again, and replace the old one.
+  // While BA's window is hidden nothing scrapes, so a notice's going is never seen: one that has gone is
+  // also let go once A.NOTICE_HOLD_MS + A.NOTICE_SHOWN_MAX_MS after the agent first saw it (the longest
+  // measured stayed about 3.3 s, shown 295 ms to 3,588 ms after its press), so a reopened window does not
+  // read every notice of the time it was hidden at once. One still on screen stays, however old.
+  A.NOTICE_HOLD_MS = 4000;
+  A.NOTICE_SHOWN_MAX_MS = 5000;
+  A.NOTICE_MAX = 10;
+  A._notices = [];      // { id, node, text, seen, gone }  seen: when first seen; gone: first seen off screen, else 0
+  A._noticeSeq = 0;
+
+  A.isNotice = function (n) { return !!n && n.nodeType === 1 && A.hasClass(n, 'notie-container'); };
+
+  // Marked on the node, which outlives this agent: a re-install never takes one appearance twice.
+  A.captureNotice = function (n) {
+    if (!A.isNotice(n) || n.__msfsbaA330Notice) return;
+    var text = A.txt(n.querySelector('.notie-textbox-inner') || n);
+    if (!text) return;                              // no words yet: the next scrape's sweep takes it
+    n.__msfsbaA330Notice = true;
+    var keep = [];
+    for (var i = 0; i < A._notices.length; i++) if (A._notices[i].text !== text) keep.push(A._notices[i]);
+    keep.push({ id: ++A._noticeSeq, node: n, text: text, seen: Date.now(), gone: 0 });
+    while (keep.length > A.NOTICE_MAX) keep.shift();
+    A._notices = keep;
+    A._dirty = true;
+  };
+
+  A.noticeRecords = function (records) {
+    for (var i = 0; records && i < records.length; i++) {
+      var added = records[i].addedNodes;
+      for (var j = 0; added && j < added.length; j++) {
+        var n = added[j];
+        if (!n || n.nodeType !== 1) continue;
+        if (A.isNotice(n)) { A.captureNotice(n); continue; }
+        var inner = n.querySelectorAll ? n.querySelectorAll('.notie-container') : [];
+        for (var k = 0; k < inner.length; k++) A.captureNotice(inner[k]);
+      }
+    }
+  };
+
   A.toasts = function (els) {
     var ts = document.querySelectorAll('.notie-container');
-    for (var i = 0; i < ts.length; i++) {
-      var inner = ts[i].querySelector('.notie-textbox-inner');
-      var msg = A.txt(inner || ts[i]);
-      if (msg) els.push(A.el(inner || ts[i], { kind: 'alert', live: 'assertive', text: msg }));
-      var bs = ts[i].querySelectorAll('.notie-button');
+    for (var i = 0; i < ts.length; i++) A.captureNotice(ts[i]);   // one shown before the observer saw it
+    var now = Date.now(), keep = [];
+    for (var j = 0; j < A._notices.length; j++) {
+      var n = A._notices[j];
+      var shown = document.documentElement.contains(n.node) && A.shownChain(n.node);
+      if (!n.seen) n.seen = now;                    // taken over from an agent that did not stamp it
+      if (shown) n.gone = 0;
+      else if (!n.gone) n.gone = now;
+      if (!shown && (now - n.gone > A.NOTICE_HOLD_MS || now - n.seen > A.NOTICE_HOLD_MS + A.NOTICE_SHOWN_MAX_MS)) continue;
+      keep.push(n);
+      els.push(A.el(null, { kind: 'alert', live: 'assertive', text: n.text, key: 'notice:' + n.id }));
+      if (!shown) continue;                         // a notice that has gone has no button to press
+      var bs = n.node.querySelectorAll('.notie-button');
       for (var b = 0; b < bs.length; b++) els.push(A.button(bs[b], A.txt(bs[b]) || 'OK'));
     }
+    A._notices = keep;
   };
 
   A.headerControls = function (els) {
@@ -795,12 +1144,25 @@
   // A full-screen overlay inside a page (runway list, OFP viewer, checklist): shown modally, since
   // it covers the page — reading the page behind it would offer buttons the pilot cannot reach.
   A.pageOverlay = function (wrap) {
-    var ids = ['runwayPanel', 'land_runwayPanel', 'ofp_viewer', 'checklist_viewer'];
+    // applyingLoad (Payload's loading-speed dialog) and enterZFWForm (Enter a ZFW) are boxes the size of the
+    // whole screen (measured 2026-11-29: 0,0 to the screen's corner), so they cover the page behind them.
+    // So does throttlePanel (Options; its box is 0,0 to 2048,1476 in the capture, the whole screen).
+    var ids = ['runwayPanel', 'land_runwayPanel', 'ofp_viewer', 'checklist_viewer', 'applyingLoad', 'enterZFWForm',
+               'throttlePanel'];
     for (var i = 0; i < ids.length; i++) {
       var e = A.byId(ids[i]);
       if (e && wrap.contains(e) && A.shownChain(e)) return e;
     }
     return null;
+  };
+
+  // The overlays whose box is the whole screen (measured 2026-11-29), shown over the side bar too.
+  A.FULL_SCREEN = { applyingLoad: 1, enterZFWForm: 1, throttlePanel: 1 };
+  A.fullScreenOverlay = function (wrap) {
+    var lock = A.byId('lockscreen');
+    if (lock && wrap.contains(lock)) return null;
+    var ov = A.pageOverlay(wrap);
+    return ov && A.FULL_SCREEN.hasOwnProperty(ov.id) ? ov : null;
   };
 
   A.weightsSubPage = function (wrap) {
@@ -839,7 +1201,23 @@
         if (cc) els.push(A.button(cc, 'Close'));
         return;
       }
+      if (ov.id === 'applyingLoad') {
+        // The dialog's headings are ONE assertive alert in the tablet's words (PEFB-6), then its buttons.
+        var dl = [], heads = [];
+        A.walkInto(ov, dl, pageName);
+        for (var d = 0; d < dl.length; d++) if (dl[d].kind === 'heading') heads.push(dl[d].text);
+        if (heads.length) {
+          els.push(A.el(null, { kind: 'alert', live: 'assertive', text: heads.join('. ') + '.', key: 'alert:loading-speed' }));
+        }
+        for (var d2 = 0; d2 < dl.length; d2++) if (dl[d2].kind !== 'heading') els.push(dl[d2]);
+        return;
+      }
       A.walkInto(ov, els, pageName);              // the runway list
+      // The picker lists nothing but Cancel when the FMS holds no departure (measured 2026-11-29): say so,
+      // in words that name no cause. Take Off's list only; the landing list is not captured.
+      if (ov.id === 'runwayPanel' && !ov.querySelector('.rwy-select')) {
+        els.push(A.el(null, { kind: 'static', text: 'No runways listed.' }));
+      }
       return;
     }
 
@@ -867,6 +1245,9 @@
   A.collect = function () {
     var els = [];
     A._idx = 0;
+    A._virtual = {};                               // every listing, the powered-off one included
+    A._stampAs = A._answered;                      // the first listing after an answer, and only it
+    A._answered = null;
     var stale = document.querySelectorAll('[' + A.ATTR + ']');
     for (var s = 0; s < stale.length; s++) stale[s].removeAttribute(A.ATTR);
     A.markClaims();
@@ -878,6 +1259,24 @@
       els.push(A.el(null, { kind: 'static', text: 'The EFB is powered off.' }));
       els.push(A.button(A.byId('powered-off'), 'Power on'));
       return els;
+    }
+
+    if (A._ask) {
+      // Dropped, and nothing pressed, when the page the press came from is no longer on screen or the
+      // pressed element is gone.
+      if (!A.askStillValid()) A._ask = null;
+      else {
+        els.push(A.el(null, { kind: 'alert', live: 'assertive', text: A._ask.text, key: 'confirm:question' }));
+        // idx numbers no page stamp can reach, unique per question: a click posted from an older listing
+        // (a stale page idx, or an earlier question's Yes) never answers this one. No first (A.GUARDED).
+        var vb = A.VIRTUAL_BASE + 2 * A._ask.seq;
+        var no = A.el(null, { kind: 'button', clickable: true, text: A._ask.no, key: 'confirm:no', idx: vb + 1 });
+        var yes = A.el(null, { kind: 'button', clickable: true, text: A._ask.yes, key: 'confirm:yes', idx: vb });
+        A._virtual[yes.idx] = 'yes';
+        A._virtual[no.idx] = 'no';
+        els.push(no, yes);
+        return els;
+      }
     }
 
     if (A.overlayShown('confirm-box')) {
@@ -897,13 +1296,17 @@
       return els;
     }
 
-    A.headerControls(els);
     var wrap = A.currentPageWrapper();
+    // A full-screen overlay covers the side bar and the header controls, so they are not listed: the
+    // overlay's own first control is then the first one, and the shell's focus lands there.
+    var full = wrap ? A.fullScreenOverlay(wrap) : null;
+    if (!full) A.headerControls(els);
     if (!wrap) {
       els.push(A.el(null, { kind: 'static', text: 'No EFB page is showing.' }));
       return els;
     }
-    els.push(A.el(null, { kind: 'heading', level: 1, text: page }));
+    // The loading-speed dialog opens with its own alert; no page heading stands before it.
+    if (!(full && full.id === 'applyingLoad')) els.push(A.el(null, { kind: 'heading', level: 1, text: page }));
     A.collectPage(wrap, els, page);
     A.footer(els, page);
 
@@ -940,6 +1343,7 @@
       A._pollCount++;
       var sig = A.valueSig();
       if (sig !== A._sig) { A._sig = sig; A._dirty = true; }
+      if (A._notices.length) A._dirty = true;        // a held notice leaves the list with no mutation
       var forceFull = !A._everScraped || (A._pollCount % A.FORCE_FULL_EVERY === 0);
       if (!A._dirty && !forceFull) return JSON.stringify({ ok: true, unchanged: true });
       A._dirty = false;
@@ -982,15 +1386,47 @@
     else A.fire(el, 'click', window.MouseEvent);
   };
 
+  // The pressed element is still there, shown, and on the page the press came from.
+  A.askShows = function (q) {
+    var el = A.byId(q.id);
+    return !!el && document.documentElement.contains(el) && A.shownChain(el) && A.currentPage() === q.page;
+  };
+  A.askStillValid = function () { return !!A._ask && A.askShows(A._ask); };
+
+  // The press itself: one click of the tablet's element. The chock/cover press is clickElement's own, before
+  // any question (no cover is guarded, so Yes never reaches one).
+  A.press = function (el) {
+    if (A.PANEL_STATES[el.id]) A._pendingPanel = A.PANEL_STATES[el.id];
+    A.click(el);
+  };
+
   A.clickElement = function (idx) {
+    if (A._virtual[idx]) {                       // Yes or No: no element on the tablet's page
+      var answer = A._virtual[idx], q = A._ask;
+      A._virtual = {};
+      A._ask = null;
+      A._dirty = true;
+      if (!q) return true;
+      A._answered = { id: q.id, idx: Number(idx) };   // the focus comes back to the pressed element
+      if (answer !== 'yes') return true;         // No drops the press
+      if (!A.askShows(q)) return false;          // the page or the element has gone: press nothing
+      var target = A.byId(q.id);
+      if (target.disabled || A.hasClass(target, 'disabled')) return false;   // greyed out since: refuse
+      try { A.press(target); return true; } catch (e) { return false; }
+    }
     var el = A.find(idx);
     if (!el) return false;
     if (el.disabled || A.hasClass(el, 'disabled')) return false;   // greyed out: refuse, never claim a press
     if (A.isChoiceGroup(el)) return false;                          // a dropdown is set, not pressed
     try {
       if (A.coverPress(el)) { A._dirty = true; return true; }   // the EFB's own chock/cover press does nothing
-      if (A.PANEL_STATES[el.id]) A._pendingPanel = A.PANEL_STATES[el.id];
-      A.click(el);
+      var g = A.guard(el);
+      if (g) {                                   // asks first: nothing is pressed until Yes
+        A._ask = { id: el.id, page: A.currentPage(), text: g.text, no: g.no, yes: g.yes, seq: ++A._askSeq };
+        A._dirty = true;
+        return true;
+      }
+      A.press(el);
       A._dirty = true;
       return true;
     } catch (e) { return false; }
@@ -1081,7 +1517,12 @@
       if (document.body && A.root() !== document.body) A._obs.observe(document.body, { childList: true });
     } catch (e) {}
   };
-  A.disconnect = function () { if (A._obs) { try { A._obs.disconnect(); } catch (e) {} } };
+  // Records not yet delivered are dropped by disconnect(): a notice among them is taken first.
+  A.disconnect = function () {
+    if (!A._obs) return;
+    try { A.noticeRecords(A._obs.takeRecords()); } catch (e) {}
+    try { A._obs.disconnect(); } catch (e2) {}
+  };
 
   try {
     if (window.__MSFSBA_A330_EFB_OBS && typeof window.__MSFSBA_A330_EFB_OBS.disconnect === 'function') {
@@ -1089,8 +1530,21 @@
     }
   } catch (e) {}
 
+  // The client re-installs over a live agent: take over the notices it holds and its counter, so a
+  // notice not read yet is not lost and a key the window has already spoken is never reused; and the
+  // question counter, so a Yes or No idx the window has already listed is never reused either.
+  var previous = window.__MSFSBA_A330_EFB;
+  if (previous && previous._notices instanceof Array) {
+    A._notices = previous._notices;
+    A._noticeSeq = previous._noticeSeq || 0;
+  }
+  if (previous) A._askSeq = previous._askSeq || 0;
+
   try {
-    A._obs = new MutationObserver(function (records) { if (A.relevant(records)) A._dirty = true; });
+    A._obs = new MutationObserver(function (records) {
+      A.noticeRecords(records);
+      if (A.relevant(records)) A._dirty = true;
+    });
     A.observe();
     window.__MSFSBA_A330_EFB_OBS = A._obs;
   } catch (e) {
