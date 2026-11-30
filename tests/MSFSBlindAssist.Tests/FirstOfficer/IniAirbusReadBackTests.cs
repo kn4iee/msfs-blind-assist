@@ -353,8 +353,9 @@ public class IniAirbusReadBackTests
     /// <summary>An executor that writes through a definition on <paramref name="map"/> whose panel sends go to
     /// <paramref name="io"/> (A330PanelSetTests' fake), over a manager that reads as connected, has
     /// <paramref name="events"/> and holds <paramref name="cached"/> (the executor's own reads); the panel plans from
-    /// the fake's cache, seeded the same.</summary>
-    private static (IniAirbusActionExecutor Exec, S State, GatedSpeechCapture Speech) Rig(
+    /// the fake's cache, seeded the same. The aircraft follows every send (<see cref="Aircraft"/>), once the executor's
+    /// read-back has waited for it.</summary>
+    private static (IniAirbusActionExecutor Exec, S State, GatedSpeechCapture Speech, Aircraft Aircraft) Rig(
         A330PanelSetTests.FakeIo io, A330ControlMap map, string[] events, params (string Key, double Value)[] cached)
     {
         var sc = SeededSimConnectCache.ConnectedWith(cached);
@@ -365,9 +366,82 @@ public class IniAirbusReadBackTests
         exec.SetSimConnect(sc);
         exec.SetDefinition(new A330PanelSetTests.Def(io, map));
         exec.SetAnnouncer(speech);
+        var aircraft = new Aircraft(io, map, sc);
+        exec.Wait = aircraft.Wait;
         var state = new S(Keys);
         state.SetSimConnect(sc);
-        return (exec, state, speech);
+        return (exec, state, speech, aircraft);
+    }
+
+    /// <summary>The input event a control of the embedded map is written through.</summary>
+    private static string EventOf(string key) => MapControls()[key].Event!;
+
+    /// <summary>
+    /// The aircraft, in a test. Each panel send the fake recorded moves its control's read the way the map says it
+    /// would: a push-button's press flips it, a selector's set takes the position whose input it is, an ECAM key's
+    /// press shows its page, a calculator line takes the position its value is. It moves in the executor's cache and
+    /// the panel's alike, only once the executor's read-back has waited <see cref="LagMs"/> (its waits are counted, no
+    /// clock runs), and never for a key in <see cref="Stuck"/>.
+    /// </summary>
+    private sealed class Aircraft(A330PanelSetTests.FakeIo io, A330ControlMap map, MSFSBlindAssist.SimConnect.SimConnectManager sc)
+    {
+        private int _seen;
+
+        /// <summary>How long the executor's read-back must wait before the aircraft moves.</summary>
+        public int LagMs { get; set; }
+
+        /// <summary>The controls that never move, whatever is sent.</summary>
+        public HashSet<string> Stuck { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>How long the executor's read-back has waited, in all.</summary>
+        public int Waited { get; private set; }
+
+        /// <summary>Whether any send has moved a read yet.</summary>
+        public bool Moved { get; private set; }
+
+        public Task Wait(int ms)
+        {
+            Waited += ms;
+            if (Waited >= LagMs) CatchUp();
+            return Task.CompletedTask;
+        }
+
+        private void CatchUp()
+        {
+            for (; _seen < io.Sent.Count; _seen++)
+            {
+                string sent = io.Sent[_seen];
+                string[] part = sent.Split(' ', 3);
+                var c = map.Controls.FirstOrDefault(c => c.Event == part[1]);
+                switch (part[0])
+                {
+                    case "set" when c != null:
+                        double input = double.Parse(part[2], System.Globalization.CultureInfo.InvariantCulture);
+                        if (A330Write.PressedByValue(c)) Move(c.Key, Read(c.Key) is > 0.5 ? 0 : 1);
+                        else if (c.Positions?.FirstOrDefault(p => Math.Abs(p.Input - input) < 0.01) is { } p) Move(c.Key, p.Value);
+                        break;
+                    case "press" when c?.Selects is double page:
+                        Move(Keys.EcamPageRead, page);
+                        break;
+                    case "calc":
+                        string rpn = sent["calc ".Length..];
+                        foreach (var rc in map.Controls.Where(rc => rc.Rpn?.Contains("{value}", StringComparison.Ordinal) == true))
+                            if (rc.Positions?.FirstOrDefault(p => rc.Rpn!.Replace("{value}", A330Write.Fixed(p.Value)) == rpn) is { } at)
+                                Move(rc.Key, at.Value);
+                        break;
+                }
+            }
+        }
+
+        private double? Read(string key) => SeededSimConnectCache.Cache(sc).TryGetValue(key, out var v) ? v : null;
+
+        private void Move(string key, double value)
+        {
+            if (Stuck.Contains(key)) return;
+            SeededSimConnectCache.Cache(sc)[key] = value;
+            io.Cache[key] = value;
+            Moved = true;
+        }
     }
 
     private static async Task RunToEnd(FlowManager<IniAirbusActionExecutor, S> flowManager, FlowDefinition<S> flow)
@@ -395,7 +469,7 @@ public class IniAirbusReadBackTests
     {
         string[] events = { "AIRLINER_ELEC_BAT1", "AIRLINER_ELEC_BAT2", "AIRLINER_ELEC_APU_BAT" };
         var io = new A330PanelSetTests.FakeIo();
-        var (exec, state, speech) = Rig(io, A330ControlMap.Embedded, events, ("A330_BAT1", 0), ("A330_BAT2", 0));
+        var (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, events, ("A330_BAT1", 0), ("A330_BAT2", 0));
         string apuBattery = new IniA330Definition().GetVariables()["A330_APU_BAT"].DisplayName;
         string said = IniAirbusActionExecutor.NotPressedSentence(new[] { apuBattery }, groupSize: 3);
         Assert.Contains(apuBattery, said);
@@ -416,18 +490,88 @@ public class IniAirbusReadBackTests
 
         // the checklist line's action
         io = new A330PanelSetTests.FakeIo();
-        (exec, state, speech) = Rig(io, A330ControlMap.Embedded, events, ("A330_BAT1", 0), ("A330_BAT2", 0));
+        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, events, ("A330_BAT1", 0), ("A330_BAT2", 0));
         await Line("ELEC_POWER_UP", "EPU_BATS").CheckAction!(exec, state);
         Assert.Equal(new[] { "set AIRLINER_ELEC_BAT1 1", "set AIRLINER_ELEC_BAT2 1" }, io.Sent);
         Assert.Equal(new[] { said }, speech.All);
 
         // every switch read: all pressed, nothing more said
         io = new A330PanelSetTests.FakeIo();
-        (exec, _, speech) = Rig(io, A330ControlMap.Embedded, events, ("A330_BAT1", 0), ("A330_BAT2", 0), ("A330_APU_BAT", 0));
+        (exec, _, speech, _) = Rig(io, A330ControlMap.Embedded, events, ("A330_BAT1", 0), ("A330_BAT2", 0), ("A330_APU_BAT", 0));
         Assert.True(await exec.ExecuteStepAsync(IniAirbusFlowDefinitions.Build(Keys)
             .Single(f => f.Id == "ELECTRICAL_POWER_UP").Steps.Single(s => s.Id == "EPU_BATS")));
         Assert.Equal(3, io.Sent.Count);
         Assert.Empty(speech.All);
+    }
+
+    // ---------------------------------------------------------------- every switch step reads back (defect 3)
+
+    /// <summary>The one step <paramref name="stepId"/> of <paramref name="flowId"/>, run to its end through a real
+    /// FlowManager on the rig.</summary>
+    private static async Task<FlowManager<IniAirbusActionExecutor, S>> RunStep(
+        IniAirbusActionExecutor exec, S state, GatedSpeechCapture speech, string flowId, string stepId)
+    {
+        var flow = IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == flowId);
+        flow.Steps = flow.Steps.Where(s => s.Id == stepId).ToList();
+        var flowManager = new FlowManager<IniAirbusActionExecutor, S>(state, exec,
+            new ChecklistManager<IniAirbusActionExecutor, S>(state, exec, IniAirbusChecklistDefinitions.Build(Keys)), speech);
+        await RunToEnd(flowManager, flow);
+        return flowManager;
+    }
+
+    /// <summary>"APU bleed: ON" over an APU bleed read Off: the push-button is pressed once, and the step is done only
+    /// once its read shows On, here a second later (the panel's batch refreshes it about once a second). Through the
+    /// flow, no skip is said and the line is ticked.</summary>
+    [Fact]
+    public async Task A_pushbutton_that_went_on_reads_done()
+    {
+        string bleed = EventOf("A330_APU_BLEED");
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { bleed }, ("A330_APU_BLEED", 0));
+        aircraft.LagMs = 1000;
+        Assert.True(await exec.ExecuteStepAsync(FlowStep("BEFORE_START", "BS_APUBLEED")));
+        Assert.True(aircraft.Moved, "the step was done before the push-button read On");
+        Assert.InRange(aircraft.Waited, 1000, IniAirbusActionExecutor.SwitchReadBackMs - 1);
+        Assert.Equal(new[] { $"set {bleed} 1" }, io.Sent);
+
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { bleed }, ("A330_APU_BLEED", 0));
+        aircraft.LagMs = 1000;
+        var flowManager = await RunStep(exec, state, speech, "BEFORE_START", "BS_APUBLEED");
+        Assert.DoesNotContain(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal));
+        Assert.DoesNotContain("BS_APUBLEED", flowManager.UnfinishedChecklistItemIds);
+        Assert.Equal(1, state.GetValue("A330_APU_BLEED"));
+    }
+
+    /// <summary>A switch that never reads the position written fails its step once its read-back window has passed
+    /// (4 s, not the shared flow's 2.6 s): the flow says "Skipping" and keeps the line out of the latch (FO-6, FO-7),
+    /// and the switch was pressed once, never again. In a group, the one that never moved is named, the others are not.</summary>
+    [Fact]
+    public async Task A_switch_that_never_moved_fails_its_step()
+    {
+        string bleed = EventOf("A330_APU_BLEED");
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { bleed }, ("A330_APU_BLEED", 0));
+        aircraft.Stuck.Add("A330_APU_BLEED");
+        var flowManager = await RunStep(exec, state, speech, "BEFORE_START", "BS_APUBLEED");
+        Assert.Equal(new[] { $"set {bleed} 1" }, io.Sent);
+        Assert.Contains("Skipping: APU bleed: ON", speech.All);
+        Assert.Contains("BS_APUBLEED", flowManager.UnfinishedChecklistItemIds);
+        Assert.InRange(aircraft.Waited, IniAirbusActionExecutor.SwitchReadBackMs,
+            IniAirbusActionExecutor.SwitchReadBackMs + IniAirbusActionExecutor.ReadBackPollMs);
+
+        // a group: battery 2 never moves
+        string[] events = { EventOf("A330_BAT1"), EventOf("A330_BAT2"), EventOf("A330_APU_BAT") };
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, events, ("A330_BAT1", 0), ("A330_BAT2", 0), ("A330_APU_BAT", 0));
+        aircraft.Stuck.Add("A330_BAT2");
+        flowManager = await RunStep(exec, state, speech, "ELECTRICAL_POWER_UP", "EPU_BATS");
+        Assert.Equal(3, io.Sent.Count);
+        string battery2 = new IniA330Definition().GetVariables()["A330_BAT2"].DisplayName;
+        string said = $"{battery2} not set; the others went through.";
+        int named = speech.All.IndexOf(said), skipped = speech.All.IndexOf("Skipping: Batteries: ON");
+        Assert.True(named >= 0 && skipped > named, "the battery that never moved was not named before the skip: " + string.Join(" | ", speech.All));
+        Assert.Contains("EPU_BATS", flowManager.UnfinishedChecklistItemIds);
     }
 
     // ---------------------------------------------------------------- the panel's refusal (defect 9)
@@ -449,20 +593,20 @@ public class IniAirbusReadBackTests
 
         // (a) the panel's send fails
         var io = new A330PanelSetTests.FakeIo { TrySetResult = false };
-        var (exec, _, _) = Rig(io, map, new[] { "AIRLINER_TEST_SELECTOR" }, ("TEST_SELECTOR", 0));
+        var (exec, _, _, _) = Rig(io, map, new[] { "AIRLINER_TEST_SELECTOR" }, ("TEST_SELECTOR", 0));
         Assert.False(await exec.Set("TEST_SELECTOR", 1), "a write the panel refused answered true");
         Assert.False(await exec.ExecuteStepAsync(Switch("TEST_SELECTOR", 1)), "a step the panel refused was done");
         Assert.Empty(io.Sent);
 
         // ...and the same write that lands is still true
         io = new A330PanelSetTests.FakeIo();
-        (exec, _, _) = Rig(io, map, new[] { "AIRLINER_TEST_SELECTOR" }, ("TEST_SELECTOR", 0));
+        (exec, _, _, _) = Rig(io, map, new[] { "AIRLINER_TEST_SELECTOR" }, ("TEST_SELECTOR", 0));
         Assert.True(await exec.Set("TEST_SELECTOR", 1));
         Assert.Equal(new[] { "set AIRLINER_TEST_SELECTOR 0" }, io.Sent);   // On's input is 0 in that map
 
         // (b) a toggle read as NaN is unread: never pressed
         io = new A330PanelSetTests.FakeIo();
-        (exec, _, _) = Rig(io, map, new[] { "AIRLINER_TEST_PUSH" }, ("TEST_PUSH_TOGGLE", double.NaN));
+        (exec, _, _, _) = Rig(io, map, new[] { "AIRLINER_TEST_PUSH" }, ("TEST_PUSH_TOGGLE", double.NaN));
         Assert.False(await exec.Set("TEST_PUSH_TOGGLE", 1), "a toggle read as NaN was pressed as if read");
         Assert.Empty(io.Sent);
         foreach (double unread in new[] { double.NaN, double.PositiveInfinity })
@@ -481,10 +625,10 @@ public class IniAirbusReadBackTests
         var route = new IniA330Definition().FoWriteRoute(IniAirbusKeys.Autobrake);
         Assert.True(route is { Calc: false, InputEvent: "AIRLINER_AUTOBRK_HI", Toggle: true }, $"route {route}");
 
-        var (exec, _, _) = Rig(new A330PanelSetTests.FakeIo(), A330ControlMap.Embedded, new[] { "AIRLINER_AUTOBRK_HI" });
+        var (exec, _, _, _) = Rig(new A330PanelSetTests.FakeIo(), A330ControlMap.Embedded, new[] { "AIRLINER_AUTOBRK_HI" });
         Assert.False(await exec.Set(IniAirbusKeys.Autobrake, IniAirbusKeys.AutobrakeMax), "MAX was pressed over an unread level");
 
-        (exec, _, _) = Rig(new A330PanelSetTests.FakeIo(), A330ControlMap.Embedded, new[] { "AIRLINER_AUTOBRK_HI" },
+        (exec, _, _, _) = Rig(new A330PanelSetTests.FakeIo(), A330ControlMap.Embedded, new[] { "AIRLINER_AUTOBRK_HI" },
             (IniAirbusKeys.Autobrake, double.NaN));
         Assert.False(await exec.Set(IniAirbusKeys.Autobrake, IniAirbusKeys.AutobrakeMax), "MAX was pressed over a level read as NaN");
 
@@ -504,5 +648,10 @@ public class IniAirbusReadBackTests
             () => IniAirbusActionExecutor.NotPressedSentence(new[] { "Battery 2", "APU Battery" }, groupSize: 3)));
         Assert.Equal("Battery 1, Battery 2 and APU Battery not pressed.", TestCulture.Run(culture,
             () => IniAirbusActionExecutor.NotPressedSentence(new[] { "Battery 1", "Battery 2", "APU Battery" }, groupSize: 3)));
+        // pressed, but never read the position wanted within the window
+        Assert.Equal("Battery 2 not set; the others went through.", TestCulture.Run(culture,
+            () => IniAirbusActionExecutor.GroupSentence(Array.Empty<string>(), new[] { "Battery 2" }, groupSize: 3)));
+        Assert.Equal("APU Battery not pressed; Battery 1 and Battery 2 not set.", TestCulture.Run(culture,
+            () => IniAirbusActionExecutor.GroupSentence(new[] { "APU Battery" }, new[] { "Battery 1", "Battery 2" }, groupSize: 3)));
     }
 }

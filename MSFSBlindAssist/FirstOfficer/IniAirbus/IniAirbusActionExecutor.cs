@@ -21,6 +21,11 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 /// MobiFlight path is down, an input event this aircraft does not have, and a toggling key whose state
 /// is unread (a press there could flip it the wrong way).
 ///
+/// After each write the executor reads the control back itself, in its own window (<see cref="ReadBackWindowMs"/>),
+/// never the shared flow's 2.6 s verify: a step is done only once the control's read shows the position written, and
+/// fails otherwise, so the flow says "Skipping" and keeps its lines out of the latch (FO-6, FO-7). A momentary key
+/// (APU START, T.O CONFIG, CALL ALL) has no position: its press is the step.
+///
 /// Pseudo-key: <c>ECAM_PAGE_&lt;page&gt;</c> (a system-display page; left alone when that page already
 /// shows, because a second press of a selected ECP key returns the display to automatic).
 /// </summary>
@@ -52,6 +57,23 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     /// lines' actions and the phase monitor's writes through it (IniAirbusReadBackTests).</summary>
     internal Action<string, int>? WriteAsked { get; set; }
 
+    // ---- the read-back after a write ----
+    // Every write is read back here, in the executor's own window, as the MD-11's executor does: the shared flow's
+    // verify gives up 2.6 s after a write, and a step that was done once sent latched switches that never moved.
+
+    /// <summary>How long a switch has to read the position written before its step fails. The slowest switch the
+    /// First Officer writes that plan 04's sweep measured is the batteries from cold: 2.1 to 2.3 s; every other swept
+    /// push-button settled in about 100 ms.</summary>
+    internal const int SwitchReadBackMs = 4000;
+
+    /// <summary>How often a read-back looks at the control's read. The control's row is on the panel's continuous
+    /// batch, refreshed about once a second.</summary>
+    internal const int ReadBackPollMs = 250;
+
+    /// <summary>The read-back's wait between two looks at a control's read; tests replace it, so a window passes
+    /// without a clock.</summary>
+    internal Func<int, Task> Wait { get; set; } = Task.Delay;
+
     public async Task WaitForDispatchDrainAsync()
     {
         await _gate.WaitAsync();
@@ -76,25 +98,33 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
 
     /// <summary>
     /// A group of switches: a flow's multi-switch step, a checklist line's SetAll / SetPumps / dome BRIGHT. Each is
-    /// written in turn under one hold of the write gate. A switch that could not be pressed (refused, or refused by the
-    /// panel) is named once, after the group (<see cref="NotPressedSentence"/>), so a partial press is never silent and
-    /// a flow's "Skipping" is never heard alone over switches that moved. Said whatever "Speak flow progress" is: a write
-    /// that did not take always speaks (FO-26). True only when every switch was written or already where it is wanted,
-    /// so a group that is short of one still fails and its lines stay out of the latch (FO-6, FO-7).
+    /// written in turn under one hold of the write gate, then all are read back together, in one window. A switch that
+    /// could not be pressed (refused, or refused by the panel) or that never read the position written is named once,
+    /// after the group (<see cref="GroupSentence"/>), so a partial press is never silent and a flow's "Skipping" is
+    /// never heard alone over switches that moved. Said whatever "Speak flow progress" is: a write that did not take
+    /// always speaks (FO-26). True only when every switch reads where it is wanted, so a group that is short of one
+    /// still fails and its lines stay out of the latch (FO-6, FO-7).
     /// </summary>
     public async Task<bool> SetGroupAsync(IReadOnlyList<(string Key, int Value)> writes)
     {
         foreach (var (key, value) in writes) WriteAsked?.Invoke(key, value);
         var notPressed = new List<string>();
+        var toRead = new List<(string Key, double Wanted)>();
+        List<string> notSet;
         await _gate.WaitAsync();
         try
         {
             foreach (var (key, value) in writes)
-                if (!await DispatchCoreAsync(key, value)) notPressed.Add(RowName(key));
+            {
+                var sent = await SendCoreAsync(key, value);
+                if (sent.Outcome == Written.NotPressed) notPressed.Add(RowName(key));
+                else if (sent.Outcome == Written.ToRead) toRead.Add((sent.ReadKey!, sent.Wanted));
+            }
+            notSet = (await ReadBackAsync(toRead)).Select(r => RowName(r.Key)).ToList();
         }
         finally { _gate.Release(); }
-        if (notPressed.Count > 0) _announcer?.Announce(NotPressedSentence(notPressed, writes.Count));
-        return notPressed.Count == 0;
+        if (notPressed.Count + notSet.Count > 0) _announcer?.Announce(GroupSentence(notPressed, notSet, writes.Count));
+        return notPressed.Count + notSet.Count == 0;
     }
 
     /// <summary>The control's row name, as its panel says it; the key itself when the definition has no such row.</summary>
@@ -113,28 +143,47 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         finally { _gate.Release(); }
     }
 
-    // Must be called inside _gate.
+    /// <summary>What one write came to before any read-back: not pressed (refused, by the executor or the panel),
+    /// pressed (a momentary key, which has no position to read), or sent with a read to wait for.</summary>
+    private enum Written { NotPressed, Pressed, ToRead }
+
+    // Must be called inside _gate. One write, then its read-back.
     private async Task<bool> DispatchCoreAsync(string key, int value)
+    {
+        var sent = await SendCoreAsync(key, value);
+        return sent.Outcome switch
+        {
+            Written.Pressed => true,
+            Written.ToRead => (await ReadBackAsync(new[] { (sent.ReadKey!, sent.Wanted) })).Count == 0,
+            _ => false,
+        };
+    }
+
+    // Must be called inside _gate. The write, and what then reads it back.
+    private async Task<(Written Outcome, string? ReadKey, double Wanted)> SendCoreAsync(string key, int value)
     {
         if (key.StartsWith(EcamPagePrefix, StringComparison.Ordinal))
         {
             string page = key[EcamPagePrefix.Length..];
-            if (!IniAirbusKeys.EcamPageNumber.TryGetValue(page, out int number)) return false;
+            if (!IniAirbusKeys.EcamPageNumber.TryGetValue(page, out int number)) return (Written.NotPressed, null, 0);
             // already showing: a second ECP press would return the display to automatic
-            if (_sc?.GetCachedVariableValue(_keys.EcamPageRead) is double shown && Math.Abs(shown - number) < 0.5) return true;
-            return await WriteCoreAsync(_keys.EcamKey(page), 1);
+            if (_sc?.GetCachedVariableValue(_keys.EcamPageRead) is double shown && Math.Abs(shown - number) < 0.5)
+                return (Written.Pressed, null, 0);
+            return (await WriteCoreAsync(_keys.EcamKey(page), 1) == Written.NotPressed ? Written.NotPressed : Written.Pressed, null, 0);
         }
-        return await WriteCoreAsync(key, value);
+        var written = await WriteCoreAsync(key, value);
+        // a switch is read back through its own row, in the read domain the First Officer writes it in
+        return (written, written == Written.ToRead ? key : null, value);
     }
 
-    private async Task<bool> WriteCoreAsync(string key, int value)
+    private async Task<Written> WriteCoreAsync(string key, int value)
     {
         var sc = _sc;
-        if (sc is not { IsConnected: true } || _def == null || _announcer == null) return false;
+        if (sc is not { IsConnected: true } || _def == null || _announcer == null) return Written.NotPressed;
         await PaceAsync();
         // again after the pacing wait: a closed window (an aircraft switch) detaches the executor meanwhile
         sc = _sc;
-        if (sc is not { IsConnected: true } || _def == null || _announcer == null) return false;
+        if (sc is not { IsConnected: true } || _def == null || _announcer == null) return Written.NotPressed;
 
         var vars = _def.GetVariables();
         var route = _def.FoWriteRoute(key);
@@ -144,7 +193,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         {
             Log.Warn("fo_ini_airbus", $"A330: refused write {key}={value}: {refusal}");
             _lastWriteUtc = DateTime.UtcNow;
-            return false;
+            return Written.NotPressed;
         }
 
         bool prior = _announcer.Suppressed;
@@ -155,11 +204,42 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         finally { _announcer.Suppressed = prior; }
         _lastWriteUtc = DateTime.UtcNow;
         Log.Debug("fo_ini_airbus", $"A330: {key}={value} -> {(ok ? "sent" : "not claimed, or refused by the panel")}");
+        if (!ok) return Written.NotPressed;
         // A held momentary key (the fire and T.O CONFIG tests): the definition releases it itself after
         // its hold; the step lasts as long, so the pilot hears the test while the step is on.
-        if (ok && route!.Value.HoldMs > 0) await Task.Delay(route.Value.HoldMs);
-        return ok;
+        if (route!.Value.HoldMs > 0) await Task.Delay(route.Value.HoldMs);
+        // a momentary key (a button row: APU START, T.O CONFIG, CALL ALL) has no position to read: its press is the step
+        return vars[key].RenderAsButton ? Written.Pressed : Written.ToRead;
     }
+
+    /// <summary>The window a write of <paramref name="key"/> is read back in.</summary>
+    internal static int ReadBackWindowMs(string key) => SwitchReadBackMs;
+
+    /// <summary>
+    /// Looks at each read until it reads its wanted position, or its window has passed since the writes: the ones
+    /// that never did. A read that is already there passes at once (a switch already right was not written). The
+    /// row's cached reading is the continuous batch's, so a read is never taken from before the write as a pass
+    /// unless the control already read the position, in which case the panel sent nothing.
+    /// </summary>
+    private async Task<List<(string Key, double Wanted)>> ReadBackAsync(IReadOnlyList<(string Key, double Wanted)> reads)
+    {
+        var left = reads.ToList();
+        if (left.Count == 0) return left;
+        int window = left.Max(r => ReadBackWindowMs(r.Key));
+        for (int waited = 0; ; waited += ReadBackPollMs)
+        {
+            left.RemoveAll(r => ReadsAt(r.Key, r.Wanted));
+            // a closed window (an aircraft switch) detaches the executor: nothing more can be read
+            if (left.Count == 0 || waited >= window || _sc is not { IsConnected: true }) break;
+            await Wait(ReadBackPollMs);
+        }
+        foreach (var (key, wanted) in left)
+            Log.Warn("fo_ini_airbus", FormattableString.Invariant($"A330: {key} did not read {wanted} within {window} ms of its write"));
+        return left;
+    }
+
+    private bool ReadsAt(string key, double wanted) =>
+        _sc?.GetCachedVariableValue(key) is double v && double.IsFinite(v) && Math.Abs(v - wanted) < 0.5;
 
     /// <summary>
     /// Why a write must not be sent, or null when it may. Pure: the definition's route, whether the
@@ -182,11 +262,25 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     /// <summary>What a group says of the switches it could not press, by their row names: "APU Battery not pressed; the
     /// others went through." when some of the group's <paramref name="groupSize"/> did, "... not pressed." when none
     /// did. Words only, so no PC culture changes it.</summary>
-    internal static string NotPressedSentence(IReadOnlyList<string> names, int groupSize)
+    internal static string NotPressedSentence(IReadOnlyList<string> names, int groupSize) =>
+        GroupSentence(names, Array.Empty<string>(), groupSize);
+
+    /// <summary>What a group says of the switches that did not take, by their row names: those it could not press
+    /// ("APU Battery not pressed"), then those pressed that never read the position wanted within their window
+    /// ("Battery 2 not set"), then "; the others went through." when some of the group's <paramref name="groupSize"/>
+    /// did, "." when none did. Words only, so no PC culture changes it.</summary>
+    internal static string GroupSentence(IReadOnlyList<string> notPressed, IReadOnlyList<string> notSet, int groupSize)
     {
-        string list = names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1];
-        return names.Count < groupSize ? $"{list} not pressed; the others went through." : $"{list} not pressed.";
+        var parts = new List<string>();
+        if (notPressed.Count > 0) parts.Add($"{ListOf(notPressed)} not pressed");
+        if (notSet.Count > 0) parts.Add($"{ListOf(notSet)} not set");
+        string said = string.Join("; ", parts);
+        return notPressed.Count + notSet.Count < groupSize ? $"{said}; the others went through." : $"{said}.";
     }
+
+    /// <summary>"A", "A and B", "A, B and C".</summary>
+    private static string ListOf(IReadOnlyList<string> names) =>
+        names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1];
 
     private async Task PaceAsync()
     {
