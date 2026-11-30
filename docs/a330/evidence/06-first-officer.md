@@ -636,12 +636,12 @@ No unproven value the First Officer writes makes aviation sense only the other w
 
 ### The defects
 
-- 1, the centre tank pumps: their read is never taken as the pumps. It is never read back, never "Already set", and ticks no line (ddb9ff425); where it already shows the position the panel sends nothing, and the step fails (54ad9713b). Still open, for Task 4: whether a set of these events is a press, and a read that follows each pump.
+- 1, the centre tank pumps: their read is never taken as the pumps. It is never read back, never "Already set", and ticks no line (ddb9ff425); where it already shows the position the panel sends nothing, and the pumps are the Captain's to check (54d76584a, which replaced 54ad9713b's failed step). Still open, for Task 4: whether a set of these events is a press, and a read that follows each pump.
 - 2, the dome light: fixed by 343062574.
 - 3, a switch step done when sent: fixed by 719f7e285.
-- 4, altitude reporting and the first officer's wiper: said "sent", and no line is ticked from their reads (ddb9ff425, 54ad9713b). Still open, for Task 4: a read of each that follows the switch.
+- 4, altitude reporting and the first officer's wiper: said "sent", no line is ticked from their reads, and a read already at the position is the Captain's to check (ddb9ff425, 54d76584a). Still open, for Task 4: a read of each that follows the switch.
 - 5, the ECAM page presses: fixed by ab876901b.
-- 6, the status page's number: fixed by ab876901b. The number is now the map's, and the map names none for STS, so an STS press is said "sent". Still open, for Task 4: whether STS shows page 14.
+- 6, the status page's number: fixed by ab876901b. The number is now the map's, and the map names none for STS, so an STS press is said "sent"; it is left alone while the page row reads its Status, 14 (cde5e260e). Still open, for Task 4: whether STS shows page 14.
 - 7, the start flow's 2.6 s window: fixed by 33ff1c74c, with a provisional 5 s window. Still open, for Task 4: the masters' and the start selector's measured settle time.
 - 8, a group refused on one key: fixed by 657e0bc51.
 - 9, a write the panel refuses: fixed by 667f040c6.
@@ -665,12 +665,13 @@ No unproven value the First Officer writes makes aviation sense only the other w
 ### What says "sent"
 
 - The reads that cannot show their switch: the centre tank pumps (their own input event), altitude reporting (its own input event) and the first officer's wiper (a variable never seen to follow a write). None has a read elsewhere in the app yet; the FUEL page and the ND are later plans.
-- The STS page press: the map names no page for it.
+- The STS page press: the map names no page for it. It is left alone while INI_ECAM_ACTIVE_PAGE reads 14, the number the map's page row names Status (unproven: if it is wrong, the guard only never fires).
 - A write of one of these is said "<row> sent, not confirmed." It is a step-by-step line, so "Speak flow progress" silences it.
-- Where one of the three switches already reads the position, nothing is sent: "<row> left as it is, not confirmed." is always said, and the step fails.
+- Where one of the three switches already reads the position wanted, the panel would send nothing: nothing is sent and the step is the Captain's to check, in a Captain reminder's words ("Captain action required: Check the centre tank pumps ON"). It is neither failed nor done: no "Skipping", and its line stays unticked and out of the latch. Nothing is forced: if these controls toggle, a send would flip one that is right. A hand tick names the rows ("Captain action required: Check Center L and Center R").
+- The mixed groups are split so their readable switches keep their read-back: Before Start and Shutdown write the wing pumps first (BS_FUELPUMPS_WING "Wing tank pumps: ON", SD_FUELPUMPS_OFF_WING "Wing tank pumps: OFF"), then the centre pumps; Electrical Power Up writes the captain's wiper (EPU_CHK_WIPER_CPT), then the first officer's. Only the echo-read step carries the line, and when the readable step did not complete it is the Captain's too, so a line is never ticked over a readable switch that failed.
 - The steps: BS_FUELPUMPS and SD_FUELPUMPS_OFF (the centre pumps, flow and checklist), PF_ALTRPTG (flow and checklist), EPU_CHK_WIPERS (the first officer's wiper, flow and checklist), AS_ECAMSTS (flow and checklist).
 - Lines never ticked from those reads: BS_FUELPUMPS, SD_FUELPUMPS_OFF, PKC_FUELPUMPS, PF_ALTRPTG, EPU_CHK_WIPERS. Only the flow's send or a hand tick ticks them.
-- These sentences are the A330's own; the Fenix and the FlyByWire A32NX have none for a write nothing can read. A failed single switch says the same as theirs: "Skipping: <step>" in a flow, "Unable to complete: <line>" on a hand tick.
+- "Sent, not confirmed" is the A330's own sentence; the Fenix and the FlyByWire A32NX have none for a write nothing can read. The Captain check uses the words every profile's Captain reminder says. A failed single switch says the same as theirs: "Skipping: <step>" in a flow, "Unable to complete: <line>" on a hand tick.
 
 ### The proof gate
 
