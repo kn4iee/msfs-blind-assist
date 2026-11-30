@@ -1,0 +1,263 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using MSFSBlindAssist.Aircraft;
+using MSFSBlindAssist.Aircraft.A330;
+using MSFSBlindAssist.FirstOfficer.IniAirbus;
+using MSFSBlindAssist.FirstOfficer.Models;
+using Xunit;
+
+namespace MSFSBlindAssist.Tests.FirstOfficer;
+
+using S = IniAirbusStateEvaluator;
+
+/// <summary>
+/// What the iniBuilds A330 First Officer writes, and what it reads back (plan 06, Task 1). The proof gate: every
+/// position the First Officer writes is one plan 04 marks proven in the generated map, or it is on
+/// <see cref="AwaitingProof"/> with its reason, so a NEW write to an unproven position fails here. Pure logic on
+/// in-memory state: the flows' steps are read as written, and every checklist line's action and the phase monitor's
+/// writes are run against an executor with no sim, whose <c>WriteAsked</c> sees each write it is asked for.
+/// </summary>
+public class IniAirbusReadBackTests
+{
+    private static readonly IniAirbusKeys Keys = IniAirbusKeys.A330;
+
+    // ---------------------------------------------------------------- the proof gate
+
+    // The reasons, one line each.
+    private const string ToggleOwnRead =
+        "push-button the aircraft toggles; its read is its own state variable, no indication outside it yet: plan 04 Task 4";
+    private const string SelectorOwnRead =
+        "selector; its read is its own position variable, no indication outside it yet: plan 04 Task 4";
+    private const string EngineMeasured =
+        "measured 2026-11-19 on the ground (an engine 2 start reached ENGINE_2_AVAIL); never swept, so the map's proof is to come: plan 04 Task 4";
+    private const string OwnInputEvent =
+        "read is its own input event (a write the aircraft ignored still reads as done): defect 1 / 4, plan 04 Task 4";
+
+    /// <summary>
+    /// The First Officer's writes to a position the map does not mark proven, today: the record. Each (key, value) is
+    /// the READ value the First Officer writes (IniAirbusKeys), with why it is not proven yet. Plan 04 has closed with
+    /// these open (the controller's ruling: they stay the First Officer's, listed, never Captain reminders). A pair is
+    /// dropped once the map proves it or the First Officer stops writing it; the gate fails on a stale entry.
+    /// </summary>
+    internal static readonly (string Key, int Value, string Reason)[] AwaitingProof =
+    {
+        // engines: the masters (0 Off, 1 On) and the mode selector (1 Norm, 2 IGN START)
+        ("A330_ENG1_MASTER", 0, EngineMeasured), ("A330_ENG1_MASTER", 1, EngineMeasured),
+        ("A330_ENG2_MASTER", 0, EngineMeasured), ("A330_ENG2_MASTER", 1, EngineMeasured),
+        ("A330_ENG_MODE", 1, EngineMeasured), ("A330_ENG_MODE", 2, EngineMeasured),
+        // electrical (1 Auto or On, 0 Off)
+        ("A330_BAT1", 1, ToggleOwnRead), ("A330_BAT1", 0, ToggleOwnRead),
+        ("A330_BAT2", 1, ToggleOwnRead), ("A330_BAT2", 0, ToggleOwnRead),
+        ("A330_APU_BAT", 1, ToggleOwnRead), ("A330_APU_BAT", 0, ToggleOwnRead),
+        ("A330_EXT_A", 1, ToggleOwnRead), ("A330_EXT_A", 0, ToggleOwnRead),
+        ("A330_EXT_B", 0, ToggleOwnRead),
+        // APU (1 On, 0 Off)
+        ("A330_APU_MASTER", 1, ToggleOwnRead), ("A330_APU_MASTER", 0, ToggleOwnRead),
+        ("A330_APU_BLEED", 1, ToggleOwnRead), ("A330_APU_BLEED", 0, ToggleOwnRead),
+        // fuel: left pump 1 is proven by its own lamp; the other five wing pumps (1 On, 0 Off) are not
+        ("A330_FUEL1L2", 1, ToggleOwnRead), ("A330_FUEL1L2", 0, ToggleOwnRead),
+        ("A330_FUEL1LSTBY", 1, ToggleOwnRead), ("A330_FUEL1LSTBY", 0, ToggleOwnRead),
+        ("A330_FUEL2R1", 1, ToggleOwnRead), ("A330_FUEL2R1", 0, ToggleOwnRead),
+        ("A330_FUEL2R2", 1, ToggleOwnRead), ("A330_FUEL2R2", 0, ToggleOwnRead),
+        ("A330_FUEL2RSTBY", 1, ToggleOwnRead), ("A330_FUEL2RSTBY", 0, ToggleOwnRead),
+        // the centre pumps (0 On, 1 Off)
+        ("A330_FUEL_CTR_L", 0, OwnInputEvent), ("A330_FUEL_CTR_L", 1, OwnInputEvent),
+        ("A330_FUEL_CTR_R", 0, OwnInputEvent), ("A330_FUEL_CTR_R", 1, OwnInputEvent),
+        // air and oxygen
+        ("A330_PACK1", 1, ToggleOwnRead), ("A330_PACK2", 1, ToggleOwnRead),
+        ("A330_XBLEED", 1, "selector; Auto is not told apart from Open (Shut at 0 proven 2026-11-29): plan 04 Task 4"),
+        ("A330_PACK_FLOW", 1, SelectorOwnRead),
+        ("A330_HOT_AIR1", 1, ToggleOwnRead), ("A330_HOT_AIR2", 1, ToggleOwnRead),
+        ("A330_PRESS_MODE", 0, ToggleOwnRead),
+        ("A330_CREW_OXY", 1, ToggleOwnRead), ("A330_CREW_OXY", 0, ToggleOwnRead),
+        // lights and signs
+        ("A330_STROBE", 1, "selector; Auto and Off both read LIGHT STROBE 0 on the ground (On at 0 proven 2026-11-29): plan 04 Task 4"),
+        ("A330_BEACON", 1, SelectorOwnRead), ("A330_BEACON", 0, SelectorOwnRead),
+        ("A330_WING_LT", 0, SelectorOwnRead),
+        ("A330_NAV_LOGO", 1, SelectorOwnRead),
+        ("A330_RWY_TURNOFF", 1, SelectorOwnRead), ("A330_RWY_TURNOFF", 0, SelectorOwnRead),
+        ("A330_NOSE_LT", 1, "selector; LIGHT TAXI reads 1 at T.O. and at Taxi alike (Off at 2 proven 2026-11-29): plan 04 Task 4"),
+        ("A330_NOSE_LT", 0, "selector; LIGHT TAXI reads 1 at T.O. and at Taxi alike (Off at 2 proven 2026-11-29): plan 04 Task 4"),
+        ("A330_NO_SMOKING", 1, "selector; the NO SMOKING memo proves only On (0), not Auto or Off: plan 04 Task 4"),
+        ("A330_NO_SMOKING", 2, "selector; the NO SMOKING memo proves only On (0), not Auto or Off: plan 04 Task 4"),
+        ("A330_EMER_EXIT_LT", 1, SelectorOwnRead), ("A330_EMER_EXIT_LT", 2, SelectorOwnRead),
+        ("A330_DOME", 2, "defect 2: \"Position 2\" has no aircraft string and only leaves the dome off; OFF moves to the aircraft's own Off (1)"),
+        ("A330_ANN_LT", 1, SelectorOwnRead), ("A330_ANN_LT", 2, SelectorOwnRead),
+        ("A330_STBY_COMPASS_LT", 1, SelectorOwnRead), ("A330_STBY_COMPASS_LT", 0, SelectorOwnRead),
+        ("A330_FO_WIPER", 0, "selector; FO_WIPER_SWITCH was never seen to follow a write (the captain's Off is proven by its animation): defect 4, plan 04 Task 4"),
+        // anti-ice (0 Off)
+        ("A330_ENG1_ANTI_ICE", 0, ToggleOwnRead), ("A330_ENG2_ANTI_ICE", 0, ToggleOwnRead), ("A330_WING_ANTI_ICE", 0, ToggleOwnRead),
+        // EFIS (1 On, 0 Off)
+        ("A330_CPT_FD", 1, ToggleOwnRead), ("A330_FO_FD", 1, ToggleOwnRead),
+        ("A330_CPT_LS", 1, ToggleOwnRead), ("A330_CPT_LS", 0, ToggleOwnRead),
+        ("A330_FO_LS", 1, ToggleOwnRead), ("A330_FO_LS", 0, ToggleOwnRead),
+        // transponder and weather
+        ("A330_TCAS_TRAFFIC", 1, SelectorOwnRead),
+        ("A330_XPDR_ALT_RPTG", 1, OwnInputEvent),
+        ("A330_WX_SYS", 0, "selector; the ND shows WX at 0 and at 2 alike, so which system 0 is stays open (Off at 1 proven 2026-11-29): plan 04 Task 4"),
+        // the definition's own control
+        ("A330_AUTOBRAKE", 3, "the definition's own control, not in the map: INI_AUTOBRAKE_LEVEL 3 = MAX, its HI press never swept (defect 15)"),
+    };
+
+    /// <summary>One write the First Officer makes, and where it comes from.</summary>
+    internal sealed record Write(string Key, int Value, string Source);
+
+    /// <summary>Every flow step's write, as written (a switch step and each key of a multi-switch step).</summary>
+    internal static IEnumerable<Write> FlowWrites()
+    {
+        foreach (var f in IniAirbusFlowDefinitions.Build(Keys))
+            foreach (var s in f.Steps)
+            {
+                if (s.ActionType == FlowStepActionType.SetSwitch && s.EventName != null)
+                    yield return new Write(s.EventName, s.TargetValue ?? 1, $"flow {f.Id}.{s.Id}");
+                else if (s.ActionType == FlowStepActionType.SetSwitchMultiple)
+                    foreach (var (ev, tv) in s.MultiActions)
+                        yield return new Write(ev, tv ?? 1, $"flow {f.Id}.{s.Id}");
+            }
+    }
+
+    /// <summary>Every checklist line's action, run on an executor with no sim (each write it is asked for is seen,
+    /// then fails at once). The state reads the APU flap closed, so Securing's external power line does not wait for
+    /// it; everything else reads unread, so the APU lines ask for master and START both.</summary>
+    internal static async Task<List<Write>> ChecklistWrites()
+    {
+        var state = new S(Keys);
+        state.SetSimConnect(SeededSimConnectCache.With((IniAirbusKeys.ApuFlap, 0)));
+        var runs = new List<Task<List<Write>>>();
+        foreach (var g in IniAirbusChecklistDefinitions.Build(Keys))
+            foreach (var item in g.Items.Where(i => i.CheckAction != null))
+                runs.Add(Run(g.Id, item));
+        return (await Task.WhenAll(runs)).SelectMany(w => w).ToList();
+
+        async Task<List<Write>> Run(string groupId, ChecklistItem<IniAirbusActionExecutor, S> item)
+        {
+            var writes = new List<Write>();
+            var exec = new IniAirbusActionExecutor(Keys);
+            exec.WriteAsked = (k, v) => { lock (writes) writes.Add(new Write(k, v, $"checklist {groupId}.{item.Id}")); };
+            await item.CheckAction!(exec, state);
+            lock (writes) return writes.ToList();
+        }
+    }
+
+    /// <summary>The phase monitor's 10,000 ft writes, both ways (the seat belts it writes are the checklists' own).</summary>
+    internal static async Task<List<Write>> PhaseMonitorWrites()
+    {
+        var writes = new List<Write>();
+        var exec = new IniAirbusActionExecutor(Keys);
+        exec.SetSimConnect(SeededSimConnectCache.ConnectedWith());
+        exec.SetDefinition(new IniA330Definition());
+        exec.SetAnnouncer(new GatedSpeechCapture());
+        exec.WriteAsked = (k, v) => { lock (writes) writes.Add(new Write(k, v, "phase monitor")); };
+        var monitor = new IniAirbusFlightPhaseMonitor(exec, new GatedSpeechCapture());
+        monitor.Update(9_000, 0, onGround: false);
+        monitor.Update(10_500, 1_500, onGround: false);
+        monitor.Update(9_500, -1_500, onGround: false);
+        await exec.WaitForDispatchDrainAsync();
+        lock (writes) return writes.ToList();
+    }
+
+    /// <summary>Every write: the flows', the checklist lines' and the phase monitor's. Walked once for the class (the APU
+    /// lines' 3 s dwell runs inside it).</summary>
+    internal static Task<List<Write>> AllWrites() => Walk.Value;
+
+    private static readonly Lazy<Task<List<Write>>> Walk = new(async () =>
+    {
+        var all = FlowWrites().ToList();
+        all.AddRange(await ChecklistWrites());
+        all.AddRange(await PhaseMonitorWrites());
+        return all;
+    });
+
+    /// <summary>The map control a written key is: an ECAM page pseudo-key is its page's key.</summary>
+    private static string ControlKey(string key) =>
+        key.StartsWith(IniAirbusActionExecutor.EcamPagePrefix, StringComparison.Ordinal)
+            ? Keys.EcamKey(key[IniAirbusActionExecutor.EcamPagePrefix.Length..])
+            : key;
+
+    private static Dictionary<string, A330ControlMap.Control> MapControls() =>
+        A330ControlMap.Embedded.Controls.Where(c => !string.IsNullOrEmpty(c.Key))
+            .GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.First());
+
+    [Fact]
+    public async Task An_fo_write_to_an_unproven_position_fails()
+    {
+        var map = MapControls();
+        var listed = AwaitingProof.ToDictionary(a => (a.Key, a.Value), a => a.Reason);
+        Assert.Equal(AwaitingProof.Length, listed.Count);   // each pair once
+        Assert.All(AwaitingProof, a => Assert.False(string.IsNullOrWhiteSpace(a.Reason), $"{a.Key}={a.Value} has no reason"));
+
+        var writes = await AllWrites();
+        Assert.Contains(writes, w => w.Source.StartsWith("checklist", StringComparison.Ordinal));
+        Assert.Contains(writes, w => w.Source == "phase monitor");
+
+        var problems = new List<string>();
+        var unproven = new HashSet<(string, int)>();
+        foreach (var w in writes)
+        {
+            string key = ControlKey(w.Key);
+            if (!map.TryGetValue(key, out var c))
+            {
+                // the definition's own control (the autobrake): no map position, so no proof
+                unproven.Add((key, w.Value));
+                if (!listed.ContainsKey((key, w.Value))) problems.Add($"{w.Source}: {key}={w.Value} is no map control, so nothing proves it");
+                continue;
+            }
+            // a momentary key (an ECAM page, T.O CONFIG, CALL ALL, APU START) has no position whose name could be wrong
+            if (c.Positions is not { Count: > 0 }) continue;
+            var p = c.Positions.FirstOrDefault(p => Math.Abs(p.Value - w.Value) < 0.01);
+            if (p == null) { problems.Add($"{w.Source}: {key}={w.Value} is no position of the map's"); continue; }
+            if (p.Proven) continue;
+            unproven.Add((key, w.Value));
+            if (!listed.ContainsKey((key, w.Value)))
+                problems.Add($"{w.Source}: {key}={w.Value} (\"{p.Label}\") is unproven: get it proven, or list it in AwaitingProof with its reason");
+        }
+        // the list is the record of today: a pair the map now proves, or that nothing writes, leaves it
+        foreach (var (key, value, _) in AwaitingProof)
+            if (!unproven.Contains((key, value)))
+                problems.Add($"AwaitingProof lists {key}={value}, which the First Officer does not write to an unproven position: drop it");
+
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems.Distinct()));
+    }
+
+    // ---------------------------------------------------------------- a step is done by its proof
+
+    /// <summary>
+    /// The controls the First Officer writes whose proof is a variable (the map's <c>proof.read</c>), which the
+    /// definition does not register, so no step can read it yet; each step reads the control's own variable. Every
+    /// other proof of a written control is a display (an E/WD memo, the ND), a one-off measurement, or a simulator
+    /// variable named only in the proof's text (no <c>read</c>): nothing the app can read.
+    /// </summary>
+    internal static readonly (string Key, string Reason)[] ProofNotReadable =
+    {
+        ("A330_FUEL1L1", "INI_OUTER_TANK_LEFT_PUMP_ON is not registered in the definition (plan 04's variables); BS_FUELPUMPS and SD_FUELPUMPS_OFF read the pump's own INI_OUTER_TANK_LEFT"),
+        ("A330_TCAS_MODE", "INI_TCAS_TARA is not registered in the definition (plan 04's variables); LU_TCAS and LUC_TCAS read the selector's own INI_TCAS_MODE_PEDESTAL"),
+    };
+
+    [Fact]
+    public async Task A_step_is_done_by_its_proof()
+    {
+        var map = MapControls();
+        var registered = new IniA330Definition().GetVariables().Values
+            .Select(v => v.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var written = (await AllWrites()).Select(w => ControlKey(w.Key)).ToHashSet();
+        var listed = ProofNotReadable.ToDictionary(p => p.Key, p => p.Reason);
+
+        var problems = new List<string>();
+        foreach (var key in written.Order())
+        {
+            if (!map.TryGetValue(key, out var c) || c.Proof is not { } proof || string.IsNullOrWhiteSpace(proof.Read)) continue;
+            string variable = A330ControlMap.ParseReadKind(proof.Read).name;
+            if (registered.Contains(variable))
+                problems.Add($"{key}'s proof {variable} is registered now: its steps must read it, not the control's own variable (then drop it from ProofNotReadable)");
+            else if (!listed.ContainsKey(key))
+                problems.Add($"{key}'s proof {variable} is a variable the definition does not register: list it in ProofNotReadable with its reason");
+        }
+        foreach (var (key, _) in ProofNotReadable)
+            if (!written.Contains(key) || map[key].Proof?.Read is not { Length: > 0 })
+                problems.Add($"ProofNotReadable lists {key}, which the First Officer does not write or whose proof is no variable: drop it");
+
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+}

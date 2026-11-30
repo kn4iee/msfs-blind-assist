@@ -47,6 +47,11 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
 
     public bool IsAvailable => _sc is { IsConnected: true } && _def != null && _announcer != null;
 
+    /// <summary>Sees every write the executor is asked for, as (key, value) in the read domain, when it is asked
+    /// and before anything decides whether it may be sent. Null in the app: the proof gate walks the checklist
+    /// lines' actions and the phase monitor's writes through it (IniAirbusReadBackTests).</summary>
+    internal Action<string, int>? WriteAsked { get; set; }
+
     public async Task WaitForDispatchDrainAsync()
     {
         await _gate.WaitAsync();
@@ -65,7 +70,10 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
                 {
                     bool ok = true;
                     foreach (var (ev, tv) in step.MultiActions)
+                    {
+                        WriteAsked?.Invoke(ev, tv ?? 1);
                         ok &= await DispatchCoreAsync(ev, tv ?? 1);
+                    }
                     return ok;
                 }
                 finally { _gate.Release(); }
@@ -83,6 +91,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
 
     private async Task<bool> DispatchAsync(string key, int value)
     {
+        WriteAsked?.Invoke(key, value);
         await _gate.WaitAsync();
         try { return await DispatchCoreAsync(key, value); }
         finally { _gate.Release(); }
