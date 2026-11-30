@@ -37,6 +37,11 @@ public partial class IniA330Definition
         // pressed while INI_AUTOBRAKE_LEVEL is unread
         if (key == A330SharedKeys.Autobrake)
             return (false, AutobrakeEvent(3), true, 0);
+        // the ground-spoiler arm (the definition's own control, a calculator write of SPOILERS_ARM_ON / _OFF): a route so the
+        // Landing flow can arm once IniAirbusKeys.SpoilerArmWriteMeasured is true. The First Officer writes nothing to it
+        // while that is false (plan 06 Task 3)
+        if (key == FirstOfficer.IniAirbus.IniAirbusKeys.SpoilersArmed)
+            return (true, null, false, 0);
         if (!_controlsByKey.TryGetValue(key, out var c) || c.Kind == "status") return null;
         return c.Mode switch
         {

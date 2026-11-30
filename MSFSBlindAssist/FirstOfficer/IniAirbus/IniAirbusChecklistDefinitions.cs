@@ -272,7 +272,13 @@ public static class IniAirbusChecklistDefinitions
     {
         Id = "LANDING", Name = "Landing",
         Items = Items(
-            Auto("LD_SPOILERS_ARM", "LANDING", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, v => v > 0.5, null))
+            // the arm is the Captain's (read only) until Task 4 measures it through the First Officer's route; then a tick
+            // arms as the flow does, and leaves an extended speed brake alone (FOA-11)
+            k.SpoilerArmWriteMeasured
+                ? LeaveAlone(Auto("LD_SPOILERS_ARM", "LANDING", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, v => v > 0.5,
+                        (e, _) => e.Set(IniAirbusKeys.SpoilersArmed, 1)),
+                    IniAirbusFlowDefinitions.SpeedBrakeExtended, AirbusGroundSpoilers.LeaveAloneText)
+                : Auto("LD_SPOILERS_ARM", "LANDING", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, v => v > 0.5, null))
     };
 
     // -----------------------------------------------------------------------

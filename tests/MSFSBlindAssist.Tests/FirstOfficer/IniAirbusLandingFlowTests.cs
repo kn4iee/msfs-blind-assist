@@ -1,0 +1,242 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Threading.Tasks;
+using MSFSBlindAssist.FirstOfficer;
+using MSFSBlindAssist.FirstOfficer.Airbus;
+using MSFSBlindAssist.FirstOfficer.IniAirbus;
+using MSFSBlindAssist.FirstOfficer.Models;
+using Xunit;
+
+namespace MSFSBlindAssist.Tests.FirstOfficer;
+
+using S = IniAirbusStateEvaluator;
+
+/// <summary>
+/// The iniBuilds A330's Landing flow and its Captain spoiler and flap lines (plan 06, Task 3; FOA-11). The
+/// ground-spoiler arm is the First Officer's only once Task 4 has measured it through the First Officer's route
+/// (<see cref="IniAirbusKeys.SpoilerArmWriteMeasured"/>, false today): until then the Landing flow reminds the
+/// Captain and reads the arm back, and says <see cref="AirbusGroundSpoilers.LeaveAloneText"/> over an extended speed
+/// brake instead of "ARM" (defect 12). With the flag on the flow arms as the Fenix's does (the
+/// A320FamilyLandingFlowTests shape), through the shared <see cref="AirbusGroundSpoilers"/>. The Captain's
+/// DISARM and flaps UP lines are ticked only by a read-only check (defect 11). Pure logic and short real runs.
+/// </summary>
+public class IniAirbusLandingFlowTests
+{
+    private static readonly IniAirbusKeys Off = IniAirbusKeys.A330;
+    private static readonly IniAirbusKeys On = IniAirbusKeys.A330.WithSpoilerArmWriteMeasured(true);
+
+    private const string SpeedBrake = "A330_SPDBRK";   // INI_SPOILERS_HANDLE_POSITION, 0 retracted to 1 full
+    private const string Armed = IniAirbusKeys.SpoilersArmed;
+
+    private static FlowDefinition<S> Flow(IniAirbusKeys k, string id) => IniAirbusFlowDefinitions.Build(k).Single(f => f.Id == id);
+    private static FlowStep<S> Step(IniAirbusKeys k, string flowId, string stepId) => Flow(k, flowId).Steps.Single(s => s.Id == stepId);
+
+    private static ChecklistItem<IniAirbusActionExecutor, S> Line(IniAirbusKeys k, string groupId, string id) =>
+        IniAirbusChecklistDefinitions.Build(k).Single(g => g.Id == groupId).Items.Single(i => i.Id == id);
+
+    private static S Reading(IniAirbusKeys k, params (string Key, double Value)[] values)
+    {
+        var s = new S(k);
+        s.SetSimConnect(SeededSimConnectCache.With(values));
+        return s;
+    }
+
+    private static readonly double[] Extended = { 0.06, 0.5, 1.0 };
+    private static readonly double[] Retracted = { 0.0, 0.04 };
+
+    // ------------------------------------------------------------ the arm is the Captain's until it is measured
+
+    [Fact]
+    public void The_arm_is_not_the_first_officers_until_task_4_measures_it()
+    {
+        Assert.False(IniAirbusKeys.A330.SpoilerArmWriteMeasured);
+        Assert.DoesNotContain(Armed, Off.WriteKeys());
+        Assert.Contains(Armed, On.WriteKeys());
+
+        // while false, the Landing flow writes nothing
+        Assert.Equal(new[] { "LD_SPOILERS_CAPT", "LD_SPOILERS_CHECK", "LD_MEMO_CHECK", "LD_GEAR_DOWN_CHECK" },
+            Flow(Off, "LANDING").Steps.Select(s => s.Id).ToArray());
+        Assert.DoesNotContain(Flow(Off, "LANDING").Steps,
+            s => s.ActionType is FlowStepActionType.SetSwitch or FlowStepActionType.SetSwitchMultiple);
+        Assert.Null(Line(Off, "LANDING", "LD_SPOILERS_ARM").CheckAction);
+    }
+
+    /// <summary>The reminder reads the speed brake lever and, while it reads extended, speaks the shared leave-alone text
+    /// instead of saying ARM: arming snaps the handle back on the FlyByWire jets, and the real aircraft does not arm
+    /// with the speed brake out.</summary>
+    [Fact]
+    public async Task The_arm_reminder_warns_over_an_extended_speed_brake()
+    {
+        var step = Step(Off, "LANDING", "LD_SPOILERS_CAPT");
+        Assert.Equal(FlowStepActionType.CaptainReminder, step.ActionType);
+        Assert.Equal(AirbusGroundSpoilers.LeaveAloneText, step.LeaveAloneText);
+        foreach (double v in Extended)
+            Assert.True(step.LeaveAloneWhen!(Reading(Off, (SpeedBrake, v))), $"reminded ARM over a speed brake at {v}");
+        foreach (double v in Retracted)
+            Assert.False(step.LeaveAloneWhen!(Reading(Off, (SpeedBrake, v))), $"warned over a speed brake at {v}");
+        Assert.False(step.LeaveAloneWhen!(Reading(Off)), "an unread speed brake is not extended");
+
+        // run through a real FlowManager: it says the warning, never the ARM reminder
+        var state = new S(Off);
+        state.SetSimConnect(SeededSimConnectCache.ConnectedWith((SpeedBrake, 0.5), (Armed, 0.0)));
+        var exec = new IniAirbusActionExecutor(Off);
+        var writes = new List<(string, int)>();
+        exec.WriteAsked = (k, v) => writes.Add((k, v));
+        var speech = new GatedSpeechCapture();
+        var groups = IniAirbusChecklistDefinitions.Build(Off);
+        var flow = Flow(Off, "LANDING");
+        flow.Steps = flow.Steps.Where(s => s.Id == "LD_SPOILERS_CAPT").ToList();
+        var fm = new FlowManager<IniAirbusActionExecutor, S>(state, exec,
+            new ChecklistManager<IniAirbusActionExecutor, S>(state, exec, groups), speech);
+        await RunToEnd(fm, flow);
+
+        Assert.Contains(AirbusGroundSpoilers.LeaveAloneText, speech.All);
+        Assert.DoesNotContain(speech.All, l => l.Contains("Ground spoilers: ARM", StringComparison.Ordinal));
+        Assert.Empty(writes);
+    }
+
+    [Fact]
+    public void A_retracted_speed_brake_gets_the_arm_reminder_and_the_check_reads_the_arm_back()
+    {
+        var capt = Step(Off, "LANDING", "LD_SPOILERS_CAPT");
+        Assert.Equal("Ground spoilers: ARM", capt.ReminderText);
+        Assert.True(capt.SkipCondition!(Reading(Off, (Armed, 1))));
+        Assert.False(capt.SkipCondition!(Reading(Off, (Armed, 0))));
+        Assert.False(capt.SkipCondition!(Reading(Off)));
+
+        var check = Step(Off, "LANDING", "LD_SPOILERS_CHECK");
+        Assert.Equal(FlowStepActionType.WaitForCondition, check.ActionType);
+        Assert.Equal(Armed, check.ConditionFieldName);
+        Assert.True(check.Condition!(1.0));
+        Assert.False(check.Condition!(0.0));
+        Assert.False(check.Condition!(double.NaN));
+        Assert.Equal(new[] { "LD_SPOILERS_ARM", "LDC_MEMO_SPLRS" }, check.LinkedChecklistItemIds);
+        Assert.Null(check.EventName);
+        Assert.Empty(check.MultiActions);
+    }
+
+    // ------------------------------------------------------------ the flag on: as the Fenix's Landing flow
+
+    [Fact]
+    public void With_the_arm_measured_the_landing_flow_arms_the_ground_spoilers_then_checks_the_memo_and_ends_with_the_gear()
+    {
+        Assert.Equal(new[] { "LD_SPOILERS_ARM", "LD_MEMO_CHECK", "LD_GEAR_DOWN_CHECK" },
+            Flow(On, "LANDING").Steps.Select(s => s.Id).ToArray());
+
+        var arm = Step(On, "LANDING", "LD_SPOILERS_ARM");
+        Assert.Equal(FlowStepActionType.SetSwitch, arm.ActionType);
+        Assert.Equal("Ground spoilers: ARMED", arm.Label);
+        Assert.Equal(Armed, arm.EventName);
+        Assert.Equal(1, arm.TargetValue);
+        Assert.Equal(new[] { "LD_SPOILERS_ARM", "LDC_MEMO_SPLRS" }, arm.LinkedChecklistItemIds);
+
+        // the arm completes both lines, and nothing else does
+        Assert.Equal(new[] { "LD_SPOILERS_ARM" }, Flow(On, "LANDING").Steps
+            .Where(s => s.LinkedChecklistItemIds.Contains("LDC_MEMO_SPLRS")).Select(s => s.Id));
+
+        // the memo and gear checks are the same with or without the write
+        Assert.Equal(Step(Off, "LANDING", "LD_MEMO_CHECK").LinkedChecklistItemIds, Step(On, "LANDING", "LD_MEMO_CHECK").LinkedChecklistItemIds);
+        Assert.Equal("LD_GEAR_DOWN_CHECK", Flow(On, "LANDING").Steps.Last().Id);
+    }
+
+    [Fact]
+    public void With_the_arm_measured_it_is_already_set_only_when_armed_and_left_alone_over_an_extended_speed_brake()
+    {
+        var arm = Step(On, "LANDING", "LD_SPOILERS_ARM");
+        Assert.True(arm.SkipCondition!(Reading(On, (Armed, 1))));
+        Assert.False(arm.SkipCondition!(Reading(On, (Armed, 0))));
+        Assert.False(arm.SkipCondition!(Reading(On)));   // unread: not armed
+
+        var line = Line(On, "LANDING", "LD_SPOILERS_ARM");
+        Assert.Equal(AirbusGroundSpoilers.LeaveAloneText, arm.LeaveAloneText);
+        Assert.Equal(AirbusGroundSpoilers.LeaveAloneText, line.LeaveAloneText);
+        foreach (double v in Extended)
+        {
+            var s = Reading(On, (SpeedBrake, v), (Armed, 0));
+            Assert.True(arm.LeaveAloneWhen!(s), $"step armed over a speed brake at {v}");
+            Assert.True(line.LeaveAloneWhen!(s), $"line armed over a speed brake at {v}");
+        }
+        foreach (double v in Retracted)
+        {
+            var s = Reading(On, (SpeedBrake, v), (Armed, 0));
+            Assert.False(arm.LeaveAloneWhen!(s), $"step left a speed brake at {v} alone");
+            Assert.False(line.LeaveAloneWhen!(s), $"line left a speed brake at {v} alone");
+        }
+        Assert.False(arm.LeaveAloneWhen!(Reading(On)));
+        Assert.False(line.LeaveAloneWhen!(Reading(On)));
+    }
+
+    /// <summary>The definition has a write route for the arm, so it can land once the flag is on; the flaps never get one.</summary>
+    [Fact]
+    public void The_definition_routes_the_arm_through_the_calculator_and_never_the_flaps()
+    {
+        var def = new MSFSBlindAssist.Aircraft.IniA330Definition();
+        Assert.True(def.FoWriteRoute(Armed) is { Calc: true, Toggle: false, HoldMs: 0 });
+        Assert.Null(def.FoWriteRoute(IniAirbusKeys.Flaps));
+    }
+
+    [Fact]
+    public async Task With_the_arm_measured_the_checklist_line_writes_the_same_arm()
+    {
+        var line = Line(On, "LANDING", "LD_SPOILERS_ARM");
+        Assert.Equal(ChecklistItemType.AutoDetectable, line.Type);
+        Assert.Equal(Armed, line.StateFieldName);
+        Assert.Equal(Armed, Line(On, "LANDING_CL", "LDC_MEMO_SPLRS").StateFieldName);
+        Assert.True(line.EvaluateState(1));
+        Assert.False(line.EvaluateState(0));
+
+        var writes = new List<(string, int)>();
+        var exec = new IniAirbusActionExecutor(On) { WriteAsked = (k, v) => writes.Add((k, v)) };
+        await line.CheckAction!(exec, new S(On));
+        Assert.Equal(new[] { (Armed, 1) }, writes.ToArray());
+    }
+
+    [Fact]
+    public async Task With_the_arm_measured_an_extended_speed_brake_sends_nothing_and_keeps_both_lines_open()
+    {
+        var state = new S(On);
+        state.SetSimConnect(SeededSimConnectCache.ConnectedWith((SpeedBrake, 0.5), (Armed, 0.0)));
+        var exec = new IniAirbusActionExecutor(On);
+        var writes = new List<(string, int)>();
+        exec.WriteAsked = (k, v) => writes.Add((k, v));
+        var speech = new GatedSpeechCapture();
+        var groups = IniAirbusChecklistDefinitions.Build(On);
+        var flow = Flow(On, "LANDING");
+        flow.Steps = flow.Steps.Where(s => s.Id == "LD_SPOILERS_ARM").ToList();
+        var fm = new FlowManager<IniAirbusActionExecutor, S>(state, exec,
+            new ChecklistManager<IniAirbusActionExecutor, S>(state, exec, groups), speech);
+        await RunToEnd(fm, flow);
+
+        Assert.Contains(AirbusGroundSpoilers.LeaveAloneText, speech.All);
+        Assert.Empty(writes);
+        Assert.Equal(new[] { "LDC_MEMO_SPLRS", "LD_SPOILERS_ARM" }, fm.UnfinishedChecklistItemIds.Order(StringComparer.Ordinal).ToArray());
+    }
+
+    [Fact]
+    public async Task With_the_arm_measured_a_retracted_speed_brake_over_disarmed_spoilers_is_armed()
+    {
+        var arm = Step(On, "LANDING", "LD_SPOILERS_ARM");
+        var state = Reading(On, (SpeedBrake, 0.0), (Armed, 0.0));
+        Assert.False(arm.SkipCondition!(state));
+        Assert.False(arm.LeaveAloneWhen!(state));
+
+        // what the executor is asked: the arm, in the read domain (with no sim it is then refused, which is not asked here)
+        var writes = new List<(string, int)>();
+        var exec = new IniAirbusActionExecutor(On) { WriteAsked = (k, v) => writes.Add((k, v)) };
+        await exec.ExecuteStepAsync(arm);
+        Assert.Equal(new[] { (Armed, 1) }, writes.ToArray());
+    }
+
+    private static async Task RunToEnd(FlowManager<IniAirbusActionExecutor, S> flowManager, FlowDefinition<S> flow)
+    {
+        flowManager.StartFlow(flow);
+        var sw = Stopwatch.StartNew();
+        while (flowManager.IsRunning)
+        {
+            Assert.True(sw.Elapsed < TimeSpan.FromSeconds(30), "flow did not finish");
+            await Task.Delay(20);
+        }
+    }
+}

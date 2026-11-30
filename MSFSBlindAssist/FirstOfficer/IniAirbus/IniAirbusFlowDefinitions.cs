@@ -1,3 +1,4 @@
+using MSFSBlindAssist.FirstOfficer.Airbus;
 using MSFSBlindAssist.FirstOfficer.Models;
 
 namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
@@ -373,12 +374,12 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildLanding(IniAirbusKeys k) => new()
     {
         Id = "LANDING", Name = "Landing",
-        Description = "Ground spoilers for the Captain, then a check of the landing memo and the gear.",
+        Description = k.SpoilerArmWriteMeasured
+            ? "Ground spoilers armed, then a check of the landing memo and the gear."
+            : "Ground spoilers for the Captain, then a check of the landing memo and the gear.",
         RelatedChecklistGroupIds = new[] { "LANDING" },
         Steps = Steps(
-            Skip(Captain("LD_SPOILERS_CAPT", "Ground spoilers: ARM"), s => s.IsOn(IniAirbusKeys.SpoilersArmed)),
-            Also(Done(Skip(WaitForField("LD_SPOILERS_CHECK", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, v => v > 0.5, 15),
-                s => s.IsOn(IniAirbusKeys.SpoilersArmed)), "LD_SPOILERS_ARM"), "LDC_MEMO_SPLRS"),
+            SpoilerArm(k),
             Also(Done(Skip(WaitForField("LD_MEMO_CHECK", "Seat belts and flaps: set for landing", S.LdgMemoOk, v => v > 0.5, 5),
                 s => s.GetValue(S.LdgMemoOk) > 0.5), "LDC_MEMO_SIGNS"), "LDC_MEMO_FLAPS"),
             // LAST (FO-13): the gear confirmed down, read only
@@ -389,6 +390,35 @@ public static class IniAirbusFlowDefinitions
     // -----------------------------------------------------------------------
     private static Flow BuildAfterLanding(IniAirbusKeys k) => new()
     {
+    /// <summary>
+    /// The Landing flow's ground-spoiler arm (FOA-11), the Fenix's shape through <see cref="AirbusGroundSpoilers"/>: an
+    /// extended speed brake (INI_SPOILERS_HANDLE_POSITION, <see cref="IniAirbusKeys.SpeedBrake"/>) is left alone, said
+    /// in the shared words. The write is the First Officer's only once <see cref="IniAirbusKeys.SpoilerArmWriteMeasured"/>
+    /// (Task 4 measures the arm through the First Officer's route): the arm, read back, ticks its own line and the
+    /// Landing Checklist's "Spoilers: ARMED". Until then the Captain arms: the reminder (which warns instead of saying
+    /// ARM over an extended speed brake, defect 12), then the read-only check that ticks the same two lines.
+    /// </summary>
+    private static Step[] SpoilerArm(IniAirbusKeys k)
+    {
+        if (k.SpoilerArmWriteMeasured)
+            return new[]
+            {
+                LeaveAlone(Also(Done(Skip(SW("LD_SPOILERS_ARM", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, 1),
+                        s => s.IsOn(IniAirbusKeys.SpoilersArmed)), "LD_SPOILERS_ARM"), "LDC_MEMO_SPLRS"),
+                    SpeedBrakeExtended, AirbusGroundSpoilers.LeaveAloneText),
+            };
+        return new[]
+        {
+            LeaveAlone(Skip(Captain("LD_SPOILERS_CAPT", "Ground spoilers: ARM"), s => s.IsOn(IniAirbusKeys.SpoilersArmed)),
+                SpeedBrakeExtended, AirbusGroundSpoilers.LeaveAloneText),
+            Also(Done(Skip(WaitForField("LD_SPOILERS_CHECK", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, v => v > 0.5, 15),
+                s => s.IsOn(IniAirbusKeys.SpoilersArmed)), "LD_SPOILERS_ARM"), "LDC_MEMO_SPLRS"),
+        };
+    }
+
+    /// <summary>True while the speed brake lever reads extended; unread is not extended.</summary>
+    internal static bool SpeedBrakeExtended(S s) => AirbusGroundSpoilers.FbwSpeedBrakeExtended(s.GetValue(IniAirbusKeys.SpeedBrake));
+
         Id = "AFTER_LANDING", Name = "After Landing",
         Description = "Clean up after vacating: spoilers and flaps for the Captain, radar, strobes, lights, APU start, anti-ice off.",
         RelatedChecklistGroupIds = new[] { "AFTER_LANDING" },
