@@ -50,6 +50,10 @@ public sealed class IniAirbusKeys
     /// its read is known and differs.</summary>
     public const int PressAuto = 0, PressManual = 1;
 
+    /// <summary>The dome lights' CTL TOGGLE (0 On, 1 Off: both proven 2026-11-29, the simulator's dome lights at 100 and
+    /// 0) and DOME LTS at Bright (1: the dome lights at 100, against 30 at Dim; proven 2026-11-29).</summary>
+    public const int DomeOn = 0, DomeOff = 1, DomeLtsBright = 1;
+
     // ---- Electrical ----
     public required IReadOnlyList<string> Batteries { get; init; }          // 1 = Auto (on), 0 = Off
     /// <summary>The external power pushbuttons: the First Officer switches the first ON and all OFF.</summary>
@@ -95,7 +99,11 @@ public sealed class IniAirbusKeys
     public required string SeatBelts { get; init; }                          // 1 On, 0 Off
     public required string NoSmoking { get; init; }                          // 0 On, 1 Auto, 2 Off
     public required string EmerExit { get; init; }                           // 0 On, 1 Armed, 2 Off
-    public required string Dome { get; init; }                               // 0 Bright, 1 Dim, 2 Off
+    /// <summary>The dome lights' switch, the aircraft's CTL TOGGLE (<see cref="DomeOn"/>, <see cref="DomeOff"/>; 2 has no
+    /// name and leaves them off too). Their brightness is <see cref="DomeLts"/>'s.</summary>
+    public required string Dome { get; init; }
+    /// <summary>DOME LTS, the dome lights' brightness (0 Storm, 1 Bright, 2 Dim; Bright and Dim proven 2026-11-29).</summary>
+    public required string DomeLts { get; init; }
     public required string AnnLights { get; init; }                          // 0 Test, 1 Bright, 2 Dim
     public required string StbyCompassLight { get; init; }                   // 1 On
     public required IReadOnlyList<string> Wipers { get; init; }              // 0 Off
@@ -204,6 +212,7 @@ public sealed class IniAirbusKeys
         NoSmoking = "A330_NO_SMOKING",
         EmerExit = "A330_EMER_EXIT_LT",
         Dome = "A330_DOME",
+        DomeLts = "A330_STORM_LT",
         AnnLights = "A330_ANN_LT",
         StbyCompassLight = "A330_STBY_COMPASS_LT",
         Wipers = Of("CPT_WIPER", "FO_WIPER"),
@@ -249,7 +258,7 @@ public sealed class IniAirbusKeys
         yield return Strobe; yield return Beacon; yield return WingLights; yield return NavLogo;
         yield return RunwayTurnoff; yield return NoseLight; yield return LandingLight;
         yield return SeatBelts; yield return NoSmoking; yield return EmerExit;
-        yield return Dome; yield return AnnLights; yield return StbyCompassLight;
+        yield return Dome; yield return DomeLts; yield return AnnLights; yield return StbyCompassLight;
         foreach (var k in Wipers) yield return k;
         foreach (var k in EngAntiIce) yield return k;
         yield return WingAntiIce;

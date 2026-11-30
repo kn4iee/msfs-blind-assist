@@ -92,7 +92,7 @@ public static class IniAirbusFlowDefinitions
                 s => s.GetValue(k.NavLogo) < 1.5), "EPU_NAVLOGO"),
             Done(Skip(SW("EPU_ANN", "Annunciator lights: BRIGHT", k.AnnLights, 1),
                 s => s.IsPosition(k.AnnLights, 1)), "EPU_ANN"),
-            Done(Skip(SW("EPU_DOME", "Dome light: BRIGHT", k.Dome, 0), s => s.IsPosition(k.Dome, 0)), "EPU_DOME"),
+            Done(Skip(DomeBright("EPU_DOME", k), s => s.GetValue(S.DomeBright) > 0.5), "EPU_DOME"),
             Done(Skip(SW("EPU_STBYCOMPASS", "Standby compass light: ON", k.StbyCompassLight, 1),
                 s => s.IsOn(k.StbyCompassLight)), "EPU_STBYCOMPASS"))
     };
@@ -260,7 +260,8 @@ public static class IniAirbusFlowDefinitions
             Captain("AS_PITCHTRIM", "Set pitch trim per the loadsheet"),
             Done(Skip(SW("AS_ANN", "Annunciator lights: DIM", k.AnnLights, 2),
                 s => s.IsPosition(k.AnnLights, 2)), "AS_ANN"),
-            Done(Skip(SW("AS_DOME", "Dome light: OFF", k.Dome, 2), s => s.IsPosition(k.Dome, 2)), "AS_DOME"),
+            Done(Skip(SW("AS_DOME", "Dome light: OFF", k.Dome, IniAirbusKeys.DomeOff),
+                s => s.IsPosition(k.Dome, IniAirbusKeys.DomeOff)), "AS_DOME"),
             Done(SW("AS_ECAMSTS", "ECAM page: status", IniAirbusActionExecutor.EcamPagePrefix + "STS", 1), "AS_ECAMSTS"))
     };
 
@@ -456,7 +457,7 @@ public static class IniAirbusFlowDefinitions
                 s => s.IsPosition(k.RunwayTurnoff, 0)), "SD_TURNOFF_OFF"),
             Done(Skip(SW("SD_ANN", "Annunciator lights: BRIGHT", k.AnnLights, 1),
                 s => s.IsPosition(k.AnnLights, 1)), "SD_ANN"),
-            Done(Skip(SW("SD_DOME", "Dome light: BRIGHT", k.Dome, 0), s => s.IsPosition(k.Dome, 0)), "SD_DOME"),
+            Done(Skip(DomeBright("SD_DOME", k), s => s.GetValue(S.DomeBright) > 0.5), "SD_DOME"),
             Done(SW("SD_ECAMDOOR", "ECAM page: door", IniAirbusActionExecutor.EcamPagePrefix + "DOOR", 1), "SD_ECAMDOOR"))
     };
 
@@ -490,7 +491,8 @@ public static class IniAirbusFlowDefinitions
                 s => s.GetValue(S.ExtPowerOff) > 0.5), "SC_EXTPWR_OFF"),
             Also(Done(Skip(Multi("SC_BATS", "Batteries: OFF", k.Batteries.Select(b => (b, (int?)0)).ToArray()),
                 s => s.GetValue(S.BatteriesOff) > 0.5), "SC_BATS"), "SCC_BAT"),
-            Done(Skip(SW("SC_DOME", "Dome light: OFF", k.Dome, 2), s => s.IsPosition(k.Dome, 2)), "SC_DOME"),
+            Done(Skip(SW("SC_DOME", "Dome light: OFF", k.Dome, IniAirbusKeys.DomeOff),
+                s => s.IsPosition(k.Dome, IniAirbusKeys.DomeOff)), "SC_DOME"),
             Done(Skip(SW("SC_STBYCOMPASS", "Standby compass light: OFF", k.StbyCompassLight, 0),
                 s => s.IsPosition(k.StbyCompassLight, 0)), "SC_STBYCOMPASS"))
     };
@@ -519,6 +521,10 @@ public static class IniAirbusFlowDefinitions
         MultiActions = actions.ToList(),
         FailurePolicy = FlowStepFailurePolicy.Skip,
     };
+
+    /// <summary>"Dome light: BRIGHT": the dome on (its CTL TOGGLE) and DOME LTS at Bright, which sets how bright it is.</summary>
+    private static Step DomeBright(string id, IniAirbusKeys k) =>
+        Multi(id, "Dome light: BRIGHT", (k.Dome, IniAirbusKeys.DomeOn), (k.DomeLts, IniAirbusKeys.DomeLtsBright));
 
     private static Step Wait(string id, string label, int seconds) => new()
     {

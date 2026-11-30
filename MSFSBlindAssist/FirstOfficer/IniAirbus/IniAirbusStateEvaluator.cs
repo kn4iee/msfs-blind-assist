@@ -61,6 +61,8 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
     public const string FdsOn = "FO_FDS_ON";
     public const string WipersOff = "FO_WIPERS_OFF";
     public const string AutobrakeMax = "FO_AUTOBRAKE_MAX";
+    /// <summary>"Dome light: BRIGHT": the dome on (CTL TOGGLE) and DOME LTS at Bright.</summary>
+    public const string DomeBright = "FO_DOME_BRIGHT";
 
     /// <summary>Engine <paramref name="n"/>'s running field (1-2).</summary>
     public static string RunningField(int n) => n switch
@@ -278,6 +280,7 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
             case LsOff: value = All(new[] { k.CaptLs, k.FoLs }, v => v < 0.5); return true;
             case FdsOn: value = All(new[] { k.CaptFd, k.FoFd }, v => v > 0.5); return true;
             case WipersOff: value = All(k.Wipers, v => v < 0.5); return true;
+            case DomeBright: value = DomeBrightFrom(GetValue(k.Dome), GetValue(k.DomeLts)); return true;
             case AutobrakeMax:
             {
                 double a = GetValue(IniAirbusKeys.Autobrake);
@@ -287,6 +290,14 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
         }
         value = double.NaN;
         return false;
+    }
+
+    /// <summary>"Dome light: BRIGHT": 0 as soon as either switch reads otherwise, NaN while either is unread, else 1.</summary>
+    internal static double DomeBrightFrom(double dome, double domeLts)
+    {
+        bool domeOn = Math.Abs(dome - IniAirbusKeys.DomeOn) < 0.5, bright = Math.Abs(domeLts - IniAirbusKeys.DomeLtsBright) < 0.5;
+        if ((!double.IsNaN(dome) && !domeOn) || (!double.IsNaN(domeLts) && !bright)) return 0;
+        return double.IsNaN(dome) || double.IsNaN(domeLts) ? double.NaN : 1;
     }
 
     /// <summary>The Taxi memo check: NaN when any input is unread, else 1 only when all three hold.</summary>

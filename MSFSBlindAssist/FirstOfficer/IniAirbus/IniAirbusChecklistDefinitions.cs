@@ -72,6 +72,13 @@ public static class IniAirbusChecklistDefinitions
         foreach (var (key, onV, offV) in k.FuelPumps) await e.Set(key, on ? onV : offV);
     };
 
+    /// <summary>"Dome light: BRIGHT", as the flow does it: the dome on and DOME LTS at Bright.</summary>
+    private static CheckFn SetDomeBright(IniAirbusKeys k) => async (e, _) =>
+    {
+        await e.Set(k.Dome, IniAirbusKeys.DomeOn);
+        await e.Set(k.DomeLts, IniAirbusKeys.DomeLtsBright);
+    };
+
     // -----------------------------------------------------------------------
     private static Group BuildElectricalPowerUp(IniAirbusKeys k) => new()
     {
@@ -97,7 +104,7 @@ public static class IniAirbusChecklistDefinitions
                 (e, _) => e.Set(k.NavLogo, 1)),
             Auto("EPU_ANN", "ELEC_POWER_UP", "Annunciator lights: BRIGHT", k.AnnLights,
                 v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.AnnLights, 1)),
-            Auto("EPU_DOME", "ELEC_POWER_UP", "Dome light: BRIGHT", k.Dome, v => Math.Abs(v) < 0.5, (e, _) => e.Set(k.Dome, 0)),
+            Auto("EPU_DOME", "ELEC_POWER_UP", "Dome light: BRIGHT", S.DomeBright, v => v > 0.5, SetDomeBright(k)),
             Auto("EPU_STBYCOMPASS", "ELEC_POWER_UP", "Standby compass light: ON", k.StbyCompassLight,
                 v => v > 0.5, (e, _) => e.Set(k.StbyCompassLight, 1)))
     };
@@ -194,7 +201,8 @@ public static class IniAirbusChecklistDefinitions
             Reminder("AS_ANTIICE", "AFTER_START", "Set engine and wing anti-ice as required"),
             Reminder("AS_PITCHTRIM", "AFTER_START", "Set pitch trim per the loadsheet"),
             Auto("AS_ANN", "AFTER_START", "Annunciator lights: DIM", k.AnnLights, v => Math.Abs(v - 2) < 0.5, (e, _) => e.Set(k.AnnLights, 2)),
-            Auto("AS_DOME", "AFTER_START", "Dome light: OFF", k.Dome, v => Math.Abs(v - 2) < 0.5, (e, _) => e.Set(k.Dome, 2)),
+            Auto("AS_DOME", "AFTER_START", "Dome light: OFF", k.Dome, v => Math.Abs(v - IniAirbusKeys.DomeOff) < 0.5,
+                (e, _) => e.Set(k.Dome, IniAirbusKeys.DomeOff)),
             ActionManual("AS_ECAMSTS", "AFTER_START", "ECAM page: status", (e, _) => e.Set(IniAirbusActionExecutor.EcamPagePrefix + "STS", 1)))
     };
 
@@ -320,7 +328,7 @@ public static class IniAirbusChecklistDefinitions
             Auto("SD_NOSE_OFF", "SHUTDOWN", "Nose light: OFF", k.NoseLight, v => Math.Abs(v - 2) < 0.5, (e, _) => e.Set(k.NoseLight, 2)),
             Auto("SD_TURNOFF_OFF", "SHUTDOWN", "Runway turn-off lights: OFF", k.RunwayTurnoff, v => v < 0.5, (e, _) => e.Set(k.RunwayTurnoff, 0)),
             Auto("SD_ANN", "SHUTDOWN", "Annunciator lights: BRIGHT", k.AnnLights, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.AnnLights, 1)),
-            Auto("SD_DOME", "SHUTDOWN", "Dome light: BRIGHT", k.Dome, v => Math.Abs(v) < 0.5, (e, _) => e.Set(k.Dome, 0)),
+            Auto("SD_DOME", "SHUTDOWN", "Dome light: BRIGHT", S.DomeBright, v => v > 0.5, SetDomeBright(k)),
             ActionManual("SD_ECAMDOOR", "SHUTDOWN", "ECAM page: door", (e, _) => e.Set(IniAirbusActionExecutor.EcamPagePrefix + "DOOR", 1)))
     };
 
@@ -352,7 +360,8 @@ public static class IniAirbusChecklistDefinitions
             LeaveAlone(Auto("SC_BATS", "SECURE", "Batteries: OFF", S.BatteriesOff, v => v > 0.5, SetAll(k.Batteries, 0)),
                 s => !s.IsPosition("SIM_ON_GROUND", 1) || EnginesNotStopped(s),
                 "Batteries left on: not on the ground with every engine stopped."),
-            Auto("SC_DOME", "SECURE", "Dome light: OFF", k.Dome, v => Math.Abs(v - 2) < 0.5, (e, _) => e.Set(k.Dome, 2)),
+            Auto("SC_DOME", "SECURE", "Dome light: OFF", k.Dome, v => Math.Abs(v - IniAirbusKeys.DomeOff) < 0.5,
+                (e, _) => e.Set(k.Dome, IniAirbusKeys.DomeOff)),
             Auto("SC_STBYCOMPASS", "SECURE", "Standby compass light: OFF", k.StbyCompassLight, v => v < 0.5,
                 (e, _) => e.Set(k.StbyCompassLight, 0)))
     };

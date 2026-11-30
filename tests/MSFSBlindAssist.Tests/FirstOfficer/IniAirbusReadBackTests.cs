@@ -83,7 +83,6 @@ public class IniAirbusReadBackTests
         ("A330_NO_SMOKING", 1, "selector; the NO SMOKING memo proves only On (0), not Auto or Off: plan 04 Task 4"),
         ("A330_NO_SMOKING", 2, "selector; the NO SMOKING memo proves only On (0), not Auto or Off: plan 04 Task 4"),
         ("A330_EMER_EXIT_LT", 1, SelectorOwnRead), ("A330_EMER_EXIT_LT", 2, SelectorOwnRead),
-        ("A330_DOME", 2, "defect 2: \"Position 2\" has no aircraft string and only leaves the dome off; OFF moves to the aircraft's own Off (1)"),
         ("A330_ANN_LT", 1, SelectorOwnRead), ("A330_ANN_LT", 2, SelectorOwnRead),
         ("A330_STBY_COMPASS_LT", 1, SelectorOwnRead), ("A330_STBY_COMPASS_LT", 0, SelectorOwnRead),
         ("A330_FO_WIPER", 0, "selector; FO_WIPER_SWITCH was never seen to follow a write (the captain's Off is proven by its animation): defect 4, plan 04 Task 4"),
@@ -259,5 +258,87 @@ public class IniAirbusReadBackTests
                 problems.Add($"ProofNotReadable lists {key}, which the First Officer does not write or whose proof is no variable: drop it");
 
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+
+    // ---------------------------------------------------------------- helpers for the steps below
+
+    private static FlowStep<S> FlowStep(string flowId, string stepId) =>
+        IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == flowId).Steps.Single(s => s.Id == stepId);
+
+    private static ChecklistItem<IniAirbusActionExecutor, S> Line(string groupId, string itemId) =>
+        IniAirbusChecklistDefinitions.Build(Keys).Single(g => g.Id == groupId).Items.Single(i => i.Id == itemId);
+
+    private static S Reading(params (string Key, double Value)[] values)
+    {
+        var s = new S(Keys);
+        s.SetSimConnect(SeededSimConnectCache.With(values));
+        return s;
+    }
+
+    /// <summary>What a checklist line's action asks the executor to write, in order (no sim: each write then fails).</summary>
+    private static async Task<(string Key, int Value)[]> ActionWrites(ChecklistItem<IniAirbusActionExecutor, S> line)
+    {
+        var writes = new List<(string, int)>();
+        var exec = new IniAirbusActionExecutor(Keys) { WriteAsked = (k, v) => { lock (writes) writes.Add((k, v)); } };
+        await line.CheckAction!(exec, new S(Keys));
+        lock (writes) return writes.ToArray();
+    }
+
+    /// <summary>The writes of a flow step, in order.</summary>
+    private static (string Key, int Value)[] StepWrites(FlowStep<S> step) =>
+        step.ActionType == FlowStepActionType.SetSwitchMultiple
+            ? step.MultiActions.Select(a => (a.EventName, a.TargetValue ?? 1)).ToArray()
+            : new[] { (step.EventName!, step.TargetValue ?? 1) };
+
+    private static bool Done(ChecklistItem<IniAirbusActionExecutor, S> line, S s) =>
+        line.StateCondition!(s.GetValue(line.StateFieldName!));
+
+    // ---------------------------------------------------------------- the dome light (defect 2)
+
+    private const string DomeKey = "A330_DOME";        // CTL TOGGLE: 0 On, 1 Off (both proven 2026-11-29)
+    private const string DomeLtsKey = "A330_STORM_LT"; // DOME LTS: 1 Bright, 2 Dim (both proven 2026-11-29)
+
+    /// <summary>"Dome light: OFF" aims at the aircraft's own Off (1), never the nameless 2, and a dome at its own Off
+    /// reads done: it was pressed to 2, and a tick on a switch that was right stayed open.</summary>
+    [Theory]
+    [InlineData("AFTER_START", "AS_DOME")]
+    [InlineData("SECURE", "SC_DOME")]
+    public async Task Dome_light_off_is_the_aircrafts_own_off(string flowId, string id)
+    {
+        var step = FlowStep(flowId, id);
+        Assert.Equal(new[] { (DomeKey, 1) }, StepWrites(step));
+        Assert.True(step.SkipCondition!(Reading((DomeKey, 1))), "a dome at its own Off is not already set");
+        Assert.False(step.SkipCondition!(Reading((DomeKey, 0))));
+        Assert.False(step.SkipCondition!(Reading((DomeKey, 2))));
+
+        var line = Line(flowId, id);
+        Assert.True(Done(line, Reading((DomeKey, 1))), "a dome at its own Off does not tick the line");
+        Assert.False(Done(line, Reading((DomeKey, 0))));
+        Assert.False(Done(line, Reading((DomeKey, 2))));
+        Assert.Equal(new[] { (DomeKey, 1) }, await ActionWrites(line));
+    }
+
+    /// <summary>"Dome light: BRIGHT" switches the dome on (CTL TOGGLE 0) AND sets DOME LTS to Bright (1): the dome's
+    /// brightness is DOME LTS's, which the First Officer never wrote, so BRIGHT lit it at whatever DOME LTS was.</summary>
+    [Theory]
+    [InlineData("ELECTRICAL_POWER_UP", "ELEC_POWER_UP", "EPU_DOME")]
+    [InlineData("SHUTDOWN", "SHUTDOWN", "SD_DOME")]
+    public async Task Dome_light_bright_sets_dome_lts_bright(string flowId, string groupId, string id)
+    {
+        Assert.Contains(DomeLtsKey, Keys.WriteKeys());
+        var expected = new[] { (DomeKey, 0), (DomeLtsKey, 1) };
+
+        var step = FlowStep(flowId, id);
+        Assert.Equal(expected, StepWrites(step));
+        Assert.True(step.SkipCondition!(Reading((DomeKey, 0), (DomeLtsKey, 1))));
+        Assert.False(step.SkipCondition!(Reading((DomeKey, 0), (DomeLtsKey, 2))), "a dim dome is not BRIGHT");
+        Assert.False(step.SkipCondition!(Reading((DomeKey, 1), (DomeLtsKey, 1))), "a dome that is off is not BRIGHT");
+        Assert.False(step.SkipCondition!(Reading((DomeKey, 0))), "an unread DOME LTS is not BRIGHT");
+
+        var line = Line(groupId, id);
+        Assert.True(Done(line, Reading((DomeKey, 0), (DomeLtsKey, 1))));
+        Assert.False(Done(line, Reading((DomeKey, 0), (DomeLtsKey, 2))));
+        Assert.False(Done(line, Reading((DomeKey, 1), (DomeLtsKey, 1))));
+        Assert.Equal(expected, await ActionWrites(line));
     }
 }
