@@ -555,7 +555,11 @@ public class IniAirbusFoEvaluatorTests
     [InlineData(0.0, 100.0, 100.0, 100.0, false, 0.0)]  // lever up: never "down"
     [InlineData(1.0, double.NaN, 100.0, 100.0, false, double.NaN)]
     public void Gear_needs_the_lever_and_every_leg(double lever, double nose, double left, double right, bool up, double expected)
-        => Assert.Equal(expected, S.GearFrom(lever, nose, left, right, up));
+    {
+        Func<string, double> read = f => f == IniAirbusKeys.GearLever ? lever : f == IniAirbusKeys.GearNose ? nose
+            : f == IniAirbusKeys.GearLeft ? left : f == IniAirbusKeys.GearRight ? right : double.NaN;
+        Assert.Equal(expected, up ? IniAirbusGearConfirmation.UpValue(read) : IniAirbusGearConfirmation.DownValue(read));
+    }
 
     [Fact]
     public void Unread_state_never_reads_true()

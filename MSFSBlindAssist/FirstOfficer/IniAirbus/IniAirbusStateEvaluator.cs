@@ -55,7 +55,7 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
     public const string TaxiMemoOk = "FO_TAXI_MEMO_OK";
     public const string LdgFlapsSet = "FO_LDG_FLAPS_SET";
     public const string LdgMemoOk = "FO_LDG_MEMO_OK";
-    public const string GearUp = "FO_GEAR_UP", GearDown = "FO_GEAR_DOWN";
+    public const string GearUp = IniAirbusGearConfirmation.UpField, GearDown = IniAirbusGearConfirmation.DownField;
     public const string AntiIceOff = "FO_ANTI_ICE_OFF";
     public const string LsOn = "FO_LS_ON", LsOff = "FO_LS_OFF";
     public const string FdsOn = "FO_FDS_ON";
@@ -198,18 +198,6 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
     /// line for the pilot's tick.</summary>
     internal static bool IsLandingFlaps(double lever) => Math.Abs(lever - 4) < 0.5;
 
-    private const double GearUpBelow = 5, GearDownAbove = 95;
-
-    /// <summary>Gear UP: lever up and every leg below 5 %; DOWN: lever down and every leg above 95 %
-    /// (the FlyByWire rule, FO-13). NaN when the lever or any leg is unread.</summary>
-    internal static double GearFrom(double lever, double nose, double left, double right, bool up)
-    {
-        if (double.IsNaN(lever) || double.IsNaN(nose) || double.IsNaN(left) || double.IsNaN(right)) return double.NaN;
-        return up
-            ? lever < 0.5 && nose < GearUpBelow && left < GearUpBelow && right < GearUpBelow ? 1 : 0
-            : lever > 0.5 && nose > GearDownAbove && left > GearDownAbove && right > GearDownAbove ? 1 : 0;
-    }
-
     protected override bool TryGetSyntheticValue(string field, out double value)
     {
         var k = Keys;
@@ -348,8 +336,8 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
         return anyNaN ? double.NaN : 1;
     }
 
-    private double Gear(bool up) => GearFrom(GetValue(IniAirbusKeys.GearLever), GetValue(IniAirbusKeys.GearNose),
-        GetValue(IniAirbusKeys.GearLeft), GetValue(IniAirbusKeys.GearRight), up);
+    private double Gear(bool up) =>
+        up ? IniAirbusGearConfirmation.UpValue(GetValue) : IniAirbusGearConfirmation.DownValue(GetValue);
 
     // ---- read-back live values ----
 
