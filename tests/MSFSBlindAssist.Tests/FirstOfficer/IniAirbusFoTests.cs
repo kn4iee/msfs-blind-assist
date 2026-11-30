@@ -226,6 +226,7 @@ public class IniAirbusFoTests
         yield return R(k.TcasMode, "Standby", 0); yield return R(k.TcasMode, "TA/RA", 2);
         yield return R(k.TcasTraffic, "All", 1);
         yield return R(k.AltReporting, "On", 1);
+        yield return R(k.CvrGndCtl, "On", 1);
         yield return R(k.WxSystem, "1", 0); yield return R(k.WxSystem, "Off", 1);
         yield return R(k.Pws, "Auto", IniAirbusKeys.PwsAuto); yield return R(k.Pws, "Off", IniAirbusKeys.PwsOff);   // measured 2026-11-22: 1 shows PRED W/S OFF
 

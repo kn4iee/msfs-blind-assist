@@ -105,9 +105,12 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildPreflight(IniAirbusKeys k) => new()
     {
         Id = "PREFLIGHT", Name = "Preflight",
-        Description = "Cockpit preparation: IRS, oxygen, fire tests, air conditioning, signs, transponder, flight directors.",
+        Description = "Cockpit preparation: recorder ground control, IRS, oxygen, fire tests, air conditioning, signs, transponder, flight directors.",
         RelatedChecklistGroupIds = new[] { "PREFLIGHT" },
         Steps = Steps(
+            // recorder ground control first, as the Headwind A330's (the simulator's cockpit preparation opens with it):
+            // its read is its own input event (EchoStep)
+            Done(EchoStep(SW("PF_GNDCTL", "Recorder ground control: ON", k.CvrGndCtl, 1), null, "recorder ground control ON"), "PF_GNDCTL"),
             // ADIRS: the Captain's (never probed), then read back
             Skip(Captain("PF_IRS_CAPT", "Set IRS 1, 2 and 3 to NAV"), s => s.GetValue(S.IrsNav) > 0.5),
             Done(Skip(WaitForField("PF_IRS_CHECK", "IRS 1, 2 and 3: NAV", S.IrsNav, v => v > 0.5, 20),

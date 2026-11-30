@@ -25,7 +25,8 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 /// never the shared flow's 2.6 s verify: a step is done only once the control's read shows the position written, and
 /// fails otherwise, so the flow says "Skipping" and keeps its lines out of the latch (FO-6, FO-7). A momentary key
 /// (APU START, T.O CONFIG, CALL ALL) has no position: its press is the step. A control whose read cannot show the write
-/// (<see cref="IniAirbusKeys.EchoReads"/>: the centre tank pumps, altitude reporting, the first officer's wiper) is never
+/// (<see cref="IniAirbusKeys.EchoReads"/>: the centre tank pumps, altitude reporting, recorder ground control, the first
+/// officer's wiper) is never
 /// read back: its write is said "sent, not confirmed" (<see cref="SentSentence"/>), never "set".
 ///
 /// Pseudo-key: <c>ECAM_PAGE_&lt;page&gt;</c> (a system-display page; left alone when that page already

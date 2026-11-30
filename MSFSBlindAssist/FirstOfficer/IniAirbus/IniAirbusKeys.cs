@@ -160,14 +160,18 @@ public sealed class IniAirbusKeys
 
     // ---- Reads that cannot show a write ----
     /// <summary>
-    /// The controls the First Officer writes whose read cannot show that a write landed: the two centre tank pumps
-    /// and altitude reporting read their own input event (the last value written, whether the switch moved or not),
-    /// and the first officer's wiper reads FO_WIPER_SWITCH, seen only at rest, never seen to follow a write. A write to
-    /// one is never read back: it is said "sent, not confirmed", and the evaluator reads the control as unread, so
-    /// nothing is "Already set" and no checklist line is ticked from it. None has a read elsewhere in the app yet (the
-    /// FUEL page, the ND); plan 04's Task 4 is to find one.
+    /// The controls the First Officer writes whose read cannot show that a write landed: the two centre tank pumps,
+    /// altitude reporting and recorder ground control read their own input event (the last value written, whether the
+    /// switch moved or not), and the first officer's wiper reads FO_WIPER_SWITCH, seen only at rest, never seen to
+    /// follow a write. A write to one is never read back: it is said "sent, not confirmed", and the evaluator reads the
+    /// control as unread, so nothing is "Already set" and no checklist line is ticked from it. None has a read elsewhere
+    /// in the app yet (the FUEL page, the ND); plan 04's Task 4 is to find one.
     /// </summary>
     public required IReadOnlyList<string> EchoReads { get; init; }
+
+    // ---- Recorders ----
+    /// <summary>RCDR GND CTL (0 Auto, 1 On; its read is its own input event, so it is in <see cref="EchoReads"/>).</summary>
+    public required string CvrGndCtl { get; init; }
 
     // ---- Anti-ice ----
     /// <summary>Engine anti-ice, index 0 = engine 1 (1 On).</summary>
@@ -280,7 +284,8 @@ public sealed class IniAirbusKeys
         AnnLights = "A330_ANN_LT",
         StbyCompassLight = "A330_STBY_COMPASS_LT",
         Wipers = Of("CPT_WIPER", "FO_WIPER"),
-        EchoReads = Of("FUEL_CTR_L", "FUEL_CTR_R", "XPDR_ALT_RPTG", "FO_WIPER"),
+        EchoReads = Of("FUEL_CTR_L", "FUEL_CTR_R", "XPDR_ALT_RPTG", "FO_WIPER", "CVR_GND_CTL"),
+        CvrGndCtl = "A330_CVR_GND_CTL",
         EngAntiIce = Of("ENG1_ANTI_ICE", "ENG2_ANTI_ICE"),
         WingAntiIce = "A330_WING_ANTI_ICE",
         CaptFd = "A330_CPT_FD",
@@ -325,6 +330,7 @@ public sealed class IniAirbusKeys
         yield return SeatBelts; yield return NoSmoking; yield return EmerExit;
         yield return Dome; yield return DomeLts; yield return AnnLights; yield return StbyCompassLight;
         foreach (var k in Wipers) yield return k;
+        yield return CvrGndCtl;
         foreach (var k in EngAntiIce) yield return k;
         yield return WingAntiIce;
         yield return CaptFd; yield return FoFd; yield return CaptLs; yield return FoLs;

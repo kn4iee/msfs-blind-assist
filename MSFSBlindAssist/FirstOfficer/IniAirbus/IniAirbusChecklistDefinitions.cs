@@ -109,6 +109,8 @@ public static class IniAirbusChecklistDefinitions
     {
         Id = "PREFLIGHT", Name = "Preflight",
         Items = Items(
+            // the Headwind A330's line; its read is its own input event (EchoReads), so it is never ticked from that read
+            Auto("PF_GNDCTL", "PREFLIGHT", "Recorder ground control: ON", k.CvrGndCtl, v => v > 0.5, (e, _) => e.Set(k.CvrGndCtl, 1)),
             // ADIRS: the Captain's selectors (never probed), read back
             Auto("PF_IRS", "PREFLIGHT", "Set IRS 1, 2 and 3 to NAV", S.IrsNav, v => v > 0.5, null),
             Auto("PF_OXY", "PREFLIGHT", "Crew oxygen supply: ON", k.CrewOxygen, v => v > 0.5, (e, _) => e.Set(k.CrewOxygen, 1)),

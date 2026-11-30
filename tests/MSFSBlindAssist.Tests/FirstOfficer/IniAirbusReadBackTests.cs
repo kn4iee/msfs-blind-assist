@@ -97,6 +97,8 @@ public class IniAirbusReadBackTests
         // transponder and weather
         ("A330_TCAS_TRAFFIC", 1, SelectorOwnRead),
         ("A330_XPDR_ALT_RPTG", 1, OwnInputEvent),
+        // recorders (1 On)
+        ("A330_CVR_GND_CTL", 1, "read is its own input event (B:AIRLINER_GND_CTL), so its write is said sent: defect 14, a read that follows it for Task 4"),
         ("A330_WX_SYS", 0, "selector; the ND shows WX at 0 and at 2 alike, so which system 0 is stays open (Off at 1 proven 2026-11-29): plan 04 Task 4"),
         // the definition's own control
         ("A330_AUTOBRAKE", 3, "the definition's own control, not in the map: INI_AUTOBRAKE_LEVEL 3 = MAX, its HI press never swept (defect 15)"),
@@ -769,6 +771,32 @@ public class IniAirbusReadBackTests
         await Line("BEFORE_START", "BS_FUELPUMPS").CheckAction!(exec, state);
         Assert.Equal(wing.Select(p => $"set {EventOf(p.Key)} 1"), io.Sent);
         Assert.Equal(new[] { $"Captain action required: Check {RowName(left)} and {RowName(right)}" }, speech.All);
+    }
+
+    /// <summary>
+    /// Recorder ground control (defect 14) reads its own input event, as the centre pumps do. Over an echo of Auto the
+    /// Preflight step presses GND CTL to On once, says it "sent, not confirmed", and the flow's send ticks its line; over
+    /// an echo of On nothing is sent and the Captain is asked to check it, the line left unticked and out of the latch.
+    /// </summary>
+    [Fact]
+    public async Task Recorder_ground_control_is_sent_and_left_to_the_captain_over_its_echo()
+    {
+        const string gnd = "A330_CVR_GND_CTL";
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(gnd) }, (gnd, 0));
+        var (flow, checklist) = await RunSteps(exec, state, speech, "PREFLIGHT", "PF_GNDCTL");
+        Assert.Equal(new[] { $"set {EventOf(gnd)} 1" }, io.Sent);
+        Assert.Contains($"{RowName(gnd)} sent, not confirmed.", speech.All);
+        Assert.DoesNotContain(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal));
+        Assert.Equal(0, aircraft.Waited);   // never read back
+        Assert.True(checklist.FindItem("PREFLIGHT", "PF_GNDCTL")!.IsChecked, "the flow's send did not tick the line");
+        Assert.DoesNotContain("PF_GNDCTL", flow.UnfinishedChecklistItemIds);
+
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(gnd) }, (gnd, 1));
+        (flow, checklist) = await RunSteps(exec, state, speech, "PREFLIGHT", "PF_GNDCTL");
+        Assert.Empty(io.Sent);
+        AssertCaptainChecks(speech, flow, checklist, "PREFLIGHT", "PF_GNDCTL", "recorder ground control ON");
     }
 
     /// <summary>The step said the Captain check, and only that of it: not failed ("Skipping"), not "left as", not "sent";
