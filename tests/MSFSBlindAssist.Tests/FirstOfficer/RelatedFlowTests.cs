@@ -77,7 +77,7 @@ public class RelatedFlowTests
     /// </summary>
     public static IEnumerable<object[]> A320FamilyGroups()
     {
-        foreach (var aircraft in new[] { "Fenix", "A32NX", "A330" })
+        foreach (var aircraft in new[] { "Fenix", "A32NX", "A330", "iniBuilds A330" })
         {
             yield return new object[] { aircraft, "ELEC_POWER_UP", "ELECTRICAL_POWER_UP" };   // step 1: the flow lists the action group
             yield return new object[] { aircraft, "BEFORE_START_CL", "BEFORE_START" };        // step 2: the flow is named after the phase
@@ -100,6 +100,10 @@ public class RelatedFlowTests
         "Fenix" => RelatedFlow.For(FenixFlowDefinitions.Build(), groupId)?.Id,
         "A32NX" => RelatedFlow.For(FbwA320FlowDefinitions.Build(), groupId)?.Id,
         "A330" => RelatedFlow.For(HwA330FlowDefinitions.Build(), groupId)?.Id,
+        // The iniBuilds A330-200 (IniA330Definition), not the Headwind A330 above [INI-8].
+        "iniBuilds A330" => RelatedFlow.For(
+            MSFSBlindAssist.FirstOfficer.IniAirbus.IniAirbusFlowDefinitions.Build(MSFSBlindAssist.FirstOfficer.IniAirbus.IniAirbusKeys.A330),
+            groupId)?.Id,
         _ => throw new ArgumentOutOfRangeException(nameof(aircraft), aircraft, null),
     };
 }

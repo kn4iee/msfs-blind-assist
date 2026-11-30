@@ -300,6 +300,12 @@ public sealed class A320FamilyLandingFlowA32nxTests
     protected override string Flap3Var => "A32NX_GPWS_FLAPS3";
 }
 
+// The iniBuilds A330-200 (IniA330Definition) has no class here: its Landing flow has no LD_SPOILERS_ARM
+// write. The ground spoilers stay the Captain's until plan 06 Task 4 measures the arm (the definition
+// drives them with the stock SPOILERS_ARM_ON nothing has measured on this aircraft), so its Landing flow
+// is a Captain reminder followed by a read-only check (LD_SPOILERS_CAPT, LD_SPOILERS_CHECK). It joins
+// once the arm is the First Officer's (plan 06 Task 3, the spoiler step).
+
 /// <summary>The Headwind A330 (see <see cref="A320FamilyLandingFlowTests{TExec, TState}"/>).</summary>
 public sealed class A320FamilyLandingFlowA330Tests
     : A320FamilyLandingFlowTests<HwA330ActionExecutor, HwA330StateEvaluator>

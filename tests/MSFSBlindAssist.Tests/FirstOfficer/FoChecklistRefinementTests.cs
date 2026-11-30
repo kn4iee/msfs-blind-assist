@@ -11,6 +11,7 @@ using Md11 = MSFSBlindAssist.FirstOfficer.MD11;
 using B757 = MSFSBlindAssist.FirstOfficer.BBS757;
 using B737 = MSFSBlindAssist.FirstOfficer.PMDG737;
 using IFly737 = MSFSBlindAssist.FirstOfficer.IFly737;
+using IniAirbus = MSFSBlindAssist.FirstOfficer.IniAirbus;
 
 namespace MSFSBlindAssist.Tests.FirstOfficer;
 
@@ -107,6 +108,8 @@ public class FoChecklistRefinementTests
                      A320.FbwA320ChecklistDefinitions.Build().Select(g => (g.Id, Items: g.Items.Select(i => i.Type))),
                      HwA330.HwA330ChecklistDefinitions.Build().Select(g => (g.Id, Items: g.Items.Select(i => i.Type))),
                      Fenix.FenixChecklistDefinitions.Build().Select(g => (g.Id, Items: g.Items.Select(i => i.Type))),
+                     IniAirbus.IniAirbusChecklistDefinitions.Build(IniAirbus.IniAirbusKeys.A330)
+                         .Select(g => (g.Id, Items: g.Items.Select(i => i.Type))),
                  })
         {
             var list = groups.ToList();
@@ -135,6 +138,8 @@ public class FoChecklistRefinementTests
         foreach (var g in A380.FbwA380ChecklistDefinitions.Build().Where(g => g.Id.EndsWith("_CL")))
             Assert.All(g.Items, i => Assert.Null(i.CheckAction));
         foreach (var g in Fenix.FenixChecklistDefinitions.Build().Where(g => g.Id.EndsWith("_CL")))
+            Assert.All(g.Items, i => Assert.Null(i.CheckAction));
+        foreach (var g in IniAirbus.IniAirbusChecklistDefinitions.Build(IniAirbus.IniAirbusKeys.A330).Where(g => g.Id.EndsWith("_CL")))
             Assert.All(g.Items, i => Assert.Null(i.CheckAction));
     }
 }

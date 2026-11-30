@@ -185,6 +185,9 @@ public sealed class A320FamilyLandingFlowBehaviourA32nxTests
     protected override (string Key, double Value)[] SpeedBrakeOut() => FbwLandingSeed.Ready(armed: 0.0, handle: 0.5);
 }
 
+// The iniBuilds A330-200 (IniA330Definition) has no class here, for the reason A320FamilyLandingFlowTests
+// gives: no LD_SPOILERS_ARM write until plan 06 Task 4 measures the arm; the spoilers stay the Captain's.
+
 /// <summary>The Headwind A330 (see <see cref="A320FamilyLandingFlowBehaviourTests{TExec, TState}"/>).</summary>
 public sealed class A320FamilyLandingFlowBehaviourA330Tests
     : A320FamilyLandingFlowBehaviourTests<HwA330ActionExecutor, HwA330StateEvaluator>

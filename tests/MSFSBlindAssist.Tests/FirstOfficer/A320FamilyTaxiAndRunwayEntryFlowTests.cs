@@ -5,6 +5,7 @@ using MSFSBlindAssist.FirstOfficer;
 using MSFSBlindAssist.FirstOfficer.FBWA320;
 using MSFSBlindAssist.FirstOfficer.Fenix;
 using MSFSBlindAssist.FirstOfficer.HWA330;
+using MSFSBlindAssist.FirstOfficer.IniAirbus;
 using MSFSBlindAssist.FirstOfficer.Models;
 using Xunit;
 
@@ -26,7 +27,8 @@ namespace MSFSBlindAssist.Tests.FirstOfficer;
 /// </summary>
 public class A320FamilyTaxiAndRunwayEntryFlowTests
 {
-    public static TheoryData<string> Aircraft => new() { "Fenix", "A32NX", "A330" };
+    // "A330" is the Headwind A330; "iniBuilds A330" the iniBuilds A330-200 (IniA330Definition) [INI-8].
+    public static TheoryData<string> Aircraft => new() { "Fenix", "A32NX", "A330", "iniBuilds A330" };
 
     private static readonly string[] TaxiSteps =
     {
@@ -59,6 +61,7 @@ public class A320FamilyTaxiAndRunwayEntryFlowTests
         "Fenix" => View(FenixFlowDefinitions.Build(), FenixChecklistDefinitions.Build()),
         "A32NX" => View(FbwA320FlowDefinitions.Build(), FbwA320ChecklistDefinitions.Build()),
         "A330" => View(HwA330FlowDefinitions.Build(), HwA330ChecklistDefinitions.Build()),
+        "iniBuilds A330" => View(IniAirbusFlowDefinitions.Build(IniAirbusKeys.A330), IniAirbusChecklistDefinitions.Build(IniAirbusKeys.A330)),
         _ => throw new ArgumentOutOfRangeException(nameof(aircraft), aircraft, null),
     };
 

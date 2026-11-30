@@ -6,6 +6,7 @@ using MSFSBlindAssist.FirstOfficer.FBWA320;
 using MSFSBlindAssist.FirstOfficer.Fenix;
 using MSFSBlindAssist.FirstOfficer.Generic;
 using MSFSBlindAssist.FirstOfficer.HWA330;
+using MSFSBlindAssist.FirstOfficer.IniAirbus;
 using MSFSBlindAssist.FirstOfficer.Models;
 using Xunit;
 
@@ -161,6 +162,24 @@ public sealed class A320FamilyTaxiMemoCheckA32nxTests
     protected override double[] SeatBeltsRaw => new[] { 1.0, 0.0 };
     protected override string NoSmokingVar => "XMLVAR_SWITCH_OVHD_INTLT_NOSMOKING_POSITION";
     protected override double[] NoSmokingRaw => new[] { 0.0, 1.0, 2.0 };   // 0 On / 1 Auto / 2 Off
+}
+
+/// <summary>The iniBuilds A330-200, IniA330Definition, not the Headwind A330 below [INI-8] (see
+/// <see cref="A320FamilyTaxiMemoCheckTests{TExec, TState}"/>). Its own keys: the spoilers and flaps are
+/// read only (the Captain's), the signs are the First Officer's.</summary>
+public sealed class A320FamilyTaxiMemoCheckIniA330Tests
+    : A320FamilyTaxiMemoCheckTests<IniAirbusActionExecutor, IniAirbusStateEvaluator>
+{
+    protected override IniAirbusStateEvaluator NewState() => new(IniAirbusKeys.A330);
+    protected override List<ChecklistGroup<IniAirbusActionExecutor, IniAirbusStateEvaluator>> BuildChecklists() =>
+        IniAirbusChecklistDefinitions.Build(IniAirbusKeys.A330);
+    protected override string SpoilersVar => IniAirbusKeys.SpoilersArmed;
+    protected override double[] SpoilersRaw => new[] { 1.0, 0.0 };
+    protected override string FlapLeverVar => IniAirbusKeys.Flaps;          // FLAPS HANDLE INDEX 0 Up .. 4 Full
+    protected override string SeatBeltsVar => IniAirbusKeys.A330.SeatBelts;
+    protected override double[] SeatBeltsRaw => new[] { 1.0, 0.0 };         // 1 On, 0 Off
+    protected override string NoSmokingVar => IniAirbusKeys.A330.NoSmoking;
+    protected override double[] NoSmokingRaw => new[] { 0.0, 1.0, 2.0 };    // 0 On / 1 Auto / 2 Off
 }
 
 /// <summary>The Headwind A330 (see <see cref="A320FamilyTaxiMemoCheckTests{TExec, TState}"/>).</summary>

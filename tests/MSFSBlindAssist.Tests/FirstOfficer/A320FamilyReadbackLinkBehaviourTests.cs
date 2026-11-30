@@ -515,6 +515,14 @@ public sealed class A320FamilyReadbackLinkBehaviourA32nxTests
     protected override (string Key, double Value) TcasTaRa => ("A32NX_SWITCH_TCAS_POSITION", 2.0);
 }
 
+// The iniBuilds A330-200 (IniA330Definition) has no class here yet. The runs above are shared by every
+// subclass and fixed to the A32NX's shape: their flow rows include AS_RUDDERTRIM (the A330 has no rudder
+// trim reset, no control) and LD_SPOILERS_ARM (no arm write until plan 06 Task 4 measures it), and the
+// radar runs seed predictive windshear in the A32NX's encoding (0 OFF, 1 AUTO), which on the A330 is the
+// other way round (0 AUTO, 1 OFF, measured 2026-11-22). Joining needs those made per aircraft in the
+// shared base, beyond the A330's own rows. Its read-back links are pinned by A320FamilyReadbackLinkTests,
+// its windshear values by IniAirbusFoTests.
+
 /// <summary>The Headwind A330 (see <see cref="A320FamilyReadbackLinkBehaviourTests{TExec, TState}"/>).</summary>
 public sealed class A320FamilyReadbackLinkBehaviourA330Tests
     : A320FamilyReadbackLinkBehaviourTests<HwA330ActionExecutor, HwA330StateEvaluator>

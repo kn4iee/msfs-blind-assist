@@ -9,6 +9,7 @@ using MSFSBlindAssist.FirstOfficer.Models;
 using Xunit;
 using A320 = MSFSBlindAssist.FirstOfficer.FBWA320;
 using Fenix = MSFSBlindAssist.FirstOfficer.Fenix;
+using IniAirbus = MSFSBlindAssist.FirstOfficer.IniAirbus;
 
 namespace MSFSBlindAssist.Tests.FirstOfficer;
 
@@ -193,5 +194,52 @@ public class A32nxSecuringApuFlapTests
 
         Assert.Contains("Waiting for: APU flap to close", run.Speech);
         Assert.DoesNotContain("A32NX_OVHD_ELEC_EXT_PWR_PB_IS_ON", run.Sent);
+    }
+}
+
+/// <summary>The iniBuilds A330-200 (IniA330Definition, not the Headwind A330 [INI-8]) Securing tail from the
+/// APU master, as the A32NX's: external power waits for its own flap position (INI_APU_FLAP_PERCENT) to
+/// read closed. Its external power step presses both buttons in one group step, which the fake executor
+/// records with no single event name.</summary>
+public class IniA330SecuringApuFlapTests
+{
+    private static readonly string[] Tail = { "SC_APUMASTER", "SC_APU_WAIT", "SC_EXTPWR_OFF" };
+    private static readonly IniAirbus.IniAirbusKeys K = IniAirbus.IniAirbusKeys.A330;
+
+    private static FlowDefinition<IniAirbus.IniAirbusStateEvaluator> Secure()
+        => IniAirbus.IniAirbusFlowDefinitions.Build(K).Single(f => f.Id == "SECURE");
+
+    /// <summary>An A330 evaluator reading a seeded cache: the APU master ON, external power A ON and B
+    /// off, and the APU flap at <paramref name="flapPercent"/>; null = the flap is unread.</summary>
+    private static IniAirbus.IniAirbusStateEvaluator State(double? flapPercent)
+    {
+        var values = new List<(string, double)> { (K.ApuMaster, 1), (K.ExtPower[0], 1), (K.ExtPower[1], 0) };
+        if (flapPercent != null) values.Add((IniAirbus.IniAirbusKeys.ApuFlap, flapPercent.Value));
+        var state = new IniAirbus.IniAirbusStateEvaluator(K);
+        state.SetSimConnect(SeededSimConnectCache.ConnectedWith(values.ToArray()));
+        return state;
+    }
+
+    [Fact]
+    public async Task A_closed_flap_passes_at_once_and_external_power_follows()
+    {
+        var run = await AirbusSecuringRun.RunAsync(State(flapPercent: 0), Secure(), Tail);
+
+        Assert.True(run.Finished, "the run did not finish by itself: the flap wait did not pass");
+        Assert.Contains("Waiting for: APU flap to close", run.Speech);
+        Assert.DoesNotContain("Timed out waiting for: APU flap to close", run.Speech);
+        Assert.Equal(Tail, run.Completed);
+        Assert.Empty(run.Skipped);
+        Assert.Equal(new[] { K.ApuMaster, "" }, run.Sent);   // the master, then the external power group
+    }
+
+    [Fact]
+    public async Task An_open_flap_holds_external_power()
+    {
+        var run = await AirbusSecuringRun.RunAsync(State(flapPercent: 60), Secure(), Tail, cancelWhenStarted: "SC_APU_WAIT");
+
+        Assert.Contains("Waiting for: APU flap to close", run.Speech);
+        Assert.Equal(new[] { K.ApuMaster }, run.Sent);
+        Assert.DoesNotContain("SC_EXTPWR_OFF", run.Completed);
     }
 }

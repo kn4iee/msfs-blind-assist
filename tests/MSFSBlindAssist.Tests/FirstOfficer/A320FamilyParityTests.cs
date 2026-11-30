@@ -35,6 +35,14 @@ namespace MSFSBlindAssist.Tests.FirstOfficer;
 /// </summary>
 public class A320FamilyParityTests
 {
+    // A comparison of exactly two profiles, by design: the Headwind A330 is kept equal to the A32NX by
+    // HwA330ParityTests. The iniBuilds A330-200 (IniA330Definition) is left out: every helper here
+    // compares a Fenix side with an A32NX side, so a third profile needs a three-way comparison, not a
+    // row, and the A330 is a copy of neither (its engine start, spoilers, flaps and ADIRS steps differ,
+    // and it has no CVR test, cockpit door, rudder trim or lighting-scene step). Its differences from
+    // these two, its yardstick, are closed or recorded with their reasons in plan 06's record
+    // (docs/a330/evidence/06-first-officer.md: Task 3, what the other Airbus profiles have).
+
     private const string NoCompassLight =
         "A32NX only: the Fenix has no standby-compass light (its compass is only stowed or deployed).";
 

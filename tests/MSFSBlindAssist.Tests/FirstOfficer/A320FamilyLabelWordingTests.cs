@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using A320 = MSFSBlindAssist.FirstOfficer.FBWA320;
 using A330 = MSFSBlindAssist.FirstOfficer.HWA330;
 using Fenix = MSFSBlindAssist.FirstOfficer.Fenix;
+using IniAirbus = MSFSBlindAssist.FirstOfficer.IniAirbus;
 using Xunit;
 
 namespace MSFSBlindAssist.Tests.FirstOfficer;
@@ -19,13 +20,21 @@ namespace MSFSBlindAssist.Tests.FirstOfficer;
 /// </summary>
 public class A320FamilyLabelWordingTests
 {
-    public static TheoryData<string> Aircraft => new() { "A32NX", "Fenix", "A330" };
+    // "A330" is the Headwind A330; "iniBuilds A330" the iniBuilds A330-200 (IniA330Definition) [INI-8].
+    public static TheoryData<string> Aircraft => new() { "A32NX", "Fenix", "A330", "iniBuilds A330" };
+
+    // The iniBuilds A330 is left out of the cockpit-lights and CVR lines: it has no cockpit lighting
+    // scene and no CVR test control the First Officer can press (plan 06 Task 3 Step 7c keeps each a
+    // reminder, recorded "no control"), so it has no EPU_/AS_/SD_/SC_COCKPITLT or PF_CVR line.
+    public static TheoryData<string> AircraftWithCockpitLightsAndCvr => new() { "A32NX", "Fenix", "A330" };
 
     private static Dictionary<string, string> ItemLabels(string aircraft) => aircraft switch
     {
         "A32NX" => A320.FbwA320ChecklistDefinitions.Build().SelectMany(g => g.Items).ToDictionary(i => i.Id, i => i.Label),
         "Fenix" => Fenix.FenixChecklistDefinitions.Build().SelectMany(g => g.Items).ToDictionary(i => i.Id, i => i.Label),
         "A330" => A330.HwA330ChecklistDefinitions.Build().SelectMany(g => g.Items).ToDictionary(i => i.Id, i => i.Label),
+        "iniBuilds A330" => IniAirbus.IniAirbusChecklistDefinitions.Build(IniAirbus.IniAirbusKeys.A330)
+            .SelectMany(g => g.Items).ToDictionary(i => i.Id, i => i.Label),
         _ => throw new ArgumentOutOfRangeException(nameof(aircraft)),
     };
 
@@ -34,6 +43,8 @@ public class A320FamilyLabelWordingTests
         "A32NX" => A320.FbwA320FlowDefinitions.Build().SelectMany(f => f.Steps).Select(s => (s.Id, s.Label)).ToList(),
         "Fenix" => Fenix.FenixFlowDefinitions.Build().SelectMany(f => f.Steps).Select(s => (s.Id, s.Label)).ToList(),
         "A330" => A330.HwA330FlowDefinitions.Build().SelectMany(f => f.Steps).Select(s => (s.Id, s.Label)).ToList(),
+        "iniBuilds A330" => IniAirbus.IniAirbusFlowDefinitions.Build(IniAirbus.IniAirbusKeys.A330)
+            .SelectMany(f => f.Steps).Select(s => (s.Id, s.Label)).ToList(),
         _ => throw new ArgumentOutOfRangeException(nameof(aircraft)),
     };
 
@@ -69,7 +80,7 @@ public class A320FamilyLabelWordingTests
     }
 
     [Theory]
-    [MemberData(nameof(Aircraft))]
+    [MemberData(nameof(AircraftWithCockpitLightsAndCvr))]
     public void Cockpit_lights_and_CVR_lines_are_spoken_in_full(string aircraft)
     {
         var items = ItemLabels(aircraft);

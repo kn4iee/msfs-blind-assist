@@ -12,6 +12,7 @@ using B737 = MSFSBlindAssist.FirstOfficer.PMDG737;
 using IFly737 = MSFSBlindAssist.FirstOfficer.IFly737;
 using Md11 = MSFSBlindAssist.FirstOfficer.MD11;
 using B757 = MSFSBlindAssist.FirstOfficer.BBS757;
+using IniAirbus = MSFSBlindAssist.FirstOfficer.IniAirbus;
 
 namespace MSFSBlindAssist.Tests.FirstOfficer;
 
@@ -28,6 +29,7 @@ public class FoDepartureGroupsTests
         new object[] { "PMDG 777" }, new object[] { "PMDG 737" }, new object[] { "iFly 737 MAX8" },
         new object[] { "Fenix A320" }, new object[] { "FBW A32NX" }, new object[] { "Headwind A330" },
         new object[] { "FBW A380" }, new object[] { "TFDi MD-11" }, new object[] { "BlueBird 757" },
+        new object[] { "iniBuilds A330" },
     };
 
     internal static string[] GroupIds(string profile) => profile switch
@@ -41,6 +43,8 @@ public class FoDepartureGroupsTests
         "FBW A380" => A380.FbwA380ChecklistDefinitions.Build().Select(g => g.Id).ToArray(),
         "TFDi MD-11" => Md11.Md11FoChecklistDefinitions.Build().Select(g => g.Id).ToArray(),
         "BlueBird 757" => B757.Bbs757FoChecklistDefinitions.Build().Select(g => g.Id).ToArray(),
+        // The iniBuilds A330-200 (IniA330Definition), not the Headwind A330 above [INI-8].
+        "iniBuilds A330" => IniAirbus.IniAirbusChecklistDefinitions.Build(IniAirbus.IniAirbusKeys.A330).Select(g => g.Id).ToArray(),
         _ => throw new System.ArgumentException(profile),
     };
 

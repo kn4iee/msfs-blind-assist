@@ -5,6 +5,7 @@ using MSFSBlindAssist.FirstOfficer;
 using MSFSBlindAssist.FirstOfficer.FBWA320;
 using MSFSBlindAssist.FirstOfficer.Fenix;
 using MSFSBlindAssist.FirstOfficer.HWA330;
+using MSFSBlindAssist.FirstOfficer.IniAirbus;
 using MSFSBlindAssist.FirstOfficer.Models;
 using Xunit;
 
@@ -52,7 +53,9 @@ namespace MSFSBlindAssist.Tests.FirstOfficer;
 /// </summary>
 public class A320FamilyReadbackLinkTests
 {
-    private static readonly string[] Aircraft = { "Fenix", "A32NX", "A330" };
+    // "A330" is the Headwind A330; IniA330 the iniBuilds A330-200 (IniA330Definition) [INI-8].
+    private const string IniA330 = "iniBuilds A330";
+    private static readonly string[] Aircraft = { "Fenix", "A32NX", "A330", IniA330 };
 
     internal const string RadarCheck = "AL_WXR_PWS_CHECK";
     internal const string RadarLine = "ALC_WXR";
@@ -73,18 +76,26 @@ public class A320FamilyReadbackLinkTests
     {
         foreach (var aircraft in Aircraft)
         {
+            bool ini = aircraft == IniA330;
             yield return new object?[] { aircraft, "BEFORE_START", "BS_BEACON", "BS_BEACON", "BSC_BEACON" };
-            yield return new object?[] { aircraft, "AFTER_START", "AS_RUDDERTRIM", "AS_RUDDERTRIM", "ASC_RUDDER" };
+            // The iniBuilds A330 has no rudder trim reset (no control: plan 06 Task 3 Step 7c), so its
+            // "Rudder trim: NEUTRAL" is a line the pilot confirms, with no step behind it.
+            if (!ini) yield return new object?[] { aircraft, "AFTER_START", "AS_RUDDERTRIM", "AS_RUDDERTRIM", "ASC_RUDDER" };
             // Each engine-start wait completes its own "Engine n: running" line (the line reads the
-            // state the wait waits for; a timeout stops the flow, so nothing is latched).
-            yield return new object?[] { aircraft, "ENGINE_START", "ES_ENG1_N2", "ES_ENG1_RUN", null };
-            yield return new object?[] { aircraft, "ENGINE_START", "ES_ENG2_N2", "ES_ENG2_RUN", null };
+            // state the wait waits for; a timeout stops the flow, so nothing is latched). The iniBuilds
+            // A330's waits read the engine STARTED (its own AVAIL held, N2 steady), not an N2.
+            string wait = ini ? "WAIT" : "N2";
+            yield return new object?[] { aircraft, "ENGINE_START", $"ES_ENG1_{wait}", "ES_ENG1_RUN", null };
+            yield return new object?[] { aircraft, "ENGINE_START", $"ES_ENG2_{wait}", "ES_ENG2_RUN", null };
             // The Approach flow's seat-belt write completes its own line and the Approach Checklist's
             // "Seat belts: ON" (usually "Already set" after Descent).
             yield return new object?[] { aircraft, "APPROACH", "AP_SEATBELTS", "AP_SEATBELTS", "APC_SEATBELTS" };
             // Landing (FOA-11): the arm completes its own line and the Landing Checklist's "Spoilers:
-            // ARMED"; the gear check, last, completes "Landing gear: DOWN" only.
-            yield return new object?[] { aircraft, "LANDING", "LD_SPOILERS_ARM", "LD_SPOILERS_ARM", "LDC_MEMO_SPLRS" };
+            // ARMED"; the gear check, last, completes "Landing gear: DOWN" only. On the iniBuilds A330 the
+            // arm stays the Captain's until plan 06 Task 4 measures it: a read-only check completes the two
+            // lines instead.
+            if (ini) yield return new object?[] { aircraft, "LANDING", "LD_SPOILERS_CHECK", "LD_SPOILERS_ARM", "LDC_MEMO_SPLRS" };
+            else yield return new object?[] { aircraft, "LANDING", "LD_SPOILERS_ARM", "LD_SPOILERS_ARM", "LDC_MEMO_SPLRS" };
             yield return new object?[] { aircraft, "LANDING", "LD_GEAR_DOWN_CHECK", null, "LDC_MEMO_GEAR" };
             // Taxi: every write names its own action line, and the two whose item the takeoff memo
             // reads name that read-back line too. Neither radar write names "Radar and predictive
@@ -140,6 +151,7 @@ public class A320FamilyReadbackLinkTests
             case "Fenix": AssertRadarCheck(FenixFlowDefinitions.Build(), FenixChecklistDefinitions.Build()); break;
             case "A32NX": AssertRadarCheck(FbwA320FlowDefinitions.Build(), FbwA320ChecklistDefinitions.Build()); break;
             case "A330": AssertRadarCheck(HwA330FlowDefinitions.Build(), HwA330ChecklistDefinitions.Build()); break;
+            case IniA330: AssertRadarCheck(IniFlows(), IniChecklists()); break;
             default: throw new ArgumentOutOfRangeException(nameof(aircraft), aircraft, null);
         }
     }
@@ -191,6 +203,7 @@ public class A320FamilyReadbackLinkTests
             case "Fenix": AssertTaxiRadarCheck(FenixFlowDefinitions.Build(), FenixChecklistDefinitions.Build()); break;
             case "A32NX": AssertTaxiRadarCheck(FbwA320FlowDefinitions.Build(), FbwA320ChecklistDefinitions.Build()); break;
             case "A330": AssertTaxiRadarCheck(HwA330FlowDefinitions.Build(), HwA330ChecklistDefinitions.Build()); break;
+            case IniA330: AssertTaxiRadarCheck(IniFlows(), IniChecklists()); break;
             default: throw new ArgumentOutOfRangeException(nameof(aircraft), aircraft, null);
         }
     }
@@ -229,6 +242,7 @@ public class A320FamilyReadbackLinkTests
             case "Fenix": AssertMemoCheck(FenixFlowDefinitions.Build(), FenixChecklistDefinitions.Build()); break;
             case "A32NX": AssertMemoCheck(FbwA320FlowDefinitions.Build(), FbwA320ChecklistDefinitions.Build()); break;
             case "A330": AssertMemoCheck(HwA330FlowDefinitions.Build(), HwA330ChecklistDefinitions.Build()); break;
+            case IniA330: AssertMemoCheck(IniFlows(), IniChecklists()); break;
             default: throw new ArgumentOutOfRangeException(nameof(aircraft), aircraft, null);
         }
     }
@@ -298,6 +312,7 @@ public class A320FamilyReadbackLinkTests
         "Fenix" => Undelivered(FenixFlowDefinitions.Build(), FenixChecklistDefinitions.Build()),
         "A32NX" => Undelivered(FbwA320FlowDefinitions.Build(), FbwA320ChecklistDefinitions.Build()),
         "A330" => Undelivered(HwA330FlowDefinitions.Build(), HwA330ChecklistDefinitions.Build()),
+        IniA330 => Undelivered(IniFlows(), IniChecklists()),
         _ => throw new ArgumentOutOfRangeException(nameof(aircraft), aircraft, null),
     };
 
@@ -321,8 +336,14 @@ public class A320FamilyReadbackLinkTests
         "Fenix" => (LinksOf(FenixFlowDefinitions.Build()), GroupsOf(FenixChecklistDefinitions.Build())),
         "A32NX" => (LinksOf(FbwA320FlowDefinitions.Build()), GroupsOf(FbwA320ChecklistDefinitions.Build())),
         "A330" => (LinksOf(HwA330FlowDefinitions.Build()), GroupsOf(HwA330ChecklistDefinitions.Build())),
+        IniA330 => (LinksOf(IniFlows()), GroupsOf(IniChecklists())),
         _ => throw new ArgumentOutOfRangeException(nameof(aircraft), aircraft, null),
     };
+
+    private static List<FlowDefinition<IniAirbusStateEvaluator>> IniFlows() => IniAirbusFlowDefinitions.Build(IniAirbusKeys.A330);
+
+    private static List<ChecklistGroup<IniAirbusActionExecutor, IniAirbusStateEvaluator>> IniChecklists() =>
+        IniAirbusChecklistDefinitions.Build(IniAirbusKeys.A330);
 
     private static Dictionary<(string Flow, string Step), List<string>> LinksOf<TState>(
         IEnumerable<FlowDefinition<TState>> flows) where TState : IFoStateEvaluator =>

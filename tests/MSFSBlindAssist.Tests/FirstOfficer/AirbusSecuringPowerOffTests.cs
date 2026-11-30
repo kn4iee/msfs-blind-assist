@@ -8,6 +8,7 @@ using Fenix = MSFSBlindAssist.FirstOfficer.Fenix;
 using A320 = MSFSBlindAssist.FirstOfficer.FBWA320;
 using A380 = MSFSBlindAssist.FirstOfficer.FBWA380;
 using HwA330 = MSFSBlindAssist.FirstOfficer.HWA330;
+using IniAirbus = MSFSBlindAssist.FirstOfficer.IniAirbus;
 
 namespace MSFSBlindAssist.Tests.FirstOfficer;
 
@@ -28,6 +29,10 @@ public class AirbusSecuringPowerOffTests
     private static FlowDefinition<HwA330.HwA330StateEvaluator> A330Secure() => HwA330.HwA330FlowDefinitions.Build().Single(f => f.Id == "SECURE");
     private static FlowDefinition<A380.FbwA380StateEvaluator> A380Secure() => A380.FbwA380FlowDefinitions.Build().Single(f => f.Id == "SECURE");
 
+    // The iniBuilds A330-200 (IniA330Definition), not the Headwind A330 above [INI-8].
+    private static FlowDefinition<IniAirbus.IniAirbusStateEvaluator> IniSecure() =>
+        IniAirbus.IniAirbusFlowDefinitions.Build(IniAirbus.IniAirbusKeys.A330).Single(f => f.Id == "SECURE");
+
     private static void AssertInOrder(List<string> ids, params string[] expected)
     {
         var positions = expected.Select(e => ids.IndexOf(e)).ToArray();
@@ -40,6 +45,8 @@ public class AirbusSecuringPowerOffTests
     {
         foreach (var ids in new[] { Ids(FenixSecure()), Ids(A32nxSecure()), Ids(A330Secure()) })
             AssertInOrder(ids, "SC_APUBLEED", "SC_APUMASTER", "SC_APU_WAIT", "SC_EXTPWR_OFF", "SC_BAT1", "SC_BAT2");
+        // The iniBuilds A330 switches its three batteries off in one step.
+        AssertInOrder(Ids(IniSecure()), "SC_APUBLEED", "SC_APUMASTER", "SC_APU_WAIT", "SC_EXTPWR_OFF", "SC_BATS");
     }
 
     [Fact]
@@ -52,6 +59,20 @@ public class AirbusSecuringPowerOffTests
         AssertFlapWait(A32nxSecure().Steps.Single(s => s.Id == "SC_APU_WAIT"));
         AssertFlapWait(A330Secure().Steps.Single(s => s.Id == "SC_APU_WAIT"));
         AssertFlapWait(A380Secure().Steps.Single(s => s.Id == "SC_APU_WAIT"));
+    }
+
+    /// <summary>The iniBuilds A330 waits the same way, on its own flap position (INI_APU_FLAP_PERCENT).</summary>
+    [Fact]
+    public void The_iniBuilds_A330_waits_on_its_own_flap_position()
+    {
+        var w = IniSecure().Steps.Single(s => s.Id == "SC_APU_WAIT");
+        Assert.Equal(FlowStepActionType.WaitForCondition, w.ActionType);
+        Assert.Equal(IniAirbus.IniAirbusKeys.ApuFlap, w.ConditionFieldName);
+        Assert.True(w.Condition!(0) && !w.Condition(1) && !w.Condition(100) && !w.Condition(double.NaN));
+        Assert.Equal(150, w.TimeoutSeconds);
+        Assert.Equal(FlowStepFailurePolicy.Skip, w.FailurePolicy);
+        Assert.Null(w.RunOnlyIfStepSent);   // a closed flap passes at once
+        Assert.Equal("APU flap to close", w.Label);
     }
 
     private static void AssertFlapWait<T>(FlowStep<T> w) where T : MSFSBlindAssist.FirstOfficer.IFoStateEvaluator
@@ -102,6 +123,7 @@ public class AirbusSecuringPowerOffTests
         // A NaN (unread) switch must NOT skip the absolute OFF write.
         Assert.False(A32nxSecure().Steps.Single(s => s.Id == "SC_EXTPWR_OFF").SkipCondition!(new A320.FbwA320StateEvaluator()));
         Assert.False(A330Secure().Steps.Single(s => s.Id == "SC_EXTPWR_OFF").SkipCondition!(new HwA330.HwA330StateEvaluator()));
+        Assert.False(IniSecure().Steps.Single(s => s.Id == "SC_EXTPWR_OFF").SkipCondition!(new IniAirbus.IniAirbusStateEvaluator()));
     }
 
     [Fact]
@@ -121,6 +143,14 @@ public class AirbusSecuringPowerOffTests
             Assert.Contains("SCC_BAT", links["SC_BAT1"]);
             Assert.Contains("SCC_BAT", links["SC_BAT2"]);
         }
+
+        // The iniBuilds A330: the same, its three batteries in one step.
+        var ini = Links(IniSecure());
+        Assert.Contains("SECURE", IniSecure().RelatedChecklistGroupIds);
+        Assert.Contains("SECURING_CL", IniSecure().RelatedChecklistGroupIds);
+        Assert.Contains("SCC_OXY", ini["SC_OXY"]);
+        Assert.Contains("SCC_EMEREXIT", ini["SC_EMEREXIT"]);
+        Assert.Contains("SCC_BAT", ini["SC_BATS"]);
     }
 
     private static Dictionary<string, string[]> Links<T>(FlowDefinition<T> f) where T : MSFSBlindAssist.FirstOfficer.IFoStateEvaluator

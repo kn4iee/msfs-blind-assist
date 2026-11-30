@@ -8,6 +8,7 @@ using MSFSBlindAssist.FirstOfficer.FBWA380;
 using MSFSBlindAssist.FirstOfficer.Fenix;
 using MSFSBlindAssist.FirstOfficer.HWA330;
 using MSFSBlindAssist.FirstOfficer.IFly737;
+using MSFSBlindAssist.FirstOfficer.IniAirbus;
 using MSFSBlindAssist.FirstOfficer.MD11;
 using MSFSBlindAssist.FirstOfficer.Models;
 using MSFSBlindAssist.SimConnect;
@@ -16,6 +17,7 @@ using Pmdg737Flows = MSFSBlindAssist.FirstOfficer.PMDG737.PMDG737FlowDefinitions
 using Pmdg737Checklists = MSFSBlindAssist.FirstOfficer.PMDG737.PMDG737ChecklistDefinitions;
 using Pmdg737State = MSFSBlindAssist.FirstOfficer.PMDG737.AircraftStateEvaluator;
 using Pmdg777State = MSFSBlindAssist.FirstOfficer.AircraftStateEvaluator;
+using IniState = MSFSBlindAssist.FirstOfficer.IniAirbus.IniAirbusStateEvaluator;
 
 namespace MSFSBlindAssist.Tests.FirstOfficer;
 
@@ -27,6 +29,11 @@ namespace MSFSBlindAssist.Tests.FirstOfficer;
 /// </summary>
 public class FoEngineAndGroundGuardTests
 {
+    // The iniBuilds A330-200 (IniA330Definition), not the Headwind A330 [INI-8].
+    private static List<FlowDefinition<IniState>> IniFlows() => IniAirbusFlowDefinitions.Build(IniAirbusKeys.A330);
+    private static List<ChecklistGroup<IniAirbusActionExecutor, IniState>> IniChecklists() =>
+        IniAirbusChecklistDefinitions.Build(IniAirbusKeys.A330);
+
     // ---- Flow guards: first step, read-only, Stop, unread fails --------------------------------
 
     private static void AssertGuardFirst<T>(IEnumerable<FlowDefinition<T>> flows, string flowId, string stepId, string field)
@@ -50,6 +57,7 @@ public class FoEngineAndGroundGuardTests
         AssertGuardFirst(FenixFlowDefinitions.Build(), "ELECTRICAL_POWER_UP", "EPU_ENGINES_STOPPED", "FO_ENGINES_OFF");
         AssertGuardFirst(FbwA320FlowDefinitions.Build(), "ELECTRICAL_POWER_UP", "EPU_ENGINES_STOPPED", "FO_ENGINES_OFF");
         AssertGuardFirst(HwA330FlowDefinitions.Build(), "ELECTRICAL_POWER_UP", "EPU_ENGINES_STOPPED", "FO_ENGINES_OFF");
+        AssertGuardFirst(IniFlows(), "ELECTRICAL_POWER_UP", "EPU_ENGINES_STOPPED", IniState.EnginesOff);
         AssertGuardFirst(FbwA380FlowDefinitions.Build(), "COCKPIT_PREP", "CP_ENGINES_STOPPED", FbwA380StateEvaluator.EnginesStoppedField);
         AssertGuardFirst(PMDG777FlowDefinitions.Build(), "ELECTRICAL_POWER_UP", "EPU_ENGINES_STOPPED", Pmdg777State.EnginesStoppedField);
         AssertGuardFirst(PMDG777FlowDefinitions.Build(), "COCKPIT_PREP", "CP_ENGINES_STOPPED", Pmdg777State.EnginesStoppedField);
@@ -66,6 +74,8 @@ public class FoEngineAndGroundGuardTests
         AssertGuardFirst(FbwA320FlowDefinitions.Build(), "SECURE", "SC_ON_GROUND", "SIM_ON_GROUND");
         AssertGuardFirst(HwA330FlowDefinitions.Build(), "SHUTDOWN", "SD_ON_GROUND", "SIM_ON_GROUND");
         AssertGuardFirst(HwA330FlowDefinitions.Build(), "SECURE", "SC_ON_GROUND", "SIM_ON_GROUND");
+        AssertGuardFirst(IniFlows(), "SHUTDOWN", "SD_ON_GROUND", "SIM_ON_GROUND");
+        AssertGuardFirst(IniFlows(), "SECURE", "SC_ON_GROUND", "SIM_ON_GROUND");
         AssertGuardFirst(FbwA380FlowDefinitions.Build(), "PARKING", "PK_ON_GROUND", "SIM_ON_GROUND");
         AssertGuardFirst(FbwA380FlowDefinitions.Build(), "SECURE", "SC_ON_GROUND", "SIM_ON_GROUND");
         AssertGuardFirst(PMDG777FlowDefinitions.Build(), "SHUTDOWN", "SD_ON_GROUND", Pmdg777State.OnGroundField);
@@ -97,6 +107,7 @@ public class FoEngineAndGroundGuardTests
         AssertPowerWaitBefore(FenixFlowDefinitions.Build(), "SHUTDOWN", "SD_POWER_SOURCE", FenixStateEvaluator.ApuOrExtPowerField, "SD_ENG1_OFF");
         AssertPowerWaitBefore(FbwA320FlowDefinitions.Build(), "SHUTDOWN", "SD_POWER_SOURCE", FbwA320StateEvaluator.ApuOrExtPowerField, "SD_ENG1_OFF");
         AssertPowerWaitBefore(HwA330FlowDefinitions.Build(), "SHUTDOWN", "SD_POWER_SOURCE", HwA330StateEvaluator.ApuOrExtPowerField, "SD_ENG1_OFF");
+        AssertPowerWaitBefore(IniFlows(), "SHUTDOWN", "SD_POWER_SOURCE", IniState.ApuOrExtPower, "SD_ENG1_OFF");
         AssertPowerWaitBefore(FbwA380FlowDefinitions.Build(), "PARKING", "PK_POWER_SOURCE", FbwA380StateEvaluator.ApuOrExtPowerField, "PK_MASTERS_OFF");
     }
 
@@ -134,6 +145,12 @@ public class FoEngineAndGroundGuardTests
         var a32nx = new FbwA320StateEvaluator();
         a32nx.SetSimConnect(Seed(("A32NX_OVHD_APU_START_PB_IS_AVAILABLE", apuAvail), ("A32NX_OVHD_ELEC_EXT_PWR_PB_IS_ON", extPwr)));
         Assert.Equal(expected, a32nx.GetValue(FbwA320StateEvaluator.ApuOrExtPowerField));
+
+        // The iniBuilds A330: its APU AVAIL lamp, and its two external power buttons read together.
+        var k = IniAirbusKeys.A330;
+        var ini = new IniState();
+        ini.SetSimConnect(Seed((k.ApuAvailLamp, apuAvail), (k.ExtPower[0], extPwr), (k.ExtPower[1], extPwr)));
+        Assert.Equal(expected, ini.GetValue(IniState.ApuOrExtPower));
     }
 
     [Fact]
@@ -198,6 +215,13 @@ public class FoEngineAndGroundGuardTests
         var a330 = new HwA330StateEvaluator();
         foreach (var id in new[] { "SD_ENG1_OFF", "SD_ENG2_OFF", "SC_ADIRS" })
             Assert.True(GuardOf(HwA330ChecklistDefinitions.Build(), id)(a330), id);
+        // The iniBuilds A330: its masters only. Its SC_ADIRS writes nothing (the ADIRS are the Captain's
+        // until plan 06 Task 4 measures the selectors: a read-only line with no CheckAction), so there is
+        // no tick to guard.
+        var ini = new IniState();
+        foreach (var id in new[] { "SD_ENG1_OFF", "SD_ENG2_OFF" })
+            Assert.True(GuardOf(IniChecklists(), id)(ini), id);
+        Assert.Null(IniChecklists().SelectMany(g => g.Items).Single(i => i.Id == "SC_ADIRS").CheckAction);
         var a380 = new FbwA380StateEvaluator();
         foreach (var id in new[] { "CP_MASTERS_OFF", "PK_MASTERS_OFF", "SC_ADIRS" })
             Assert.True(GuardOf(FbwA380ChecklistDefinitions.Build(), id)(a380), id);
