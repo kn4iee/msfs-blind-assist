@@ -153,6 +153,8 @@ public static class IniAirbusChecklistDefinitions
             Reminder("BS_FCU", "BEFORE_START", "Set the FCU: cleared altitude, speed and heading managed"),
             Reminder("BS_DOORS", "BEFORE_START", "Close doors and remove ground services on the EFB"),
             Reminder("BS_THRLEVERS", "BEFORE_START", "Confirm thrust levers idle"),
+            // the fleet's Before Start tail: ACARS, then the clearance (FoChecklistRefinementTests)
+            Reminder("BS_ACARS", "BEFORE_START", "Start ACARS"),
             Reminder("BS_CLEARANCE", "BEFORE_START", "Obtain pushback and start clearance"))
     };
 

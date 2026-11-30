@@ -176,6 +176,8 @@ public static class IniAirbusFlowDefinitions
             Captain("BS_FCU", "Set the FCU: cleared altitude, speed and heading managed"),
             Captain("BS_DOORS", "Close doors and remove ground services on the EFB"),
             Captain("BS_THRLEVERS", "Confirm thrust levers idle"),
+            // the fleet's Before Start tail: ACARS, then the clearance (FoChecklistRefinementTests)
+            Captain("BS_ACARS", "Start ACARS"),
             Captain("BS_CLEARANCE", "Obtain pushback and start clearance"))
     };
 

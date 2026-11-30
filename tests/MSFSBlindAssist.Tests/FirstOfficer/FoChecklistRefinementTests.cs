@@ -92,6 +92,11 @@ public class FoChecklistRefinementTests
     { AssertBeforeStartTail(HwA330.HwA330ChecklistDefinitions.Build());
       AssertBeforeStartFlowTail(HwA330.HwA330FlowDefinitions.Build()); }
 
+    // The iniBuilds A330-200 (IniA330Definition), not the Headwind A330 above [INI-8].
+    [Fact] public void IniAirbusA330_BeforeStartTail()
+    { AssertBeforeStartTail(IniAirbus.IniAirbusChecklistDefinitions.Build(IniAirbus.IniAirbusKeys.A330));
+      AssertBeforeStartFlowTail(IniAirbus.IniAirbusFlowDefinitions.Build(IniAirbus.IniAirbusKeys.A330)); }
+
     [Fact] public void Md11_BeforeStartTail()
     { AssertBeforeStartTail(Md11.Md11FoChecklistDefinitions.Build());
       AssertBeforeStartFlowTail(Md11.Md11FoFlowDefinitions.Build()); }
