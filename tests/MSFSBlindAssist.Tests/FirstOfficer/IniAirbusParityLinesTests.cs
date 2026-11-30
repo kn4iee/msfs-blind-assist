@@ -2,8 +2,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using MSFSBlindAssist.Aircraft;
-using MSFSBlindAssist.FirstOfficer.Airbus;
-using MSFSBlindAssist.FirstOfficer.FBWA320;
+using MSFSBlindAssist.Aircraft.A330;
 using MSFSBlindAssist.FirstOfficer.HWA330;
 using MSFSBlindAssist.FirstOfficer.IniAirbus;
 using MSFSBlindAssist.FirstOfficer.Models;
@@ -29,31 +28,33 @@ public class IniAirbusParityLinesTests
             .ReadLiveValue(s);
     }
 
-    private static string? A32nxLiveOf(string groupId, string itemId, double selector)
-    {
-        var s = new FbwA320StateEvaluator();
-        s.SetSimConnect(SeededSimConnectCache.With(("ENGINE_MODE_SELECTOR", selector)));
-        return FbwA320ChecklistDefinitions.Build().Single(g => g.Id == groupId).Items.Single(i => i.Id == itemId).ReadLiveValue(s);
-    }
+    /// <summary>The engine mode selector's positions in the generated map: each read value and its label.</summary>
+    private static (double Value, string Label)[] EngineModePositions() =>
+        A330ControlMap.Embedded.Controls.Single(c => c.Key == Keys.EngineModeSelector).Positions!.Select(p => (p.Value, p.Label)).ToArray();
 
     /// <summary>
     /// Taxi's and Approach's "Engine mode selector: SET" say where the selector is, as the Fenix's, the FlyByWire A32NX's
-    /// and the Headwind A330's lines do, in their words (the shared <see cref="AirbusReadbackFormat.EngineMode"/>, pinned
-    /// here against the A32NX's own line). The A330's selector reads 0 Crank, 1 Norm, 2 IGN START, the shared encoding.
-    /// An unread selector gives no value, so the line speaks as before.
+    /// and the Headwind A330's lines do, but in the panel's own words: a selector position is a cockpit word, said as the
+    /// aircraft writes it. Each is the generated map's label for the position read, the word the panel's Engine Start
+    /// Selector row says for it. An unread selector, or a read between positions, gives no value, so the line speaks as
+    /// before.
     /// </summary>
     [Theory]
     [InlineData("TAXI_CL", "TXC_ENGMODE")]
     [InlineData("APPROACH_CL", "APC_ENGMODE")]
     public void Engine_mode_lines_say_the_selector(string groupId, string itemId)
     {
-        Assert.Equal("crank", LiveOf(groupId, itemId, (Keys.EngineModeSelector, IniAirbusKeys.ModeCrank)));
-        Assert.Equal("normal", LiveOf(groupId, itemId, (Keys.EngineModeSelector, IniAirbusKeys.ModeNorm)));
-        Assert.Equal("ignition start", LiveOf(groupId, itemId, (Keys.EngineModeSelector, IniAirbusKeys.ModeIgnStart)));
-        foreach (double position in new double[] { 0, 1, 2 })
-            Assert.Equal(A32nxLiveOf(groupId, itemId, position), LiveOf(groupId, itemId, (Keys.EngineModeSelector, position)));
+        var panel = new IniA330Definition().GetVariables()[Keys.EngineModeSelector].ValueDescriptions;
+        var positions = EngineModePositions();
+        Assert.Equal(3, positions.Length);
+        foreach (var (value, label) in positions)
+        {
+            Assert.Equal(label, LiveOf(groupId, itemId, (Keys.EngineModeSelector, value)));
+            Assert.Equal(panel[value], LiveOf(groupId, itemId, (Keys.EngineModeSelector, value)));
+        }
         Assert.Null(LiveOf(groupId, itemId));
         Assert.Null(LiveOf(groupId, itemId, (Keys.EngineModeSelector, double.NaN)));
+        Assert.Null(LiveOf(groupId, itemId, (Keys.EngineModeSelector, 7)));
     }
 
     // ---------------------------------------------------------------- recorder ground control (Step 7b)
@@ -191,9 +192,13 @@ public class IniAirbusParityLinesTests
     [InlineData("sv-SE")]
     public void Engine_mode_lines_say_the_same_words_in_any_culture(string culture)
     {
-        Assert.Equal("ignition start", TestCulture.Run(culture,
-            () => LiveOf("TAXI_CL", "TXC_ENGMODE", (Keys.EngineModeSelector, IniAirbusKeys.ModeIgnStart))));
-        Assert.Equal("normal", TestCulture.Run(culture,
-            () => LiveOf("APPROACH_CL", "APC_ENGMODE", (Keys.EngineModeSelector, 1.0))));
+        // a read a hair off its position (a comma-decimal culture must not change which position it is)
+        foreach (var (value, label) in EngineModePositions())
+        {
+            Assert.Equal(label, TestCulture.Run(culture,
+                () => LiveOf("TAXI_CL", "TXC_ENGMODE", (Keys.EngineModeSelector, value + 0.01))));
+            Assert.Equal(label, TestCulture.Run(culture,
+                () => LiveOf("APPROACH_CL", "APC_ENGMODE", (Keys.EngineModeSelector, value - 0.01))));
+        }
     }
 }

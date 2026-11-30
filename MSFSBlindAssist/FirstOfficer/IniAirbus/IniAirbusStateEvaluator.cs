@@ -1,4 +1,5 @@
 using MSFSBlindAssist.Aircraft;
+using MSFSBlindAssist.Aircraft.A330;
 using MSFSBlindAssist.FirstOfficer.Airbus;
 using MSFSBlindAssist.FirstOfficer.Generic;
 
@@ -360,6 +361,23 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
     /// unread.</summary>
     public string? AntiIceText() =>
         AirbusReadbackFormat.AntiIce(GetValue(Keys.EngAntiIce[0]), GetValue(Keys.EngAntiIce[1]), GetValue(Keys.WingAntiIce));
+
+    /// <summary>The generated map's positions of each control, by key (the labels its panel row says).</summary>
+    private static readonly Lazy<IReadOnlyDictionary<string, A330ControlMap.Position[]>> MapPositions = new(() =>
+        A330ControlMap.Embedded.Controls
+            .Where(c => !string.IsNullOrEmpty(c.Key) && c.Positions is { Count: > 0 })
+            .GroupBy(c => c.Key, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.First().Positions!.ToArray(), StringComparer.Ordinal));
+
+    /// <summary>The position the generated control <paramref name="key"/> reads, in the panel's own words: the map's label
+    /// for it (a cockpit word, as the aircraft writes it; the panel row's ValueDescriptions are the same labels). Null
+    /// while unread, or when the read is no position of the map's.</summary>
+    public string? PositionName(string key)
+    {
+        double v = GetValue(key);
+        if (double.IsNaN(v) || !MapPositions.Value.TryGetValue(key, out var positions)) return null;
+        return positions.FirstOrDefault(p => Math.Abs(p.Value - v) < 0.5)?.Label;
+    }
 
     /// <summary>The autobrake level in words ("off", "low", "medium", "max"); null when unread.</summary>
     public string? AutobrakeText()
