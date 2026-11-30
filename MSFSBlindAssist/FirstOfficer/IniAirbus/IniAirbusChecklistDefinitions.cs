@@ -18,9 +18,9 @@ using S = IniAirbusStateEvaluator;
 /// harmonised with the A330 card line for line (Cockpit Preparation, Before Start, After Start, Taxi with
 /// the T.O memo, Line-up, Approach, Landing with the LDG memo, After Landing, Parking, Securing) — in the
 /// exact ids, order and words the Headwind A330 / A32NX / Fenix profiles carry (FOA-8,
-/// docs/invariants/first-officer-airbus.md, with the owner's choices recorded there). Where the iniBuilds
-/// aircraft publishes no value the First Officer can read, the line is a plain Reminder (rudder trim,
-/// engine mode, minimums) instead of an auto-detected one.
+/// docs/invariants/first-officer-airbus.md, with the owner's choices recorded there). A line the pilot sets
+/// and confirms stays a Reminder (rudder trim, engine mode, minimums), with the setting read as its live
+/// value where the First Officer reads it (the engine mode selector).
 /// </summary>
 public static class IniAirbusChecklistDefinitions
 {
@@ -418,7 +418,7 @@ public static class IniAirbusChecklistDefinitions
             Reminder("TXC_FLAPS", "TAXI_CL", "Flaps setting: SET",
                 s => AirbusReadbackFormat.FlapsLever(s.GetValue(IniAirbusKeys.Flaps))),
             Auto("TXC_WXR", "TAXI_CL", "Radar and predictive windshear: ON and AUTO", S.WxrOnAuto, v => v > 0.5, null),
-            Reminder("TXC_ENGMODE", "TAXI_CL", "Engine mode selector: SET"),
+            Reminder("TXC_ENGMODE", "TAXI_CL", "Engine mode selector: SET", EngineModeText(k)),
             Auto("TXC_MEMO_AUTOBRK", "TAXI_CL", "Autobrake: MAX", S.AutobrakeMax, v => v > 0.5, null),
             Auto("TXC_MEMO_SIGNS", "TAXI_CL", "Seat belts: ON", S.SignsOn, v => v > 0.5, null),
             Auto("TXC_MEMO_SPLRS", "TAXI_CL", "Spoilers: ARMED", IniAirbusKeys.SpoilersArmed, v => v > 0.5, null),
@@ -447,8 +447,14 @@ public static class IniAirbusChecklistDefinitions
             Reminder("APC_MINIMUM", "APPROACH_CL", "Minimum: SET"),
             Reminder("APC_AUTOBRAKE", "APPROACH_CL", "Autobrake: SET",
                 s => s.AutobrakeText()),
-            Reminder("APC_ENGMODE", "APPROACH_CL", "Engine mode selector: SET"))
+            Reminder("APC_ENGMODE", "APPROACH_CL", "Engine mode selector: SET", EngineModeText(k)))
     };
+
+    /// <summary>"Engine mode selector: SET"'s live value: where the selector is, in the words the Fenix's, the FlyByWire
+    /// A32NX's and the Headwind A330's lines say it (0 crank, 1 normal, 2 ignition start, this selector's encoding too);
+    /// null while unread.</summary>
+    private static Func<S, string?> EngineModeText(IniAirbusKeys k) =>
+        s => AirbusReadbackFormat.EngineMode(s.GetValue(k.EngineModeSelector));
 
     private static Group BuildLandingCL(IniAirbusKeys k) => new()
     {
