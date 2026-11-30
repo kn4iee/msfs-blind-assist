@@ -352,7 +352,8 @@ Measured since:
     `INI_AUTOLAND_LIGHT_TEST`. The app makes the first the variable's row and the second a silent copy
     (`IniA330Definition.Panels.cs`), so a change is said once.
   - The rudder trim knob (`AIRLINER_RUDDER_TRIM`, NOSE LEFT, CENTER, NOSE RIGHT) is spring-loaded in the aircraft:
-    a set away from CENTER keeps trimming the rudder, and the aircraft gives no trim read-out. Offered first as a
+    a set away from CENTER keeps trimming the rudder, and no trim read-out is proven (`RUDDER_TRIM_ACTUAL_ANGLE`
+    stayed 0: on the ground with the batteries, external power and the ADIRS the trim did not run). Offered first as a
     selector (`A330_RUD_TRIM`, never written), it would have stayed where a pick put it, trimming with nothing to
     hear, so after the whole-plan review (2026-11-29) it is in `left_out` and its key is retired, until a momentary
     press and a read-out are measured. Its reset key (`A330_RUD_TRIM_RESET`) stays.

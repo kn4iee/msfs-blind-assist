@@ -3399,13 +3399,13 @@
      "value": 0,
      "input": 0,
      "label": "On",
-     "proven": false
+     "proven": true
     },
     {
      "value": 1,
      "input": 1,
      "label": "Off",
-     "proven": false
+     "proven": true
     },
     {
      "value": 2,
@@ -3413,7 +3413,13 @@
      "label": "Position 2",
      "proven": false
     }
-   ]
+   ],
+   "proof": {
+    "kind": "simvar",
+    "text": "LIGHT POTENTIOMETER:7 and :8 (the dome lights) read 100 at 0 (On) and 0 at 1 (Off); 2 also reads 0",
+    "when": "0",
+    "measured": "2026-11-29"
+   }
   },
   {
    "key": "A330_STBY_COMPASS_LT",
@@ -3519,7 +3525,7 @@
      "value": 1,
      "input": 1,
      "label": "Bright",
-     "proven": false
+     "proven": true
     },
     {
      "value": 2,
@@ -3530,7 +3536,7 @@
    ],
    "proof": {
     "kind": "measured",
-    "text": "INI_POTENTIOMETER_7 dims from 100 to 30 at 2 (DIM) and stays 100 at 0 and 1",
+    "text": "with the dome light on, LIGHT POTENTIOMETER:7 and :8 (the dome lights) and INI_POTENTIOMETER_7 read 100 at 1 (BRT) and 30 at 2 (DIM); 0 (STORM) also reads 100",
     "when": "2",
     "measured": "2026-11-29"
    }
@@ -6669,7 +6675,7 @@
      "value": 1,
      "input": 1,
      "label": "Norm",
-     "proven": false
+     "proven": true
     },
     {
      "value": 2,
@@ -6677,7 +6683,12 @@
      "label": "Both on 2",
      "proven": false
     }
-   ]
+   ],
+   "proof": {
+    "kind": "measured",
+    "text": "the E/WD's FM SWTG memo shows at 0 and at 2 and goes at 1 (NORM); the captain's MCDU menu shows FM1 at both ends, so which end is BOTH ON 1 is not proven",
+    "measured": "2026-11-29"
+   }
   },
   {
    "key": "A330_ECAM_ND_XFR",

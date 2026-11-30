@@ -513,11 +513,12 @@ class SurveyControlTests(unittest.TestCase):
 
     def test_the_storm_lights_and_the_towing_switch_are_set_by_value(self):
         # measured 2026-11-29 (A330-300): the switch takes 0, 1 and 2, its read following; at 2 INI_POTENTIOMETER_7 went
-        # from 100 to 30 and back at 1, so the aircraft's own DOME LTS (0 STORM, 1 BRT, 2 DIM) names it
+        # from 100 to 30 and back at 1, so the aircraft's own DOME LTS (0 STORM, 1 BRT, 2 DIM) names it; that evening,
+        # with the dome light on, the simulator's dome lights read 100 at 1 (BRT) and 30 at 2, and 100 at 0 (STORM too)
         gen = load_generator()
         storm = self.by["A330_STORM_LT"]
         self.assertEqual("INI_STORM_LIGHT_SWITCH", storm["read"])
-        self.assertEqual([(0, 0, False), (1, 1, False), (2, 2, True)],
+        self.assertEqual([(0, 0, False), (1, 1, True), (2, 2, True)],
                          [(p["value"], p["input"], p["proven"]) for p in storm["positions"]])
         self.assertEqual(("measured", "2", "2026-11-29"), (storm["proof"]["kind"], storm["proof"]["when"], storm["proof"]["measured"]))
         curation, names = gen.load_curation(), gen.load_control_names()
@@ -532,8 +533,9 @@ class SurveyControlTests(unittest.TestCase):
                           {p["value"]: p["label"] for p in self.by["A330_NWS_TOWING"]["positions"]}))
 
     def test_the_dome_light_takes_the_aircrafts_strings_and_its_third_value_is_kept(self):
-        # measured 2026-11-29: its three values move only INI_DOME_LIGHT_SWITCH, so nothing supports another name than
-        # the aircraft's CTL TOGGLE; value 2 has no aircraft string and keeps a label of its own (never one of the others)
+        # measured 2026-11-29: its three values move only INI_DOME_LIGHT_SWITCH among the aircraft's variables; that
+        # evening the simulator's dome lights (LIGHT POTENTIOMETER:7 and :8) read 100 at 0 and 0 at 1 and at 2, which
+        # proves the aircraft's ON and OFF; value 2 has no aircraft string and keeps a label of its own (never "Off")
         gen = load_generator()
         curation, names = gen.load_curation(), gen.load_control_names()
         tables = gen.naming_tables(curation)
@@ -542,10 +544,20 @@ class SurveyControlTests(unittest.TestCase):
         self.assertNotIn("A330_DOME", curation["name_overrides"])
         self.assertEqual(gen.apply_naming(tables, own["title"]), dome["label"])
         self.assertEqual([gen.apply_naming(tables, own["positions"][k]) for k in ("0", "1")], [p["label"] for p in dome["positions"][:2]])
+        self.assertEqual([True, True, False], [p["proven"] for p in dome["positions"]])
+        self.assertEqual(("simvar", "0", "2026-11-29"), (dome["proof"]["kind"], dome["proof"]["when"], dome["proof"]["measured"]))
         over = curation["position_overrides"]["A330_DOME"]
         self.assertEqual(["2"], list(over))
         self.assertIsNone(over["2"]["aircraft_says"])
-        self.assertEqual("the aircraft lists no string for this position; it moves nothing measurable", over["2"]["why"])
+        self.assertEqual("the aircraft lists no string for this position; the dome lights read 0 there, as at 1 (Off)", over["2"]["why"])
+
+    def test_the_fm_selector_is_proven_at_norm_only(self):
+        # measured 2026-11-29 (evening): the E/WD's FM SWTG memo shows at 0 and at 2 and goes at 1, and the captain's
+        # MCDU menu shows FM1 at both ends, so only NORM is proven and the two ends stay in pairings.txt
+        fm = self.by["A330_FM_SW"]
+        self.assertEqual([False, True, False], [p["proven"] for p in fm["positions"]])
+        self.assertEqual(("measured", "2026-11-29"), (fm["proof"]["kind"], fm["proof"]["measured"]))
+        self.assertNotIn("when", fm["proof"])
 
     def test_cockpit_furniture_and_model_parts_are_left_out_with_reasons(self):
         left = load_generator().load_curation()["left_out"]

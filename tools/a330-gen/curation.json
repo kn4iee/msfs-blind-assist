@@ -4242,13 +4242,13 @@
      "value": 0,
      "input": 0,
      "name": "0",
-     "proven": false
+     "proven": true
     },
     {
      "value": 1,
      "input": 1,
      "name": "1",
-     "proven": false
+     "proven": true
     },
     {
      "value": 2,
@@ -4256,7 +4256,13 @@
      "name": "2",
      "proven": false
     }
-   ]
+   ],
+   "proof": {
+    "kind": "simvar",
+    "text": "LIGHT POTENTIOMETER:7 and :8 (the dome lights) read 100 at 0 (On) and 0 at 1 (Off); 2 also reads 0",
+    "when": "0",
+    "measured": "2026-11-29"
+   }
   },
   "AIRLINER_ANNLT_TOGGLE": {
    "key": "A330_ANN_LT",
@@ -4387,7 +4393,7 @@
      "value": 1,
      "input": 1,
      "name": "1",
-     "proven": false
+     "proven": true
     },
     {
      "value": 2,
@@ -4398,7 +4404,7 @@
    ],
    "proof": {
     "kind": "measured",
-    "text": "INI_POTENTIOMETER_7 dims from 100 to 30 at 2 (DIM) and stays 100 at 0 and 1",
+    "text": "with the dome light on, LIGHT POTENTIOMETER:7 and :8 (the dome lights) and INI_POTENTIOMETER_7 read 100 at 1 (BRT) and 30 at 2 (DIM); 0 (STORM) also reads 100",
     "when": "2",
     "measured": "2026-11-29"
    }
@@ -6760,7 +6766,7 @@
      "value": 1,
      "input": 1,
      "name": "1",
-     "proven": false
+     "proven": true
     },
     {
      "value": 2,
@@ -6768,7 +6774,12 @@
      "name": "2",
      "proven": false
     }
-   ]
+   ],
+   "proof": {
+    "kind": "measured",
+    "text": "the E/WD's FM SWTG memo shows at 0 and at 2 and goes at 1 (NORM); the captain's MCDU menu shows FM1 at both ends, so which end is BOTH ON 1 is not proven",
+    "measured": "2026-11-29"
+   }
   },
   "AIRLINER_ECAM_SWITCH": {
    "key": "A330_ECAM_ND_XFR",
@@ -13600,7 +13611,7 @@
    "2": {
     "label": "Position 2",
     "aircraft_says": null,
-    "why": "the aircraft lists no string for this position; it moves nothing measurable"
+    "why": "the aircraft lists no string for this position; the dome lights read 0 there, as at 1 (Off)"
    }
   },
   "A330_MAN_START1": {
@@ -15552,7 +15563,7 @@
   "DOOR_LOCK_FRONT": "not the cockpit's controls: no aircraft string, not written (door locks)",
   "DOOR_LOCK_LEFT": "not the cockpit's controls: no aircraft string, not written (door locks)",
   "DOOR_LOCK_RIGHT": "not the cockpit's controls: no aircraft string, not written (door locks)",
-  "AIRLINER_RUDDER_TRIM": "the rudder trim knob is spring-loaded: a set away from CENTER keeps trimming, and the aircraft gives no trim read-out; left out until a momentary press and a read-out are measured (2026-11-29)"
+  "AIRLINER_RUDDER_TRIM": "the rudder trim knob is spring-loaded: a set away from CENTER keeps trimming, and no trim read-out is proven (the trim did not run on the ground with the batteries, external power and the ADIRS, so RUDDER_TRIM_ACTUAL_ANGLE stayed 0); left out until a momentary press and a read-out are measured (2026-11-29)"
  },
  "retired_keys": {
   "A330_RUD_TRIM": "fix(a330): the rudder trim knob is left out until measured (2026-11-29): the knob is spring-loaded, so a set away from CENTER keeps trimming, and the aircraft gives no trim read-out; its event, AIRLINER_RUDDER_TRIM, is in left_out until a momentary press and a read-out are measured"
