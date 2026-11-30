@@ -649,7 +649,7 @@ No unproven value the First Officer writes makes aviation sense only the other w
 - 11, three Captain lines ticked with nothing read: for Task 3 (Step 7).
 - 12, the Landing reminder over an extended speed brake: for Task 3.
 - 13, both masters open together: for Task 6 (Step 1).
-- 14, the lines the Headwind A330 has and this profile lacks: for Task 3 (Step 7).
+- 14, the lines the Headwind A330 has and this profile lacks: fixed by a2d5ff582 (Preflight's "Recorder ground control: ON"), 3b20d0d87 (Before Start's FCU managed pushes) and 03f4ff8ed (the Taxi and Approach engine mode lines say the selector). Below, "Task 3's parity items".
 - 15, the autobrake's route: fixed by 3364fa8e6.
 
 ### What is read back now
@@ -664,7 +664,8 @@ No unproven value the First Officer writes makes aviation sense only the other w
 
 ### What says "sent"
 
-- The reads that cannot show their switch: the centre tank pumps (their own input event), altitude reporting (its own input event) and the first officer's wiper (a variable never seen to follow a write). None has a read elsewhere in the app yet; the FUEL page and the ND are later plans.
+- The reads that cannot show their switch: the centre tank pumps (their own input event), altitude reporting (its own input event), recorder ground control (its own input event, since a2d5ff582) and the first officer's wiper (a variable never seen to follow a write). None has a read elsewhere in the app yet; the FUEL page and the ND are later plans.
+- The FCU's knob pushes before start (since 3b20d0d87): nothing reads a push back yet, as plan 05's managed and selected reads are not registered (`IniAirbusKeys.PressesNotReadBack`).
 - The STS page press: the map names no page for it. It is left alone while INI_ECAM_ACTIVE_PAGE reads 14, the number the map's page row names Status (unproven: if it is wrong, the guard only never fires).
 - A write of one of these is said "<row> sent, not confirmed." It is a step-by-step line, so "Speak flow progress" silences it.
 - Where one of the three switches already reads the position wanted, the panel would send nothing: nothing is sent and the step is the Captain's to check, in a Captain reminder's words ("Captain action required: Check the centre tank pumps ON"). It is neither failed nor done: no "Skipping", and its line stays unticked and out of the latch. Nothing is forced: if these controls toggle, a send would flip one that is right. A hand tick names the rows ("Captain action required: Check Center L and Center R").
@@ -675,7 +676,7 @@ No unproven value the First Officer writes makes aviation sense only the other w
 
 ### The proof gate
 
-- `AwaitingProof` lists 73 pairs for Task 4. Nothing this round added or proved one.
+- `AwaitingProof` lists 77 pairs for Task 4. Task 3 added four: GND CTL at On (its read is its own input event), and the speed, heading and altitude knob pushes (the definition's own controls, not in the map). The rudder trim reset is a momentary key, with no position to prove.
 - `ProofNotReadable` lists 2: A330_FUEL1L1 and A330_TCAS_MODE, whose proof variables the definition does not register.
 
 ### The cross-profile tests
@@ -701,6 +702,18 @@ Left out, each with its reason:
 - A320FamilyLandingFlowTests and A320FamilyLandingFlowBehaviourTests: the Landing flow writes no spoiler arm; the spoilers stay the Captain's until Task 4 measures the arm.
 - A320FamilyTakeoffFlapsNoPlanTests: no takeoff flaps write; the flaps stay the Captain's.
 - A320FamilyLabelWordingTests' cockpit lights and CVR theory: the aircraft has no cockpit lighting scene and no CVR test control.
-- A320FamilyReadbackLinkTests' rudder trim row, and the behaviour tests' AS_RUDDERTRIM and LD_SPOILERS_ARM rows: no rudder trim reset control, and no spoiler arm write until Task 4.
+- The behaviour tests' LD_SPOILERS_ARM row: no spoiler arm write until Task 4. The rudder trim rows left this list with 0a55b8998, which added the reset.
 - FoEngineAndGroundGuardTests' engine and IRS ticks: the two master ticks only; SC_ADIRS writes nothing, as the ADIRS are the Captain's.
 - A320FamilyParityTests: it compares a Fenix side with an A32NX side, and the A330 is a copy of neither.
+
+### Task 3's parity items
+
+- The take-off configuration verdict: not built. The FlyByWire A32NX presses the test and ticks its lines, with no verdict; the Fenix speaks one from fresh reads of its master warning and caution, "normal" only once both read dark past its measured press-to-light time. The A330 has both lights' reads (`INI_MASTER_WARNING_ACTIVE`, lit by the engine fire test on 2026-11-28; `INI_MASTER_CAUTION_ACTIVE`, unmeasured, and lit on batteries by four cautions that have nothing to do with the take-off configuration), but nobody has measured whether the T.O CONFIG test lights either over a bad configuration, or how soon. A verdict from them could say "normal" over a bad configuration. The E/WD's own result is read only through plan 08's display windows, not started. So TX_CONFIG stays the A32NX's press-and-tick, as on every Airbus profile but the Fenix; f17233f1d pins it.
+- The emergency exit lights: nothing to build. The Fenix and the A32NX arm them in Preflight and switch them off in Securing, a plain switch, and the A330 already does both (PF_EMEREXIT at Arm, SC_EMEREXIT at Off, each read back). The guard sequence is the PMDG 777's; the A330's EMER EXIT LT has no guard. f17233f1d pins it.
+- The centre tank pumps (Step 6): no automation added. `CenterFuelPumpAutomation` runs only on the Boeing profiles (both PMDG jets, the iFly 737, the BlueBird 757); the Fenix and the A32NX have none. The simulator's procedures switch the centre pumps on in cockpit preparation (FUEL PUMPS: ON) and off at parking, with nothing between; the First Officer already does both. The fuel panel's only other centre-tank control, CTR XFR, is a non-normal item there. And the pumps' read is their own input event (defect 1): an automation that switches them on a read of their state would act on the last value written, not on the pumps.
+- Step 7(c), the CVR test: no control (no CVR test key in the map, and no input event for one).
+- Step 7(c), the cockpit lighting scene: no control. The interior lights are separate knobs, which the simulator's preliminary cockpit preparation leaves "AS REQUIRED"; the annunciator and dome steps are already the First Officer's.
+- Step 7(c), the rudder trim reset: control found, `A330_RUD_TRIM_RESET` (plan 04; one set of its input event resets the trim with the hydraulics on). Added by 0a55b8998: After Start's "Rudder trim: RESET" after the ground spoilers, as the Headwind A330's, completing "Rudder trim: NEUTRAL" too, as on the Fenix, the A32NX and the Headwind A330. NEUTRAL stays a line the pilot confirms. `FoWriteRoute` now gives a push key with a press value the panel's own route (one set through its input event).
+- Step 7(c), the cockpit door: control found, `A330_CKPT_DOOR_LOCK` (Unlock and Lock proven, Norm unproven). Not added: the switch rests at NORM, so a step would write Lock and then NORM, an unproven position; its read is the switch, not the door, and the door's own read (`INI_COCKPIT_DOOR_OPEN`) is not registered; and the simulator's procedures never touch it.
+- The engine mode lines (Step 7(d)) say the Fenix's and the A32NX's words ("crank", "normal", "ignition start"), not the panel's position names, as the A330's announcements follow those two.
+- Left for Task 4: the T.O CONFIG test's master lights (press it with the flaps up, time both reads), then the Fenix's verdict; a read that follows GND CTL; a read-back for the FCU pushes once plan 05 registers its managed and selected reads; the door (prove NORM, register the door's read, then the Headwind A330's Before Start and Shutdown steps); and "Rudder trim: NEUTRAL" from `RUDDER_TRIM_ACTUAL_ANGLE` (registered as `A330_RUD_TRIM_POS`) once the angle a reset leaves is measured.
