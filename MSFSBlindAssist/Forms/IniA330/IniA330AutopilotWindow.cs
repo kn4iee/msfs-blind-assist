@@ -4,10 +4,12 @@ namespace MSFSBlindAssist.Forms.IniA330;
 
 /// <summary>
 /// The iniBuilds A330 Ctrl+P autopilot window: every FCU mode button and knob push/pull as a
-/// button labelled with its live state (from the FCU's own button lights / engage flags), plus a
-/// Read Flight Modes button. Pressing a button fires the aircraft's pulse L:var; the resulting
-/// mode change is announced by the definition's flight-mode monitor, not by this window (the
-/// screen reader already reads the button).
+/// button labelled with its live state, plus a Read Flight Modes button. The states come from
+/// <c>A330FcuAutopilotRows</c>: AP 1, AP 2 and A/THR engaged or off; LOC and APPR armed or active
+/// from the flight modes; each knob's row the window's managed or selected word; V/S dashes. A row
+/// with no readable state shows its label alone. Pressing a button fires the aircraft's press; the
+/// window says nothing itself: the caption changes within half a second and the screen reader reads
+/// the button, and any mode change is announced by the definition's flight-mode monitor.
 /// </summary>
 public sealed class IniA330AutopilotWindow : Form
 {

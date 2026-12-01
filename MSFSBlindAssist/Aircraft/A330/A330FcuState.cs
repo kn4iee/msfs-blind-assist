@@ -20,6 +20,25 @@ internal static class A330FcuState
     internal static bool IsManaged(double dot) => dot > 0.5;
     internal static bool IsDashed(double dashed) => dashed > 0.5;
 
+    /// <summary>The bare mode word of the speed, heading or altitude window: "managed" or "selected", empty while the
+    /// dot has not been read (and for the V/S window, which has no dot).</summary>
+    public static string ModeWord(A330FcuWindow window, Func<string, double?> read)
+    {
+        string dotKey = window switch
+        {
+            A330FcuWindow.Heading => HeadingDot,
+            A330FcuWindow.Speed => SpeedDot,
+            A330FcuWindow.Altitude => AltitudeDot,
+            _ => "",
+        };
+        if (dotKey.Length == 0 || read(dotKey) is not double dot) return "";
+        return IsManaged(dot) ? "managed" : "selected";
+    }
+
+    /// <summary>True while the V/S window shows dashes.</summary>
+    public static bool IsVerticalSpeedDashed(Func<string, double?> read)
+        => read(VerticalSpeedDashed) is double dashed && IsDashed(dashed);
+
     /// <summary>
     /// The window as the pilot would read it: "Heading 270, selected", "Altitude 5000 feet, managed", "Speed managed"
     /// (dashes with the dot lit), "V/S dashes". A dot or dash that cannot be read leaves the value alone. Track and

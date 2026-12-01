@@ -78,25 +78,27 @@ public partial class IniA330Definition
 
     internal IEnumerable<Forms.IniA330.IniA330AutopilotWindow.Row> AutopilotRows(SimConnectManager sim, ScreenReaderAnnouncer announcer)
     {
-        bool On(string key) => (sim.GetCachedVariableValue(key) ?? 0) > 0.5;
-        Forms.IniA330.IniA330AutopilotWindow.Row R(string label, Func<string> state, string key)
-            => new(label, state, () => PressAutopilot(sim, announcer, key));
+        // each row's state word is A330FcuAutopilotRows.State's (tested apart from the window); a press says nothing
+        // itself: the window's caption changes and the screen reader reads the button
+        Forms.IniA330.IniA330AutopilotWindow.Row R(string label, string key)
+            => new(label, () => A330FcuAutopilotRows.State(key, sim.GetCachedVariableValue, CurrentFma()),
+                () => PressAutopilot(sim, announcer, key));
         // The Fenix window's buttons first, in its order (the A330 has no EXPED or disconnect buttons),
         // then the A330's own knob keys; no Alt access keys, as on the Fenix.
-        yield return R("AP1", () => On("A330_AP1_ON") ? "engaged" : "off", "A330_AP1");
-        yield return R("AP2", () => On("A330_AP2_ON") ? "engaged" : "off", "A330_AP2");
-        yield return R("ATHR", () => On("A330_ATHR_ON") ? "on" : "off", "A330_ATHR");
-        yield return R("APPR", () => "", "A330_APPR");
-        yield return R("LOC", () => CurrentFma().Lateral.StartsWith("LOC") ? "active" : "", "A330_LOC");
-        yield return R("Speed Push", () => "", "A330_SPD_PUSH");
-        yield return R("Speed Pull", () => SpeedManaged() ? "managed now" : "selected now", "A330_SPD_PULL");
-        yield return R("Heading Push", () => "", "A330_HDG_PUSH");
-        yield return R("Heading Pull", () => CurrentFma().Lateral, "A330_HDG_PULL");
-        yield return R("Altitude Push", () => "", "A330_ALT_PUSH");
-        yield return R("Altitude Pull", () => CurrentFma().Vertical, "A330_ALT_PULL");
-        yield return R("V/S Push", () => "", "A330_VS_PUSH");
-        yield return R("V/S Pull", () => "", "A330_VS_PULL");
-        yield return R("ALT (hold this altitude)", () => "", AltButtonKey);
+        yield return R("AP1", "A330_AP1");
+        yield return R("AP2", "A330_AP2");
+        yield return R("ATHR", "A330_ATHR");
+        yield return R("APPR", "A330_APPR");
+        yield return R("LOC", "A330_LOC");
+        yield return R("Speed Push", "A330_SPD_PUSH");
+        yield return R("Speed Pull", "A330_SPD_PULL");
+        yield return R("Heading Push", "A330_HDG_PUSH");
+        yield return R("Heading Pull", "A330_HDG_PULL");
+        yield return R("Altitude Push", "A330_ALT_PUSH");
+        yield return R("Altitude Pull", "A330_ALT_PULL");
+        yield return R("V/S Push", "A330_VS_PUSH");
+        yield return R("V/S Pull", "A330_VS_PULL");
+        yield return R("ALT (hold this altitude)", AltButtonKey);
         yield return new("Read flight modes", () => "", () => announcer.AnnounceImmediate(CurrentFma().Summary()));
     }
 
