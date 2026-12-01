@@ -105,7 +105,6 @@ public class IniAirbusReadBackTests
         ("A330_FO_LS", 1, ToggleOwnRead), ("A330_FO_LS", 0, ToggleOwnRead),
         // transponder and weather
         ("A330_TCAS_TRAFFIC", 1, SelectorOwnRead),
-        ("A330_XPDR_ALT_RPTG", 1, OwnInputEvent),
         ("A330_WX_SYS", 0, "selector; the ND shows WX at 0 and at 2 alike, so which system 0 is stays open (Off at 1 proven 2026-11-29): plan 04 Task 4"),
         // the definition's own controls
         ("A330_SPD_PUSH", 1, FcuPush), ("A330_HDG_PUSH", 1, FcuPush), ("A330_ALT_PUSH", 1, FcuPush),
@@ -144,6 +143,9 @@ public class IniAirbusReadBackTests
             + "INI_GND_CTL followed the switch both ways within 2 s, and went 0 to 1 when the First Officer's Preflight step sent On"),
         ("A330_FO_WIPER", 0, "measured 2026-12-01 on the ground, powered (plan 06): AIRLINER_FO_WIPER_SWITCH set to Slow took FO_WIPER_SWITCH 0 to 1 "
             + "and started WIPER_ANIMATION_FO; set to Off took it 1 to 0 and stopped the animation: the map's read follows the switch"),
+        ("A330_XPDR_ALT_RPTG", 1, "measured 2026-12-01 on the ground, powered (plan 06): with the transponder On, TRANSPONDER STATE:1 read 4 (ALT); "
+            + "AIRLINER_TCAS_ALT set to Off changed no L:var at all and TRANSPONDER STATE stayed 4: the aircraft models nothing but the input's own "
+            + "value, which is the state the First Officer reads"),
         // the fire tests: push keys, in the fire family the generator never probed
         ("A330_ENG_FIRE_TEST", 1, "measured 2026-11-30 on the ground (plan 06, the owner's run): AIRLINER_ENGINE_FIRE_TEST's _Push held "
             + "set INI_ENG_FIRE_TEST and INI_MASTER_WARNING_ACTIVE to 1 and showed the ECAM ENG page; its _Release cleared them"),
@@ -840,6 +842,15 @@ public class IniAirbusReadBackTests
     private static string RowName(string key) => new IniA330Definition().GetVariables()[key].DisplayName;
 
     /// <summary>
+    /// The controls whose map read is their own input event and which are no echo reads, because the aircraft models no
+    /// other state for them: its own input value is the only state the switch has. Altitude reporting, measured 2026-12-01
+    /// on the ground, powered: with the transponder On, TRANSPONDER STATE:1 read 4 (ALT); AIRLINER_TCAS_ALT set to Off
+    /// changed no L:var at all and TRANSPONDER STATE stayed 4. The First Officer reads and reads back that input value, as
+    /// the Fenix's altitude reporting is read on its own switch.
+    /// </summary>
+    private static readonly string[] OwnInputIsTheState = { "A330_XPDR_ALT_RPTG" };
+
+    /// <summary>
     /// A write nothing can read back is said "sent, not confirmed", never "set", and is never read back. Every control
     /// the First Officer writes whose map read is its own input event is in <see cref="IniAirbusKeys.EchoReads"/>, unless the aircraft keeps its state on a
     /// key the First Officer reads (<see cref="IniAirbusKeys.StateReads"/>: recorder ground control's INI_GND_CTL, measured
@@ -855,8 +866,10 @@ public class IniAirbusReadBackTests
         // ...unless its state is read elsewhere (StateReads: recorder ground control's INI_GND_CTL, measured 2026-11-30)
         foreach (var key in written.Where(k => map.TryGetValue(k, out var c) && c.Read is { Length: > 0 } r
                      && A330ControlMap.ParseReadKind(r).kind == A330ControlMap.ReadKind.InputEvent))
-            Assert.True(Keys.EchoReads.Contains(key) || Keys.StateReads.ContainsKey(key), $"{key} reads its own input event, and nothing else");
+            Assert.True(Keys.EchoReads.Contains(key) || Keys.StateReads.ContainsKey(key) || OwnInputIsTheState.Contains(key),
+                $"{key} reads its own input event, and nothing else");
         Assert.DoesNotContain(Keys.StateReads.Keys, Keys.EchoReads.Contains);
+        Assert.DoesNotContain(OwnInputIsTheState, Keys.EchoReads.Contains);
         Assert.All(Keys.EchoReads, key => Assert.Contains(key, written));
 
         foreach (var key in Keys.EchoReads)
@@ -872,26 +885,53 @@ public class IniAirbusReadBackTests
     }
 
     /// <summary>
-    /// Altitude reporting reads its own input event, so a read of On after a write of On says nothing about the switch
-    /// (defect 4). Over an echo that differs, the Preflight step is never "Already set" from it; its write is sent and
-    /// said "sent, not confirmed", and the flow's send ticks the line, which is never ticked from the echo. An echo
-    /// already at the position is the Captain's to check
-    /// (<see cref="An_echo_already_at_the_wanted_position_asks_the_captain_to_check"/>).
+    /// Altitude reporting is a normal step read on its own switch, as the Fenix's: the aircraft models nothing but the
+    /// input's own value (measured 2026-12-01: switching it Off changed no L:var, and the transponder kept reporting ALT),
+    /// so that value is the switch's state (<see cref="OwnInputIsTheState"/>). Already set when it reads On, done once it
+    /// reads On after the write, failed (named, "Skipping", out of the latch) when it never does, and its line ticks from it.
     /// </summary>
     [Fact]
-    public async Task A_step_read_from_its_own_input_event_says_sent_not_set()
+    public async Task Altitude_reporting_is_a_normal_step_read_on_its_own_switch()
     {
         const string alt = "A330_XPDR_ALT_RPTG";
+        Assert.DoesNotContain(alt, Keys.EchoReads);
+        Assert.Equal(alt, Keys.ReadKeyOf(alt));
+        Assert.Equal(1, Reading((alt, 1)).GetValue(alt));   // read, never unread
+        var step = FlowStep("PREFLIGHT", "PF_ALTRPTG");
         var line = Line("PREFLIGHT", "PF_ALTRPTG");
+        Assert.Null(step.LeaveAloneWhen);
+        Assert.True(step.SkipCondition!(Reading((alt, 1))), "On is already set");
+        Assert.False(step.SkipCondition!(Reading((alt, 0))));
+        Assert.False(step.SkipCondition!(Reading()), "unread is not already set");
+        Assert.True(Done(line, Reading((alt, 1))));
+        Assert.False(Done(line, Reading((alt, 0))));
 
+        // Off: sent, read back On a second later, said nothing, the line ticked
         var io = new A330PanelSetTests.FakeIo();
-        var (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(alt) }, (alt, 0));
+        var (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(alt) }, (alt, 0));
+        aircraft.LagMs = 1000;
         var flowManager = await RunStep(exec, state, speech, "PREFLIGHT", "PF_ALTRPTG");
         Assert.Equal(new[] { $"set {EventOf(alt)} 1" }, io.Sent);
-        Assert.Contains($"{RowName(alt)} sent, not confirmed.", speech.All);
-        Assert.DoesNotContain(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal));
-        Assert.DoesNotContain("PF_ALTRPTG", flowManager.UnfinishedChecklistItemIds);   // the flow's send ticks it
-        Assert.False(Done(line, Reading((alt, 1))), "the line is ticked from the echo of a write");
+        Assert.True(aircraft.Moved);
+        Assert.Equal(1, state.GetValue(alt));
+        Assert.DoesNotContain(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal) || l.Contains("sent, not confirmed", StringComparison.Ordinal));
+        Assert.DoesNotContain("PF_ALTRPTG", flowManager.UnfinishedChecklistItemIds);
+
+        // already On: nothing sent, nothing asked of the Captain
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(alt) }, (alt, 1));
+        flowManager = await RunStep(exec, state, speech, "PREFLIGHT", "PF_ALTRPTG");
+        Assert.Empty(io.Sent);
+        Assert.DoesNotContain(speech.All, l => l.StartsWith("Captain action", StringComparison.Ordinal) || l.StartsWith("Skipping", StringComparison.Ordinal));
+        Assert.DoesNotContain("PF_ALTRPTG", flowManager.UnfinishedChecklistItemIds);
+
+        // an input that never reads On: the step fails and the line stays out of the latch
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(alt) }, (alt, 0));
+        aircraft.Stuck.Add(alt);
+        flowManager = await RunStep(exec, state, speech, "PREFLIGHT", "PF_ALTRPTG");
+        Assert.Contains(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal));
+        Assert.Contains("PF_ALTRPTG", flowManager.UnfinishedChecklistItemIds);
     }
 
     /// <summary>
@@ -994,28 +1034,22 @@ public class IniAirbusReadBackTests
     [Fact]
     public async Task Sent_not_confirmed_speaks_with_flow_progress_off()
     {
-        const string alt = "A330_XPDR_ALT_RPTG";
-        string sent = $"{RowName(alt)} sent, not confirmed.";
+        const string left = "A330_FUEL_CTR_L", right = "A330_FUEL_CTR_R";
+        string sent = $"{RowName(left)} and {RowName(right)} sent, not confirmed.";
+        var events = Keys.FuelPumps.Select(p => EventOf(p.Key)).ToArray();
+        var wingOn = Keys.FuelPumps.Where(p => p.Key is not (left or right)).Select(p => (p.Key, (double)p.On));
 
-        // a flow step
+        // a flow step: the centre pumps (echo reads), the wing pumps already On
         var io = new A330PanelSetTests.FakeIo();
-        var (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(alt) }, (alt, 0));
-        var flow = IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == "PREFLIGHT");
-        flow.Steps = flow.Steps.Where(s => s.Id == "PF_ALTRPTG").ToList();
+        var (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, events, wingOn.Append((left, 1.0)).Append((right, 1.0)).ToArray());
+        var flow = IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == "BEFORE_START");
+        flow.Steps = flow.Steps.Where(s => s.Id is "BS_FUELPUMPS_WING" or "BS_FUELPUMPS").ToList();
         var flowManager = new FlowManager<IniAirbusActionExecutor, S>(state, exec,
             new ChecklistManager<IniAirbusActionExecutor, S>(state, exec, IniAirbusChecklistDefinitions.Build(Keys)), speech)
         { SpeakProgress = false };
         await RunToEnd(flowManager, flow);
-        Assert.Equal(new[] { $"set {EventOf(alt)} 1" }, io.Sent);
-        Assert.Equal(new[] { "Preflight flow started", sent, "Preflight flow complete" }, speech.All);
-
-        // a hand tick, with the window's flow progress off
-        io = new A330PanelSetTests.FakeIo();
-        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(alt) }, (alt, 0));
-        ProgressOff(exec);
-        await Line("PREFLIGHT", "PF_ALTRPTG").CheckAction!(exec, state);
-        Assert.Equal(new[] { $"set {EventOf(alt)} 1" }, io.Sent);
-        Assert.Equal(new[] { sent }, speech.All);
+        Assert.Equal(new[] { $"set {EventOf(left)} 0", $"set {EventOf(right)} 0" }, io.Sent);
+        Assert.Equal(new[] { "Before Start flow started", sent, "Before Start flow complete" }, speech.All);
 
         // a press nothing reads back (the FCU's speed knob push), a hand tick (the rig's panel, with no MobiFlight module,
         // says its own line about the calculator path too, as An_fcu_push_is_said_sent_not_confirmed hears)
@@ -1026,11 +1060,9 @@ public class IniAirbusReadBackTests
         await Line("BEFORE_START", "BS_FCUSPD").CheckAction!(exec, state);
         Assert.Contains($"{RowName("A330_SPD_PUSH")} sent, not confirmed.", speech.All);
 
-        // a group of them: the centre pumps, the wing pumps already On
-        const string left = "A330_FUEL_CTR_L", right = "A330_FUEL_CTR_R";
+        // a hand tick of a group of them: the centre pumps, the wing pumps already On
         io = new A330PanelSetTests.FakeIo();
-        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, Keys.FuelPumps.Select(p => EventOf(p.Key)).ToArray(),
-            Keys.FuelPumps.Where(p => p.Key is not (left or right)).Select(p => (p.Key, (double)p.On)).Append((left, 1.0)).Append((right, 1.0)).ToArray());
+        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, events, wingOn.Append((left, 1.0)).Append((right, 1.0)).ToArray());
         ProgressOff(exec);
         await Line("BEFORE_START", "BS_FUELPUMPS").CheckAction!(exec, state);
         Assert.Equal(new[] { $"{RowName(left)} and {RowName(right)} sent, not confirmed." }, speech.All);
@@ -1088,7 +1120,7 @@ public class IniAirbusReadBackTests
     /// "Skipping" is said, the Captain is asked to check that control, and its line stays unticked and out of the
     /// latch, as a skipped step's does. In a group the readable switches keep their write and read-back; only the
     /// echo-read ones go to the Captain. Cases: the centre pumps on a fresh load (their echo reads On) while the wing
-    /// pumps read Off; altitude reporting over an echo of On; the centre pumps OFF at Shutdown over an echo of Off; and a hand tick of "Fuel pumps: ON", where
+    /// pumps read Off; the centre pumps OFF at Shutdown over an echo of Off; and a hand tick of "Fuel pumps: ON", where
     /// the First Officer names the pumps for the Captain to check.
     /// </summary>
     [Fact]
@@ -1117,14 +1149,6 @@ public class IniAirbusReadBackTests
         Assert.Equal(wing.Select(p => $"set {EventOf(p.Key)} 1"), io.Sent);   // each wing pump pressed once, none centre
         Assert.All(wing, p => Assert.Equal(p.On, state.GetValue(p.Key)));       // and read back On
         AssertCaptainChecks(speech, flow, checklist, "BEFORE_START", "BS_FUELPUMPS", "Center L and R ON");
-
-        // altitude reporting over an echo of On
-        const string alt = "A330_XPDR_ALT_RPTG";
-        io = new A330PanelSetTests.FakeIo();
-        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(alt) }, (alt, 1));
-        (flow, checklist) = await RunSteps(exec, state, speech, "PREFLIGHT", "PF_ALTRPTG");
-        Assert.Empty(io.Sent);
-        AssertCaptainChecks(speech, flow, checklist, "PREFLIGHT", "PF_ALTRPTG", $"{RowName(alt)} ON");
 
         // the centre pumps OFF at Shutdown over an echo of Off; the wing pumps already read Off
         io = new A330PanelSetTests.FakeIo();
@@ -1175,25 +1199,14 @@ public class IniAirbusReadBackTests
     }
 
     /// <summary>
-    /// A hand tick's Captain check names the position wanted, as its flow step's does ("... Check TCAS Altitude ON"), never
-    /// the control alone: the pilot hears what to check it for. One control says the flow step's own words; several at one
-    /// position say it once, after them ("Center L and Center R ON"); several at different positions say each its own.
+    /// A hand tick's Captain check names the position wanted, as its flow step's does ("... Check Center L and R ON"), never
+    /// the control alone: the pilot hears what to check it for. Several at one position say it once, after them ("Center L
+    /// and Center R ON"); several at different positions say each its own. The centre pumps are the only echo reads left
+    /// that a hand tick checks (a hand tick of them: <see cref="An_echo_already_at_the_wanted_position_asks_the_captain_to_check"/>).
     /// </summary>
     [Fact]
-    public async Task A_hand_tick_captain_check_names_the_position()
+    public void A_hand_tick_captain_check_names_the_position()
     {
-        foreach (var (group, id, key, echo) in new[]
-                 {
-                     ("PREFLIGHT", "PF_ALTRPTG", "A330_XPDR_ALT_RPTG", 1.0),
-                 })
-        {
-            var io = new A330PanelSetTests.FakeIo();
-            var (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(key) }, (key, echo));
-            await Line(group, id).CheckAction!(exec, state);
-            Assert.Empty(io.Sent);
-            Assert.Equal(new[] { FlowStep(group, id).LeaveAloneText }, speech.All);
-        }
-
         // the words, in any culture
         Assert.Equal("Center L and Center R ON", TestCulture.Run("de-DE",
             () => IniAirbusActionExecutor.CheckedWhat(new[] { ("Center L", (string?)"On"), ("Center R", (string?)"On") })));

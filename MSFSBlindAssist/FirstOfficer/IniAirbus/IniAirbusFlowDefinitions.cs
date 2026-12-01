@@ -157,8 +157,11 @@ public static class IniAirbusFlowDefinitions
             // the engine fire test, as the APU's (measured the same day: INI_ENG_FIRE_TEST, the ECAM ENG page). ONE key on this
             // aircraft (INI_ENG1_FIRE_TEST and INI_ENG2_FIRE_TEST stayed 0), so one step where the Fenix has one per engine
             Done(SW("PF_FIRE_ENG", "Engine Fire Test", k.EngFireTest, 1), "PF_FIRE_ENG"),
-            // its read is its own input event (EchoStep): never "Already set" from it
-            Done(EchoStep(SW("PF_ALTRPTG", "TCAS Altitude: ON", k.AltReporting, 1), null, "TCAS Altitude ON"), "PF_ALTRPTG"),
+            // a normal step as the Fenix's: its read is its own input event, the only state the aircraft keeps for the switch
+            // (measured 2026-12-01: switching it Off changed no L:var and the transponder kept reporting ALT), so it is already
+            // set when that reads On, done once it reads On after the write, and failed otherwise
+            Done(Skip(SW("PF_ALTRPTG", "TCAS Altitude: ON", k.AltReporting, 1),
+                s => s.IsOn(k.AltReporting)), "PF_ALTRPTG"),
             Done(Skip(SW("PF_TCASTRAFFIC", "Traffic Selector: ALL", k.TcasTraffic, 1),
                 s => s.IsPosition(k.TcasTraffic, 1)), "PF_TCASTRAFFIC"),
             Done(Skip(Multi("PF_FDS", "Captain and First Officer FD: ON", (k.CaptFd, 1), (k.FoFd, 1)),
