@@ -340,7 +340,7 @@ public class IniAirbusProcedureOrderTests
 
         var followed = FlowMap.SelectMany(m => m.Procedures).Concat(GroupMap.SelectMany(m => m.Procedures))
             .ToHashSet(StringComparer.Ordinal);
-        Assert.Empty(followed.Where(p => !Order.Value.ContainsKey(p)));
+        Assert.DoesNotContain(followed, p => !Order.Value.ContainsKey(p));
         Assert.Equal(Order.Value.Keys.Where(p => !followed.Contains(p)).OrderBy(x => x, StringComparer.Ordinal),
             UnmappedProcedures.Select(u => u.Procedure).OrderBy(x => x, StringComparer.Ordinal));
         Assert.All(UnmappedGroups.Select(u => u.Why).Concat(UnmappedProcedures.Select(u => u.Why)),
