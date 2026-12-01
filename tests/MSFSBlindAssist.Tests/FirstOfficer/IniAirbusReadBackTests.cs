@@ -831,6 +831,37 @@ public class IniAirbusReadBackTests
     }
 
     /// <summary>
+    /// One centre pump's echo already On, the other's Off (today's behaviour, pinned): the flow step is the Captain's as a
+    /// whole, so neither centre pump is sent, and the Captain is asked to check both, in the step's own words; the wing
+    /// pumps are still written and read back, and the line stays unticked and out of the latch. A hand tick of the same
+    /// line goes switch by switch: the pump whose echo differs is sent and said so, the other named for the Captain.
+    /// </summary>
+    [Fact]
+    public async Task One_centre_pump_echo_already_on_hands_the_whole_step_to_the_captain()
+    {
+        const string left = "A330_FUEL_CTR_L", right = "A330_FUEL_CTR_R";
+        var wing = Keys.FuelPumps.Where(p => p.Key is not (left or right)).ToArray();
+        var events = Keys.FuelPumps.Select(p => EventOf(p.Key)).ToArray();
+        // the centre pumps' echo: 0 is On, 1 is Off
+        var cached = wing.Select(p => (p.Key, (double)p.Off)).Append((left, 0.0)).Append((right, 1.0)).ToArray();
+
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, events, cached);
+        var (flow, checklist) = await RunSteps(exec, state, speech, "BEFORE_START", "BS_FUELPUMPS_WING", "BS_FUELPUMPS");
+        Assert.Equal(wing.Select(p => $"set {EventOf(p.Key)} 1"), io.Sent);   // the wing pumps only: no centre pump sent
+        Assert.All(wing, p => Assert.Equal(p.On, state.GetValue(p.Key)));
+        Assert.Equal(new[] { "Before Start flow started", "Fuel pumps engine 1 and 2: ON", "Captain action required: Check Center L and R ON",
+            "Before Start flow complete" }, speech.All);
+        AssertCaptainChecks(speech, flow, checklist, "BEFORE_START", "BS_FUELPUMPS", "Center L and R ON");
+
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, events, cached);
+        await Line("BEFORE_START", "BS_FUELPUMPS").CheckAction!(exec, state);
+        Assert.Equal(wing.Select(p => $"set {EventOf(p.Key)} 1").Append($"set {EventOf(right)} 0"), io.Sent);
+        Assert.Equal(new[] { $"{RowName(right)} sent, not confirmed.", $"Captain action required: Check {RowName(left)} ON" }, speech.All);
+    }
+
+    /// <summary>
     /// A hand tick's Captain check names the position wanted, as its flow step's does ("... Check TCAS Altitude ON"), never
     /// the control alone: the pilot hears what to check it for. One control says the flow step's own words; several at one
     /// position say it once, after them ("Center L and Center R ON"); several at different positions say each its own.
