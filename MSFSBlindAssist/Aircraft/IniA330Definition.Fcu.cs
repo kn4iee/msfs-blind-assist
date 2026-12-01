@@ -216,11 +216,14 @@ public partial class IniA330Definition
     /// to QNH, anything else to Standard), each by the press measured to work (<see cref="A330FcuAltimeter.PressStandard"/>),
     /// then both sides' modes read back and the verdict said (<see cref="A330FcuAltimeter.StandardVerdict"/>). Started
     /// from the button's click on the UI thread and awaited there, never on a pool thread: the presses, the wait and the
-    /// read-back requests go out from the UI thread ([SIM-20]), and the verdict is spoken from it.
+    /// read-back requests go out from the UI thread ([SIM-20]), and the verdict is spoken from it. No calculator-path
+    /// gate: the presses are input events and the reads native data definitions, so neither needs MobiFlight; a press
+    /// that does not go out shows in the read-back as a side that did not change. A press while one runs does nothing.
     /// </summary>
     private async Task ToggleStandard(SimConnectManager sim, ScreenReaderAnnouncer announcer)
     {
-        if (!CanCalc(sim, announcer, "Altimeter standard")) return;
+        if (_standardRunning) return;
+        _standardRunning = true;
         string log = ShortName.ToLowerInvariant();
         try
         {
@@ -247,14 +250,21 @@ public partial class IniA330Definition
         {
             Log.Error(log, $"altimeter standard failed: {ex.GetType().Name}: {ex.Message}", ex);
         }
+        finally
+        {
+            _standardRunning = false;
+        }
     }
+
+    /// <summary>A Standard press is running (set and cleared on the UI thread): a second press waits for its verdict.</summary>
+    private bool _standardRunning;
 
     internal List<ToggleButtonDef> BaroToggles(SimConnectManager sim, ScreenReaderAnnouncer announcer) => new()
     {
         new("Standard",() => IsStdMode(sim.GetCachedVariableValue("A330_BARO_MODE_FRESH")) ? "STD" : "QNH",
             () => { _ = ToggleStandard(sim, announcer); })
         {
-            // ToggleStandard speaks its own closed-loop verdict (and a refusal): the dialog's 1.2 s
+            // ToggleStandard speaks its own closed-loop verdict: the dialog's 1.2 s
             // "<label> <state>" would repeat it and cut the real one off
             SuppressStateAnnounce = () => true,
         },

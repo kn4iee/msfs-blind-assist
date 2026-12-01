@@ -90,6 +90,29 @@ public class A330FcuAltimeterTests
             Toggle(new FakeAltimeters { CaptainFollows = false }, foReports: false));
         Assert.Equal("Altimeter did not report back",
             Toggle(new FakeAltimeters(), foReports: false, captainReports: false));
+        // neither followed and the captain did not report: the first officer's sentence, then the captain named
+        Assert.Equal("Altimeter did not change. Altimeter 1013 hectopascals, 29.92 inches. Captain's altimeter did not report back.",
+            Toggle(new FakeAltimeters { CaptainFollows = false, FirstOfficerFollows = false }, captainReports: false));
+    }
+
+    [Fact]
+    public void The_Standard_press_does_not_depend_on_the_calculator_path()
+    {
+        // the presses are input events (PressByValue) and the reads native data definitions: no MobiFlight gate, and no
+        // calculator write; a second press while one runs does nothing
+        string src = File.ReadAllText(Path.Combine(ClaudeContextBudgetTests.RepoRoot(),
+            "MSFSBlindAssist", "Aircraft", "IniA330Definition.Fcu.cs"));
+        int start = src.IndexOf("private async Task ToggleStandard(", StringComparison.Ordinal);
+        int end = src.IndexOf("internal List<ToggleButtonDef> BaroToggles(", StringComparison.Ordinal);
+        Assert.True(start >= 0 && end > start, "ToggleStandard not found before BaroToggles");
+        string body = src[start..end];
+        Assert.DoesNotContain("CanCalc", body);
+        Assert.DoesNotContain("CalcWriteCanLand", body);
+        Assert.DoesNotContain("Write(", body);
+        Assert.DoesNotContain("Pulse(", body);
+        Assert.DoesNotContain("PushEvent(", body);
+        Assert.Contains("PressByValue(sim, inputEvent)", body);
+        Assert.Contains("if (_standardRunning) return;", body);
     }
 
     [Theory]
@@ -132,6 +155,9 @@ public class A330FcuAltimeterTests
                 Say(1013.4, 1012, null, 1013.4));
             Assert.Equal("Altimeter 1013 hectopascals, 29.91 inches set behind standard. Standard is still selected.",
                 Say(1013, 1013, 1013, 1013, cptMode: 3));
+            // behind Standard with another altimeter named: one full stop between the sentences, one at the end
+            Assert.Equal("Altimeter 1013 hectopascals, 29.91 inches set behind standard. Standard is still selected. "
+                + "Standby altimeter shows 1012 hectopascals, 29.88 inches.", Say(1013, 1013, 1013, 1012, cptMode: 3));
             Assert.Equal("Altimeter sent, it did not report back", Say(1013, null, 1013, 1013));
             Assert.Equal("Altimeter sent, it did not report back. Standby altimeter shows 1012 hectopascals, 29.88 inches.",
                 Say(1013, null, 1013, 1012));
