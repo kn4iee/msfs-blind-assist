@@ -405,6 +405,9 @@
     "A330_ISIS_PLUS",
     "A330_ISIS_RST",
     "A330_ISIS_BARO_STD",
+    "A330_ISIS_BARO_INC",
+    "A330_ISIS_BARO_DEC",
+    "A330_ISIS_BARO",
     "A330_ISIS_LS",
     "A330_ISIS_BUGS",
     "A330_ISIS_BRIGHTNESS"
@@ -7064,6 +7067,36 @@
    "kind": "button",
    "mode": "push"
   },
+  "A330_ISIS_BARO_INC": {
+   "key": "A330_ISIS_BARO_INC",
+   "section": "Main Instrument Panel",
+   "panel": "Standby Instrument",
+   "tier": 2,
+   "kind": "button",
+   "mode": "rpn",
+   "rpn": "1 (>L:INI_ISIS_BARO_PLUS_COMMAND)",
+   "notes": "the aircraft's own plus command for the standby baro: one pulse raised KOHLSMAN SETTING MB:3 by 0.3125 hPa, and only the standby altimeter's (measured 2026-12-01 in flight); the knob's input event lowers the setting on its _Inc and its _Dec alike, so it is left out"
+  },
+  "A330_ISIS_BARO_DEC": {
+   "key": "A330_ISIS_BARO_DEC",
+   "section": "Main Instrument Panel",
+   "panel": "Standby Instrument",
+   "tier": 2,
+   "kind": "button",
+   "mode": "rpn",
+   "rpn": "1 (>L:INI_ISIS_BARO_MINUS_COMMAND)",
+   "notes": "the aircraft's own minus command for the standby baro: one pulse lowered KOHLSMAN SETTING MB:3 by 0.3125 hPa (measured 2026-12-01 in flight)"
+  },
+  "A330_ISIS_BARO": {
+   "key": "A330_ISIS_BARO",
+   "section": "Main Instrument Panel",
+   "panel": "Standby Instrument",
+   "tier": 2,
+   "kind": "status",
+   "mode": "set",
+   "read": "A:KOHLSMAN SETTING MB:3, millibars",
+   "notes": "the standby altimeter's setting in hPa: it followed every step of the plus and minus commands, while the captain's and the first officer's (indexes 1 and 2) stayed (measured 2026-12-01 in flight)"
+  },
   "AIRLINER_ISIS_LS": {
    "key": "A330_ISIS_LS",
    "section": "Main Instrument Panel",
@@ -12762,6 +12795,21 @@
    "aircraft_says": null,
    "why": "the aircraft has no string for it: a read-out, not one of the aircraft's controls; the Fenix's row name, in Title Case"
   },
+  "A330_ISIS_BARO_INC": {
+   "label": "ISIS Baro Inc",
+   "aircraft_says": null,
+   "why": "the aircraft has no string for it: the aircraft's own plus command, named as the Fenix names its ISIS baro step"
+  },
+  "A330_ISIS_BARO_DEC": {
+   "label": "ISIS Baro Dec",
+   "aircraft_says": null,
+   "why": "the aircraft has no string for it: the aircraft's own minus command, named as the Fenix names its ISIS baro step"
+  },
+  "A330_ISIS_BARO": {
+   "label": "ISIS Baro",
+   "aircraft_says": null,
+   "why": "the aircraft has no string for it: a read-out, not one of the aircraft's controls; in Title Case"
+  },
   "A330_RUD_TRIM_LEFT": {
    "label": "Rudder Trim Left",
    "aircraft_says": null,
@@ -15664,7 +15712,7 @@
   "AIRLINER_COM3_COMM_KHZ": "the third VHF's tuning knobs: VHF 3 is the data radio, and the simulator's COM 3 events move nothing (measured 2026-11-28)",
   "AIRLINER_CPT_BARO_SET": "the altimeter knob's turn: the altimeter window sets the pressure by value",
   "AIRLINER_FO_BARO_SET": "the altimeter knob's turn: the altimeter window sets the pressure by value",
-  "AIRLINER_ISIS_BARO_OUTER": "the standby baro's turn: moved nothing measurable (2026-11-28)",
+  "AIRLINER_ISIS_BARO_OUTER": "the standby baro's turn: its _Inc and its _Dec both lower the standby altimeter's setting one step (measured 2026-12-01 in flight, twice each), so the Standby Instrument panel's ISIS Baro Inc and ISIS Baro Dec pulse the aircraft's own INI_ISIS_BARO_PLUS_COMMAND and INI_ISIS_BARO_MINUS_COMMAND instead, which raise and lower it one step",
   "AIRLINER_ELEVATORTRIM": "the pitch trim wheel: the Flight Controls panel's typed Pitch Trim field sets it through B:AIRLINER_ELEVATORTRIM_Set (IniA330Definition.Panels.cs, A330PitchTrim): measured 2026-12-01 with both engines running, 5149 gave 4.4 degrees nose up at once",
   "AIRLINER_COCKPITDOOR": "moves only INI_COCKPITDOOR, whose effect is not known; the door's open state did not follow it",
   "AIRLINER_CPT_OXY_COVER": "an oxygen mask's stowage door: moves only its own variable",

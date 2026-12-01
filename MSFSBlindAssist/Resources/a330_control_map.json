@@ -6573,6 +6573,39 @@
    }
   },
   {
+   "key": "A330_ISIS_BARO_INC",
+   "section": "Main Instrument Panel",
+   "panel": "Standby Instrument",
+   "label": "ISIS Baro Inc",
+   "kind": "button",
+   "event": null,
+   "mode": "rpn",
+   "rpn": "1 (>L:INI_ISIS_BARO_PLUS_COMMAND)",
+   "notes": "the aircraft's own plus command for the standby baro: one pulse raised KOHLSMAN SETTING MB:3 by 0.3125 hPa, and only the standby altimeter's (measured 2026-12-01 in flight); the knob's input event lowers the setting on its _Inc and its _Dec alike, so it is left out"
+  },
+  {
+   "key": "A330_ISIS_BARO_DEC",
+   "section": "Main Instrument Panel",
+   "panel": "Standby Instrument",
+   "label": "ISIS Baro Dec",
+   "kind": "button",
+   "event": null,
+   "mode": "rpn",
+   "rpn": "1 (>L:INI_ISIS_BARO_MINUS_COMMAND)",
+   "notes": "the aircraft's own minus command for the standby baro: one pulse lowered KOHLSMAN SETTING MB:3 by 0.3125 hPa (measured 2026-12-01 in flight)"
+  },
+  {
+   "key": "A330_ISIS_BARO",
+   "section": "Main Instrument Panel",
+   "panel": "Standby Instrument",
+   "label": "ISIS Baro",
+   "kind": "status",
+   "event": null,
+   "mode": "set",
+   "read": "A:KOHLSMAN SETTING MB:3, millibars",
+   "notes": "the standby altimeter's setting in hPa: it followed every step of the plus and minus commands, while the captain's and the first officer's (indexes 1 and 2) stayed (measured 2026-12-01 in flight)"
+  },
+  {
    "key": "A330_ISIS_LS",
    "section": "Main Instrument Panel",
    "panel": "Standby Instrument",

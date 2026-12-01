@@ -22,14 +22,16 @@ public class A330ControlMapTests
     public void Every_map_control_has_an_input_event_or_its_own_key_line_and_every_select_has_two_positions()
     {
         // a control with no input event of the aircraft's writes its own calculator line: only the rudder trim nudges, the
-        // simulator's RUDDER_TRIM_LEFT and _RIGHT, which the aircraft's trim answers (measured 2026-11-29)
+        // simulator's RUDDER_TRIM_LEFT and _RIGHT, which the aircraft's trim answers (measured 2026-11-29), and the standby
+        // baro's two steps, the aircraft's own plus and minus commands (measured 2026-12-01: the knob's event lowers
+        // the setting on both of its steps)
         var bad = Map.Controls.Where(c => c.Kind != "status" && string.IsNullOrEmpty(c.Event)
                                          && !(c.Mode == "rpn" && !string.IsNullOrWhiteSpace(c.Rpn))).Select(c => c.Key)
             .Concat(Map.Controls.Where(c => c.Kind == "select" && (c.Positions?.Count ?? 0) < 2).Select(c => c.Key + " (positions)"))
             .ToList();
         Assert.True(bad.Count == 0, string.Join(", ", bad));
-        Assert.Equal(new[] { "A330_RUD_TRIM_LEFT", "A330_RUD_TRIM_RIGHT" },
-            Map.Controls.Where(c => c.Kind != "status" && string.IsNullOrEmpty(c.Event)).Select(c => c.Key).ToArray());
+        Assert.Equal(new[] { "A330_ISIS_BARO_DEC", "A330_ISIS_BARO_INC", "A330_RUD_TRIM_LEFT", "A330_RUD_TRIM_RIGHT" },
+            Map.Controls.Where(c => c.Kind != "status" && string.IsNullOrEmpty(c.Event)).Select(c => c.Key).OrderBy(k => k, StringComparer.Ordinal).ToArray());
     }
 
     [Fact]

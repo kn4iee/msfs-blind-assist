@@ -121,6 +121,13 @@ public partial class IniA330Definition
         Math.Abs(deg) < 0.1 ? "Neutral"
             : FormattableString.Invariant($"{(deg < 0 ? "Left" : "Right")} {Math.Abs(deg):0.0} degrees");
 
+    /// <summary>The standby altimeter's setting read-out (A330_ISIS_BARO, <c>KOHLSMAN SETTING MB:3</c> in hPa), in both
+    /// units as the instrument draws them ("1021 hPa, 30.15 inHg"), with a point on any PC ([CORE-21]).</summary>
+    internal static string FormatStandbyBaro(double hPa) =>
+        FormattableString.Invariant($"{hPa:0} hPa, {hPa / HPaPerInHg:0.00} inHg");
+
+    private const double HPaPerInHg = 33.8638866667;
+
     partial void AddPanelVariables(Dictionary<string, SimVarDefinition> vars)
     {
         // ---------------- Flight controls (the definition's own) ----------------
@@ -899,6 +906,7 @@ public partial class IniA330Definition
             case "A330_GEAR_POS": text = $"{value:0} percent down"; return;
             case A330SharedKeys.Trim: text = FormatTrim(value); return;
             case "A330_RUD_TRIM_POS": text = FormatRudderTrim(value); return;
+            case "A330_ISIS_BARO": text = FormatStandbyBaro(value); return;
             case "A330_COM1_ACTIVE": case "A330_COM1_STANDBY": case "A330_COM2_ACTIVE": case "A330_COM2_STANDBY":
                 text = FormatFrequency(value); return;
             case "A330_XPDR_CODE": text = FormatSquawk(value); return;

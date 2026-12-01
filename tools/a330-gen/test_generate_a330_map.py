@@ -152,7 +152,6 @@ class CatalogueTests(unittest.TestCase):
                          ("AIRLINER_COM3_COMM_MHZ", "VHF 3 is the data radio"), ("AIRLINER_COM3_COMM_KHZ", "VHF 3 is the data radio"),
                          ("AIRLINER_CPT_BARO_SET", "the altimeter window sets the pressure by value"),
                          ("AIRLINER_FO_BARO_SET", "the altimeter window sets the pressure by value"),
-                         ("AIRLINER_ISIS_BARO_OUTER", "moved nothing measurable"),
                          ("AIRLINER_COCKPITDOOR", "INI_COCKPITDOOR"), ("AIRLINER_CPT_OXY_COVER", "stowage door"),
                          ("AIRLINER_FO_OXY_COVER", "stowage door"), ("AIRLINER_CMC1", "not written"), ("AIRLINER_CMC1_COVER", "not written"),
                          ("DOOR_LOCK_BACK", "door locks"), ("DOOR_LOCK_BULK", "door locks"), ("DOOR_LOCK_FRONT", "door locks"),
@@ -169,6 +168,35 @@ class CatalogueTests(unittest.TestCase):
         self.assertIn("2026-12-01", why)
         self.assertNotIn("moved nothing", why)
         self.assertNotIn("AIRLINER_ELEVATORTRIM", {c.get("event", ev) for ev, c in curation["controls"].items()})
+
+    def test_the_standby_baro_is_stepped_by_the_aircrafts_own_commands(self):
+        # plan 13, measured 2026-12-01 in flight: the knob's own _Inc and _Dec BOTH lowered the standby altimeter's
+        # setting one step (twice each), while the aircraft's INI_ISIS_BARO_PLUS_COMMAND raised it one step and
+        # INI_ISIS_BARO_MINUS_COMMAND lowered it one (0.3125 hPa a step, KOHLSMAN SETTING MB:3; the captain's and the
+        # first officer's never moved). So the knob's event stays out of the map, and Standby Instrument offers the
+        # Fenix's two steps on the commands, with the setting as a read-out
+        gen = load_generator()
+        curation = gen.load_curation()
+        why = curation["left_out"]["AIRLINER_ISIS_BARO_OUTER"]
+        self.assertIn("both lower", why)
+        self.assertIn("2026-12-01", why)
+        self.assertNotIn("moved nothing", why)
+        by = {c["key"]: c for c in gen.build_controls(curation)}
+        for key, flag, label in (("A330_ISIS_BARO_INC", "INI_ISIS_BARO_PLUS_COMMAND", "ISIS Baro Inc"),
+                                 ("A330_ISIS_BARO_DEC", "INI_ISIS_BARO_MINUS_COMMAND", "ISIS Baro Dec")):
+            c = by[key]
+            self.assertEqual(("button", "rpn", f"1 (>L:{flag})", label, "Standby Instrument"),
+                             (c["kind"], c["mode"], c["rpn"], c["label"], c["panel"]), key)
+            self.assertIsNone(c.get("event"), key)   # the aircraft's command flag, never the knob's event
+            self.assertNotIn("state", c, key)        # a step says "pressed"; the read-out shows the setting
+        ro = by["A330_ISIS_BARO"]
+        self.assertEqual(("status", "A:KOHLSMAN SETTING MB:3, millibars", "ISIS Baro"), (ro["kind"], ro["read"], ro["label"]))
+        self.assertNotIn("positions", ro)   # a read-out the definition words ("1021 hPa, 30.15 inHg")
+        order = curation["control_order"]["Main Instrument Panel"]["Standby Instrument"]
+        std = order.index("A330_ISIS_BARO_STD")
+        self.assertEqual(["A330_ISIS_BARO_INC", "A330_ISIS_BARO_DEC", "A330_ISIS_BARO"], order[std + 1:std + 4])
+        for key in ("A330_ISIS_BARO_INC", "A330_ISIS_BARO_DEC", "A330_ISIS_BARO"):
+            self.assertIn(key, gen.load_keys())
 
     def test_the_cockpit_door_read_out_is_in_the_map(self):
         # plan 13 (2026-12-01): the Fenix's Cockpit Door panel says the door Closed or Open; the A330's lock switch opens
@@ -1365,8 +1393,8 @@ class ClaudeRulingTests(unittest.TestCase):
             checked += 1
         # 17, and (Task 5) the third radio panel's selected radio and transmit read-outs, the emergency call cover and the
         # ISIS brightness read-out; and (2026-11-29, evening) the rudder trim read-out and its two nudges; and (plan 13)
-        # the cockpit door read-out
-        self.assertEqual(25, checked)
+        # the cockpit door read-out, the standby baro's two steps and its read-out
+        self.assertEqual(28, checked)
 
     def test_a_label_stays_within_the_apps_width(self):
         gen = load_generator()
