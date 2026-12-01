@@ -59,7 +59,8 @@ public static class IniAirbusGearConfirmation
         NotDownText(read) ?? (DownValue(read) > 0.5 ? "Three green" : null);
 
     /// <summary>The same for the gear up: "Gear lever is down", then each leg not under 5 %
-    /// ("Nose gear not up"). Null when all up or anything unread.</summary>
+    /// ("Nose gear not up"). Null when all up or anything unread. No caller yet: kept for plan 12's
+    /// FlowStep timeout-text hook, so After Takeoff's gear wait can name the gear not up.</summary>
     public static string? NotUpText(Func<string, double> read) => NotText(read, up: true);
 
     private static string? NotText(Func<string, double> read, bool up)
@@ -72,7 +73,7 @@ public static class IniAirbusGearConfirmation
         if (up ? lever >= 0.5 : lever < 0.5) parts.Add($"Gear lever is {(up ? "down" : "up")}");
         parts.AddRange(legs
             .Where(l => up ? !(l.V < UpBelowPercent) : !(l.V > DownAbovePercent))
-            .Select((l, i) => $"{l.Name} not {word}"));
+            .Select(l => $"{l.Name} not {word}"));
         if (parts.Count == 0) return null;
         // sentence case for the first part, lower case after it: "Nose gear not down, left main gear not down"
         return string.Join(", ", parts.Select((p, i) => i == 0 ? p : char.ToLowerInvariant(p[0]) + p[1..]));
