@@ -318,12 +318,13 @@ public static class IniAirbusChecklistDefinitions
             // the Captain's: read only, ticked by the flow's read-back (defect 11); FLAPS HANDLE INDEX 0 is Up
             Auto("AL_SPOILERS_DISARM", "AFTER_LANDING", "Ground spoilers: DISARMED", IniAirbusKeys.SpoilersArmed, v => v < 0.5, null),
             Auto("AL_FLAPS_UP", "AFTER_LANDING", "Flaps: UP", IniAirbusKeys.Flaps, v => v < 0.5, null),
-            Auto("AL_WXR_OFF", "AFTER_LANDING", "Weather radar: OFF", k.WxSystem, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.WxSystem, 1)),
-            Auto("AL_PWS_OFF", "AFTER_LANDING", "Predictive windshear: OFF", k.Pws, v => Math.Abs(v - IniAirbusKeys.PwsOff) < 0.5, (e, _) => e.Set(k.Pws, IniAirbusKeys.PwsOff)),
-            Auto("AL_STROBE_AUTO", "AFTER_LANDING", "Strobes: AUTO", k.Strobe, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.Strobe, 1)),
+            // in the simulator's order, as the flow
             Auto("AL_LANDING_OFF", "AFTER_LANDING", "Landing lights: OFF", k.LandingLight, v => v < 0.5,
                 (e, _) => e.SetLandingLights(false)),
+            Auto("AL_STROBE_AUTO", "AFTER_LANDING", "Strobes: AUTO", k.Strobe, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.Strobe, 1)),
             Auto("AL_NOSE_TAXI", "AFTER_LANDING", "Nose light: TAXI", k.NoseLight, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.NoseLight, 1)),
+            Auto("AL_WXR_OFF", "AFTER_LANDING", "Weather radar: OFF", k.WxSystem, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.WxSystem, 1)),
+            Auto("AL_PWS_OFF", "AFTER_LANDING", "Predictive windshear: OFF", k.Pws, v => Math.Abs(v - IniAirbusKeys.PwsOff) < 0.5, (e, _) => e.Set(k.Pws, IniAirbusKeys.PwsOff)),
             Auto("AL_APU", "AFTER_LANDING", "APU: ON and available", k.ApuAvailLamp,
                 IniAirbusActionExecutor.IsApuAvailable, (e, s) => e.StartApuAsync(s)),
             Auto("AL_ANTIICE_OFF", "AFTER_LANDING", "Engine and wing anti-ice: OFF", S.AntiIceOff, v => v > 0.5,

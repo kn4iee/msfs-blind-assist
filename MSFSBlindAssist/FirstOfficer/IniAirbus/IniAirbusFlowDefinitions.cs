@@ -448,7 +448,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildAfterLanding(IniAirbusKeys k) => new()
     {
         Id = "AFTER_LANDING", Name = "After Landing",
-        Description = "Clean up after vacating: spoilers and flaps for the Captain, radar, strobes, lights, APU start, anti-ice off.",
+        Description = "Clean up after vacating: spoilers and flaps for the Captain, landing lights, strobes, nose light, radar, APU start, anti-ice off.",
         RelatedChecklistGroupIds = new[] { "AFTER_LANDING" },
         Steps = Steps(
             // the Captain's, then read back, as After Start's: a line is ticked only when its state reads true (defect 11).
@@ -459,18 +459,20 @@ public static class IniAirbusFlowDefinitions
             Skip(Captain("AL_FLAPS_CAPT", "Flaps: UP"), s => s.IsPosition(IniAirbusKeys.Flaps, 0)),
             Done(Skip(WaitForField("AL_FLAPS_CHECK", "Flaps: UP", IniAirbusKeys.Flaps, v => v < 0.5, 20),
                 s => s.IsPosition(IniAirbusKeys.Flaps, 0)), "AL_FLAPS_UP"),
+            // in the simulator's after-landing order (IniAirbusProcedureOrderTests): the landing lights, the strobes and the
+            // nose light, then the radar and predictive windshear, then the APU and the anti-ice
+            Done(Skip(SW("AL_LANDING_OFF", "Landing lights: OFF", k.LandingLight, 0),
+                s => s.IsPosition(k.LandingLight, 0)), "AL_LANDING_OFF"),
+            Done(Skip(SW("AL_STROBE_AUTO", "Strobes: AUTO", k.Strobe, 1),
+                s => s.IsPosition(k.Strobe, 1)), "AL_STROBE_AUTO"),
+            Done(Skip(SW("AL_NOSE_TAXI", "Nose light: TAXI", k.NoseLight, 1),
+                s => s.IsPosition(k.NoseLight, 1)), "AL_NOSE_TAXI"),
             Done(Skip(SW("AL_WXR_OFF", "Weather radar: OFF", k.WxSystem, 1),
                 s => s.IsPosition(k.WxSystem, 1)), "AL_WXR_OFF"),
             Done(Skip(SW("AL_PWS_OFF", "Predictive windshear: OFF", k.Pws, IniAirbusKeys.PwsOff),
                 s => s.IsPosition(k.Pws, IniAirbusKeys.PwsOff)), "AL_PWS_OFF"),
             Done(Skip(WaitForField("AL_WXR_PWS_CHECK", "Radar and predictive windshear: OFF", S.WxrPwsOff, v => v > 0.5, 5),
                 s => s.GetValue(S.WxrPwsOff) > 0.5), "ALC_WXR"),
-            Done(Skip(SW("AL_STROBE_AUTO", "Strobes: AUTO", k.Strobe, 1),
-                s => s.IsPosition(k.Strobe, 1)), "AL_STROBE_AUTO"),
-            Done(Skip(SW("AL_LANDING_OFF", "Landing lights: OFF", k.LandingLight, 0),
-                s => s.IsPosition(k.LandingLight, 0)), "AL_LANDING_OFF"),
-            Done(Skip(SW("AL_NOSE_TAXI", "Nose light: TAXI", k.NoseLight, 1),
-                s => s.IsPosition(k.NoseLight, 1)), "AL_NOSE_TAXI"),
             Skip(SW("AL_APU_MASTER", "APU master: ON", k.ApuMaster, 1),
                 s => s.IsOn(k.ApuMaster) || IniAirbusActionExecutor.IsApuAvailable(s.GetValue(k.ApuAvailLamp))),
             Skip(Wait("AL_APU_DWELL", "Waiting before APU start", 3),
