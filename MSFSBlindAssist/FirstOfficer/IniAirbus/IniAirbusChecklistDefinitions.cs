@@ -107,27 +107,29 @@ public static class IniAirbusChecklistDefinitions
     {
         Id = "PREFLIGHT", Name = "Preflight",
         Items = Items(
+            // in the simulator's order, as the flow: the preliminary preparation's APU fire test and crossbleed, then the
+            // cockpit preparation's lines
+            Reminder("PF_FIRE_APU", "PREFLIGHT", "APU fire test"),
+            Auto("PF_XBLEED", "PREFLIGHT", "Crossbleed: AUTO", k.CrossBleed, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.CrossBleed, 1)),
             // the Headwind A330's line; its read is its own input event (EchoReads), so it is never ticked from that read
             Auto("PF_GNDCTL", "PREFLIGHT", "Recorder ground control: ON", k.CvrGndCtl, v => v > 0.5, (e, _) => e.Set(k.CvrGndCtl, 1)),
             // ADIRS: the Captain's selectors (never probed), read back
             Auto("PF_IRS", "PREFLIGHT", "Set IRS 1, 2 and 3 to NAV", S.IrsNav, v => v > 0.5, null),
             Auto("PF_OXY", "PREFLIGHT", "Crew oxygen supply: ON", k.CrewOxygen, v => v > 0.5, (e, _) => e.Set(k.CrewOxygen, 1)),
-            Reminder("PF_FIRE_APU", "PREFLIGHT", "APU fire test"),
-            Reminder("PF_FIRE_ENG", "PREFLIGHT", "Engine 1 and 2 fire tests"),
-            ActionManual("PF_ECAMDOOR", "PREFLIGHT", "ECAM page: door", (e, _) => e.Set(IniAirbusActionExecutor.EcamPagePrefix + "DOOR", 1)),
-            Auto("PF_PACKS", "PREFLIGHT", "Packs 1 and 2: ON", S.PacksOn, v => v > 0.5, SetAll(k.Packs, 1)),
-            Auto("PF_XBLEED", "PREFLIGHT", "Crossbleed: AUTO", k.CrossBleed, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.CrossBleed, 1)),
-            Auto("PF_PACKFLOW", "PREFLIGHT", "Pack flow: NORMAL", k.PackFlow, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.PackFlow, 1)),
-            Auto("PF_HOTAIR", "PREFLIGHT", "Hot air: ON", S.HotAirOn, v => v > 0.5, SetAll(k.HotAir, 1)),
-            Auto("PF_PRESSMODE", "PREFLIGHT", "Cabin pressure mode: AUTO", k.PressMode,
-                v => Math.Abs(v - IniAirbusKeys.PressAuto) < 0.5, (e, _) => e.Set(k.PressMode, IniAirbusKeys.PressAuto)),
             Auto("PF_STROBE", "PREFLIGHT", "Strobes: AUTO", k.Strobe, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.Strobe, 1)),
             Auto("PF_WING_LT", "PREFLIGHT", "Wing lights: OFF", k.WingLights, v => v < 0.5, (e, _) => e.Set(k.WingLights, 0)),
             Auto("PF_NOSMOKE", "PREFLIGHT", "No smoking: AUTO", k.NoSmoking, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.NoSmoking, 1)),
             Auto("PF_EMEREXIT", "PREFLIGHT", "Emergency exit lights: ARM", k.EmerExit, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.EmerExit, 1)),
+            Auto("PF_PACKS", "PREFLIGHT", "Packs 1 and 2: ON", S.PacksOn, v => v > 0.5, SetAll(k.Packs, 1)),
+            Auto("PF_PACKFLOW", "PREFLIGHT", "Pack flow: NORMAL", k.PackFlow, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.PackFlow, 1)),
+            Auto("PF_HOTAIR", "PREFLIGHT", "Hot air: ON", S.HotAirOn, v => v > 0.5, SetAll(k.HotAir, 1)),
+            Auto("PF_PRESSMODE", "PREFLIGHT", "Cabin pressure mode: AUTO", k.PressMode,
+                v => Math.Abs(v - IniAirbusKeys.PressAuto) < 0.5, (e, _) => e.Set(k.PressMode, IniAirbusKeys.PressAuto)),
+            Reminder("PF_FIRE_ENG", "PREFLIGHT", "Engine 1 and 2 fire tests"),
             Auto("PF_ALTRPTG", "PREFLIGHT", "Altitude reporting: ON", k.AltReporting, v => v > 0.5, (e, _) => e.Set(k.AltReporting, 1)),
             Auto("PF_TCASTRAFFIC", "PREFLIGHT", "TCAS traffic: ALL", k.TcasTraffic, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.TcasTraffic, 1)),
             Auto("PF_FDS", "PREFLIGHT", "Flight directors: ON", S.FdsOn, v => v > 0.5, SetAll(new[] { k.CaptFd, k.FoFd }, 1)),
+            ActionManual("PF_ECAMDOOR", "PREFLIGHT", "ECAM page: door", (e, _) => e.Set(IniAirbusActionExecutor.EcamPagePrefix + "DOOR", 1)),
             Reminder("PF_BARO", "PREFLIGHT", "Set QNH on both altimeters and the standby altimeter"),
             Reminder("PF_FCUALT", "PREFLIGHT", "Set the initial cleared altitude on the FCU"),
             Reminder("PF_SQUAWK", "PREFLIGHT", "Set the squawk code"),

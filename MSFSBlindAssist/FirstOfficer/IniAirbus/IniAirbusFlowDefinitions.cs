@@ -107,11 +107,15 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildPreflight(IniAirbusKeys k) => new()
     {
         Id = "PREFLIGHT", Name = "Preflight",
-        Description = "Cockpit preparation: recorder ground control, IRS, oxygen, fire tests, air conditioning, signs, transponder, flight directors.",
+        Description = "Cockpit preparation: APU fire test and crossbleed, recorder ground control, IRS, oxygen, lights and signs, air conditioning, engine fire tests, transponder, flight directors.",
         RelatedChecklistGroupIds = new[] { "PREFLIGHT" },
         Steps = Steps(
-            // recorder ground control first, as the Headwind A330's (the simulator's cockpit preparation opens with it):
-            // its read is its own input event (EchoStep)
+            // in the simulator's order (IniAirbusProcedureOrderTests): the preliminary cockpit preparation's APU fire test and
+            // crossbleed first, then the cockpit preparation, which opens with recorder ground control
+            Captain("PF_FIRE_APU", "APU fire test"),
+            Done(Skip(SW("PF_XBLEED", "Crossbleed: AUTO", k.CrossBleed, 1),
+                s => s.IsPosition(k.CrossBleed, 1)), "PF_XBLEED"),
+            // recorder ground control, as the Headwind A330's: its read is its own input event (EchoStep)
             Done(EchoStep(SW("PF_GNDCTL", "Recorder ground control: ON", k.CvrGndCtl, 1), null, "recorder ground control ON"), "PF_GNDCTL"),
             // ADIRS: the Captain's (never probed), then read back
             Skip(Captain("PF_IRS_CAPT", "Set IRS 1, 2 and 3 to NAV"), s => s.GetValue(S.IrsNav) > 0.5),
@@ -119,19 +123,6 @@ public static class IniAirbusFlowDefinitions
                 s => s.GetValue(S.IrsNav) > 0.5), "PF_IRS"),
             Done(Skip(SW("PF_OXY", "Crew oxygen supply: ON", k.CrewOxygen, 1),
                 s => s.IsOn(k.CrewOxygen)), "PF_OXY"),
-            Captain("PF_FIRE_APU", "APU fire test"),
-            Captain("PF_FIRE_ENG", "Engine 1 and 2 fire tests"),
-            Done(SW("PF_ECAMDOOR", "ECAM page: door", IniAirbusActionExecutor.EcamPagePrefix + "DOOR", 1), "PF_ECAMDOOR"),
-            Done(Skip(Multi("PF_PACKS", "Packs 1 and 2: ON", k.Packs.Select(p => (p, (int?)1)).ToArray()),
-                s => s.GetValue(S.PacksOn) > 0.5), "PF_PACKS"),
-            Done(Skip(SW("PF_XBLEED", "Crossbleed: AUTO", k.CrossBleed, 1),
-                s => s.IsPosition(k.CrossBleed, 1)), "PF_XBLEED"),
-            Done(Skip(SW("PF_PACKFLOW", "Pack flow: NORMAL", k.PackFlow, 1),
-                s => s.IsPosition(k.PackFlow, 1)), "PF_PACKFLOW"),
-            Done(Skip(Multi("PF_HOTAIR", "Hot air: ON", k.HotAir.Select(h => (h, (int?)1)).ToArray()),
-                s => s.GetValue(S.HotAirOn) > 0.5), "PF_HOTAIR"),
-            Done(Skip(SW("PF_PRESSMODE", "Cabin pressure mode: AUTO", k.PressMode, IniAirbusKeys.PressAuto),
-                s => s.IsPosition(k.PressMode, IniAirbusKeys.PressAuto)), "PF_PRESSMODE"),
             Done(Skip(SW("PF_STROBE", "Strobes: AUTO", k.Strobe, 1),
                 s => s.IsPosition(k.Strobe, 1)), "PF_STROBE"),
             Done(Skip(SW("PF_WING_LT", "Wing lights: OFF", k.WingLights, 0),
@@ -140,12 +131,24 @@ public static class IniAirbusFlowDefinitions
                 s => s.IsPosition(k.NoSmoking, 1)), "PF_NOSMOKE"),
             Done(Skip(SW("PF_EMEREXIT", "Emergency exit lights: ARM", k.EmerExit, 1),
                 s => s.IsPosition(k.EmerExit, 1)), "PF_EMEREXIT"),
+            // the air conditioning where the cockpit preparation sets the pack flow, after the signs
+            Done(Skip(Multi("PF_PACKS", "Packs 1 and 2: ON", k.Packs.Select(p => (p, (int?)1)).ToArray()),
+                s => s.GetValue(S.PacksOn) > 0.5), "PF_PACKS"),
+            Done(Skip(SW("PF_PACKFLOW", "Pack flow: NORMAL", k.PackFlow, 1),
+                s => s.IsPosition(k.PackFlow, 1)), "PF_PACKFLOW"),
+            Done(Skip(Multi("PF_HOTAIR", "Hot air: ON", k.HotAir.Select(h => (h, (int?)1)).ToArray()),
+                s => s.GetValue(S.HotAirOn) > 0.5), "PF_HOTAIR"),
+            Done(Skip(SW("PF_PRESSMODE", "Cabin pressure mode: AUTO", k.PressMode, IniAirbusKeys.PressAuto),
+                s => s.IsPosition(k.PressMode, IniAirbusKeys.PressAuto)), "PF_PRESSMODE"),
+            Captain("PF_FIRE_ENG", "Engine 1 and 2 fire tests"),
             // its read is its own input event (EchoStep): never "Already set" from it
             Done(EchoStep(SW("PF_ALTRPTG", "Altitude reporting: ON", k.AltReporting, 1), null, "altitude reporting ON"), "PF_ALTRPTG"),
             Done(Skip(SW("PF_TCASTRAFFIC", "TCAS traffic: ALL", k.TcasTraffic, 1),
                 s => s.IsPosition(k.TcasTraffic, 1)), "PF_TCASTRAFFIC"),
             Done(Skip(Multi("PF_FDS", "Flight directors: ON", (k.CaptFd, 1), (k.FoFd, 1)),
                 s => s.GetValue(S.FdsOn) > 0.5), "PF_FDS"),
+            // the door page last, where the cockpit preparation's ECAM pages are
+            Done(SW("PF_ECAMDOOR", "ECAM page: door", IniAirbusActionExecutor.EcamPagePrefix + "DOOR", 1), "PF_ECAMDOOR"),
             Captain("PF_BARO", "Set QNH on both altimeters and the standby altimeter"),
             Captain("PF_FCUALT", "Set the initial cleared altitude on the FCU"),
             Captain("PF_SQUAWK", "Set the squawk code"),

@@ -66,27 +66,35 @@ public class IniAirbusParityLinesTests
     private static ChecklistItem<IniAirbusActionExecutor, S> Line(string groupId, string itemId) =>
         IniAirbusChecklistDefinitions.Build(Keys).Single(g => g.Id == groupId).Items.Single(i => i.Id == itemId);
 
+    /// <summary>The steps and lines Preflight has before recorder ground control: the simulator's preliminary cockpit
+    /// preparation's APU fire test and crossbleed (IniAirbusProcedureOrderTests), in the flow and its action group.</summary>
+    private static readonly string[] BeforeGndCtl = { "PF_FIRE_APU", "PF_XBLEED" };
+
     /// <summary>
-    /// Preflight opens with "Recorder ground control: ON", as the Headwind A330's (the simulator's cockpit preparation
-    /// presses RCDR GND CTL first too): the map's GND CTL at its On. Its read is its own input event, so it is an echo
+    /// Preflight's cockpit preparation opens with "Recorder ground control: ON", as the Headwind A330's Preflight does
+    /// and the simulator's cockpit preparation (which presses RCDR GND CTL first), after the preliminary preparation's APU
+    /// fire test and crossbleed: the map's GND CTL at its On. Its read is its own input event, so it is an echo
     /// (<see cref="IniAirbusKeys.EchoReads"/>): the step hands an echo already at On to the Captain, its write is said
     /// sent (IniAirbusReadBackTests), and the line, in the Headwind A330's words, is never ticked from the echo.
     /// </summary>
     [Fact]
-    public void Recorder_ground_control_is_switched_on_first_in_preflight()
+    public void Recorder_ground_control_opens_the_cockpit_preparation_in_preflight()
     {
         Assert.Contains(GndCtl, Keys.WriteKeys());
         Assert.Contains(GndCtl, Keys.EchoReads);
         Assert.Equal(1.0, new IniA330Definition().FoPositionValue(GndCtl, "On"));
 
-        var step = Flow("PREFLIGHT").Steps[0];
+        var steps = Flow("PREFLIGHT").Steps;
+        Assert.Equal(BeforeGndCtl, steps.Take(BeforeGndCtl.Length).Select(s => s.Id));
+        var step = steps[BeforeGndCtl.Length];
         Assert.Equal(("PF_GNDCTL", "Recorder ground control: ON", FlowStepActionType.SetSwitch, GndCtl, 1),
             (step.Id, step.Label, step.ActionType, step.EventName, step.TargetValue));
         Assert.Equal(new[] { "PF_GNDCTL" }, step.LinkedChecklistItemIds);
         Assert.Equal("Captain action required: Check recorder ground control ON", step.LeaveAloneText);
 
         var group = IniAirbusChecklistDefinitions.Build(Keys).Single(g => g.Id == "PREFLIGHT");
-        var line = group.Items[0];
+        Assert.Equal(BeforeGndCtl, group.Items.Take(BeforeGndCtl.Length).Select(i => i.Id));
+        var line = group.Items[BeforeGndCtl.Length];
         var headwind = HwA330ChecklistDefinitions.Build().Single(g => g.Id == "PREFLIGHT").Items.Single(i => i.Id == "PF_GNDCTL");
         Assert.Equal(("PF_GNDCTL", headwind.Label), (line.Id, line.Label));
         Assert.Equal(GndCtl, line.StateFieldName);

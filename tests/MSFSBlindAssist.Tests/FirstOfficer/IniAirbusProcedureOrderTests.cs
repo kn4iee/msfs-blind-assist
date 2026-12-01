@@ -61,6 +61,7 @@ public class IniAirbusProcedureOrderTests
         // batteries, external power, dome and standby compass are the preliminary's, its nav and logo lights the cockpit's;
         // Preflight's APU fire test and crossbleed are the preliminary's, the rest the cockpit's
         ("ELECTRICAL_POWER_UP", new[] { "PRELIMPREP", "COCKPITPREP" }),
+        ("PREFLIGHT", new[] { "PRELIMPREP", "COCKPITPREP" }),
         // before pushback or start, and the three parts of before engines start
         ("BEFORE_START", new[] { "BEFOREPUSHORSTART", "BEFOREENGSTARTTOLINE", "BEFOREENGINESTART", "BEFOREENGSTARTBLWLINE" }),
         // engines start; refined with after engines start, whose first item is the selector back to NORM, the flow's last
@@ -88,6 +89,7 @@ public class IniAirbusProcedureOrderTests
     {
         // the action groups mirror their flows
         ("ELEC_POWER_UP", new[] { "PRELIMPREP", "COCKPITPREP" }),
+        ("PREFLIGHT", new[] { "PRELIMPREP", "COCKPITPREP" }),
         ("BEFORE_START", new[] { "BEFOREPUSHORSTART", "BEFOREENGSTARTTOLINE", "BEFOREENGINESTART", "BEFOREENGSTARTBLWLINE" }),
         // the simulator's before-start checklist, down to the line and below it
         ("BEFORE_START_CL", new[] { "BEFOREENGSTARTTOLINE", "BEFOREENGSTARTBLWLINE" }),
