@@ -659,6 +659,7 @@ No unproven value the First Officer writes makes aviation sense only the other w
 - The engine masters and the start selector, wherever they are written, have 5 s. It is provisional until Task 4 measures them in the sim.
 - A step is done only once its control reads the position written. Otherwise it fails: the flow says "Skipping: <step>" and keeps its lines out of the latch. A group names a switch that never moved: "Battery 2 not set; the others went through."
 - An ECAM page press is done once INI_ECAM_ACTIVE_PAGE shows the page the map's key selects; a page already showing is still left alone.
+- The checklist lines of those pages (PF_ECAMDOOR, BS_ECAMAPU, ES_ECAMENG, SD_ECAMDOOR) read the same page, so a hand tick whose page never shows is undone and said "Unable to complete" (FO-9), where it once stayed ticked in silence; a tick over the page already showing presses nothing. The STS line reads nothing (the map names no number for its page): its press is said "sent".
 - A momentary key (APU START, T.O CONFIG, CALL ALL) has no position: its press is the step, as on the other Airbus profiles. APU START is followed by the AVAIL wait.
 - The 10,000 ft landing and nose light writes are read back too; the call-out itself is still said as the altitude is crossed.
 

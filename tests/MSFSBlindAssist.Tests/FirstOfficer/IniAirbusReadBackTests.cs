@@ -1024,6 +1024,94 @@ public class IniAirbusReadBackTests
         Assert.Equal(0, aircraft.Waited);
     }
 
+    /// <summary>The ECAM page lines whose page the map names, with that page.</summary>
+    public static TheoryData<string, string, string> EcamPageLines() => new()
+    {
+        { "PREFLIGHT", "PF_ECAMDOOR", "DOOR" },
+        { "BEFORE_START", "BS_ECAMAPU", "APU" },
+        { "ENGINE_START", "ES_ECAMENG", "ENG" },
+        { "SHUTDOWN", "SD_ECAMDOOR", "DOOR" },
+    };
+
+    /// <summary>
+    /// An ECAM page line whose page the map names reads that page: INI_ECAM_ACTIVE_PAGE at the number the map's key
+    /// selects, as the press's read-back does; unread while the page read is. So a hand tick whose page never shows is
+    /// reverted by its state and said "Unable to complete" (FO-9), never left ticked in silence. The status page, which the
+    /// map names no number for, stays a plain action line: its press is said sent.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(EcamPageLines))]
+    public async Task An_ecam_page_line_reads_its_page(string groupId, string id, string page)
+    {
+        var line = Line(groupId, id);
+        int number = (int)MapControls()[Keys.EcamKey(page)].Selects!.Value;
+        Assert.Equal(new IniA330Definition().FoEcamPage(Keys.EcamKey(page)), number);
+        Assert.Equal(ChecklistItemType.AutoDetectable, line.Type);
+        Assert.Equal(RevertBehavior.RevertToState, line.RevertBehavior);
+        Assert.True(Done(line, Reading((Keys.EcamPageRead, number))));
+        foreach (int other in MapControls().Values.Select(c => c.Selects).OfType<double>().Select(p => (int)p).Where(p => p != number))
+            Assert.False(Done(line, Reading((Keys.EcamPageRead, other))), $"{id} reads done on page {other}");
+        Assert.True(double.IsNaN(Reading().GetValue(line.StateFieldName!)), $"{id} reads an unread page");
+        Assert.Equal(new[] { (IniAirbusActionExecutor.EcamPagePrefix + page, 1) }, await ActionWrites(line));
+
+        var sts = Line("AFTER_START", "AS_ECAMSTS");
+        Assert.Equal(ChecklistItemType.Actionable, sts.Type);
+        Assert.Null(sts.StateFieldName);
+    }
+
+    /// <summary>
+    /// A hand tick of "ECAM Door" through a real ChecklistManager: the door page never shows, so once the tick's grace has
+    /// passed the line reverts and ItemActionFailed fires (the window's "Unable to complete: ECAM Door", FO-9). When the
+    /// page shows, the tick stands; when it already shows, the tick presses nothing (FO-12: a second press returns the
+    /// display to automatic).
+    /// </summary>
+    [Fact]
+    public async Task A_hand_tick_on_an_ecam_page_that_never_shows_is_unable_to_complete()
+    {
+        string door = $"press {EventOf("A330_ECAM_DOOR")} {IniA330Definition.DefaultPushMs}";
+        int doorPage = (int)MapControls()["A330_ECAM_DOOR"].Selects!.Value;
+
+        async Task<(ChecklistItem<IniAirbusActionExecutor, S> Item, List<string> Failed, A330PanelSetTests.FakeIo Io)> Tick(
+            double pageReads, bool stuck)
+        {
+            var io = new A330PanelSetTests.FakeIo();
+            var (exec, state, _, aircraft) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), (Keys.EcamPageRead, pageReads));
+            exec.CalcCanLand = _ => true;
+            if (stuck) aircraft.Stuck.Add(Keys.EcamPageRead);
+            var checklist = new ChecklistManager<IniAirbusActionExecutor, S>(state, exec, IniAirbusChecklistDefinitions.Build(Keys));
+            var failed = new List<string>();
+            checklist.ItemActionFailed += (_, i) => failed.Add(i.Id);
+            Assert.True(checklist.ToggleItem("PREFLIGHT", "PF_ECAMDOOR"));
+            var item = checklist.FindItem("PREFLIGHT", "PF_ECAMDOOR")!;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            while (item.ActionSettling)
+            {
+                Assert.True(sw.Elapsed < TimeSpan.FromSeconds(20), "the tick's action did not finish");
+                await Task.Delay(20);
+            }
+            // past the tick's revert grace, as FoFailedTickAnnouncementTests steps past it
+            item.LastManualCheckUtc = DateTime.UtcNow - TimeSpan.FromSeconds(11);
+            item.ClearActionGrace();
+            checklist.EvaluateAutoDetection();
+            return (item, failed, io);
+        }
+
+        var (line, failed, sent) = await Tick(1, stuck: true);
+        Assert.Equal(new[] { door }, sent.Sent);
+        Assert.Equal(new[] { "PF_ECAMDOOR" }, failed);
+        Assert.False(line.IsChecked);
+
+        (line, failed, sent) = await Tick(1, stuck: false);
+        Assert.Equal(new[] { door }, sent.Sent);
+        Assert.Empty(failed);
+        Assert.True(line.IsChecked);
+
+        (line, failed, sent) = await Tick(doorPage, stuck: false);
+        Assert.Empty(sent.Sent);
+        Assert.Empty(failed);
+        Assert.True(line.IsChecked);
+    }
+
     /// <summary>
     /// The status page is left alone while INI_ECAM_ACTIVE_PAGE reads 14, the number the map's system display page row
     /// names Status (unproven: if it is wrong, the guard only never fires): a second press of a selected key can return

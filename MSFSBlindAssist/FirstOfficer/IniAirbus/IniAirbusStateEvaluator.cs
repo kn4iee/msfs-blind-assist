@@ -74,6 +74,17 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
     public const string AutobrakeMax = "FO_AUTOBRAKE_MAX";
     /// <summary>"Dome light: BRIGHT": the dome on (CTL TOGGLE) and DOME LTS at Bright.</summary>
     public const string DomeBright = "FO_DOME_BRIGHT";
+    /// <summary>1 while the system display shows the ENG, APU or DOOR page: INI_ECAM_ACTIVE_PAGE at the number the map's key
+    /// selects, the press's own read-back (<see cref="EcamPageShowsField"/>).</summary>
+    public const string EcamEngShows = "FO_ECAM_ENG_SHOWS", EcamApuShows = "FO_ECAM_APU_SHOWS", EcamDoorShows = "FO_ECAM_DOOR_SHOWS";
+
+    /// <summary>The field that reads whether <paramref name="page"/> (ENG, APU, DOOR) shows. None for STS: the map names no
+    /// number for it.</summary>
+    public static string EcamPageShowsField(string page) => page switch
+    {
+        "ENG" => EcamEngShows, "APU" => EcamApuShows, "DOOR" => EcamDoorShows,
+        _ => throw new ArgumentOutOfRangeException(nameof(page), page, "no page number the map names"),
+    };
 
     /// <summary>Engine <paramref name="n"/>'s running field (1-2).</summary>
     public static string RunningField(int n) => n switch
@@ -288,6 +299,9 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
             case FdsOn: value = All(new[] { k.CaptFd, k.FoFd }, v => v > 0.5); return true;
             case WipersOff: value = All(k.Wipers, v => v < 0.5); return true;
             case DomeBright: value = DomeBrightFrom(GetValue(k.Dome), GetValue(k.DomeLts)); return true;
+            case EcamEngShows: value = EcamPageShows("ENG"); return true;
+            case EcamApuShows: value = EcamPageShows("APU"); return true;
+            case EcamDoorShows: value = EcamPageShows("DOOR"); return true;
             case AutobrakeMax:
             {
                 double a = GetValue(IniAirbusKeys.Autobrake);
@@ -307,6 +321,24 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
     /// </summary>
     public bool EchoShows(string key, double value) =>
         Keys.EchoReads.Contains(key) && Sc?.GetCachedVariableValue(key) is double v && double.IsFinite(v) && Math.Abs(v - value) < 0.01;
+
+    /// <summary>The page each ECAM key of the generated map selects, by key (only the keys that name one).</summary>
+    private static readonly Lazy<IReadOnlyDictionary<string, int>> MapEcamPages = new(() =>
+        A330ControlMap.Embedded.Controls
+            .Where(c => !string.IsNullOrEmpty(c.Key))
+            .GroupBy(c => c.Key, StringComparer.Ordinal)
+            .Select(g => (g.Key, Page: IniA330Definition.EcamPageSelectedBy(g.First())))
+            .Where(x => x.Page != null)
+            .ToDictionary(x => x.Key, x => x.Page!.Value, StringComparer.Ordinal));
+
+    /// <summary>1 while INI_ECAM_ACTIVE_PAGE reads the number the map's key for <paramref name="page"/> selects, 0 on any
+    /// other page, NaN while it is unread or the map names no number for the page.</summary>
+    private double EcamPageShows(string page)
+    {
+        if (!MapEcamPages.Value.TryGetValue(Keys.EcamKey(page), out int number)) return double.NaN;
+        double shows = GetValue(Keys.EcamPageRead);
+        return double.IsNaN(shows) ? double.NaN : Math.Abs(shows - number) < 0.5 ? 1 : 0;
+    }
 
     /// <summary>"Dome light: BRIGHT": 0 as soon as either switch reads otherwise, NaN while either is unread, else 1.</summary>
     internal static double DomeBrightFrom(double dome, double domeLts)

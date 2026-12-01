@@ -101,9 +101,14 @@ public partial class IniA330Definition
     internal int? FoEcamPage(string key)
     {
         GetVariables();
-        return _controlsByKey.TryGetValue(key, out var c) && !string.IsNullOrWhiteSpace(c.State) && c.Selects is double page
-            ? (int)Math.Round(page) : null;
+        return _controlsByKey.TryGetValue(key, out var c) ? EcamPageSelectedBy(c) : null;
     }
+
+    /// <summary>The system display page the map control <paramref name="c"/> selects (its <c>selects</c>, on the variable
+    /// its <c>state</c> names), or null when it names none. One rule for <see cref="FoEcamPage"/> and the First Officer's
+    /// page reads (<c>IniAirbusStateEvaluator</c>), which have no definition.</summary>
+    internal static int? EcamPageSelectedBy(A330ControlMap.Control c) =>
+        !string.IsNullOrWhiteSpace(c.State) && c.Selects is double page ? (int)Math.Round(page) : null;
 
     /// <summary>The read-back value of the generated control <paramref name="key"/> for the position
     /// labelled <paramref name="label"/>, or null when the control or label does not exist (tests pin the

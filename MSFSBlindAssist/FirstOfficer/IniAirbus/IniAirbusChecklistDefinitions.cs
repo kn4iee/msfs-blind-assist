@@ -133,7 +133,7 @@ public static class IniAirbusChecklistDefinitions
             Auto("PF_ALTRPTG", "PREFLIGHT", "TCAS Altitude: ON", k.AltReporting, v => v > 0.5, (e, _) => e.Set(k.AltReporting, 1)),
             Auto("PF_TCASTRAFFIC", "PREFLIGHT", "Traffic Selector: ALL", k.TcasTraffic, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.TcasTraffic, 1)),
             Auto("PF_FDS", "PREFLIGHT", "Captain and First Officer FD: ON", S.FdsOn, v => v > 0.5, SetAll(new[] { k.CaptFd, k.FoFd }, 1)),
-            ActionManual("PF_ECAMDOOR", "PREFLIGHT", "ECAM Door", (e, _) => e.Set(IniAirbusActionExecutor.EcamPagePrefix + "DOOR", 1)),
+            EcamPage("PF_ECAMDOOR", "PREFLIGHT", "ECAM Door", "DOOR"),
             Reminder("PF_BARO", "PREFLIGHT", "Set QNH on both altimeters and the standby altimeter"),
             Reminder("PF_FCUALT", "PREFLIGHT", "Set the initial cleared altitude on the FCU"),
             Reminder("PF_SQUAWK", "PREFLIGHT", "Set the squawk code"),
@@ -146,7 +146,7 @@ public static class IniAirbusChecklistDefinitions
     {
         Id = "BEFORE_START", Name = "Before Start",
         Items = Items(
-            ActionManual("BS_ECAMAPU", "BEFORE_START", "ECAM APU", (e, _) => e.Set(IniAirbusActionExecutor.EcamPagePrefix + "APU", 1)),
+            EcamPage("BS_ECAMAPU", "BEFORE_START", "ECAM APU", "APU"),
             Auto("BS_APU", "BEFORE_START", "APU: ON and available", k.ApuAvailLamp,
                 IniAirbusActionExecutor.IsApuAvailable, (e, s) => e.StartApuAsync(s)),
             Auto("BS_APUBLEED", "BEFORE_START", "APU bleed: ON", k.ApuBleed, v => v > 0.5, (e, _) => e.Set(k.ApuBleed, 1)),
@@ -175,7 +175,7 @@ public static class IniAirbusChecklistDefinitions
     {
         Id = "ENGINE_START", Name = "Engine Start",
         Items = Items(
-            ActionManual("ES_ECAMENG", "ENGINE_START", "ECAM Engine", (e, _) => e.Set(IniAirbusActionExecutor.EcamPagePrefix + "ENG", 1)),
+            EcamPage("ES_ECAMENG", "ENGINE_START", "ECAM Engine", "ENG"),
             LeaveAlone(Auto("ES_MODE", "ENGINE_START", "Engine Start Selector: IGN START", k.EngineModeSelector,
                     v => Math.Abs(v - IniAirbusKeys.ModeIgnStart) < 0.5, (e, _) => e.Set(k.EngineModeSelector, IniAirbusKeys.ModeIgnStart)),
                 NotOnGround, NotOnGroundText),
@@ -229,6 +229,7 @@ public static class IniAirbusChecklistDefinitions
             Auto("AS_ANN", "AFTER_START", "Annunciator Light: DIM", k.AnnLights, v => Math.Abs(v - 2) < 0.5, (e, _) => e.Set(k.AnnLights, 2)),
             Auto("AS_DOME", "AFTER_START", "CTL Toggle: OFF", k.Dome, v => Math.Abs(v - IniAirbusKeys.DomeOff) < 0.5,
                 (e, _) => e.Set(k.Dome, IniAirbusKeys.DomeOff)),
+            // the map names no number for the status page, so its line reads nothing and its press is said sent
             ActionManual("AS_ECAMSTS", "AFTER_START", "ECAM STS", (e, _) => e.Set(IniAirbusActionExecutor.EcamPagePrefix + "STS", 1)))
     };
 
@@ -366,7 +367,7 @@ public static class IniAirbusChecklistDefinitions
             Auto("SD_TURNOFF_OFF", "SHUTDOWN", "Runway Turn Off Lights: OFF", k.RunwayTurnoff, v => v < 0.5, (e, _) => e.Set(k.RunwayTurnoff, 0)),
             Auto("SD_ANN", "SHUTDOWN", "Annunciator Light: BRIGHT", k.AnnLights, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.AnnLights, 1)),
             Auto("SD_DOME", "SHUTDOWN", IniAirbusFlowDefinitions.DomeBrightLabel, S.DomeBright, v => v > 0.5, SetDomeBright(k)),
-            ActionManual("SD_ECAMDOOR", "SHUTDOWN", "ECAM Door", (e, _) => e.Set(IniAirbusActionExecutor.EcamPagePrefix + "DOOR", 1)))
+            EcamPage("SD_ECAMDOOR", "SHUTDOWN", "ECAM Door", "DOOR"))
     };
 
     // -----------------------------------------------------------------------
@@ -549,6 +550,17 @@ public static class IniAirbusChecklistDefinitions
         CheckAction = action,
         LiveValue = live,
     };
+
+    /// <summary>
+    /// An ECAM page line whose page the map names (ENG, APU, DOOR): it presses the page key, as its flow step does, and is
+    /// judged by whether the page shows (<see cref="S.EcamPageShowsField"/>), so a hand tick whose page never shows reverts
+    /// and says "Unable to complete" (FO-9), and a tick over the page already showing presses nothing (FO-12; a second
+    /// press would return the display to automatic). The status page's line (STS, no number in the map) stays an action
+    /// line.
+    /// </summary>
+    private static Item EcamPage(string id, string groupId, string label, string page) =>
+        Auto(id, groupId, label, S.EcamPageShowsField(page), v => v > 0.5,
+            (e, _) => e.Set(IniAirbusActionExecutor.EcamPagePrefix + page, 1));
 
     private static Item ActionManual(string id, string groupId, string label, CheckFn action) => new()
     {
