@@ -96,12 +96,14 @@ public class A330PanelPitchTrimTests
         Assert.False(v.IsAnnounced);
     }
 
-    /// <summary>A panel I/O whose fresh reads of the trim follow a script, logging reads and writes in one order.</summary>
+    /// <summary>A panel I/O whose fresh reads of the field's own row follow a script, logging reads and writes in one
+    /// order; its delays move a clock the trim call-out reads.</summary>
     private sealed class Scripted
     {
         public readonly List<string> Log = new();
         public readonly Queue<double?> Trim = new();
         public bool CanCalc = true;
+        public long Now;
         public Action<string>? OnCalc;
         public Func<Task>? DelayGate;
         public A330PanelIo Io => new()
@@ -114,17 +116,21 @@ public class A330PanelPitchTrimTests
             ReadFresh = (k, ct) =>
             {
                 Log.Add($"read {k}");
-                if (k != A330SharedKeys.Trim || Trim.Count == 0) return Task.FromResult<double?>(null);
+                if (k != Key || Trim.Count == 0) return Task.FromResult<double?>(null);
                 return Task.FromResult(Trim.Count > 1 ? Trim.Dequeue() : Trim.Peek());   // the last value stays
             },
             Request = _ => { },
-            Delay = _ => DelayGate?.Invoke() ?? Task.CompletedTask,
+            Delay = ms => { Now += ms; return DelayGate?.Invoke() ?? Task.CompletedTask; },
         };
     }
 
     private sealed class TrimDef : IniA330Definition
     {
-        public TrimDef(Scripted io) : base(A330ControlMap.Embedded) => PanelIo = _ => io.Io;
+        public TrimDef(Scripted io) : base(A330ControlMap.Embedded)
+        {
+            PanelIo = _ => io.Io;
+            TrimClockMs = () => io.Now;
+        }
     }
 
     private static bool Type(IniA330Definition def, double degrees, A330PanelSetTests.Spoken said)
@@ -153,14 +159,60 @@ public class A330PanelPitchTrimTests
     }
 
     [Fact]
+    public void The_read_back_reads_the_fields_own_on_request_row()
+    {
+        // The "Stabilizer trim" row streams once a second on its own subscription, so a fresh read of it waits for the
+        // next delivery (FreshReadPolicy: AwaitNextDelivery); the field's own row is read on request, within a frame.
+        Assert.Equal(UpdateFrequency.OnRequest, Def.GetVariables()[Key].UpdateFrequency);
+        Assert.Equal("ELEVATOR TRIM POSITION", Def.GetVariables()[Key].Name);
+        var io = new Scripted();
+        io.Trim.Enqueue(4.3998);
+        Type(new TrimDef(io), 4.4, new A330PanelSetTests.Spoken());
+        Assert.Equal(new[] { $"read {Key}" }, io.Log.Where(l => l.StartsWith("read ")));
+    }
+
+    [Fact]
+    public void A_moving_trim_is_followed_until_it_arrives()
+    {
+        var io = new Scripted();
+        foreach (var v in new double?[] { 0.0, 1.0, 2.0, 3.0, 4.0, 4.3998 }) io.Trim.Enqueue(v);
+        var said = new A330PanelSetTests.Spoken();
+        Type(new TrimDef(io), 4.4, said);
+        Assert.Equal(new[] { "Pitch trim set to up 4.4" }, said.Lines);
+    }
+
+    [Fact]
     public void A_trim_the_aircraft_did_not_follow_says_where_it_is()
     {
+        // it never moved: said once it has read the same for two seconds (8 reads after the first), not after the 20 s
         var io = new Scripted();
         io.Trim.Enqueue(0.0);
         var said = new A330PanelSetTests.Spoken();
         Type(new TrimDef(io), 4.4, said);
         Assert.Equal(new[] { "Pitch trim not set: it reads up 0.0" }, said.Lines);
-        Assert.Equal(IniA330Definition.PitchTrimSettleTries, io.Log.Count(l => l.StartsWith("read ")));   // it waited, then gave up
+        Assert.Equal(IniA330Definition.PitchTrimStillReads + 1, io.Log.Count(l => l.StartsWith("read ")));
+    }
+
+    [Fact]
+    public void A_trim_that_stops_short_says_where_it_stopped()
+    {
+        var io = new Scripted();
+        foreach (var v in new double?[] { 0.0, 1.0, 2.0 }) io.Trim.Enqueue(v);
+        var said = new A330PanelSetTests.Spoken();
+        Type(new TrimDef(io), 4.4, said);
+        Assert.Equal(new[] { "Pitch trim not set: it reads up 2.0" }, said.Lines);
+    }
+
+    [Fact]
+    public void A_trim_that_never_stops_is_said_where_it_is_after_the_callouts_wait()
+    {
+        var io = new Scripted();
+        for (int i = 0; i < 200; i++) io.Trim.Enqueue(i % 2 == 0 ? 1.0 : 1.2);   // moving, never there
+        var said = new A330PanelSetTests.Spoken();
+        Type(new TrimDef(io), 4.4, said);
+        Assert.Single(said.Lines);
+        Assert.StartsWith("Pitch trim not set: it reads up 1.", said.Lines[0]);
+        Assert.Equal(BaseAircraftDefinition.TypedTrimTravelMs, io.Now);
     }
 
     [Fact]
@@ -170,6 +222,22 @@ public class A330PanelPitchTrimTests
         var said = new A330PanelSetTests.Spoken();
         Type(new TrimDef(io), 4.4, said);
         Assert.Equal(new[] { "Pitch trim not confirmed." }, said.Lines);
+        Assert.Equal(IniA330Definition.PitchTrimStillReads, io.Log.Count(l => l.StartsWith("read ")));
+    }
+
+    [Fact]
+    public void After_not_set_a_later_move_of_the_trim_is_spoken()
+    {
+        // "not set: up 0.0" (no hydraulic pressure, say) leaves the shared call-out with the trim just said and no wait:
+        // the trim moving afterwards (the pressure comes on) is spoken as any change, never hidden as the typed trim's way
+        var io = new Scripted();
+        io.Trim.Enqueue(0.0);
+        var said = new A330PanelSetTests.Spoken();
+        var def = new TrimDef(io);
+        def.ProcessSimVarUpdate("MON_ElevatorTrim", 0.0, said);   // the first reading, silent
+        Type(def, 4.4, said);
+        def.ProcessSimVarUpdate("MON_ElevatorTrim", 4.4, said);
+        Assert.Equal(new[] { "Pitch trim not set: it reads up 0.0", "Trim up 4.4" }, said.Lines);
     }
 
     [Theory]

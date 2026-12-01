@@ -559,11 +559,19 @@ public partial class IniA330Definition
     internal const int ComSettleTries = 12;
     internal const int ComSettlePollMs = 150;
 
-    /// <summary>How many fresh reads, <see cref="PitchTrimPollMs"/> apart, a typed pitch trim gets to show in
-    /// <c>ELEVATOR TRIM POSITION</c> before the field says where the trim is instead: 4 s. The trim moved at once when
-    /// it was measured (2026-12-01); the wait leaves room for a slower stabiliser.</summary>
-    internal const int PitchTrimSettleTries = 16;
+    /// <summary>A typed pitch trim's read-back reads the field's own row (<c>ELEVATOR TRIM POSITION</c> on request,
+    /// answered within a frame; the "Stabilizer trim" row streams once a second, so a fresh read of it waits for its next
+    /// delivery) every <see cref="PitchTrimPollMs"/>. It ends when the trim reaches the typed tenth; when the trim has
+    /// not moved for <see cref="PitchTrimStillReads"/> reads in a row (2 s: the trim moved at once when it was measured,
+    /// 2026-12-01, so a trim that stands still is not going there); or after the shared call-out's own wait for a typed
+    /// trim (<see cref="BaseAircraftDefinition.TypedTrimTravelMs"/>), for a trim still moving.</summary>
     internal const int PitchTrimPollMs = 250;
+    internal const int PitchTrimStillReads = 8;
+    internal const int PitchTrimMaxReads = (int)(TypedTrimTravelMs / PitchTrimPollMs);
+
+    /// <summary>How far a read must move from the last to count as moving: twice the 0.01 degree hydraulic jitter the
+    /// shared call-out's hysteresis allows for.</summary>
+    private const double PitchTrimMoveDegrees = 0.02;
 
     /// <summary>The newest typed pitch trim: a newer one cancels an older one's read-back.</summary>
     private int _pitchTrimGeneration;
@@ -596,22 +604,26 @@ public partial class IniA330Definition
     {
         try
         {
-            double? read = null;
-            for (int i = 0; i < PitchTrimSettleTries; i++)
+            double? last = null;
+            int still = 0;
+            for (int i = 0; i < PitchTrimMaxReads && still < PitchTrimStillReads; i++)
             {
                 await io.Delay(PitchTrimPollMs);
                 if (_pitchTrimGeneration != generation) return;
-                read = await io.ReadFresh(A330SharedKeys.Trim, CancellationToken.None);
+                double? read = await io.ReadFresh(A330PitchTrim.SetKey, CancellationToken.None);
                 if (_pitchTrimGeneration != generation) return;
-                if (read is double r && A330PitchTrim.Reached(r, target))
+                if (read is not double r || !double.IsFinite(r)) { still++; continue; }   // unread: no sign of moving
+                if (A330PitchTrim.Reached(r, target))
                 {
                     announcer.Announce($"Pitch trim set to {A330PitchTrim.Describe(target)}");   // the Fenix's sentence
                     return;
                 }
+                still = last is double l && Math.Abs(r - l) < PitchTrimMoveDegrees ? still + 1 : 0;
+                last = r;
             }
-            if (read is double got && double.IsFinite(got))
+            if (last is double got)
             {
-                NoteElevatorTrimAnnounced(got);   // said here: the shared call-out does not say it again
+                TrimSaidHere(got, announcer);
                 announcer.AnnounceImmediate($"Pitch trim not set: it reads {A330PitchTrim.Describe(got)}");
             }
             else
@@ -621,6 +633,17 @@ public partial class IniA330Definition
         {
             Log.Error("A330", $"Pitch trim read-back failed: {ex.Message}");
         }
+    }
+
+    /// <summary>Tells the shared trim call-out (Output Shift+T) that the field has just said <paramref name="degrees"/>,
+    /// with no wait after it: the note the typed trim made at its write is replaced by this trim, and the value is
+    /// delivered to the call-out as its arrival, which it takes silently and which ends its wait for a typed trim. So the
+    /// trim is not said twice, and a later move (the hydraulic pressure coming on) is said as any change; a note alone
+    /// would keep every move silent for another 20 s, and the typed trim's own note would hide its late arrival.</summary>
+    private void TrimSaidHere(double degrees, ScreenReaderAnnouncer announcer)
+    {
+        NoteElevatorTrimAnnounced(degrees);
+        base.ProcessSimVarUpdate(ElevatorTrimKey, degrees, announcer);   // MON_ElevatorTrim delivers degrees on the A330
     }
 
     /// <summary>The newest active-frequency entry per radio (1, 2): a newer one cancels an older one still settling.</summary>
