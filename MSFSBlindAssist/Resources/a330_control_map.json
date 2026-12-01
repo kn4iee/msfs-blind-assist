@@ -1448,7 +1448,7 @@
    "kind": "button",
    "event": "AIRLINER_APU_AGENT_TEST",
    "mode": "push",
-   "holdMs": 5000
+   "holdMs": 3000
   },
   {
    "key": "A330_ENG_FIRE_TEST",
@@ -1458,7 +1458,7 @@
    "kind": "button",
    "event": "AIRLINER_ENGINE_FIRE_TEST",
    "mode": "push",
-   "holdMs": 5000
+   "holdMs": 3000
   },
   {
    "key": "A330_HYD_GREEN_COVER",

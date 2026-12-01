@@ -1327,8 +1327,8 @@ public class IniAirbusReadBackTests
     /// <summary>
     /// A fire test is the First Officer's, as the Fenix's are (measured 2026-11-30 on the ground, the owner's run: the held
     /// key lit its test with the master warning and its ECAM page, and the release cleared them). Its Preflight step, said
-    /// by the map's name, presses the key through the panel's own press, held for the map's hold (5 s, as long as the
-    /// panel's button holds it), and is done once the test reads lit during the hold, here a second in; the step lasts the
+    /// by the map's name, presses the key through the panel's own press, held for the map's hold (3 s, as the Fenix's and as
+    /// long as the panel's button holds it), and is done once the test reads lit during the hold, here a second in; the step lasts the
     /// whole hold, so the key is released before the flow goes on. The test's state is a First Officer read (OnRequest,
     /// silent). Its line is an action line, as the Fenix's, whose tick does the same, with nothing said when it lights.
     /// </summary>
@@ -1343,7 +1343,7 @@ public class IniAirbusReadBackTests
         Assert.Contains(key, Keys.WriteKeys());
         Assert.Equal(name, RowName(key));
         int hold = HoldOf(key);
-        Assert.Equal(5000, hold);
+        Assert.Equal(3000, hold);   // 3 s, as the Fenix's (the owner, 2026-12-01: 5 s was too long against the A320s)
         var route = def.FoWriteRoute(key);
         Assert.True(route is { Calc: true, InputEvent: null, Toggle: false } r && r.HoldMs == hold, $"route {route}");
 

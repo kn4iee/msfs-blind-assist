@@ -2984,7 +2984,7 @@
    "tier": 1,
    "kind": "button",
    "mode": "push",
-   "holdMs": 5000
+   "holdMs": 3000
   },
   "AIRLINER_APU_AGENT_TEST": {
    "key": "A330_APU_FIRE_TEST",
@@ -2993,7 +2993,7 @@
    "tier": 1,
    "kind": "button",
    "mode": "push",
-   "holdMs": 5000
+   "holdMs": 3000
   },
   "AIRLINER_CARGO_SMOKE_TEST": {
    "key": "A330_CARGO_SMOKE_TEST",

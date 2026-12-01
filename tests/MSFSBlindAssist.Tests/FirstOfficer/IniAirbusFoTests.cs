@@ -136,6 +136,17 @@ public class IniAirbusFoTests
         Assert.DoesNotContain(IniAirbusKeys.GearLever, Keys.WriteKeys());
     }
 
+    /// <summary>The engine and APU fire tests are held 3 s, as the Fenix's (its fire tests are held 1 → 3 s → 0) and the
+    /// T.O CONFIG key: the owner found the map's 5 s too long against the A320s (2026-12-01). The hold is the map's own
+    /// (tools/a330-gen curation `holdMs`), so the Captain's panel press and the First Officer's step hold the same.</summary>
+    [Fact]
+    public void The_fire_tests_are_held_three_seconds_as_the_fenixs()
+    {
+        var def = new IniA330Definition();
+        foreach (var key in new[] { Keys.EngFireTest, Keys.ApuFireTest })
+            Assert.Equal(3000, def.FoWriteRoute(key)!.Value.HoldMs);
+    }
+
     /// <summary>The fire tests are the First Officer's, as the Fenix's are (measured 2026-11-30): each a switch step that
     /// presses its key and completes its own line, an action line, where the Fenix's are, with the Fenix's APU step's ids
     /// and words. The A330 has ONE engine fire test key, so one engine step (PF_FIRE_ENG), never one per engine.</summary>
