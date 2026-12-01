@@ -61,7 +61,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildElectricalPowerUp(IniAirbusKeys k) => new()
     {
         Id = "ELECTRICAL_POWER_UP", Name = "Electrical Power Up",
-        Description = "Safety checks, batteries on, external power if available, nav lights, cockpit lights.",
+        Description = "Safety checks, batteries on, external power if available, cockpit lights, nav lights.",
         RelatedChecklistGroupIds = new[] { "ELEC_POWER_UP" },
         Steps = Steps(
             EnginesStoppedGuard("EPU_ENGINES_STOPPED"),
@@ -92,13 +92,15 @@ public static class IniAirbusFlowDefinitions
                     s => s.GetValue(S.ExtPowerOn) > 0.5),
                 s => s.GetValue(S.ExtPowerAvailable) is var a && !double.IsNaN(a) && a < 0.5,
                 "No external power available. External power left off."), "EPU_EXTPWR"),
-            Done(Skip(SW("EPU_NAVLOGO", "Nav and logo lights: ON", k.NavLogo, 1),
-                s => s.GetValue(k.NavLogo) < 1.5), "EPU_NAVLOGO"),
             Done(Skip(SW("EPU_ANN", "Annunciator lights: BRIGHT", k.AnnLights, 1),
                 s => s.IsPosition(k.AnnLights, 1)), "EPU_ANN"),
             Done(Skip(DomeBright("EPU_DOME", k), s => s.GetValue(S.DomeBright) > 0.5), "EPU_DOME"),
             Done(Skip(SW("EPU_STBYCOMPASS", "Standby compass light: ON", k.StbyCompassLight, 1),
-                s => s.IsOn(k.StbyCompassLight)), "EPU_STBYCOMPASS"))
+                s => s.IsOn(k.StbyCompassLight)), "EPU_STBYCOMPASS"),
+            // the nav and logo lights last: the simulator's cockpit preparation sets them, after the preliminary one's dome
+            // and standby compass (IniAirbusProcedureOrderTests)
+            Done(Skip(SW("EPU_NAVLOGO", "Nav and logo lights: ON", k.NavLogo, 1),
+                s => s.GetValue(k.NavLogo) < 1.5), "EPU_NAVLOGO"))
     };
 
     // -----------------------------------------------------------------------

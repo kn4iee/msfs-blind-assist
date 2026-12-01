@@ -92,13 +92,14 @@ public static class IniAirbusChecklistDefinitions
                     (e, _) => e.Set(k.ExtPower[0], 1)),
                 s => s.GetValue(S.ExtPowerAvailable) is var a && !double.IsNaN(a) && a < 0.5,
                 "No external power available. External power left off."),
-            Auto("EPU_NAVLOGO", "ELEC_POWER_UP", "Nav and logo lights: ON", k.NavLogo, v => v < 1.5,
-                (e, _) => e.Set(k.NavLogo, 1)),
             Auto("EPU_ANN", "ELEC_POWER_UP", "Annunciator lights: BRIGHT", k.AnnLights,
                 v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.AnnLights, 1)),
             Auto("EPU_DOME", "ELEC_POWER_UP", "Dome light: BRIGHT", S.DomeBright, v => v > 0.5, SetDomeBright(k)),
             Auto("EPU_STBYCOMPASS", "ELEC_POWER_UP", "Standby compass light: ON", k.StbyCompassLight,
-                v => v > 0.5, (e, _) => e.Set(k.StbyCompassLight, 1)))
+                v => v > 0.5, (e, _) => e.Set(k.StbyCompassLight, 1)),
+            // last, as the flow (the simulator's cockpit preparation sets them)
+            Auto("EPU_NAVLOGO", "ELEC_POWER_UP", "Nav and logo lights: ON", k.NavLogo, v => v < 1.5,
+                (e, _) => e.Set(k.NavLogo, 1)))
     };
 
     // -----------------------------------------------------------------------
