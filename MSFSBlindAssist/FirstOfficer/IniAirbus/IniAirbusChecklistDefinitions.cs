@@ -22,9 +22,9 @@ using S = IniAirbusStateEvaluator;
 /// and confirms stays a Reminder (rudder trim, engine mode, minimums), with the setting read as its live
 /// value where the First Officer reads it (the engine mode selector).
 ///
-/// A line that acts on or reads a panel control says it by its name in the aircraft's panels, and its position by
-/// the panel's word (plan 06 Task 5, IniAirbusPanelNamesTests), as its flow step does; the ECAM memo lines and the
-/// radar line keep the words every Airbus profile says.
+/// An action or state line that acts on or reads a panel control says it by its name in the aircraft's panels, and its
+/// position by the panel's word (plan 06 Task 5, IniAirbusPanelNamesTests), as its flow step does. The read-backs keep the
+/// card's words (FOA-8).
 /// </summary>
 public static class IniAirbusChecklistDefinitions
 {
@@ -414,7 +414,7 @@ public static class IniAirbusChecklistDefinitions
         Items = Items(
             Reminder("CPC_PINS", "COCKPIT_PREP_CL", "Gear pins and covers: REMOVED"),
             Reminder("CPC_FUEL", "COCKPIT_PREP_CL", "Fuel quantity: CHECKED", s => s.FuelText()),
-            Auto("CPC_SEATBELTS", "COCKPIT_PREP_CL", "Seatbelt Lights: ON", S.SeatBeltsOn, v => v > 0.5, null),
+            Auto("CPC_SEATBELTS", "COCKPIT_PREP_CL", "Seat belts: ON", S.SeatBeltsOn, v => v > 0.5, null),
             Auto("CPC_ADIRS", "COCKPIT_PREP_CL", "ADIRS: NAV", S.IrsNav, v => v > 0.5, null),
             Reminder("CPC_BARO", "COCKPIT_PREP_CL", "Baro reference: SET", s => s.BaroText()))
     };
@@ -429,7 +429,7 @@ public static class IniAirbusChecklistDefinitions
                 s => AirbusReadbackFormat.TakeoffSpeeds(s.GetValue(IniAirbusKeys.V1), s.GetValue(IniAirbusKeys.VR),
                     s.GetValue(IniAirbusKeys.V2), double.NaN)),
             Reminder("BSC_WINDOWS", "BEFORE_START_CL", "Windows: CLOSED"),
-            Auto("BSC_BEACON", "BEFORE_START_CL", "Beacon Lights: ON", k.Beacon, v => v > 0.5, null),
+            Auto("BSC_BEACON", "BEFORE_START_CL", "Beacon: ON", k.Beacon, v => v > 0.5, null),
             Reminder("BSC_ACARS", "BEFORE_START_CL", "Start ACARS"))
     };
 
@@ -468,7 +468,7 @@ public static class IniAirbusChecklistDefinitions
         Items = Items(
             Reminder("LUC_RUNWAY", "LINEUP_CL", "Takeoff runway: CONFIRMED"),
             Reminder("LUC_CABIN", "LINEUP_CL", "Cabin: READY"),
-            Auto("LUC_TCAS", "LINEUP_CL", "TCAS Mode Selector: TA/RA", k.TcasMode, v => Math.Abs(v - 2) < 0.5, null,
+            Auto("LUC_TCAS", "LINEUP_CL", "TCAS: TA/RA", k.TcasMode, v => Math.Abs(v - 2) < 0.5, null,
                 live: s => AirbusReadbackFormat.Tcas(s.GetValue(k.TcasMode))),
             Reminder("LUC_PACKS", "LINEUP_CL", "Packs 1 and 2: SET",
                 s => AirbusReadbackFormat.Packs(s.GetValue(k.Packs[0]), s.GetValue(k.Packs[1]))))
@@ -479,7 +479,7 @@ public static class IniAirbusChecklistDefinitions
         Id = "APPROACH_CL", Name = "Approach Checklist",
         Items = Items(
             Reminder("APC_BARO", "APPROACH_CL", "Baro reference: SET", s => s.BaroText()),
-            Auto("APC_SEATBELTS", "APPROACH_CL", "Seatbelt Lights: ON", S.SeatBeltsOn, v => v > 0.5, null),
+            Auto("APC_SEATBELTS", "APPROACH_CL", "Seat belts: ON", S.SeatBeltsOn, v => v > 0.5, null),
             Reminder("APC_MINIMUM", "APPROACH_CL", "Minimum: SET"),
             Reminder("APC_AUTOBRAKE", "APPROACH_CL", "Autobrake: SET",
                 s => s.AutobrakeText()),
@@ -526,7 +526,7 @@ public static class IniAirbusChecklistDefinitions
     {
         Id = "SECURING_CL", Name = "Securing Checklist",
         Items = Items(
-            Auto("SCC_OXY", "SECURING_CL", "Oxygen Crew: OFF", k.CrewOxygen, v => v < 0.5, null),
+            Auto("SCC_OXY", "SECURING_CL", "Oxygen: OFF", k.CrewOxygen, v => v < 0.5, null),
             Auto("SCC_EMEREXIT", "SECURING_CL", "Emergency exit lights: OFF", k.EmerExit, v => Math.Abs(v - 2) < 0.5, null),
             Reminder("SCC_EFBS", "SECURING_CL", "EFBs: OFF"),
             Auto("SCC_BAT", "SECURING_CL", "Batteries: OFF", S.BatteriesOff, v => v > 0.5, null))

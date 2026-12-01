@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using MSFSBlindAssist.Aircraft;
+using MSFSBlindAssist.FirstOfficer.HWA330;
 using MSFSBlindAssist.FirstOfficer.IniAirbus;
 using MSFSBlindAssist.FirstOfficer.Models;
 using Xunit;
@@ -16,7 +17,10 @@ using S = IniAirbusStateEvaluator;
 /// agree: the panel's row name is the definition's <c>DisplayName</c> for the key (plan 04's map label, or the definition's
 /// own control's name), and a position's name is that row's <c>ValueDescriptions</c> entry for the value.
 ///
-/// The rule, for every flow step and checklist item that acts on or reads panel controls. Its controls: what it writes
+/// The rule, for every flow step and every action or state checklist item that acts on or reads panel controls. The
+/// read-back groups (<c>*_CL</c>) are out of it as a kind: by [FOA-8] the A320-family read-backs, the A330's included, follow
+/// the Nov 2021 Airbus normal checklist, so they keep the card's words (<see cref="Read_back_lines_keep_the_Airbus_cards_words"/>).
+/// An item's controls: what it writes
 /// (a flow step's switch or switches, a checklist line's action walked as <see cref="IniAirbusReadBackTests.ChecklistWrites"/>
 /// walks it), else the controls its read-only check or state reads, through a recording cache (a synthetic field's own
 /// inputs). A label is "&lt;name&gt;: &lt;position&gt;", or the name alone for a momentary key, which has no position:
@@ -87,8 +91,6 @@ public class IniAirbusPanelNamesTests
     private const string CutSweepWords =
         "FoCutGuardSweepTests finds every profile's engine cut by its label (\"engine n master: off\"): the panel's \"Engine n "
         + "Master Cutoff: OFF\" would drop this cut from the FO-25 sweep unseen; the owner rules (Task 5 Step 3)";
-    private const string SharedMemoWords =
-        "an ECAM memo line in the words every Airbus profile says (A320FamilyLabelWordingTests, FOA-8); the owner rules (Task 5 Step 3)";
     private const string SharedRadarWords =
         "the radar and predictive windshear check in the words every Airbus profile says (A320FamilyReadbackLinkTests' "
         + "RadarLabel and WxrOnLabel): WX System has no ON; the owner rules (Task 5 Step 3)";
@@ -110,20 +112,12 @@ public class IniAirbusPanelNamesTests
         ["SD_ENG2_OFF"] = CutSweepWords,
         // "Advise the cabin crew for takeoff (call all)", flow and checklist
         ["LU_CABIN"] = OneCabinCall,
-        // the take-off and landing memo lines: "Seat belts: ON", "Spoilers: ARMED", "Flaps: SET"
-        ["TXC_MEMO_SIGNS"] = SharedMemoWords,
-        ["TXC_MEMO_SPLRS"] = SharedMemoWords,
-        ["LDC_MEMO_SIGNS"] = SharedMemoWords,
-        ["LDC_MEMO_SPLRS"] = SharedMemoWords,
-        ["LDC_MEMO_FLAPS"] = SharedMemoWords,
         // "Spoilers, flaps and seat belts: set for takeoff", "Seat belts and flaps: set for landing"
         ["TX_MEMO_CHECK"] = SharedMemoCheckWords,
         ["LD_MEMO_CHECK"] = SharedMemoCheckWords,
-        // "Radar and predictive windshear: ON and AUTO" and "...: OFF", the flows' checks and the read-back lines
+        // "Radar and predictive windshear: ON and AUTO" and "...: OFF", the flows' checks
         ["TX_WXR_PWS_CHECK"] = SharedRadarWords,
-        ["TXC_WXR"] = SharedRadarWords,
         ["AL_WXR_PWS_CHECK"] = SharedRadarWords,
-        ["ALC_WXR"] = SharedRadarWords,
     };
 
     // ---------------------------------------------------------------- an item's controls
@@ -317,11 +311,15 @@ public class IniAirbusPanelNamesTests
 
     // ---------------------------------------------------------------- the tests
 
+    /// <summary>A read-back group (<c>*_CL</c>, FO-3): the Airbus card's lines, out of the rule by [FOA-8].</summary>
+    private static bool IsReadBack(string groupId) => groupId.EndsWith("_CL", StringComparison.Ordinal);
+
+    /// <summary>Every flow, and every checklist group but the read-backs.</summary>
     public static TheoryData<string, string> Lists()
     {
         var data = new TheoryData<string, string>();
         foreach (var f in IniAirbusFlowDefinitions.Build(Keys)) data.Add("flow", f.Id);
-        foreach (var g in IniAirbusChecklistDefinitions.Build(Keys)) data.Add("checklist", g.Id);
+        foreach (var g in IniAirbusChecklistDefinitions.Build(Keys).Where(g => !IsReadBack(g.Id))) data.Add("checklist", g.Id);
         return data;
     }
 
@@ -366,5 +364,30 @@ public class IniAirbusPanelNamesTests
             Assert.DoesNotContain(members, m => Same(NameOf(m), name));
             Assert.True(entries.Any(e => Parts(e.Label).Any(p => Same(p.Name, name))), $"no item says the collective \"{name}\": drop it");
         }
+    }
+
+    /// <summary>
+    /// The read-back groups keep the Airbus card's words ([FOA-8]: the A320-family read-backs, the A330's included, follow
+    /// the Nov 2021 Airbus normal checklist), so they are out of the panel-names rule. Each line says what the Headwind
+    /// A330's line of the same group and id says, as it did before plan 06 Task 5 (the A330's read-backs are those lines,
+    /// id for id).
+    /// </summary>
+    [Fact]
+    public void Read_back_lines_keep_the_Airbus_cards_words()
+    {
+        var headwind = HwA330ChecklistDefinitions.Build().Where(g => IsReadBack(g.Id))
+            .SelectMany(g => g.Items.Select(i => (Key: (g.Id, i.Id), i.Label))).ToDictionary(x => x.Key, x => x.Label);
+        var groups = IniAirbusChecklistDefinitions.Build(Keys).Where(g => IsReadBack(g.Id)).ToList();
+        Assert.NotEmpty(groups);
+        var problems = new List<string>();
+        foreach (var g in groups)
+            foreach (var i in g.Items)
+            {
+                if (!headwind.TryGetValue((g.Id, i.Id), out var words))
+                    problems.Add($"{g.Id}.{i.Id} \"{i.Label}\": the Headwind A330 has no such line");
+                else if (i.Label != words)
+                    problems.Add($"{g.Id}.{i.Id} says \"{i.Label}\", the card's words are \"{words}\"");
+            }
+        Assert.True(problems.Count == 0, string.Join("\n", problems));
     }
 }
