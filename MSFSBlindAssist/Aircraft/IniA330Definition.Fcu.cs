@@ -431,9 +431,12 @@ public partial class IniA330Definition
         Silent(vars, A330FcuState.SpeedDashed, "INI_FCU_SPD_DASHED", "FCU speed dashes");
         Silent(vars, A330FcuState.HeadingDashed, "INI_FCU_HDG_DASHED", "FCU heading dashes");
         Silent(vars, A330FcuState.VerticalSpeedDashed, "INI_FCU_VS_DASHED", "FCU vertical speed dashes");
-        Silent(vars, A330FcuState.SpeedDot, "INI_FCU_SPD_DOT", "FCU speed managed dot");
-        Silent(vars, A330FcuState.HeadingDot, "INI_FCU_HDG_DOT", "FCU heading managed dot");
-        Silent(vars, A330FcuState.AltitudeDot, "INI_FCU_ALT_DOT", "FCU altitude managed dot");
+        // the dots are announced, in the Fenix A320's own sentence (I_FCU_*_MANAGED: name and words); the first reading is
+        // silent and a change BA's own knob press made is the press's read-back, said once (the window buttons say nothing)
+        var selectedOrManaged = new Dictionary<double, string> { [0] = "Selected", [1] = "Managed" };
+        Watched(vars, A330FcuState.SpeedDot, "INI_FCU_SPD_DOT", "FCU SPEED Mode", selectedOrManaged);
+        Watched(vars, A330FcuState.HeadingDot, "INI_FCU_HDG_DOT", "FCU HEADING Mode", selectedOrManaged);
+        Watched(vars, A330FcuState.AltitudeDot, "INI_FCU_ALT_DOT", "FCU ALTITUDE MODE", selectedOrManaged);
         Silent(vars, A330SharedKeys.Altitude, "INDICATED ALTITUDE", "Altitude", "feet", SimVarType.SimVar);
         // The base class also reads this name; two Continuous batched keys with one Name shift every later
         // struct slot in the batch ([VAR-7]), so this silent copy takes its own once-a-second subscription
