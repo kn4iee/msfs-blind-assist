@@ -112,14 +112,15 @@ public class IniAirbusFoTests
     public void The_first_officer_never_writes_an_unprobed_or_stock_event_control()
     {
         // ADIRS, fire handles and agents, IDG, RAT (never probed, generate_a330_map.py), the gear, parking
-        // brake, flaps and speed brake (stock events / unverified). The engine masters and mode selector are
+        // brake and speed brake (stock events / unverified). The engine masters and mode selector are
         // the First Officer's since 2026-10-28 (the engine start), and covered by the engine-start tests. The
-        // ground-spoiler arm (A330_SPLR_ARM) is the First Officer's since plan 06's Task 4 measured it, 2026-11-30.
+        // ground-spoiler arm (A330_SPLR_ARM) and the flap lever (A330_FLAPS) are the First Officer's since plan 06's
+        // Task 4 measured them, 2026-11-30.
         var forbidden = new[] { "_IR1", "_IR2", "_IR3", "_ADR", "_FIRE", "_AGENT", "_IDG", "_RAT", "_GEAR", "_PARKBRK",
-            "_FLAPS", "_SPDBRK", "_MAN_START", "_FADEC", "_IRS1_MODE", "_IRS2_MODE", "_IRS3_MODE" };
+            "_SPDBRK", "_MAN_START", "_FADEC", "_IRS1_MODE", "_IRS2_MODE", "_IRS3_MODE" };
         foreach (var key in Keys.WriteKeys())
             Assert.False(forbidden.Any(f => key.Contains(f, StringComparison.Ordinal)), $"writes {key}");
-        Assert.DoesNotContain(IniAirbusKeys.Flaps, Keys.WriteKeys());
+        Assert.Contains(IniAirbusKeys.Flaps, Keys.WriteKeys());
         Assert.Contains(IniAirbusKeys.SpoilersArmed, Keys.WriteKeys());
         Assert.DoesNotContain(IniAirbusKeys.SpeedBrake, Keys.WriteKeys());
         Assert.DoesNotContain(IniAirbusKeys.ParkingBrake, Keys.WriteKeys());
@@ -630,8 +631,8 @@ public class IniAirbusFoEvaluatorTests
         Assert.True(def.FoWriteRoute("A330_PACK1")!.Value is { Calc: false, InputEvent: "AIRLINER_PACK1" });
         Assert.True(def.FoWriteRoute("A330_AUTOBRAKE")!.Value is { Calc: false, InputEvent: "AIRLINER_AUTOBRK_HI" });
         Assert.Null(def.FoWriteRoute("A330_ECAM_PAGE"));   // a status row
-        // the definition's own stock-event control: the panel's calculator FLAPS_SET, which the flap schedule writes
-        // only once Task 4 measures it (IniAirbusKeys.FlapWriteMeasured; IniAirbusAutoManagerTests)
+        // the definition's own stock-event control: the panel's calculator FLAPS_SET, measured 2026-11-30 (plan 06 Task 4),
+        // which After Landing writes and the flap schedule would once both its gates are true (IniAirbusAutoManagerTests)
         Assert.True(def.FoWriteRoute("A330_FLAPS") is { Calc: true, Toggle: false, HoldMs: 0 });
     }
 }

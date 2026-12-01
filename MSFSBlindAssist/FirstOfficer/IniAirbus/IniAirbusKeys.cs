@@ -16,13 +16,14 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 /// reason, in IniAirbusReadBackTests.AwaitingProof for Task 4 to prove.
 ///
 /// Left to the Captain, so with no write key here at all: the fire handles and fire tests, gear,
-/// parking brake, flaps (the definition drives them with a stock FLAPS_SET nothing measured on this aircraft),
-/// and the ADIRS (never probed; the First Officer only reads them back). The flaps become the First Officer's
-/// only once Task 4 measures them (<see cref="FlapWriteMeasured"/>).
+/// parking brake, and the ADIRS (never probed; the First Officer only reads them back).
 ///
-/// GROUND SPOILERS: the arm and the disarm (<see cref="SpoilersArmed"/>) are the First Officer's. Measured 2026-11-30 on the ground
-/// (plan 06 Task 4) through the First Officer's own route, the definition's calculator SPOILERS_ARM_ON / _OFF: each set
-/// INI_SPOILERS_ARMED within 2 s, and the executor reads the write back there.
+/// GROUND SPOILERS AND FLAP LEVER: the arm and the disarm (<see cref="SpoilersArmed"/>) and the flap lever at 0 and 1
+/// (<see cref="Flaps"/>) are the First Officer's. Measured 2026-11-30 on the ground (plan 06 Task 4) through the First
+/// Officer's own route, the definition's calculator SPOILERS_ARM_ON / _OFF and FLAPS_SET: each set INI_SPOILERS_ARMED or
+/// FLAPS HANDLE INDEX within 2 s, and the executor reads the write back there. The other detents (2, 3, full) are not
+/// measured, so the take-off flaps stay the Captain's, and the flap schedule that would move them waits on its gates
+/// (<see cref="FlapWriteMeasured"/>, <see cref="FlapSpeedsMeasured"/>).
 ///
 /// ENGINE MASTERS AND MODE SELECTOR (2026-10-28): the First Officer starts and shuts down the engines.
 /// Measured 2026-11-19 on the ground: the masters' input event takes the position by value (1 ON, 0 OFF
@@ -36,13 +37,14 @@ public sealed class IniAirbusKeys
     public required string Title { get; init; }
 
     /// <summary>
-    /// Whether the automatic flap schedule may move the flap lever (spec D6: the "Auto-manage flaps" setting).
-    /// False until plan 06's Task 4 measures the lever's write (the panel's calculator FLAPS_SET, through the
-    /// First Officer's route) and its read-back; plan 11's flight says whether <see cref="FSpeed"/>,
-    /// <see cref="SSpeed"/> and <see cref="GreenDot"/> are live in flight. While false the automation manager
-    /// writes nothing, whatever the setting, and the speeds are not polled.
+    /// The automatic flap schedule's first gate (spec D6, the "Auto-manage flaps" setting): the flap lever's write
+    /// measured through the First Officer's route and read back. True: measured 2026-11-30 on the ground (plan 06
+    /// Task 4), the panel's calculator FLAPS_SET moved FLAPS HANDLE INDEX to 1 at once and back to 0 within 2 s. The
+    /// schedule's second gate is <see cref="FlapSpeedsMeasured"/>; with either false the automation manager writes
+    /// nothing, whatever the setting, and the speeds are not polled. After Landing's flaps up writes the lever whatever
+    /// this says: the gate is the schedule's alone.
     /// </summary>
-    public bool FlapWriteMeasured { get; private set; }
+    public bool FlapWriteMeasured { get; private set; } = true;
 
     /// <summary>These keys with <see cref="FlapWriteMeasured"/> set (the tests' pure-logic run of the flag on).</summary>
     internal IniAirbusKeys WithFlapWriteMeasured(bool measured)
@@ -232,7 +234,9 @@ public sealed class IniAirbusKeys
     public const int AutobrakeMax = 3;
 
     // ---- The definition's own controls ----
-    public const string Flaps = "A330_FLAPS";                 // FLAPS HANDLE INDEX 0 Up .. 4 Full (read only)
+    /// <summary>FLAPS HANDLE INDEX, 0 Up .. 4 Full: the First Officer writes it through the definition's calculator
+    /// FLAPS_SET and reads it back here (0 and 1 measured 2026-11-30; After Landing writes 0).</summary>
+    public const string Flaps = "A330_FLAPS";
     /// <summary>INI_SPOILERS_ARMED, 1 armed (the stock SPOILERS ARMED stays 0): the First Officer writes it through the
     /// definition's calculator SPOILERS_ARM_ON / _OFF and reads it back here (measured 2026-11-30).</summary>
     public const string SpoilersArmed = "A330_SPLR_ARM";
@@ -374,6 +378,6 @@ public sealed class IniAirbusKeys
         yield return RudderTrimReset;
         yield return Autobrake;
         yield return SpoilersArmed;
-        if (FlapWriteMeasured) yield return Flaps;
+        yield return Flaps;
     }
 }

@@ -420,7 +420,6 @@ public class IniAirbusPanelNamesTests
             ("checklist DC_AUTOBRAKE", Line("DESCENT", "DC_AUTOBRAKE").Label, new[] { autobrake }),
             ("flow AP_ENGMODE", Step("APPROACH", "AP_ENGMODE").Label, new[] { mode }),
             ("checklist AP_ENGMODE", Line("APPROACH", "AP_ENGMODE").Label, new[] { mode }),
-            ("flow AL_FLAPS_CAPT", Step("AFTER_LANDING", "AL_FLAPS_CAPT").Label, new[] { flaps }),
             ("flow SD_PARKBRAKE_CAPT", Step("SHUTDOWN", "SD_PARKBRAKE_CAPT").Label, new[] { park }),
             ("checklist SD_PARKBRAKE_CAPT", Line("SHUTDOWN", "SD_PARKBRAKE_CAPT").Label, new[] { park }),
         };

@@ -128,7 +128,7 @@ public sealed class IniAirbusFOAutoManager : IFoAutoManager
         if (onGround)
         {
             if (_lastOnGround != true)
-                ResetFlapState();   // touchdown: after-landing flaps-up is a Captain item
+                ResetFlapState();   // touchdown: flaps up after landing is the After Landing flow's, never the schedule's
             _lastOnGround = true;
             _retractionArmed = true;   // a takeoff from here is watched
             return;

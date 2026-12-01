@@ -42,8 +42,10 @@ public class A320FamilyTakeoffFlapsNoPlanTests
             HwA330ChecklistDefinitions.Build(), HwA330FlowDefinitions.Build());
 
     // The iniBuilds A330-200 (IniA330Definition) has no row: it has no AS_FLAPS write with a SimBrief
-    // target. The flaps stay the Captain's until plan 06 Task 4 measures the lever (a reminder,
-    // AS_FLAPS_CAPT, then a read-only check, AS_FLAPS_CHECK), so there is no null target to skip.
+    // target. Its evaluator gets the plan's take-off flaps as the others' do, but plan 06 Task 4 measured
+    // the flap lever at 1 and 0 only (2026-11-30), and a plan's take-off setting can be 2 or 3, so its
+    // take-off flaps stay the Captain's (a reminder, AS_FLAPS_CAPT, then a read-only check,
+    // AS_FLAPS_CHECK): there is no null target to skip.
 
     private static async Task RunAfterStartFlapsWithoutPlan<TExec, TState>(TState state, TExec executor,
         List<ChecklistGroup<TExec, TState>> groups, List<FlowDefinition<TState>> flows)

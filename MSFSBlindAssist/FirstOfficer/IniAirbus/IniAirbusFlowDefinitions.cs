@@ -30,10 +30,10 @@ using S = IniAirbusStateEvaluator;
 /// WHAT THE FIRST OFFICER DOES NOT DO HERE, and why (each is a Captain reminder, never a write):
 /// <list type="bullet">
 /// <item>ADIRS mode selectors: never probed. The First Officer reads them back after the reminder.</item>
-/// <item>Flaps: the definition drives them with a stock FLAPS_SET nothing measured on this aircraft. Read-only
-/// checks follow each reminder.</item>
-/// <item>After Start's ground-spoiler arm: a reminder with a read-only check. The arm and the disarm are measured
-/// (2026-11-30, Task 4): the Landing flow's arm and the disarms after take-off and landing are the First Officer's.</item>
+/// <item>After Start's take-off flaps and ground-spoiler arm: each a reminder with a read-only check. Task 4
+/// measured the flap lever at 1 and 0 and the arm and disarm (2026-11-30), so the Landing flow's arm, the disarms
+/// after take-off and landing and After Landing's flaps up are the First Officer's; a take-off setting can need
+/// detents 2 and 3, which are not measured, and After Start's arm is left for the owner to rule on.</item>
 /// <item>Parking brake: its write direction is listed unverified in docs/ini-a330.md.</item>
 /// <item>Altimeter STD/QNH: the STD presses are untested (docs/ini-a330.md), so the phase monitor speaks
 /// the transition reminders instead.</item>
@@ -281,7 +281,9 @@ public static class IniAirbusFlowDefinitions
             Captain("AS_ANTIICE", "Set engine and wing anti-ice as required"),
             Done(Skip(SW("AS_APUMASTER_OFF", "APU master: OFF", k.ApuMaster, 0),
                 s => s.IsPosition(k.ApuMaster, 0)), "AS_APUMASTER_OFF"),
-            // ground spoilers and flaps: the Captain's (stock events nothing measured here), then read back
+            // ground spoilers and take-off flaps: the Captain's, then read back. Task 4 measured the arm and the lever at 1
+            // and 0 (2026-11-30); a take-off setting can need detents 2 and 3, not measured, and the arm here is left for
+            // the owner to rule on (the record), so both stay reminders
             Skip(Captain("AS_SPOILERS_CAPT", "Ground spoilers: ARM"), s => s.IsOn(IniAirbusKeys.SpoilersArmed)),
             Done(Skip(WaitForField("AS_SPOILERS_CHECK", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, v => v > 0.5, 15),
                 s => s.IsOn(IniAirbusKeys.SpoilersArmed)), "AS_SPOILERS_ARM"),
@@ -433,16 +435,16 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildAfterLanding(IniAirbusKeys k) => new()
     {
         Id = "AFTER_LANDING", Name = "After Landing",
-        Description = "Clean up after vacating: spoilers disarmed, flaps for the Captain, landing lights, strobes, nose light, radar, APU start, anti-ice off.",
+        Description = "Clean up after vacating: spoilers disarmed, flaps up, landing lights, strobes, nose light, radar, APU start, anti-ice off.",
         RelatedChecklistGroupIds = new[] { "AFTER_LANDING" },
         Steps = Steps(
             // the disarm, the Fenix's and the A32NX's AL_SPOILERS, as After Takeoff's (measured 2026-11-30), read back
             Done(Skip(SW("AL_SPOILERS", "Ground spoilers: DISARMED", IniAirbusKeys.SpoilersArmed, 0),
                 s => s.IsPosition(IniAirbusKeys.SpoilersArmed, 0)), "AL_SPOILERS"),
-            // the flaps: the Captain's, then read back, as After Start's: the line is ticked only when its state reads true
-            // (defect 11). FLAPS HANDLE INDEX 0 is Up
-            Skip(Captain("AL_FLAPS_CAPT", "Flaps: UP"), s => s.IsPosition(IniAirbusKeys.Flaps, 0)),
-            Done(Skip(WaitForField("AL_FLAPS_CHECK", "Flaps: UP", IniAirbusKeys.Flaps, v => v < 0.5, 20),
+            // the flap lever up, the Fenix's and the A32NX's AL_FLAPS_UP: the First Officer's since Task 4 measured the lever
+            // on 2026-11-30 (the definition's calculator FLAPS_SET moved FLAPS HANDLE INDEX, 0 Up, back from 1 within 2 s),
+            // read back by the executor
+            Done(Skip(SW("AL_FLAPS_UP", "Flaps: UP", IniAirbusKeys.Flaps, 0),
                 s => s.IsPosition(IniAirbusKeys.Flaps, 0)), "AL_FLAPS_UP"),
             // in the simulator's after-landing order (IniAirbusProcedureOrderTests): the landing lights, the strobes and the
             // nose light, then the radar and predictive windshear, then the APU and the anti-ice

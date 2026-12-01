@@ -220,7 +220,7 @@ public static class IniAirbusChecklistDefinitions
             // where the simulator's after engines start sets it, as the flow
             Reminder("AS_ANTIICE", "AFTER_START", "Set engine and wing anti-ice as required"),
             Auto("AS_APUMASTER_OFF", "AFTER_START", "APU master: OFF", k.ApuMaster, v => v < 0.5, (e, _) => e.Set(k.ApuMaster, 0)),
-            // read only: the Captain arms the spoilers and sets the flaps
+            // read only: the Captain arms the spoilers and sets the take-off flaps (as the flow says why)
             Auto("AS_SPOILERS_ARM", "AFTER_START", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, v => v > 0.5, null),
             ActionManual("AS_RUDDERTRIM", "AFTER_START", "Trim Reset", (e, _) => e.Set(k.RudderTrimReset, 1)),
             Auto("AS_FLAPS", "AFTER_START", "Flaps: takeoff setting", IniAirbusKeys.Flaps, S.IsTakeoffFlaps, null),
@@ -322,8 +322,9 @@ public static class IniAirbusChecklistDefinitions
             // a tick disarms as the flow does, as the Fenix's AL_SPOILERS (measured 2026-11-30)
             Auto("AL_SPOILERS", "AFTER_LANDING", "Ground spoilers: DISARMED", IniAirbusKeys.SpoilersArmed, v => v < 0.5,
                 (e, _) => e.Set(IniAirbusKeys.SpoilersArmed, 0)),
-            // the Captain's: read only, ticked by the flow's read-back (defect 11); FLAPS HANDLE INDEX 0 is Up
-            Auto("AL_FLAPS_UP", "AFTER_LANDING", "Flaps: UP", IniAirbusKeys.Flaps, v => v < 0.5, null),
+            // a tick sets the lever up as the flow does, as the Fenix's AL_FLAPS_UP (measured 2026-11-30); FLAPS HANDLE INDEX 0
+            // is Up
+            Auto("AL_FLAPS_UP", "AFTER_LANDING", "Flaps: UP", IniAirbusKeys.Flaps, v => v < 0.5, (e, _) => e.Set(IniAirbusKeys.Flaps, 0)),
             // in the simulator's order, as the flow
             Auto("AL_LANDING_OFF", "AFTER_LANDING", "Landing lights: OFF", k.LandingLight, v => v < 0.5,
                 (e, _) => e.SetLandingLights(false)),

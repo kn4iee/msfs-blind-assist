@@ -59,9 +59,9 @@ public partial class IniA330Definition
         // written by hand for this aircraft's disarm needs the 0 too
         if (key == FirstOfficer.IniAirbus.IniAirbusKeys.SpoilersArmed)
             return (true, null, false, 0);
-        // the flap lever (the definition's own control, the panel's calculator write of FLAPS_SET): a route so the
-        // automation manager's flap schedule can move it once IniAirbusKeys.FlapWriteMeasured is true. The First Officer
-        // writes nothing to it while that is false (plan 06 Task 3, spec D6)
+        // the flap lever (the definition's own control, the panel's calculator write of FLAPS_SET): the First Officer's,
+        // measured 2026-11-30 on the ground (plan 06 Task 4): FLAPS HANDLE INDEX read 1 at once and back to 0 within 2 s.
+        // After Landing writes 0; the automation manager's flap schedule (spec D6) waits on its gates
         if (key == A330SharedKeys.Flaps)
             return (true, null, false, 0);
         // an FCU button that pulses its press flag (plan 05's, not in the map; the First Officer presses the knob pushes

@@ -45,12 +45,14 @@ public class IniAirbusAutoManagerTests
 
     // ------------------------------------------------------------ switched off until both gates are measured
 
+    /// <summary>The lever's write is measured (2026-11-30, plan 06 Task 4: the definition's FLAPS_SET moved FLAPS HANDLE
+    /// INDEX to 1 and back to 0 within 2 s), so the lever is a First Officer write key (After Landing's flaps up); the
+    /// schedule still waits on its second gate.</summary>
     [Fact]
-    public void The_flap_lever_is_not_the_first_officers_until_task_4_measures_it()
+    public void The_flap_lever_is_measured_and_a_first_officer_write_key()
     {
-        Assert.False(IniAirbusKeys.A330.FlapWriteMeasured);
-        Assert.DoesNotContain(Lever, Off.WriteKeys());
-        Assert.Contains(Lever, On.WriteKeys());
+        Assert.True(IniAirbusKeys.A330.FlapWriteMeasured);
+        Assert.Contains(Lever, Off.WriteKeys());
         // this aircraft has no VFE next read yet, so even switched on the approach extends nothing (below)
         Assert.Null(IniAirbusKeys.A330.VfeNextRead);
     }
@@ -132,7 +134,7 @@ public class IniAirbusAutoManagerTests
     }
 
     /// <summary>The lever's write is the panel's own (HandleUIVariableSet's calculator FLAPS_SET), never one of the
-    /// First Officer's; the route exists so Task 4 can measure it, and the manager uses it only once measured.</summary>
+    /// First Officer's: the route Task 4 measured, which the manager uses only once both its gates are true.</summary>
     [Fact]
     public void The_lever_is_written_through_the_panels_calculator_route()
     {
