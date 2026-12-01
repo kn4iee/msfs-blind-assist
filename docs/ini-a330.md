@@ -236,7 +236,7 @@ different aircraft built on the FlyByWire A32NX.
 
 Where the panels come from: `tools/a330-gen/curation.json` is read by the generator
 (`tools/a330-gen/generate_a330_map.py`), which writes `MSFSBlindAssist/Resources/a330_control_map.json`
-(549 controls in 50 panels). Never hand-edit the map ([INI-2]). The curation file holds every control's
+(552 controls in 50 panels). Never hand-edit the map ([INI-2]). The curation file holds every control's
 kind, panel, tier, guard, state read and proof, the panel order, each panel's control order, the naming
 tables and overrides, and what is left out and why. `tools/a330-gen/README.md` describes every field and
 every check. The generator has three data inputs, all in the repository:
@@ -277,14 +277,23 @@ back from `ELEVATOR TRIM POSITION` (the MCDU's THS) and said as the Fenix says i
 4.4"), or where the trim is when it did not get there. Nose down is refused aloud until its scale is
 measured. Everything else comes from the map.
 
-**Controls.** Of the 549 controls, 307 are selectors, 146 are buttons, 74 are continuous controls and 22
+**Controls.** Of the 552 controls, 307 are selectors, 148 are buttons, 74 are continuous controls and 23
 are status read-outs (the cockpit door's state among them: "Cockpit Door: Closed" or "Open", from
 `INI_COCKPIT_DOOR_OPEN`, as the Fenix's Cockpit Door panel says it; plan 13). By write mode: 280 set a position by value, 143 are momentary keys, 122 are
-toggles (120 of them push-buttons the aircraft toggles, pressed by one input-event set) and three write
-their own calculator line (the APU START line, and the rudder trim's two nudges, the simulator's own
-`RUDDER_TRIM_LEFT` and `RUDDER_TRIM_RIGHT`). Every control's id is its input event, as the simulator
-names it. A read-out with no event, and the two nudges, use their own keys. Keys are listed in
-`tools/a330-gen/keys.txt` (550: every control's, and one retired, below).
+toggles (120 of them push-buttons the aircraft toggles, pressed by one input-event set) and five write
+their own calculator line (the APU START line; the rudder trim's two nudges, the simulator's own
+`RUDDER_TRIM_LEFT` and `RUDDER_TRIM_RIGHT`; and the standby baro's two steps, below). Every control's id
+is its input event, as the simulator names it. A read-out with no event, the two nudges and the two
+steps use their own keys. Keys are listed in `tools/a330-gen/keys.txt` (553: every control's, and one
+retired, below).
+
+**The standby baro** (plan 13, measured 2026-12-01 in flight). Standby Instrument offers "ISIS Baro Inc"
+and "ISIS Baro Dec" (`A330_ISIS_BARO_INC`, `_DEC`), as the Fenix's ISIS panel does, each one pulse of the
+aircraft's own `INI_ISIS_BARO_PLUS_COMMAND` or `INI_ISIS_BARO_MINUS_COMMAND`: one step of the standby
+altimeter's setting, 0.3125 hPa (about 0.01 inHg), saying "pressed". The read-out "ISIS Baro"
+(`A330_ISIS_BARO`, the stock `KOHLSMAN SETTING MB:3`) shows it in both units, as the instrument draws it
+("1021 hPa, 30.15 inHg"). The knob's own input event is left out: its `_Inc` and its `_Dec` both lower
+the setting. The altimeter window (Ctrl+B) sets all three altimeters by value.
 
 **What is left out, and why.** The curation's `left_out` holds 124 input events, each with its reason.
 Every other event in the catalogue is a control. By group:
@@ -304,10 +313,11 @@ Every other event in the catalogue is a control. By group:
 * Model parts: 30, by name. Gear struts and tyres, flight surfaces, the doors, chocks and covers are
   never written; the EFB and GSX handle doors, chocks and covers ([INI-9]).
 * The two thrust levers: the pilot's own throttle hardware drives them.
-* Eleven the 2026-11-29 survey found doing nothing a pilot uses: the standby baro's turn (moved nothing
-  measurable), the cockpit door's own key (its effect is not known), the two oxygen mask stowage doors,
-  the maintenance computer's key and its cover (the key may start a maintenance test), and the five door
-  locks (not the cockpit's controls).
+* Ten the 2026-11-29 survey found doing nothing a pilot uses: the cockpit door's own key (its effect is
+  not known), the two oxygen mask stowage doors, the maintenance computer's key and its cover (the key
+  may start a maintenance test), and the five door locks (not the cockpit's controls).
+* The standby baro's knob: 1. Both of its own steps lower the setting, so the panel's two steps pulse
+  the aircraft's plus and minus commands instead (above).
 * The pitch trim wheel: 1. The Flight Controls panel's typed Pitch Trim field sets it (above). It moved
   nothing measurable on 2026-11-28; on 2026-12-01, with both engines running, a set moved the stabiliser.
 * The rudder trim knob: 1. It is spring-loaded: a set away from CENTER keeps trimming (about 2 degrees a
@@ -350,7 +360,7 @@ simulator's own audio is not known (its COM volume did not follow, 2026-11-28). 
 pairs of keys read one variable (both EFB power keys, both EFB brightness rockers, both autoland keys):
 the first is the variable's row and the second a silent copy.
 
-**`keys.txt`.** `tools/a330-gen/keys.txt` is the committed list of every key the map has ever had (550).
+**`keys.txt`.** `tools/a330-gen/keys.txt` is the committed list of every key the map has ever had (553).
 A key never changes or disappears: Ctrl+M settings, the First Officer (`IniAirbusKeys`), the FCU plan and
 the display windows hold them. A test fails when a regenerated map lacks one. A control that must go is
 listed in `retired_keys` with its commit and reason (one so far: `A330_RUD_TRIM`, the rudder trim knob,
@@ -401,7 +411,7 @@ own text, written the way the Fenix A320's rows write theirs. A control's label 
 
 * Tier 1 (140 controls), what a procedure of the simulator's own moves, in the order the procedures first
   use them. A switch's left and right (or 1 and 2) sit together.
-* Tier 2 (250), what is set once or as needed: tests, display options and read-outs.
+* Tier 2 (253), what is set once or as needed: tests, display options and read-outs.
 * Tier 3 (156), non-normal, emergency and maintenance controls.
 
 A guard sits just before its switch, in its switch's tier. One exception, the ruling of 2026-11-29 (the

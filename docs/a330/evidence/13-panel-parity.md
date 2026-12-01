@@ -12,6 +12,37 @@ By the owner's session, live, on the ground with both engines running. The simul
 - Not measured: a negative n (nose down, against the 2 degree `ELEVATOR TRIM DOWN LIMIT`), and a write without hydraulic pressure.
 - Before this, plan 04 had left `AIRLINER_ELEVATORTRIM` out ("the pitch trim wheel: moved nothing measurable (2026-11-28)"); its record does not give that day's hydraulic state. The rudder trim ran only with hydraulic pressure (plan 04, 2026-11-29).
 
+## Measured on 2026-12-01, in flight (the owner's go-ahead: "Reads plus standby baro")
+
+MSFS 2024 1.9.24.0, A330-200 (RR), in cruise at 40,000 ft indicated, both engines running, the owner flying with MSFSBA open. Reads: every L:var with its value through FSUIPC's WASM client (5,740 variables a snapshot; it only reads), and stock values through SimConnect. Writes: the calculator path, one at a time, each read back.
+
+**Trim (reads only).** `ELEVATOR TRIM POSITION` 2.590 degrees; `FBW_THS_ORDER` and `FBW_ELEV_TRIM_OUTPUT` -2.5818 (negative is nose up, as on the ground); `ELEVATOR TRIM PCT` 0.18499, which is the position over the 14 degree up limit; `ELEVATOR TRIM UP LIMIT` 14.0, `ELEVATOR TRIM DOWN LIMIT` 2.0; `FMGS_THS_PERF` 4.4 (the take-off THS still on the PERF page). The trim stayed nose up, so the nose-down scale is still unmeasured, and nothing was written to the trim in flight.
+
+**The clock (reads only).** The aircraft's clock variables by name: `INI_CHRONO_RUNNING`, `INI_CHRONO_STARTED`, `INI_CHR_START_COMMAND`, `INI_CHR_RESET_COMMAND`, `INI_ET_RUNNING`, `INI_ET_STARTED`, `INI_CLOCK_RUN_STATE` (1), `INI_CLOCK_GPS_STATE` (2), `INI_CLOCK_DATE_BUTTON`, `INI_CLOCK_FAILURE`, and the ND chronos' `INI_CPT_CHRONO`, `INI_FO_CHRONO`, `INI_ND_CHRONO_RUNNING_CPT` and `_FO`. None is named as a time, and with the chrono and the elapsed time stopped all read 0. Which of them counts (or holds a start time) needs a snapshot with them running: Task 7's next step.
+
+**The standby baro knob (writes, all put back).** Plan 04's "moved nothing measurable" compared L:var snapshots; the standby altimeter's setting is the stock `KOHLSMAN SETTING MB:3`, which no L:var snapshot holds. Read there, in order:
+
+| Step | Write | Setting after, hPa |
+|---|---|---|
+| start | none | 1020.996 |
+| 1 | `(>B:AIRLINER_ISIS_BARO_OUTER_Inc)` | 1020.684 |
+| 2 | the same `_Inc` again | 1020.371 |
+| 3 | `(>B:AIRLINER_ISIS_BARO_OUTER_Dec)` | 1020.059 |
+| 4 | `1 (>L:INI_ISIS_BARO_PLUS_COMMAND)` | 1020.371 |
+| 5 | the `_Dec` again | 1020.059 |
+| 6 | `1 (>L:INI_ISIS_BARO_MINUS_COMMAND)` | 1019.746 |
+| 7 to 10 | the plus command, four times | 1020.059, 1020.371, 1020.684, 1020.996 |
+
+- A step is 0.3125 hPa (about 0.01 inHg). The knob's own `_Inc` and `_Dec` both LOWER the setting, twice each; the aircraft's plus command raises it and its minus command lowers it, one step a pulse, and the flag is consumed.
+- Only the standby altimeter moved: `KOHLSMAN SETTING MB:1` and `:2` stayed at 1020.996 throughout, and `INDICATED ALTITUDE:3` followed the setting (39,999.6 ft at the start, 39,982.6 ft two steps down, 39,999.6 ft at the end).
+- The setting did not drift between writes (read twice with no write between: the same).
+- The input event's own value read 0 before and after (a calculator read, which is not trusted here).
+- No L:var that names the standby baro changed in the snapshots around step 1 (the command flags read 0 again by then).
+- Put back: exactly, 1020.99609375 hPa at the start and at the end.
+- So Standby Instrument offers the two steps on the aircraft's commands (`A330_ISIS_BARO_INC`, `A330_ISIS_BARO_DEC`) and the setting as a read-out (`A330_ISIS_BARO`); the knob's event stays left out, with this reason. A typed standby setting already exists: the altimeter window (Ctrl+B) sets all three altimeters by value.
+
+**Seen in passing, for the owner and plan 05.** All three altimeters were on QNH 1021 in cruise (`XMLVAR_Baro1_Mode`, `_2` and `_3` all 0, which plan 05 measured as QNH; pressure altitude 39,789 ft against 40,000 ft indicated): the aircraft was level at 40,000 ft on QNH, about 210 ft below flight level 400. Whether Standard was never pressed or a press did not take is not known.
+
 ## The audit (2026-12-01, no sim)
 
 Each Fenix A320 panel (`FenixA320Definition.BuildPanelControls`, `AddVariantPanelControls`), its controls against the A330's: the generated map (`Resources/a330_control_map.json`), the definition's own rows (`IniA330Definition.Panels.cs`, `OwnPlacedControls`; the FCU panel, `IniA330Definition.Fcu.cs`) and the aircraft's catalogue (`tools/a330-gen/data/input_events.tsv`, 649 events), which says what the A330 has. "Not on the A330" means its catalogue has no such event; the A330 is another type, so that is by design, not a gap.
@@ -40,7 +71,7 @@ Each Fenix A320 panel (`FenixA320Definition.BuildPanelControls`, `AddVariantPane
 - **Auto Brakes:** on the A330, one Autobrake row (Off, LO, MED, MAX) as the A32NX has it, in Brakes with the brake fan and anti-skid.
 - **Landing Gear:** on the A330 (gear lever, gravity extension).
 - **Console Floor Lights:** the A330's Captain and First Officer Console Light, in Interior Lights.
-- **ISIS:** on the A330 (Standby Instrument: bugs, LS, plus, minus, reset, baro STD, brightness). **Gap, unmeasured:** the Fenix's ISIS baro steps; the A330's standby baro knob moved nothing on 2026-11-28 (Task 6).
+- **ISIS:** on the A330 (Standby Instrument: bugs, LS, plus, minus, reset, baro STD, brightness). **Gap, closed 2026-12-01:** the Fenix's ISIS baro steps; the A330's standby baro knob was left out as moving nothing (2026-11-28), and is offered since the in-flight measurement above (Task 6).
 - **GPWS/Terrain:** Terrain on ND is on the A330 in each EFIS panel. Not on the A330: the GPWS G/S visual alert keys.
 - **Warnings/Messages, Autoland:** on the A330 (Warnings: master warning and caution, ATC message, chrono, autoland).
 - **Main Instrument Lights, Audio:** on the A330 (Interior Lights, Display Brightness; the loudspeakers in the audio panels). Not on the A330: the chart lights.
