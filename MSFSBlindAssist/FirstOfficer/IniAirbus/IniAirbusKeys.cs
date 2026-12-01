@@ -199,11 +199,12 @@ public sealed class IniAirbusKeys
 
     /// <summary>
     /// The momentary keys whose result the app reads nothing of yet: the FCU's knob pushes. Of plan 05's managed reads
-    /// only the speed's is registered (A330_M_SPD_MANAGED, INI_SPEED_MANAGED, the FMA's), and it is unmeasured on the
-    /// ground; the heading and the altitude have none. That speed read is Task 4's first lead for reading the speed push
-    /// back. A press of one is said "sent, not confirmed", as a write to an <see cref="EchoReads"/> control is, never
-    /// "set". The other momentary keys (APU START, T.O CONFIG, CALL ALL, the rudder trim reset) are the step itself, as on
-    /// the other Airbus profiles.
+    /// only the speed's is registered (A330_M_SPD_MANAGED, INI_SPEED_MANAGED, the FMA's); the heading and the altitude have
+    /// none. Measured 2026-11-30 on the ground before any take-off speeds were in (plan 06 Task 4): the speed push moved
+    /// nothing readable (INI_SPEED_MANAGED, INI_FCU_SPD_DOT, INI_FCU_SPD_DASHED and INI_managed_speed read 0 before and
+    /// after), as a managed-speed push has nothing to manage then. So a press of one is said "sent, not confirmed", as a
+    /// write to an <see cref="EchoReads"/> control is, never "set". The other momentary keys (APU START, T.O CONFIG, CALL
+    /// ALL, the rudder trim reset) are the step itself, as on the other Airbus profiles.
     /// </summary>
     public required IReadOnlyList<string> PressesNotReadBack { get; init; }
 

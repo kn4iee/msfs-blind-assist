@@ -11,7 +11,10 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 /// rest is the FlyByWire managers' (<c>FbwA320FOAutoManager</c>, <c>FbwA380FOAutoManager</c>), constant for constant:
 /// the approach context armed only on a real descent, the go-around detection, the retraction only after a takeoff or
 /// go-around it watched, the 4 s dwell and never re-fighting the pilot. Takeoff flaps stay the Captain's, and so does
-/// the lever on the ground.
+/// the lever on the ground but for After Landing's flaps up.
+///
+/// The lever's write is measured at 1 and 0 (2026-11-30); the schedule's other detents (2, 3, full) are not, and the
+/// proof gate (IniAirbusReadBackTests) fails them once both gates are on, until they are measured too.
 ///
 /// What this aircraft lacks today, so the schedule does less than the FlyByWire's even once switched on: no VFE next
 /// read (<see cref="IniAirbusKeys.VfeNextRead"/> null: plan 10 finds it), so the approach extends nothing, as the

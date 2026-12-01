@@ -99,7 +99,8 @@ public partial class IniA330Definition
 
     /// <summary>The system display page the ECAM key <paramref name="key"/> selects, as the number the variable its
     /// <c>state</c> names reads (the map's <c>selects</c>); null when the map names none (A330_ECAM_STS: plan 04 found
-    /// no key that selects the Status page). The First Officer reads a page press back by it.</summary>
+    /// no key that selects the Status page). The First Officer reads a page press back by it, and where it is null by the
+    /// page measured for the key (STS: 14, measured 2026-11-30; IniAirbusKeys.EcamStatusPage).</summary>
     internal int? FoEcamPage(string key)
     {
         GetVariables();

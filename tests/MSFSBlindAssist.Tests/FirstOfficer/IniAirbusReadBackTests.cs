@@ -37,7 +37,9 @@ public class IniAirbusReadBackTests
     private const string OwnInputEvent =
         "read is its own input event (a write the aircraft ignored still reads as done): defect 1 / 4, plan 04 Task 4";
     private const string FcuPush =
-        "the definition's own FCU knob push, not in the map: a press flag nothing reads back yet (only the speed's managed read is registered, unmeasured), said sent: for Task 4";
+        "the definition's own FCU knob push, not in the map: a press flag nothing reads back yet, said sent. Only the speed's managed read is "
+        + "registered, and the speed push measured 2026-11-30 on the ground before take-off speeds moved nothing readable (INI_SPEED_MANAGED "
+        + "and the FCU's speed dot read 0 before and after): a read with take-off speeds in is still to find";
 
     /// <summary>
     /// The First Officer's writes to a position the map does not mark proven, today: the record. Each (key, value) is
