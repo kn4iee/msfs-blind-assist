@@ -123,6 +123,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         var unconfirmed = new List<string>();
         var left = new List<(string Key, int Value)>();
         var notLit = new List<string>();
+        bool detached = false;
         List<string> notSet;
         await _gate.WaitAsync();
         try
@@ -137,6 +138,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
                     case Written.Unconfirmed: unconfirmed.Add(RowName(key)); break;
                     case Written.LeftUnconfirmed: left.Add((key, value)); break;
                     case Written.NotLit: notLit.Add(RowName(key)); break;
+                    case Written.Detached: detached = true; break;
                 }
             }
             notSet = (await ReadBackAsync(toRead)).Select(r => RowName(r.Key)).ToList();
@@ -151,7 +153,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         // lines out of the latch, but a flow step never gets here with one (its leave-alone, EchoShows, hands the step to the
         // Captain first). A hand tick's tick is judged by its line's own state, where the echo reads unread, so the Captain
         // check above is what the pilot hears of that switch
-        return notPressed.Count + notSet.Count + left.Count + notLit.Count == 0;
+        return notPressed.Count + notSet.Count + left.Count + notLit.Count == 0 && !detached;
     }
 
     /// <summary>The Captain check's words for switches left as their echo shows: each by its row name and the position
@@ -193,7 +195,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     /// can read it (<see cref="IniAirbusKeys.EchoReads"/>), not sent because that read already showed the position
     /// (the panel plans from it), so the switch is left as it is with nothing to say where it is, or a held test that
     /// never read lit during its hold (the fire tests).</summary>
-    private enum Written { NotPressed, Pressed, ToRead, Unconfirmed, LeftUnconfirmed, NotLit }
+    private enum Written { NotPressed, Pressed, ToRead, Unconfirmed, LeftUnconfirmed, NotLit, Detached }
 
     // Must be called inside _gate. One write, then its read-back.
     private async Task<bool> DispatchCoreAsync(string key, int value)
@@ -220,6 +222,8 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
                 // tick hears nothing else (an action line has no state to revert)
                 _announcer?.Announce(NotLitSentence(new[] { RowName(key) }));
                 return false;
+            case Written.Detached:
+                return false;   // the window closed mid-hold: nothing false is said
             default:
                 return false;
         }
@@ -304,7 +308,10 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         // A held momentary key (the fire and T.O CONFIG tests): the panel's press releases it after the map's hold; the step
         // lasts as long, so the pilot hears the test while the step is on and the key is released before the flow goes on.
         // A fire test is done only once its test reads lit during the hold
-        if (route!.Value.HoldMs > 0 && !await HoldAsync(key, route.Value.HoldMs, sc, def)) return Written.NotLit;
+        // a window closed mid-hold (an aircraft switch) detaches the executor: the test was cut short, not failed, so nothing
+        // is said ("did not light" would be false); still not done
+        if (route!.Value.HoldMs > 0 && !await HoldAsync(key, route.Value.HoldMs, sc, def))
+            return _sc is { IsConnected: true } ? Written.NotLit : Written.Detached;
         // a momentary key (a button row: APU START, T.O CONFIG, CALL ALL) has no position to read: its press is the step;
         // one whose result the app reads nothing of yet (the FCU knob pushes) is said sent, never set
         if (vars[key].RenderAsButton) return _keys.PressesNotReadBack.Contains(key) ? Written.Unconfirmed : Written.Pressed;
