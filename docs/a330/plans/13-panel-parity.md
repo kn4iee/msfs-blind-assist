@@ -90,7 +90,11 @@ Each is plan 04's ruling, the owner's to keep or reverse. For each "offer it": a
 ### Task 7 [sim]: The clock's times
 
 - [ ] The Fenix's Clock panel shows the chronometer and the elapsed time (`N_MIP_CLOCK_CHRONO`, `N_MIP_CLOCK_ELAPSED`); the A330 says only the chrono's state (Running, Stopped, Reset). Read-only: search the aircraft's variables by name (`CLOCK`, `CHRONO`, `ET`, `UTC`) and read the candidates while the chrono runs; offer each one that follows as a read-out in Main Instrument Panel, Clocks, in the clock's own format. Reads only, but the owner is asked first while flying.
-  - **Part done 2026-12-01, in flight** (evidence file): the names are listed; none is named as a time and all read 0 with the chrono and the elapsed time stopped. Left: a snapshot with both running (the owner starts them from the Clocks panel), to see which variable counts or holds a start time.
+  - **Done 2026-12-01, in flight** (evidence file): the names are listed, and with the elapsed time running (the owner's pick in BA) no variable counts or holds a start time. The aircraft publishes whether its clock's timers run, never their values, so there is no clock time to offer: not a gap BA can close. What the snapshots did prove: Clock Run's Run (0) and Stop (1), by the aircraft's `INI_ET_RUNNING` (the curation's proof; test `test_the_clock_run_selector_is_proven_by_the_elapsed_time`).
+
+### Task 7a [sim]: The clock's Chronometer key
+
+- [ ] Found by Task 7: after the owner pressed Chronometer in BA's Clocks panel, `INI_CHRONO_RUNNING` and `INI_CHRONO_STARTED` still read 0. The key (`A330_CLOCK_CHR`) is pressed by `_Push` and `_Release` and was never proven. With the owner's go-ahead (it starts the cockpit clock's stopwatch, nothing else): press it by `_Push` and `_Release`, then by one set of its input event, then by the aircraft's `INI_CHR_START_COMMAND`, reading `INI_CHRONO_RUNNING` after each; give the key the press that works and a `state` (Running, Stopped), as the glareshield chronos have; the same for Reset (`A330_CLOCK_RST`, `INI_CHR_RESET_COMMAND`). Put the chronometer back to stopped and reset.
 
 ### Task 8: The panel layout and the handoff
 
@@ -124,7 +128,7 @@ Each is plan 04's ruling, the owner's to keep or reverse. For each "offer it": a
 
 Kept in this file only, so no other plan's push ever touches it.
 
-- **Status:** waiting on owner: Tasks 1, 2, 3, 6 and 8 are done (6 measured in flight on 2026-12-01 at the owner's word); Task 7 is part done (the clock's names; a snapshot with the chrono running is left); Task 4 needs the aircraft on the ground and Task 5 the owner's rulings ("Waiting on the owner"). Nothing is pushed: pushes wait on the owner's word.
+- **Status:** waiting on owner: Tasks 1, 2, 3, 6, 7 and 8 are done (6 and 7 measured in flight on 2026-12-01 at the owner's word; 7 found the aircraft publishes no clock time); Task 7a (the clock's Chronometer key, found by 7) needs the owner's go-ahead for a write; Task 4 needs the aircraft on the ground and Task 5 the owner's rulings ("Waiting on the owner"). Nothing is pushed: pushes wait on the owner's word.
 - **Claimed by:** wolfman1360 (local until pushed)
 - **Worked by:** wolfman1360, with Claude (test-first; one independent review of the code commits)
 - **Started:** 2026-12-01, from 3bb416199 (the branch tip; plan 04 landed)
@@ -135,12 +139,13 @@ Kept in this file only, so no other plan's push ever touches it.
   - Task 2, the pitch trim field, eab58f0ff; the review's two findings fixed in b6e0f6893 (the read-back read a once-a-second row, so "not set" took about 16 s; its "not set" note held the shared trim call-out silent 20 s more).
   - Task 3, the cockpit door read-out, 3494d9aee (reviewed: nothing to fix).
   - Task 8, the panel layout and this record, d71482c88; again after Task 6, at this record's commit.
+  - Task 7, the clock: no time is published; Clock Run's Run and Stop proven, at this record's commit (the generator's 108 tests and the A330 tests, 928, pass).
   - Task 6, the standby baro's steps and read-out, 43503ee5c (measured in flight the same day; not yet reviewed by a second reader). Tests on it: the generator's 107 pass; the whole suite, 28,642 passed, 0 failed (same filter, from PowerShell).
 - **Waiting on the owner:**
   - Pushing: the plan's addition first and alone (88d00d975, as the index's "Adding a plan" asks), then the claim, then the rest.
   - Task 4 [sim], with the engines running (hydraulic pressure): the nose-down scale (one small negative n), then the field enabled for nose down; and one nose-up write with hydraulic pressure off.
   - Task 5 [owner]: the thrust levers, the cockpit furniture, the engine mode selector's panel: keep plan 04's rulings or offer them (each "offer" is then a [sim] measurement).
-  - Task 7 [sim, reads only]: the owner starts the clock's chrono and its elapsed time from the Clocks panel; then two snapshots a few seconds apart show which variable counts.
+  - Task 7a [sim]: the go-ahead to press the clock's Chronometer and Reset keys a few ways and read the result (it starts and stops the cockpit clock's stopwatch).
   - The plan's in-sim checks 1 to 3 (they need a build of this plan running).
 - **In-sim results:** 2026-12-01, in flight (MSFS 2024 1.9.24.0, A330-200 (RR), cruise, at the owner's word "Reads plus standby baro"; evidence file): the trim read nose up 2.59 with the aircraft's order matching it (no trim write in flight); the clock's variable names listed; the standby baro knob measured with ten writes, each read back, and the setting put back exactly (1020.996 hPa before and after; the captain's and first officer's never moved). The 2026-12-01 pitch trim measurements on the ground are the owner's session's.
 - **Changed from the plan:** the pitch trim's read-back reads the field's own on-request row and ends on arrival, on a trim standing still for 2 s, or after the call-out's 20 s wait (the plan said "polled until it reaches the target or 4 s pass": a read of the streaming row waits a second each, the review found); the field's help text needed the all-aircraft help-text test widened (a second named exception, Handoff).

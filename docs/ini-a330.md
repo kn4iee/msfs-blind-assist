@@ -369,7 +369,7 @@ left out above).
 **`unproven.txt`.** `tools/a330-gen/unproven.txt` lists every position (key, value, label) not yet proven
 by an indication the control does not write itself (an E/WD memo, a lower ECAM page, a lamp, or a
 simulator variable the aircraft drives). A control's own read proves nothing here: it reads back what was
-written. The map has 768 positions; 53 are proven and 715 are listed. Proven so far, by control:
+written. The map has 768 positions; 55 are proven and 713 are listed. Proven so far, by control:
 
 * Predictive windshear (2026-11-22, in flight: the E/WD memo PRED W/S OFF).
 * 2026-11-28: north reference (the RMI heading), the standby baro (standard pressure at STD) and five
@@ -384,6 +384,8 @@ written. The map has 768 positions; 53 are proven and 715 are listed. Proven so 
   door lock's Unlock and Lock (the door opens at 0 and closes at 2: the aircraft's strings say the
   reverse, so these two are named by the measurement). The same measurement proves the cockpit door
   read-out's Closed and Open (`INI_COCKPIT_DOOR_OPEN`, offered by plan 13).
+* 2026-12-01, in flight: Clock Run's Run and Stop (the aircraft's `INI_ET_RUNNING` reads 1 at Run and 0
+  at Stop). The aircraft publishes no clock time, only whether its timers run.
 
 **The naming rule** (the owner's ruling of 2026-11-29, "same as the Fenix"): every name is the aircraft's
 own text, written the way the Fenix A320's rows write theirs. A control's label is its title in

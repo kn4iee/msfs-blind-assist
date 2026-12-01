@@ -7019,13 +7019,13 @@
      "value": 0,
      "input": 0,
      "label": "Run",
-     "proven": false
+     "proven": true
     },
     {
      "value": 1,
      "input": 1,
      "label": "Stop",
-     "proven": false
+     "proven": true
     },
     {
      "value": 2,
@@ -7033,7 +7033,12 @@
      "label": "Reset",
      "proven": false
     }
-   ]
+   ],
+   "proof": {
+    "kind": "measured",
+    "text": "the aircraft's INI_ET_RUNNING read 0 at 1 (Stop) and 1 at 0 (Run), picked in flight from BA's own row; Reset was not picked",
+    "measured": "2026-12-01"
+   }
   },
   {
    "key": "A330_CLOCK_DATE",

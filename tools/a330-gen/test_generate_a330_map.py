@@ -198,6 +198,18 @@ class CatalogueTests(unittest.TestCase):
         for key in ("A330_ISIS_BARO_INC", "A330_ISIS_BARO_DEC", "A330_ISIS_BARO"):
             self.assertIn(key, gen.load_keys())
 
+    def test_the_clock_run_selector_is_proven_by_the_elapsed_time(self):
+        # plan 13, 2026-12-01 in flight: the owner's pick of Run in BA's Clocks panel took INI_CLOCK_RUN_STATE from 1
+        # to 0 and the aircraft's own INI_ET_RUNNING from 0 to 1 (it had read 0 at 1, Stop). Reset (2) was not picked.
+        gen = load_generator()
+        curation = gen.load_curation()
+        by = {c["key"]: c for c in gen.build_controls(curation)}
+        run = by["A330_CLOCK_ET"]
+        self.assertEqual([(0, "Run", True), (1, "Stop", True), (2, "Reset", False)],
+                         [(p["value"], p["label"], p["proven"]) for p in run["positions"]])
+        self.assertEqual(("measured", "2026-12-01"), (run["proof"]["kind"], run["proof"]["measured"]))
+        self.assertIn("INI_ET_RUNNING", run["proof"]["text"])
+
     def test_the_cockpit_door_read_out_is_in_the_map(self):
         # plan 13 (2026-12-01): the Fenix's Cockpit Door panel says the door Closed or Open; the A330's lock switch opens
         # and closes it, and INI_COCKPIT_DOOR_OPEN follows the door (plan 04, measured 2026-11-29: 0 to 1 at the lock's

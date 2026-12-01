@@ -20,6 +20,12 @@ MSFS 2024 1.9.24.0, A330-200 (RR), in cruise at 40,000 ft indicated, both engine
 
 **The clock (reads only).** The aircraft's clock variables by name: `INI_CHRONO_RUNNING`, `INI_CHRONO_STARTED`, `INI_CHR_START_COMMAND`, `INI_CHR_RESET_COMMAND`, `INI_ET_RUNNING`, `INI_ET_STARTED`, `INI_CLOCK_RUN_STATE` (1), `INI_CLOCK_GPS_STATE` (2), `INI_CLOCK_DATE_BUTTON`, `INI_CLOCK_FAILURE`, and the ND chronos' `INI_CPT_CHRONO`, `INI_FO_CHRONO`, `INI_ND_CHRONO_RUNNING_CPT` and `_FO`. None is named as a time, and with the chrono and the elapsed time stopped all read 0. Which of them counts (or holds a start time) needs a snapshot with them running: Task 7's next step.
 
+**The clock, running (reads only, about 16:00).** The owner pressed Chronometer and picked Clock Run: Run in BA's Clocks panel, then three snapshots 5.6 s apart:
+
+- `INI_CLOCK_RUN_STATE` went 1 to 0 and the aircraft's `INI_ET_RUNNING` and `INI_ET_STARTED` 0 to 1. So Clock Run's 0 is Run and its 1 Stop, by a variable the selector does not write itself: both proven. Reset (2) was not picked.
+- No variable counts with the elapsed time: across the three snapshots nothing that was steady before changed, and no name with CLOCK, CHR, ET, ELAPSED or UTC holds a time. `INI_ET_STARTED` is a flag (1), not a start time. The aircraft publishes whether the clock's timers run, never their values, so BA has no clock time to show (the Fenix publishes its own, `N_MIP_CLOCK_CHRONO` and `N_MIP_CLOCK_ELAPSED`).
+- The clock's chronometer did not show as running: `INI_CHRONO_RUNNING` and `INI_CHRONO_STARTED` read 0 in all three snapshots, after the owner's press of BA's Chronometer key (`A330_CLOCK_CHR`, pressed by `_Push` and `_Release`, never proven: the sweep skips a key with no state). Either the press does nothing, as the radio keys' `_Push` did before plan 04 gave them one set of their event, or these two variables are not the clock's chronometer. Not settled: it needs a write (the key's one set, or the aircraft's `INI_CHR_START_COMMAND`), which the owner had not approved.
+
 **The standby baro knob (writes, all put back).** Plan 04's "moved nothing measurable" compared L:var snapshots; the standby altimeter's setting is the stock `KOHLSMAN SETTING MB:3`, which no L:var snapshot holds. Read there, in order:
 
 | Step | Write | Setting after, hPa |
@@ -76,7 +82,7 @@ Each Fenix A320 panel (`FenixA320Definition.BuildPanelControls`, `AddVariantPane
 - **Warnings/Messages, Autoland:** on the A330 (Warnings: master warning and caution, ATC message, chrono, autoland).
 - **Main Instrument Lights, Audio:** on the A330 (Interior Lights, Display Brightness; the loudspeakers in the audio panels). Not on the A330: the chart lights.
 - **Switching:** on the A330 (Instrument Switching: ATT HDG, AIR DATA, the DMC selectors, ECAM/ND XFR; PFD/ND XFR in each EFIS panel).
-- **Clock (a Fenix variant panel):** the keys on the A330 (Clocks). **Gap, unmeasured:** the Fenix shows the chrono and elapsed time; the A330 says only the chrono's state (Task 7).
+- **Clock (a Fenix variant panel):** the keys on the A330 (Clocks). **Not on the A330 (measured 2026-12-01):** the Fenix shows the chrono and elapsed time; the A330 publishes no clock time, only whether its timers run (Task 7). **Gap, open:** the clock's Chronometer key did not start the chronometer when pressed from BA (Task 7a).
 
 ### Glareshield
 
