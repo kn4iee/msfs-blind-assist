@@ -419,6 +419,128 @@ public class A330ReaderClientTests
         Assert.Equal(4, rig.Starts);
     }
 
+    /// <summary>A started client whose program has ended four times: Failed, at the rig's clock.</summary>
+    private static Rig Failed()
+    {
+        var rig = new Rig().Started().Hello();
+        for (int i = 0; i < 3; i++)
+        {
+            rig.Current.Exit();
+            rig.Clock += 5_000;
+            rig.Client.Tick();
+            rig.Hello();
+        }
+        rig.Current.Exit();
+        Assert.Equal(A330ReaderState.Failed, rig.Client.State);
+        Assert.Equal(4, rig.Starts);
+        return rig;
+    }
+
+    [Fact]
+    public void A_stopped_reader_starts_again_when_a_window_wants_a_display()
+    {
+        // Failed was final until the aircraft was left or the app restarted, whatever had ended the program. Now the
+        // pilot's own act gives it a new run: opening a display's window (a new owner wanting it), never a timer, so a
+        // program that keeps ending says so once and is not started in the background.
+        var rig = Failed();
+        var states = new List<A330ReaderState>();
+        rig.Client.StateChanged += states.Add;
+        rig.Clock += 600_000;
+        rig.Client.Tick();
+        Assert.Equal(4, rig.Starts);                       // not by itself
+
+        var window = new object();
+        rig.Client.Want(A330Gauge.McduCaptain, window, 250);
+
+        Assert.Equal(5, rig.Starts);
+        Assert.Equal(A330ReaderState.Starting, rig.Client.State);
+        Assert.Equal(new[] { "{\"hello\":1}", "{\"want\":\"McduCaptain\",\"refreshMs\":250}" }, rig.Current.Written);
+        rig.Hello();
+        rig.Current.Raise("{\"state\":\"Running\"}");
+        Assert.Equal(new[] { A330ReaderState.Starting, A330ReaderState.Running }, states);
+
+        // A new run: a full restart budget.
+        for (int i = 0; i < 3; i++)
+        {
+            rig.Current.Exit();
+            Assert.Equal(A330ReaderState.Starting, rig.Client.State);
+            rig.Clock += 5_000;
+            rig.Client.Tick();
+            rig.Hello();
+        }
+        rig.Current.Exit();
+        Assert.Equal(A330ReaderState.Failed, rig.Client.State);
+    }
+
+    [Fact]
+    public void A_stopped_reader_is_not_started_again_at_once_or_by_a_want_that_is_not_new()
+    {
+        var rig = Failed();
+        var background = new object();
+
+        // Within 5 s of the last end (the wait before any restart): nothing.
+        rig.Clock += 4_999;
+        rig.Client.Want(A330Gauge.McduCaptain, background, 1000);
+        Assert.Equal(4, rig.Starts);
+        Assert.Equal(A330ReaderState.Failed, rig.Client.State);
+
+        // The same owner asking again, or for another refresh, is no new wish.
+        rig.Clock += 60_000;
+        rig.Client.Want(A330Gauge.McduCaptain, background, 1000);
+        rig.Client.Want(A330Gauge.McduCaptain, background, 250);
+        rig.Client.Release(A330Gauge.McduCaptain, background);
+        Assert.Equal(4, rig.Starts);
+
+        // A new one is.
+        rig.Client.Want(A330Gauge.McduCaptain, background, 1000);
+        Assert.Equal(5, rig.Starts);
+        Assert.Equal(A330ReaderState.Starting, rig.Client.State);
+    }
+
+    [Fact]
+    public void A_flight_reload_starts_a_stopped_reader_again()
+    {
+        var rig = Failed();
+        rig.Client.Want(A330Gauge.Sd, new object(), 250);   // at once after the fourth end: nothing yet
+        Assert.Equal(4, rig.Starts);
+        rig.Clock += 5_000;
+
+        rig.Client.Reset();
+
+        Assert.Equal(5, rig.Starts);
+        Assert.Equal(A330ReaderState.Starting, rig.Client.State);
+        Assert.Equal(new[] { "{\"hello\":1}", "{\"want\":\"Sd\",\"refreshMs\":250}" }, rig.Current.Written);
+    }
+
+    [Fact]
+    public void A_reader_that_is_missing_or_out_of_date_is_not_started_again_by_a_want_or_a_reload()
+    {
+        var missing = new Rig { Installed = false };
+        missing.Client.Start();
+        missing.Clock = 600_000;
+        missing.Client.Want(A330Gauge.Sd, new object(), 250);
+        missing.Client.Reset();
+        Assert.Equal(1, missing.Starts);
+        Assert.Equal(A330ReaderState.NotInstalled, missing.Client.State);
+
+        var old = new Rig().Started();
+        old.Current.Raise("{\"hello\":2}");
+        old.Clock = 600_000;
+        old.Client.Want(A330Gauge.Sd, new object(), 250);
+        old.Client.Reset();
+        Assert.Equal(1, old.Starts);
+        Assert.Equal(A330ReaderState.OutOfDate, old.Client.State);
+
+        // Nor is a client that was never started, or was stopped.
+        var stopped = Failed();
+        stopped.Client.Stop();
+        stopped.Clock += 600_000;
+        stopped.Client.Want(A330Gauge.Sd, new object(), 250);
+        stopped.Client.Reset();
+        Assert.Equal(4, stopped.Starts);
+        Assert.Equal(A330ReaderState.Stopped, stopped.Client.State);
+    }
+
     [Fact]
     public void Exits_more_than_five_minutes_apart_do_not_add_up()
     {

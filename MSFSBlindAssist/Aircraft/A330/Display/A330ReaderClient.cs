@@ -29,6 +29,7 @@ internal sealed class A330ReaderClient : IA330Displays, IDisposable
     private bool _helloReceived;
     private long _helloDeadline;
     private long _restartAt = -1;
+    private long _failedAt;                      // when the state became Failed
     private readonly List<long> _exits = new();
     private System.Threading.Timer? _timer;
     private bool _droppedLogged;
@@ -85,14 +86,35 @@ internal sealed class A330ReaderClient : IA330Displays, IDisposable
         Flush(post);
     }
 
-    /// A flight reload: tells the reader and forgets every frame; the wanted displays stay wanted.
+    /// A flight reload: tells the reader and forgets every frame; the wanted displays stay wanted. A reader that had
+    /// stopped (Failed) gets a new run (<see cref="RunAgainIfFailed"/>).
     public void Reset()
     {
+        var post = new List<Action>();
         lock (_gate)
         {
             _transport?.WriteLine(A330ReaderProtocol.Reset());
             ForgetFrames();
+            RunAgainIfFailed(post);
         }
+        Flush(post);
+    }
+
+    /// Failed is not for good (changed 2026-12-01; it was final until the aircraft was left): the pilot's own act
+    /// gives the program a new run with a full restart budget, as a Start after a Stop does. Those acts are a display
+    /// newly wanted (a window opened) and a flight reload; never a timer, so a program that keeps ending is said once
+    /// and is not started over and over in the background. Not within <see cref="RestartDelayMs"/> of the last end,
+    /// the wait before any restart. NotInstalled and OutOfDate stay final: only other files change them.
+    /// Call under the lock.
+    private void RunAgainIfFailed(List<Action> post)
+    {
+        if (!_started || _state != A330ReaderState.Failed || _transport != null) return;
+        if (_nowTicks() - _failedAt < RestartDelayMs) return;
+        _restartAt = -1;
+        _exits.Clear();
+        _droppedLogged = false;
+        Log.Channel("a330-displays").Info("the display reader had stopped; it is started again");
+        StartProgram(post);
     }
 
     public void Stop()
@@ -182,6 +204,7 @@ internal sealed class A330ReaderClient : IA330Displays, IDisposable
     public void Want(A330Gauge gauge, object owner, int refreshMs)
     {
         ArgumentNullException.ThrowIfNull(owner);
+        var post = new List<Action>();
         lock (_gate)
         {
             if (!_wanted.TryGetValue(gauge, out var owners)) _wanted[gauge] = owners = new();
@@ -189,7 +212,11 @@ internal sealed class A330ReaderClient : IA330Displays, IDisposable
             if (i >= 0) owners[i] = (owner, refreshMs);
             else owners.Add((owner, refreshMs));
             SyncWant(gauge);
+            // An owner new to the display is a window just opened: a stopped reader gets a new run, which asks for
+            // every wanted display itself.
+            if (i < 0) RunAgainIfFailed(post);
         }
+        Flush(post);
     }
 
     public void Release(A330Gauge gauge, object owner)
@@ -379,7 +406,8 @@ internal sealed class A330ReaderClient : IA330Displays, IDisposable
     }
 
     /// The program is gone (it exited, or it missed its hello): every frame is forgotten, and it is started again after
-    /// 5 s, unless this is the fourth such end within five minutes, which is Failed. Call under the lock.
+    /// 5 s, unless this is the fourth such end within five minutes, which is Failed until the pilot gives it a new run
+    /// (<see cref="RunAgainIfFailed"/>). Call under the lock.
     private void ProgramEnded(long now, List<Action> post)
     {
         _transport = null;
@@ -390,6 +418,7 @@ internal sealed class A330ReaderClient : IA330Displays, IDisposable
         {
             SetState(A330ReaderState.Failed, post);
             _restartAt = -1;
+            _failedAt = now;
         }
         else
         {

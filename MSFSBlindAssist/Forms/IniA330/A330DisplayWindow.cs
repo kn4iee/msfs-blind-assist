@@ -28,14 +28,20 @@ internal sealed record A330KeyRow(string VarKey, double? PressValue = null);
 /// (3) else, when the display's newest frame is not drawn and fresh (no older than three refreshes, the rule of the
 /// client's latest frame), one row, "&lt;Display&gt; is off" (cold and dark no display draws anything: a state, not a
 /// failure); an older one counts as no frame, since the client keeps the newest frame after the display is let go;
-/// (4) else one row, "Reading the &lt;display&gt;", and once <see cref="CannotReadAfterMs"/> have passed with no
+/// (4) else, for <see cref="HoldFrameMs"/> after the display last had a complete frame, that frame's rows as in (1),
+/// composed again at each refresh (<see cref="Rows"/> is called with the same frame, so a window's own values in its
+/// rows stay current): a gap in the frames is not a reading (changed 2026-12-01, after plan 02's freeze: the reader
+/// gives no complete frame for a second or two while it looks for a display again, and a list that turned into
+/// "Reading the ..." and back had the screen reader say the row each time). Hidden and shown again, the window starts
+/// anew, and once (2) or (3) has shown, only a new complete frame brings rows back;
+/// (5) else one row, "Reading the &lt;display&gt;", and once <see cref="CannotReadAfterMs"/> have passed with no
 /// complete frame, "The display reader cannot read the &lt;display&gt;". That count runs from when the window began
 /// wanting the display or from when the reader became Running, whichever is later; a complete frame or a fresh
 /// not-drawn one starts it again.
-/// In (2) to (4), when <see cref="RowsWithoutFrame"/> gives rows for that status row, the list shows those rows instead
-/// of it; the waiting rows of (1) are only ever over a complete frame's rows.
+/// In (2), (3) and (5), when <see cref="RowsWithoutFrame"/> gives rows for that status row, the list shows those rows
+/// instead of it; the waiting rows of (1) are only ever over a complete frame's rows.
 /// The first refresh with rows selects row 0, so the reader has a current row. When a complete frame's rows give way to
-/// the single status row (the frames stopped for more than three refreshes, the reader restarted) and frame rows come
+/// the single status row (the frames stopped for longer than (4) keeps them, the reader restarted) and frame rows come
 /// back, the pilot is on the row they were on before the gap, by index (the last row when there are fewer now), not
 /// row 0; a window's own rows without a frame are reconciled in place like any others, and end that keeping. A
 /// <see cref="Rows"/> or <see cref="RowsWithoutFrame"/> that throws, or gives a null row, keeps the rows shown (logged
@@ -75,6 +81,10 @@ internal abstract class A330DisplayWindow : Form
     /// <summary>How long a wanted display may give no complete frame before the window says the reader cannot read it.</summary>
     internal const int CannotReadAfterMs = 30_000;
 
+    /// <summary>How long the last complete frame's rows stay through a gap in the frames (as the MCDU window keeps its
+    /// page, <c>IniA330CduForm.HoldPageMs</c>).</summary>
+    internal const int HoldFrameMs = 3000;
+
     private const string ColoursNotReadRow = "Colours not read yet";
     private const string ListRowsNotReadRow = "List rows not read yet";
 
@@ -89,6 +99,8 @@ internal abstract class A330DisplayWindow : Form
     private bool _rowsWithoutFrameFailureLogged;
     private RowKind _shown;
     private int? _rowBeforeGap;   // the pilot's row when a complete frame's rows gave way to the status row
+    private A330Frame? _held;     // the last complete frame, while its rows may stay through a gap
+    private long _heldAt;         // when it was last the display's latest frame
     private IntPtr _previousWindow;
 
     /// <summary>What the list shows: a complete frame's rows, the window's own rows without a frame, or the status row.</summary>
@@ -237,31 +249,18 @@ internal abstract class A330DisplayWindow : Form
         if (_displays.Latest(Gauge) is { Complete: true } frame)
         {
             _countFrom = now;
-            IReadOnlyList<string> rows;
-            try
-            {
-                rows = Rows(frame);
-                if (rows is null || rows.Any(r => r is null)) throw new InvalidOperationException("a row is null");
-            }
-            catch (Exception ex)
-            {
-                if (!_rowsFailureLogged)
-                {
-                    _rowsFailureLogged = true;
-                    Log.Warn("a330", $"{Text}: the rows of a frame failed, the rows shown stay ({ex.GetType().Name}: {ex.Message})");
-                }
-                return (null, RowKind.Frame);
-            }
-
-            bool colours = NeedsColours && !frame.Texts.Any(t => t.Colour is not null);
-            bool listRows = NeedsHiddenRowsLeftOut && !frame.HiddenRowsLeftOut;
-            if (!colours && !listRows) return (rows, RowKind.Frame);
-            var shown = new List<string>(rows.Count + 2);
-            if (colours) shown.Add(ColoursNotReadRow);
-            if (listRows) shown.Add(ListRowsNotReadRow);
-            shown.AddRange(rows);
-            return (shown, RowKind.Frame);
+            _held = frame;
+            _heldAt = now;
+            return (FrameRows(frame), RowKind.Frame);
         }
+
+        // A gap is not a reading (measured 2026-12-01: the reader gives no complete frame for a second or two while it
+        // looks for a display again, and a list that turned into "Reading the ..." and back had the screen reader say
+        // the row each time). The last complete frame's rows stay, composed again so a window's own values in them
+        // stay current, while the reader runs and the display has not gone off.
+        if (_held is { } held && now - _heldAt < HoldFrameMs && _displays.State == A330ReaderState.Running && !IsOff(now))
+            return (FrameRows(held), RowKind.Frame);
+        _held = null;
 
         string status = StatusRow(now);
         IReadOnlyList<string>? own;
@@ -283,6 +282,41 @@ internal abstract class A330DisplayWindow : Form
         return (own, RowKind.Own);
     }
 
+    /// <summary>A complete frame's rows with the waiting rows over them, or null to keep the rows shown (the window's
+    /// <see cref="Rows"/> threw or gave a null row; logged once).</summary>
+    private IReadOnlyList<string>? FrameRows(A330Frame frame)
+    {
+        IReadOnlyList<string> rows;
+        try
+        {
+            rows = Rows(frame);
+            if (rows is null || rows.Any(r => r is null)) throw new InvalidOperationException("a row is null");
+        }
+        catch (Exception ex)
+        {
+            if (!_rowsFailureLogged)
+            {
+                _rowsFailureLogged = true;
+                Log.Warn("a330", $"{Text}: the rows of a frame failed, the rows shown stay ({ex.GetType().Name}: {ex.Message})");
+            }
+            return null;
+        }
+
+        bool colours = NeedsColours && !frame.Texts.Any(t => t.Colour is not null);
+        bool listRows = NeedsHiddenRowsLeftOut && !frame.HiddenRowsLeftOut;
+        if (!colours && !listRows) return rows;
+        var shown = new List<string>(rows.Count + 2);
+        if (colours) shown.Add(ColoursNotReadRow);
+        if (listRows) shown.Add(ListRowsNotReadRow);
+        shown.AddRange(rows);
+        return shown;
+    }
+
+    /// <summary>True while the display's newest frame is not drawn and fresh. Only a fresh one: the client keeps the
+    /// newest frame after the display is let go, so an old "not drawn" (the window opened cold and dark, closed, the
+    /// aircraft powered, opened again) would say "off" for ever.</summary>
+    private bool IsOff(long now) => _displays.Newest(Gauge) is { Drawn: false } off && now - off.ReadTicks <= 3L * _refreshMs;
+
     /// <summary>The one row the base shows while there is no complete frame; it also keeps the "cannot read" count.</summary>
     private string StatusRow(long now)
     {
@@ -293,9 +327,7 @@ internal abstract class A330DisplayWindow : Form
             return _displays.StatusText;
         }
 
-        // Only a fresh one: the client keeps the newest frame after the display is let go, so an old "not drawn" (the
-        // window opened cold and dark, closed, the aircraft powered, opened again) would say "off" for ever.
-        if (_displays.Newest(Gauge) is { Drawn: false } off && now - off.ReadTicks <= 3L * _refreshMs)
+        if (IsOff(now))
         {
             _countFrom = now;
             return char.ToUpperInvariant(name[0]) + name[1..] + " is off";
@@ -463,6 +495,7 @@ internal abstract class A330DisplayWindow : Form
     private void StopWanting()
     {
         _timer?.Stop();
+        _held = null;   // shown again, the window starts anew
         if (!_wanting) return;
         _wanting = false;
         _displays.Release(Gauge, this);

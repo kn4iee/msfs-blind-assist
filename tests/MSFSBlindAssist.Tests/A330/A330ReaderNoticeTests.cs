@@ -47,6 +47,18 @@ public class A330ReaderNoticeTests
     }
 
     [Fact]
+    public void A_stopped_reader_is_said_with_how_to_start_it_again()
+    {
+        // Opening a display's window gives a stopped reader a new run (A330ReaderClient); only that reason has a way out
+        // the pilot can take from the cockpit, so only it says one.
+        var n = new A330ReaderNotice(0);
+        Assert.Equal("A330 displays unavailable: the display reader stopped. The MCDU window cannot read its screen. "
+            + "Open the MCDU window again to restart the reader.", n.Next(A330ReaderState.Failed, 30_000));
+        Assert.Equal("A330 displays unavailable: no access to the simulator. The MCDU window cannot read its screen.",
+            n.Next(A330ReaderState.NoAccess, 31_000));
+    }
+
+    [Fact]
     public void A_lasting_state_still_lasting_after_the_quiet_period_is_spoken_at_the_first_call()
     {
         var n = new A330ReaderNotice(0);

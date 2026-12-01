@@ -231,8 +231,9 @@ public class A330DisplayWindowTests
         var frame = replay.Latest(A330Gauge.McduCaptain)!;
         list.SelectedIndex = 5;
 
-        // The frames stop for a while: one status row, over more than one refresh.
+        // The frames stop for longer than the rows stay: one status row, over more than one refresh.
         replay.Forget(A330Gauge.McduCaptain);
+        rig.Clock += A330DisplayWindow.HoldFrameMs;
         w.RefreshNow();
         Assert.Equal(new[] { "Reading the captain's MCDU" }, w.Items());
         rig.Clock += 1_000;
@@ -264,6 +265,123 @@ public class A330DisplayWindowTests
         w.RefreshNow();
         Assert.Equal(1, list.SelectedIndex);
         Assert.Empty(rig.Speech.All);
+    }
+
+    [Fact]
+    public void A_gap_in_frames_keeps_the_rows_shown_for_three_seconds()
+    {
+        // Measured 2026-12-01: while the reader looks for a display again it gives no complete frame for a second or
+        // two, and a list that turned into "Reading the ..." and back had the screen reader say the row each time. A gap
+        // is not a reading: the last complete frame's rows stay, the pilot's row with them, and nothing is rewritten.
+        var replay = A330ReplayDisplays.FromFixtures("p02_mcdu_init.json");
+        using var rig = new Rig(replay);
+        var w = rig.Window();
+        w.Show();
+        var list = w.List();
+        var shown = w.Items();
+        list.SelectedIndex = 5;
+        long t0 = rig.Clock;
+
+        replay.Forget(A330Gauge.McduCaptain);
+        foreach (long after in new long[] { 250, 1_000, A330DisplayWindow.HoldFrameMs - 1 })
+        {
+            rig.Clock = t0 + after;
+            if (after == 1_000) replay.Show(Partial(A330Gauge.McduCaptain));   // a frame that is not complete is no reading either
+            w.RefreshNow();
+            Assert.Equal(shown.Length, list.Items.Count);
+            for (int i = 0; i < shown.Length; i++) Assert.Same(shown[i], list.Items[i]);
+            Assert.Equal(5, list.SelectedIndex);
+        }
+
+        // Three seconds without one: the window reads, and the 30 s to "cannot read" run from the last complete frame.
+        rig.Clock = t0 + A330DisplayWindow.HoldFrameMs;
+        w.RefreshNow();
+        Assert.Equal(new[] { "Reading the captain's MCDU" }, w.Items());
+        rig.Clock = t0 + A330DisplayWindow.CannotReadAfterMs;
+        w.RefreshNow();
+        Assert.Equal(new[] { "The display reader cannot read the captain's MCDU" }, w.Items());
+        Assert.Empty(rig.Speech.All);
+    }
+
+    [Fact]
+    public void The_rows_do_not_stay_once_the_display_is_off_or_the_reader_is_not_running()
+    {
+        var replay = A330ReplayDisplays.FromFixtures("p02_mcdu_init.json");
+        using var rig = new Rig(replay);
+        var w = rig.Window();
+        w.Show();
+        var frame = replay.Latest(A330Gauge.McduCaptain)!;
+
+        // The display goes dark: off at once, not three seconds of a page that is no longer there.
+        replay.Forget(A330Gauge.McduCaptain);
+        rig.Clock += 250;
+        replay.Show(NotDrawn(A330Gauge.McduCaptain, rig.Clock));
+        w.RefreshNow();
+        Assert.Equal(new[] { "Captain's MCDU is off" }, w.Items());
+
+        // The reader stops: its state at once. Running again inside the three seconds, the rows do not come back by
+        // themselves: only a new complete frame shows them.
+        replay.Show(frame);
+        w.RefreshNow();
+        Assert.Equal("INIT", w.Items()[0]);
+        replay.Forget(A330Gauge.McduCaptain);
+        replay.SetState(A330ReaderState.Starting);
+        rig.Clock += 250;
+        w.RefreshNow();
+        Assert.Equal(new[] { "A330 displays starting" }, w.Items());
+        replay.SetState(A330ReaderState.Running);
+        rig.Clock += 250;
+        w.RefreshNow();
+        Assert.Equal(new[] { "Reading the captain's MCDU" }, w.Items());
+
+        // Hidden and shown again inside the three seconds: the window starts anew.
+        replay.Show(frame);
+        w.RefreshNow();
+        Assert.Equal("INIT", w.Items()[0]);
+        w.Hide();
+        replay.Forget(A330Gauge.McduCaptain);
+        rig.Clock += 250;
+        w.Show();
+        Assert.Equal(new[] { "Reading the captain's MCDU" }, w.Items());
+        Assert.Empty(rig.Speech.All);
+    }
+
+    [Fact]
+    public void Through_a_gap_the_rows_are_composed_again_from_the_last_complete_frame()
+    {
+        // A window that lists values of its own with the frame's rows (a PFD window) keeps those current through a gap,
+        // and its rows without a frame are not asked for while the frame's rows stay.
+        var replay = A330ReplayDisplays.FromFixtures("p02_mcdu_init.json");
+        using var rig = new Rig(replay);
+        var w = rig.Window();
+        var frame = replay.Latest(A330Gauge.McduCaptain)!;
+        int speed = 250, askedWithoutFrame = 0;
+        var composedFrom = new List<A330Frame>();
+        w.Compose = f =>
+        {
+            composedFrom.Add(f);
+            return [$"Speed {speed}", f.Texts[0].Text.Trim()];
+        };
+        w.WithoutFrame = _ =>
+        {
+            askedWithoutFrame++;
+            return ["Speed only"];
+        };
+        w.Show();
+        Assert.Equal(new[] { "Speed 250", "INIT" }, w.Items());
+
+        replay.Forget(A330Gauge.McduCaptain);
+        speed = 251;
+        rig.Clock += 500;
+        w.RefreshNow();
+
+        Assert.Equal(new[] { "Speed 251", "INIT" }, w.Items());
+        Assert.Same(frame, composedFrom[^1]);
+        Assert.Equal(0, askedWithoutFrame);
+
+        rig.Clock += A330DisplayWindow.HoldFrameMs;
+        w.RefreshNow();
+        Assert.Equal(new[] { "Speed only" }, w.Items());
     }
 
     [Fact]
@@ -597,8 +715,9 @@ public class A330DisplayWindowTests
         Assert.Equal(new[] { "List rows not read yet" }.Concat(frame.Texts.Select(t => t.Text.Trim())), w.Items());
         Assert.Equal(asked, given.Count);
 
-        // A hook that throws keeps the rows shown.
+        // A hook that throws keeps the rows shown (asked once the frame's rows no longer stay).
         rig.Displays.Forget(A330Gauge.McduCaptain);
+        rig.Clock += A330DisplayWindow.HoldFrameMs;
         var shown = w.Items();
         w.WithoutFrame = _ => throw new InvalidOperationException("injected");
         Assert.Null(Record.Exception(w.RefreshNow));
@@ -668,8 +787,9 @@ public class A330DisplayWindowTests
         needs.RefreshNow();
         Assert.Equal(rows, needs.Items());
 
-        // Only over a frame's rows: with no frame the window is reading, nothing else.
+        // Only over a frame's rows: with no frame, and its rows no longer staying, the window is reading, nothing else.
         rig.Displays.Forget(A330Gauge.McduCaptain);
+        rig.Clock += A330DisplayWindow.HoldFrameMs;
         needs.RefreshNow();
         Assert.Equal(new[] { "Reading the captain's MCDU" }, needs.Items());
         Assert.Empty(rig.Speech.All);
