@@ -905,7 +905,7 @@ How to read it:
 The First Officer now says the panels' names (Task 5 Step 2, above). Lines that sound odd as spoken now, each with the panel control it comes from; the map is plan 04's and stays as it is:
 
 - "TCAS Mode: AUTO" and "TCAS Mode: STANDBY": the transponder mode selector, A330_XPDR_MODE, whose row is "TCAS Mode", beside the TCAS selector's "TCAS Mode Selector: TA/RA" (A330_TCAS_MODE).
-- "Engine 2 Master Cutoff: ON", and "Engine 2 Master Cutoff stays ON" in the start wait: the engine masters, A330_ENG1_MASTER and A330_ENG2_MASTER, rows "Engine n Master Cutoff" with On and Off, so ON is the master open. The final review's warning: "Master Cutoff: ON" can be heard as "fuel cut off", the opposite of what it means, and this is a control where a misheard word matters.
+- "Engine 2 Master Cutoff: ON", and "Engine 2 Master Cutoff stays ON" in the start wait: the engine masters, A330_ENG1_MASTER and A330_ENG2_MASTER, rows "Engine n Master Cutoff" with On and Off, so ON is the master open. The final review's warning: "Master Cutoff: ON" can be heard as "fuel cut off", the opposite of what it means, and this is a control where a misheard word matters. Ruled 2026-12-01 (the owner, after a flight: the engine start's words were confusing): every master line says the Fenix's "Engine n master", and the start's wait is the Fenix's "Engine n starting — waiting for the engine to stabilize" (below, "The owner's flight").
 - "Mode Select: AUTO": the pressurization mode push-button, A330_PRESS_MODE.
 - "CTL Toggle: OFF", and "CTL Toggle: ON, Dome Lights: BRIGHT": the dome light switch, A330_DOME, with the dome brightness, A330_STORM_LT (row "Dome Lights").
 - "Nav Logo Lights: 1": A330_NAV_LOGO, whose positions are "2", "1" and "Off".
@@ -917,7 +917,7 @@ The First Officer now says the panels' names (Task 5 Step 2, above). Lines that 
 
 Mismatches kept, each with its reason:
 
-- The masters: the ON lines (ES_ENGn) and the start and shutdown skip, wait and leave-alone lines say "Engine n Master Cutoff", while the OFF lines (EPU_CHK_MASTERn, SD_ENGn_OFF) keep "Engine n master: OFF". `FoCutGuardSweepTests` finds every profile's engine cut by "engine n master: off" in its label; the panel's words would drop these cuts from the FO-25 sweep unseen. A wider pattern there would let them follow.
+- The masters (until 2026-12-01; every master line now says "Engine n master", above): the ON lines (ES_ENGn) and the start and shutdown skip, wait and leave-alone lines said "Engine n Master Cutoff", while the OFF lines (EPU_CHK_MASTERn, SD_ENGn_OFF) kept "Engine n master: OFF". `FoCutGuardSweepTests` finds every profile's engine cut by "engine n master: off" in its label; the panel's words would drop these cuts from the FO-25 sweep unseen. A wider pattern there would let them follow.
 - The cabin calls: LU_CABIN keeps "Advise the cabin crew for takeoff (call all)", because every Airbus profile's one cabin call at line-up is found by the word "cabin" (`A320FamilyTaxiAndRunwayEntryFlowTests`); AP_CABIN says the panel's "Call All".
 - The read-back groups keep the Airbus card's words (FOA-8), so a read-back line can differ from its flow step: "Beacon: ON" after "Beacon Lights: ON", "Seat belts: ON" after "Seatbelt Lights: ON", "TCAS: TA/RA" after "TCAS Mode Selector: TA/RA", "Oxygen: OFF" after "Oxygen Crew: OFF".
 
@@ -1077,3 +1077,6 @@ The owner found the engine and APU fire tests ran too long against the A320s and
 ### The owner's flight (2026-12-01)
 
 The owner flew with a build of dc990edcb and reported that the First Officer worked as intended and the flight went fine so far.
+
+- By the owner's account, in flight: every flow from Electrical Power Up to After Takeoff went as expected; the APU master worked, and the fuel pumps did. Not a measurement: the writes on `AwaitingProof` stay there until a run with dumps (planned for After Landing, Shutdown and Securing at the gate).
+- The engine start's words were confusing: "Engine n Master Cutoff: ON", then the wait "Engine n running. If the start fails, Engine n Master Cutoff stays ON; Captain, set it OFF if the start has failed", spoken as the start began. Changed test-first to the Fenix's words: "Engine n master: ON", "Engine n starting — waiting for the engine to stabilize", and "Engine n master" in every skip and leave-alone line. Test: `IniAirbusEngineMasterWordsTests`, pinned against the Fenix's own builders.
