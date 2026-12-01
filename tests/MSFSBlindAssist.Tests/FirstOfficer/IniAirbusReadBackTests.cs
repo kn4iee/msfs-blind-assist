@@ -664,6 +664,60 @@ public class IniAirbusReadBackTests
     }
 
     /// <summary>
+    /// "Sent, not confirmed" is a write's result, never a step-by-step line, so "Speak flow progress" unticked never
+    /// silences it (FO-26: only an executor's own wait line may be): a flow step writing a control whose read cannot show
+    /// it says it, the step's own words dropped, and so does a hand tick of that line, whose only confirmation it is. A
+    /// group's sent switches likewise (the FCU pushes, one by one).
+    /// </summary>
+    [Fact]
+    public async Task Sent_not_confirmed_speaks_with_flow_progress_off()
+    {
+        const string alt = "A330_XPDR_ALT_RPTG";
+        string sent = $"{RowName(alt)} sent, not confirmed.";
+
+        // a flow step
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(alt) }, (alt, 0));
+        var flow = IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == "PREFLIGHT");
+        flow.Steps = flow.Steps.Where(s => s.Id == "PF_ALTRPTG").ToList();
+        var flowManager = new FlowManager<IniAirbusActionExecutor, S>(state, exec,
+            new ChecklistManager<IniAirbusActionExecutor, S>(state, exec, IniAirbusChecklistDefinitions.Build(Keys)), speech)
+        { SpeakProgress = false };
+        await RunToEnd(flowManager, flow);
+        Assert.Equal(new[] { $"set {EventOf(alt)} 1" }, io.Sent);
+        Assert.Equal(new[] { "Preflight flow started", sent, "Preflight flow complete" }, speech.All);
+
+        // a hand tick, with the window's flow progress off
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(alt) }, (alt, 0));
+        ProgressOff(exec);
+        await Line("PREFLIGHT", "PF_ALTRPTG").CheckAction!(exec, state);
+        Assert.Equal(new[] { $"set {EventOf(alt)} 1" }, io.Sent);
+        Assert.Equal(new[] { sent }, speech.All);
+
+        // a press nothing reads back (the FCU's speed knob push), a hand tick (the rig's panel, with no MobiFlight module,
+        // says its own line about the calculator path too, as An_fcu_push_is_said_sent_not_confirmed hears)
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>());
+        exec.CalcCanLand = _ => true;
+        ProgressOff(exec);
+        await Line("BEFORE_START", "BS_FCUSPD").CheckAction!(exec, state);
+        Assert.Contains($"{RowName("A330_SPD_PUSH")} sent, not confirmed.", speech.All);
+
+        // a group of them: the centre pumps, the wing pumps already On
+        const string left = "A330_FUEL_CTR_L", right = "A330_FUEL_CTR_R";
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, Keys.FuelPumps.Select(p => EventOf(p.Key)).ToArray(),
+            Keys.FuelPumps.Where(p => p.Key is not (left or right)).Select(p => (p.Key, (double)p.On)).Append((left, 1.0)).Append((right, 1.0)).ToArray());
+        ProgressOff(exec);
+        await Line("BEFORE_START", "BS_FUELPUMPS").CheckAction!(exec, state);
+        Assert.Equal(new[] { $"{RowName(left)} and {RowName(right)} sent, not confirmed." }, speech.All);
+
+        // the hook a window's FlowManager hands its "Speak flow progress" through, as the window does with it off
+        static void ProgressOff(IFoActionExecutor exec) => exec.AttachFlowProgressSpeech(() => false);
+    }
+
+    /// <summary>
     /// The centre tank pumps read their own input event (defect 1): a freshly loaded aircraft reads 0, "On", whatever
     /// the pumps show. Over an echo of Off, "Fuel pumps: ON" is never "Already set" from it: the wing pumps that
     /// already read On are left alone, the centre pumps are sent and said so, and that send ticks the line. The three

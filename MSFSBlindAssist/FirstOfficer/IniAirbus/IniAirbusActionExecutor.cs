@@ -137,10 +137,14 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
             notSet = (await ReadBackAsync(toRead)).Select(r => RowName(r.Key)).ToList();
         }
         finally { _gate.Release(); }
-        if (unconfirmed.Count > 0) SayProgress(SentSentence(unconfirmed));
+        // a write's result, whatever "Speak flow progress" is (FO-26): a flow step's or a hand tick's, whose only confirmation it is
+        if (unconfirmed.Count > 0) _announcer?.Announce(SentSentence(unconfirmed));
         if (left.Count > 0) _announcer?.Announce(CaptainCheckSentence(ListOf(left)));
         if (notPressed.Count + notSet.Count > 0) _announcer?.Announce(GroupSentence(notPressed, notSet, writes.Count));
-        // a switch left as its echo shows was never sent, so nothing may tick the group's line
+        // a switch left as its echo shows was never sent, so the group is not done: a flow's step would fail and keep its
+        // lines out of the latch, but a flow step never gets here with one (its leave-alone, EchoShows, hands the step to the
+        // Captain first). A hand tick's tick is judged by its line's own state, where the echo reads unread, so the Captain
+        // check above is what the pilot hears of that switch
         return notPressed.Count + notSet.Count + left.Count == 0;
     }
 
@@ -152,16 +156,9 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         return _def?.GetVariables().TryGetValue(key, out var v) == true && !string.IsNullOrWhiteSpace(v.DisplayName) ? v.DisplayName : key;
     }
 
-    // The flow's "Speak flow progress" (FlowManager hands it over): a step-by-step line of the executor's own, such as
-    // "sent, not confirmed", is dropped while it is off (FO-26); a write that did not take always speaks.
-    private Func<bool>? _speaksProgress;
-
-    public void AttachFlowProgressSpeech(Func<bool> speaksProgress) => _speaksProgress = speaksProgress;
-
-    private void SayProgress(string text)
-    {
-        if (_speaksProgress?.Invoke() != false) _announcer?.Announce(text);
-    }
+    // No AttachFlowProgressSpeech (the interface's default ignores it): the executor speaks no wait line of its own, and
+    // every line it says is a write's result, "sent, not confirmed" included, which speaks whatever "Speak flow progress"
+    // is (FO-26).
 
     public Task<bool> SetSeatbeltSign(bool on) => DispatchAsync(_keys.SeatBelts, on ? 1 : 0);
     public Task<bool> SetLandingLights(bool on) => DispatchAsync(_keys.LandingLight, on ? 1 : 0);
@@ -192,11 +189,13 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
             case Written.ToRead:
                 return (await ReadBackAsync(new[] { (sent.ReadKey!, sent.Wanted) })).Count == 0;
             case Written.Unconfirmed:
-                SayProgress(SentSentence(new[] { RowName(key) }));
+                // a write's result, whatever "Speak flow progress" is (FO-26): a hand tick's only confirmation
+                _announcer?.Announce(SentSentence(new[] { RowName(key) }));
                 return true;
             case Written.LeftUnconfirmed:
-                // nothing was sent, so nothing may tick the line: the Captain is asked to check it. A flow step never
-                // gets here (its leave-alone rule, EchoShows, hands it to the Captain first); a hand tick does
+                // nothing was sent, so the write is not done, and the Captain is asked to check it. A flow step never gets
+                // here (its leave-alone rule, EchoShows, hands it to the Captain first); a hand tick does, and its tick is
+                // judged by its line's own state, where the echo reads unread, so the Captain check is what it hears of it
                 _announcer?.Announce(CaptainCheckSentence(RowName(key)));
                 return false;
             default:
@@ -371,7 +370,8 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     }
 
     /// <summary>What is said of switches written whose read cannot show the write (<see cref="IniAirbusKeys.EchoReads"/>):
-    /// "TCAS Altitude sent, not confirmed." Never "set": nothing has read them. A step-by-step line. Words only.</summary>
+    /// "TCAS Altitude sent, not confirmed." Never "set": nothing has read them. A write's result, never a step-by-step
+    /// line: said whatever "Speak flow progress" is (FO-26), as a hand tick's only confirmation. Words only.</summary>
     internal static string SentSentence(IReadOnlyList<string> names) => $"{ListOf(names)} sent, not confirmed.";
 
     /// <summary>What is said when such a switch's read already shows the position wanted, so the panel would send nothing
