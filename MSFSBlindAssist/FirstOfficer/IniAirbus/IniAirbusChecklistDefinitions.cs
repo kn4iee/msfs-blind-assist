@@ -370,14 +370,11 @@ public static class IniAirbusChecklistDefinitions
     {
         Id = "SECURE", Name = "Securing",
         Items = Items(
-            // ADIRS: the Captain's selectors (never probed), read back
-            Auto("SC_ADIRS", "SECURE", "Set IRS 1, 2 and 3 to OFF", S.IrsOff, v => v > 0.5, null),
+            // in the simulator's securing order, as the flow
             LeaveAlone(Auto("SC_OXY", "SECURE", "Crew oxygen supply: OFF", k.CrewOxygen, v => v < 0.5, (e, _) => e.Set(k.CrewOxygen, 0)),
                 NotOnGround, NotOnGroundText),
-            LeaveAlone(Auto("SC_EMEREXIT", "SECURE", "Emergency exit lights: OFF", k.EmerExit, v => Math.Abs(v - 2) < 0.5,
-                    (e, _) => e.Set(k.EmerExit, 2)),
-                NotOnGround, NotOnGroundText),
-            Auto("SC_NOSMOKE", "SECURE", "No smoking: OFF", k.NoSmoking, v => Math.Abs(v - 2) < 0.5, (e, _) => e.Set(k.NoSmoking, 2)),
+            // ADIRS: the Captain's selectors (never probed), read back
+            Auto("SC_ADIRS", "SECURE", "Set IRS 1, 2 and 3 to OFF", S.IrsOff, v => v > 0.5, null),
             Auto("SC_APUBLEED", "SECURE", "APU bleed: OFF", k.ApuBleed, v => v < 0.5, (e, _) => e.Set(k.ApuBleed, 0)),
             LeaveAlone(Auto("SC_APUMASTER", "SECURE", "APU master: OFF", k.ApuMaster, v => v < 0.5, (e, _) => e.Set(k.ApuMaster, 0)),
                 NotOnGround, NotOnGroundText),
@@ -389,6 +386,10 @@ public static class IniAirbusChecklistDefinitions
                     await Task.Delay(1000);
                 await SetAll(k.ExtPower, 0)(e, s);
             }),
+            LeaveAlone(Auto("SC_EMEREXIT", "SECURE", "Emergency exit lights: OFF", k.EmerExit, v => Math.Abs(v - 2) < 0.5,
+                    (e, _) => e.Set(k.EmerExit, 2)),
+                NotOnGround, NotOnGroundText),
+            Auto("SC_NOSMOKE", "SECURE", "No smoking: OFF", k.NoSmoking, v => Math.Abs(v - 2) < 0.5, (e, _) => e.Set(k.NoSmoking, 2)),
             // batteries off on a tick only on the ground with both engines stopped (FO-25)
             LeaveAlone(Auto("SC_BATS", "SECURE", "Batteries: OFF", S.BatteriesOff, v => v > 0.5, SetAll(k.Batteries, 0)),
                 s => !s.IsPosition("SIM_ON_GROUND", 1) || EnginesNotStopped(s),

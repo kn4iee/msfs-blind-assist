@@ -90,6 +90,8 @@ public class IniAirbusProcedureOrderTests
         ("AFTER_LANDING", new[] { "AFTERLANDINGPROC" }),
         // the parking procedure
         ("SHUTDOWN", new[] { "PARKINGPROC" }),
+        // the securing-the-aircraft procedure
+        ("SECURE", new[] { "SECUREAIRCRAFTPROC" }),
     };
 
     /// <summary>Each checklist group and the simulator's procedures or checklists it follows: an action group its flow's,
@@ -125,8 +127,26 @@ public class IniAirbusProcedureOrderTests
         ("SHUTDOWN", new[] { "PARKINGPROC" }),
         // the simulator's parking checklist
         ("PARKING_CL", new[] { "PARKINGCHKLIST" }),
+        ("SECURE", new[] { "SECUREAIRCRAFTPROC" }),
         // the simulator's securing checklist
         ("SECURING_CL", new[] { "SECUREAIRCRAFTCHKLIST" }),
+    };
+
+    /// <summary>The checklist groups no simulator procedure or checklist matches, each with why.</summary>
+    private static readonly (string Group, string Why)[] UnmappedGroups =
+    {
+        ("COCKPIT_PREP_CL", "the simulator has no cockpit preparation checklist: its two preparations are procedures, which "
+            + "Electrical Power Up and Preflight follow; the read-back stays the Airbus card's lines (FOA-8)"),
+    };
+
+    /// <summary>The simulator's procedures no flow or group follows, each with why.</summary>
+    private static readonly (string Procedure, string Why)[] UnmappedProcedures =
+    {
+        ("CRUISE", "no cruise flow: it acts only on the weather radar's tilt"),
+        ("ILSAPPROACH", "it acts only on the autopilot disconnects, which no flow touches"),
+        ("RNAVAPPROACH", "it acts only on the autopilot disconnects and the flight directors, which no approach flow touches"),
+        ("NONPRECSNAPPROACH", "it acts only on the autopilot disconnects and the flight directors, which no approach flow touches"),
+        ("GOAROUND", "no go-around flow"),
     };
 
     // ---------------------------------------------------------------- the controls a step or item acts on
@@ -155,6 +175,9 @@ public class IniAirbusProcedureOrderTests
         // the start order: engine 2 first, one engine at a time (IniAirbusKeys.StartOrder, the owner's A330 checklist);
         // the simulator's engines start names master 1 before master 2
         [("ENGINE_START", "ES_ENG2")] = "engine 2 starts first (IniAirbusKeys.StartOrder)",
+        // FOA-10: APU master OFF, the APU flap waited for, then external power OFF (the flap needs APU or external power to
+        // close); the simulator's securing procedure switches external power off before the APU master
+        [("SECURE", "SC_EXTPWR_OFF")] = "external power goes after the APU flap closes (FOA-10)",
     };
 
     /// <summary>A checklist item out of the simulator's order to keep a constraint, with the constraint.</summary>
@@ -162,6 +185,8 @@ public class IniAirbusProcedureOrderTests
     {
         // the engine start checklist's interleave: master 2, engine 2 running, master 1, engine 1 running (defect 13)
         [("ENGINE_START", "ES_ENG2")] = "engine 2 starts first (IniAirbusKeys.StartOrder)",
+        // FOA-10, as the flow: the tick waits for the APU flap before external power goes
+        [("SECURE", "SC_EXTPWR_OFF")] = "external power goes after the APU flap closes (FOA-10)",
     };
 
     /// <summary>A key as the order names it: an ECAM page pseudo-key is its page key.</summary>
@@ -302,9 +327,30 @@ public class IniAirbusProcedureOrderTests
         }
     }
 
+    /// <summary>Every flow and checklist group is mapped once, or named unmapped with its reason; every procedure is
+    /// followed by a flow or group, or named unmapped with its reason; nothing is mapped that does not exist.</summary>
+    [Fact]
+    public void Every_flow_group_and_procedure_is_mapped_or_has_a_reason()
+    {
+        var flows = IniAirbusFlowDefinitions.Build(Keys).Select(f => f.Id);
+        var groups = IniAirbusChecklistDefinitions.Build(Keys).Select(g => g.Id);
+        Assert.Equal(flows.OrderBy(x => x, StringComparer.Ordinal), FlowMap.Select(m => m.Flow).OrderBy(x => x, StringComparer.Ordinal));
+        Assert.Equal(groups.OrderBy(x => x, StringComparer.Ordinal),
+            GroupMap.Select(m => m.Group).Concat(UnmappedGroups.Select(u => u.Group)).OrderBy(x => x, StringComparer.Ordinal));
+
+        var followed = FlowMap.SelectMany(m => m.Procedures).Concat(GroupMap.SelectMany(m => m.Procedures))
+            .ToHashSet(StringComparer.Ordinal);
+        Assert.Empty(followed.Where(p => !Order.Value.ContainsKey(p)));
+        Assert.Equal(Order.Value.Keys.Where(p => !followed.Contains(p)).OrderBy(x => x, StringComparer.Ordinal),
+            UnmappedProcedures.Select(u => u.Procedure).OrderBy(x => x, StringComparer.Ordinal));
+        Assert.All(UnmappedGroups.Select(u => u.Why).Concat(UnmappedProcedures.Select(u => u.Why)),
+            why => Assert.False(string.IsNullOrWhiteSpace(why)));
+    }
+
     /// <summary>Each exemption and each reminder's control names a step or item that exists and that the table applies
-    /// to: an exempt entry has a control in its order (else the exemption says nothing), a reminder writes nothing and
-    /// reads nothing of its own, and its control is one the simulator's procedures act on.</summary>
+    /// to: an exempt entry has a control in its order, and without its exemption its flow or group is out of order (else
+    /// the exemption says nothing); a reminder writes nothing and reads nothing of its own, and its control is one the
+    /// simulator's procedures act on.</summary>
     [Fact]
     public async Task Each_exemption_and_reminder_control_is_live()
     {
@@ -317,6 +363,8 @@ public class IniAirbusProcedureOrderTests
             var step = flows[flowId].Steps.Single(s => s.Id == stepId);
             var order = Joined(FlowMap.Single(m => m.Flow == flowId).Procedures);
             Assert.Contains(StepControls(step), order.Contains);
+            Assert.NotEmpty(OutOfOrder(flowId, flows[flowId].Steps.Select(s => (s.Id, StepControls(s))), order,
+                id => id != stepId && FlowExempt.ContainsKey((flowId, id))));
         }
         foreach (var ((groupId, itemId), why) in GroupExempt)
         {
@@ -324,6 +372,8 @@ public class IniAirbusProcedureOrderTests
             var item = groups[groupId].Items.Single(i => i.Id == itemId);
             var order = Joined(GroupMap.Single(m => m.Group == groupId).Procedures);
             Assert.Contains(ItemControls(groupId, item, lineWrites), order.Contains);
+            Assert.NotEmpty(OutOfOrder(groupId, groups[groupId].Items.Select(i => (i.Id, ItemControls(groupId, i, lineWrites))), order,
+                id => id != itemId && GroupExempt.ContainsKey((groupId, id))));
         }
 
         var everyControl = Order.Value.Values.SelectMany(c => c).ToHashSet(StringComparer.Ordinal);

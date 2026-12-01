@@ -543,20 +543,19 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildSecure(IniAirbusKeys k) => new()
     {
         Id = "SECURE", Name = "Securing",
-        Description = "ADIRS for the Captain, oxygen, emergency lights, signs, APU off, wait for the APU flap, external power and batteries off.",
+        Description = "Oxygen, ADIRS for the Captain, APU off, wait for the APU flap, external power off, emergency lights, signs, batteries off.",
         RelatedChecklistGroupIds = new[] { "SECURE", "SECURING_CL" },
         Steps = Steps(
             OnGroundGuard("SC_ON_GROUND"),
             EnginesStoppedGuard("SC_ENGINES_STOPPED"),
+            // in the simulator's securing order (IniAirbusProcedureOrderTests), behind the guards: the crew oxygen, the
+            // ADIRS, the APU bleed and master, external power (kept after the APU flap, FOA-10, where the simulator's
+            // procedure has it before the APU master), the emergency exit lights, no smoking, then the batteries
+            Also(Done(Skip(SW("SC_OXY", "Crew oxygen supply: OFF", k.CrewOxygen, 0),
+                s => s.IsPosition(k.CrewOxygen, 0)), "SC_OXY"), "SCC_OXY"),
             Skip(Captain("SC_ADIRS_CAPT", "Set IRS 1, 2 and 3 to OFF"), s => s.GetValue(S.IrsOff) > 0.5),
             Done(Skip(WaitForField("SC_ADIRS_CHECK", "IRS 1, 2 and 3: OFF", S.IrsOff, v => v > 0.5, 20),
                 s => s.GetValue(S.IrsOff) > 0.5), "SC_ADIRS"),
-            Also(Done(Skip(SW("SC_OXY", "Crew oxygen supply: OFF", k.CrewOxygen, 0),
-                s => s.IsPosition(k.CrewOxygen, 0)), "SC_OXY"), "SCC_OXY"),
-            Also(Done(Skip(SW("SC_EMEREXIT", "Emergency exit lights: OFF", k.EmerExit, 2),
-                s => s.IsPosition(k.EmerExit, 2)), "SC_EMEREXIT"), "SCC_EMEREXIT"),
-            Done(Skip(SW("SC_NOSMOKE", "No smoking: OFF", k.NoSmoking, 2),
-                s => s.IsPosition(k.NoSmoking, 2)), "SC_NOSMOKE"),
             Done(Skip(SW("SC_APUBLEED", "APU bleed: OFF", k.ApuBleed, 0),
                 s => s.IsPosition(k.ApuBleed, 0)), "SC_APUBLEED"),
             Done(Skip(SW("SC_APUMASTER", "APU master: OFF", k.ApuMaster, 0),
@@ -567,6 +566,10 @@ public static class IniAirbusFlowDefinitions
             WaitForField("SC_APU_WAIT", "APU flap to close", IniAirbusKeys.ApuFlap, v => v < 0.05, 150),
             Done(Skip(Multi("SC_EXTPWR_OFF", "External power: OFF", k.ExtPower.Select(e => (e, (int?)0)).ToArray()),
                 s => s.GetValue(S.ExtPowerOff) > 0.5), "SC_EXTPWR_OFF"),
+            Also(Done(Skip(SW("SC_EMEREXIT", "Emergency exit lights: OFF", k.EmerExit, 2),
+                s => s.IsPosition(k.EmerExit, 2)), "SC_EMEREXIT"), "SCC_EMEREXIT"),
+            Done(Skip(SW("SC_NOSMOKE", "No smoking: OFF", k.NoSmoking, 2),
+                s => s.IsPosition(k.NoSmoking, 2)), "SC_NOSMOKE"),
             Also(Done(Skip(Multi("SC_BATS", "Batteries: OFF", k.Batteries.Select(b => (b, (int?)0)).ToArray()),
                 s => s.GetValue(S.BatteriesOff) > 0.5), "SC_BATS"), "SCC_BAT"),
             Done(Skip(SW("SC_DOME", "Dome light: OFF", k.Dome, IniAirbusKeys.DomeOff),
