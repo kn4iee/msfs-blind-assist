@@ -9,6 +9,7 @@ using MSFSBlindAssist.FirstOfficer.FBWA320;
 using MSFSBlindAssist.FirstOfficer.Fenix;
 using MSFSBlindAssist.FirstOfficer.Generic;
 using MSFSBlindAssist.FirstOfficer.HWA330;
+using MSFSBlindAssist.FirstOfficer.IniAirbus;
 using MSFSBlindAssist.FirstOfficer.Models;
 using Xunit;
 
@@ -185,8 +186,32 @@ public sealed class A320FamilyLandingFlowBehaviourA32nxTests
     protected override (string Key, double Value)[] SpeedBrakeOut() => FbwLandingSeed.Ready(armed: 0.0, handle: 0.5);
 }
 
-// The iniBuilds A330-200 (IniA330Definition) has no class here, for the reason A320FamilyLandingFlowTests
-// gives: no LD_SPOILERS_ARM write until plan 06 Task 4 measures the arm; the spoilers stay the Captain's.
+/// <summary>The iniBuilds A330-200, IniA330Definition, not the Headwind A330 below [INI-8] (see
+/// <see cref="A320FamilyLandingFlowBehaviourTests{TExec, TState}"/>), on its own keys. Its arm is the First Officer's
+/// since plan 06 Task 4 measured it (2026-11-30).</summary>
+public sealed class A320FamilyLandingFlowBehaviourIniA330Tests
+    : A320FamilyLandingFlowBehaviourTests<IniAirbusActionExecutor, IniAirbusStateEvaluator>
+{
+    private static readonly IniAirbusKeys K = IniAirbusKeys.A330;
+
+    protected override IniAirbusStateEvaluator NewState() => new(K);
+    protected override IniAirbusActionExecutor NewExecutor() => new(K);
+    protected override List<ChecklistGroup<IniAirbusActionExecutor, IniAirbusStateEvaluator>> BuildChecklists() =>
+        IniAirbusChecklistDefinitions.Build(K);
+    protected override List<FlowDefinition<IniAirbusStateEvaluator>> BuildFlows() => IniAirbusFlowDefinitions.Build(K);
+
+    // Seat belts on, flaps FULL (the A330 reads no CONF 3: a landing is FULL), the gear lever and every leg down, the
+    // speed brake lever (INI_SPOILERS_HANDLE_POSITION, 0 retracted to 1 full) and INI_SPOILERS_ARMED as given.
+    private static (string Key, double Value)[] Ready(double armed, double handle) => new[]
+    {
+        (K.SeatBelts, 1.0), (IniAirbusKeys.Flaps, 4.0),
+        (IniAirbusKeys.SpoilersArmed, armed), (IniAirbusKeys.SpeedBrake, handle),
+        (IniAirbusKeys.GearLever, 1.0), (IniAirbusKeys.GearNose, 100.0), (IniAirbusKeys.GearLeft, 100.0), (IniAirbusKeys.GearRight, 100.0),
+    };
+
+    protected override (string Key, double Value)[] LandingReady(bool spoilersArmed) => Ready(spoilersArmed ? 1.0 : 0.0, handle: 0.0);
+    protected override (string Key, double Value)[] SpeedBrakeOut() => Ready(armed: 0.0, handle: 0.5);
+}
 
 /// <summary>The Headwind A330 (see <see cref="A320FamilyLandingFlowBehaviourTests{TExec, TState}"/>).</summary>
 public sealed class A320FamilyLandingFlowBehaviourA330Tests

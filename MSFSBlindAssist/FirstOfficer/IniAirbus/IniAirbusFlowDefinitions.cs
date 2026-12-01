@@ -30,8 +30,11 @@ using S = IniAirbusStateEvaluator;
 /// WHAT THE FIRST OFFICER DOES NOT DO HERE, and why (each is a Captain reminder, never a write):
 /// <list type="bullet">
 /// <item>ADIRS mode selectors: never probed. The First Officer reads them back after the reminder.</item>
-/// <item>Flaps and ground spoilers: the definition drives them with stock FLAPS_SET / SPOILERS_ARM_ON
-/// events nothing measured on this aircraft. Read-only checks follow each reminder.</item>
+/// <item>Flaps: the definition drives them with a stock FLAPS_SET nothing measured on this aircraft. Read-only
+/// checks follow each reminder.</item>
+/// <item>Ground spoilers, but for the Landing flow's arm: After Start's arm and the disarms after take-off and
+/// landing are reminders with read-only checks. The arm is measured (2026-11-30, Task 4) and the Landing flow's
+/// is the First Officer's.</item>
 /// <item>Parking brake: its write direction is listed unverified in docs/ini-a330.md.</item>
 /// <item>Altimeter STD/QNH: the STD presses are untested (docs/ini-a330.md), so the phase monitor speaks
 /// the transition reminders instead.</item>
@@ -405,56 +408,23 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildLanding(IniAirbusKeys k) => new()
     {
         Id = "LANDING", Name = "Landing",
-        Description = k.SpoilerArmWriteMeasured
-            ? "Ground spoilers armed, then a check of the landing memo and the gear."
-            : "Ground spoilers for the Captain, then a check of the landing memo and the gear.",
+        Description = "Ground spoilers armed, then a check of the landing memo and the gear.",
         RelatedChecklistGroupIds = new[] { "LANDING" },
         Steps = Steps(
-            SpoilerArm(k),
+            // the ground-spoiler arm (FOA-11), as the Fenix's, through AirbusGroundSpoilers: After Takeoff disarmed them. The
+            // First Officer's since Task 4 measured it on 2026-11-30 (the definition's calculator SPOILERS_ARM_ON set
+            // INI_SPOILERS_ARMED to 1 within 2 s); read back by the executor, it ticks its own line and the Landing
+            // Checklist's "Spoilers: ARMED". An extended speed brake (INI_SPOILERS_HANDLE_POSITION,
+            // IniAirbusKeys.SpeedBrake) is left alone, said in the shared words, and both lines stay open for the pilot
+            LeaveAlone(Also(Done(Skip(SW("LD_SPOILERS_ARM", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, 1),
+                    s => s.IsOn(IniAirbusKeys.SpoilersArmed)), "LD_SPOILERS_ARM"), "LDC_MEMO_SPLRS"),
+                SpeedBrakeExtended, AirbusGroundSpoilers.LeaveAloneText),
             Also(Done(Skip(WaitForField("LD_MEMO_CHECK", "Seat belts and flaps: set for landing", S.LdgMemoOk, v => v > 0.5, 5),
                 s => s.GetValue(S.LdgMemoOk) > 0.5), "LDC_MEMO_SIGNS"), "LDC_MEMO_FLAPS"),
             // LAST (FO-13): the gear confirmed down, read only
             Done(Skip(WaitForField("LD_GEAR_DOWN_CHECK", "Landing gear: DOWN", S.GearDown, v => v > 0.5, 20),
                 s => s.GetValue(S.GearDown) > 0.5), "LDC_MEMO_GEAR"))
     };
-
-    /// <summary>
-    /// The Landing flow's ground-spoiler arm (FOA-11), the Fenix's shape through <see cref="AirbusGroundSpoilers"/>: an
-    /// extended speed brake (INI_SPOILERS_HANDLE_POSITION, <see cref="IniAirbusKeys.SpeedBrake"/>) is left alone, said
-    /// in the shared words. The write is the First Officer's only once <see cref="IniAirbusKeys.SpoilerArmWriteMeasured"/>
-    /// (Task 4 measures the arm through the First Officer's route): the arm, read back, ticks its own line and the
-    /// Landing Checklist's "Spoilers: ARMED". Until then the Captain arms: the reminder (which warns instead of saying
-    /// ARM over an extended speed brake, defect 12), then the read-only check that ticks the same two lines. The check
-    /// builds on the reminder: a reminder left alone skips it at once, with <see cref="SpoilersNotCheckedText"/>, so the
-    /// pilot never hears a wait, a timeout or "Skipping: Ground spoilers: ARMED" after "Left as it is", and the gear
-    /// check (FO-13) is not held 15 s.
-    /// </summary>
-    private static Step[] SpoilerArm(IniAirbusKeys k)
-    {
-        if (k.SpoilerArmWriteMeasured)
-            return new[]
-            {
-                LeaveAlone(Also(Done(Skip(SW("LD_SPOILERS_ARM", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, 1),
-                        s => s.IsOn(IniAirbusKeys.SpoilersArmed)), "LD_SPOILERS_ARM"), "LDC_MEMO_SPLRS"),
-                    SpeedBrakeExtended, AirbusGroundSpoilers.LeaveAloneText),
-            };
-        return new[]
-        {
-            LeaveAlone(Skip(Captain("LD_SPOILERS_CAPT", "Ground spoilers: ARM"), s => s.IsOn(IniAirbusKeys.SpoilersArmed)),
-                SpeedBrakeExtended, AirbusGroundSpoilers.LeaveAloneText),
-            Requires(Also(Done(Skip(WaitForField("LD_SPOILERS_CHECK", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, v => v > 0.5, 15),
-                    s => s.IsOn(IniAirbusKeys.SpoilersArmed)), "LD_SPOILERS_ARM"), "LDC_MEMO_SPLRS"),
-                "LD_SPOILERS_CAPT", SpoilersNotCheckedText),
-        };
-    }
-
-    /// <summary>
-    /// What the Landing flow says when its spoilers' check is skipped because the reminder before it was left alone over
-    /// an extended speed brake: a line that agrees with the shared "Left as it is". Silence would be better (the Fenix
-    /// says only its leave-alone), but FlowManager speaks a dependency skip's text and FlowStepDependencyIdTests requires
-    /// one, so a silent skip needs a shared change (plan 12).
-    /// </summary>
-    internal const string SpoilersNotCheckedText = "Ground spoilers not checked while the speed brake is extended.";
 
     /// <summary>True while the speed brake lever reads extended; unread is not extended.</summary>
     internal static bool SpeedBrakeExtended(S s) => AirbusGroundSpoilers.FbwSpeedBrakeExtended(s.GetValue(IniAirbusKeys.SpeedBrake));

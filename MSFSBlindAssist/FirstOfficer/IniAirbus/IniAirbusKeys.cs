@@ -16,10 +16,13 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 /// reason, in IniAirbusReadBackTests.AwaitingProof for Task 4 to prove.
 ///
 /// Left to the Captain, so with no write key here at all: the fire handles and fire tests, gear,
-/// parking brake, flaps and ground spoilers (the definition drives the last two with stock FLAPS_SET /
-/// SPOILERS_ARM_ON/OFF events nothing measured on this aircraft), and the ADIRS (never probed; the First
-/// Officer only reads them back). The flaps and the spoiler arm become the First Officer's only once Task 4
-/// measures them (<see cref="FlapWriteMeasured"/>, <see cref="SpoilerArmWriteMeasured"/>).
+/// parking brake, flaps (the definition drives them with a stock FLAPS_SET nothing measured on this aircraft),
+/// and the ADIRS (never probed; the First Officer only reads them back). The flaps become the First Officer's
+/// only once Task 4 measures them (<see cref="FlapWriteMeasured"/>).
+///
+/// GROUND SPOILERS: the arm (<see cref="SpoilersArmed"/>) is the First Officer's. Measured 2026-11-30 on the ground
+/// (plan 06 Task 4) through the First Officer's own route, the definition's calculator SPOILERS_ARM_ON / _OFF: each set
+/// INI_SPOILERS_ARMED within 2 s, and the executor reads the write back there.
 ///
 /// ENGINE MASTERS AND MODE SELECTOR (2026-10-28): the First Officer starts and shuts down the engines.
 /// Measured 2026-11-19 on the ground: the masters' input event takes the position by value (1 ON, 0 OFF
@@ -31,23 +34,6 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 public sealed class IniAirbusKeys
 {
     public required string Title { get; init; }
-
-    /// <summary>
-    /// Whether the ground-spoiler ARM is the First Officer's. False until plan 06's Task 4 measures the arm and the
-    /// disarm through the First Officer's own route (its read-back): plan 04 measured K:SPOILERS_ARM_ON setting
-    /// INI_SPOILERS_ARMED to 1 (2026-11-28) through the calculator, not through this route, which is a lead only.
-    /// While false the Landing flow reminds the Captain (and warns over an extended speed brake); while true it arms as
-    /// the Fenix's does, read back, through <see cref="Airbus.AirbusGroundSpoilers"/>.
-    /// </summary>
-    public bool SpoilerArmWriteMeasured { get; private set; }
-
-    /// <summary>These keys with <see cref="SpoilerArmWriteMeasured"/> set (the tests' pure-logic run of the flag on).</summary>
-    internal IniAirbusKeys WithSpoilerArmWriteMeasured(bool measured)
-    {
-        var copy = (IniAirbusKeys)MemberwiseClone();
-        copy.SpoilerArmWriteMeasured = measured;
-        return copy;
-    }
 
     /// <summary>
     /// Whether the automatic flap schedule may move the flap lever (spec D6: the "Auto-manage flaps" setting).
@@ -230,7 +216,9 @@ public sealed class IniAirbusKeys
 
     // ---- The definition's own controls ----
     public const string Flaps = "A330_FLAPS";                 // FLAPS HANDLE INDEX 0 Up .. 4 Full (read only)
-    public const string SpoilersArmed = "A330_SPLR_ARM";      // INI_SPOILERS_ARMED (read only; the stock SPOILERS ARMED stays 0)
+    /// <summary>INI_SPOILERS_ARMED, 1 armed (the stock SPOILERS ARMED stays 0): the First Officer writes it through the
+    /// definition's calculator SPOILERS_ARM_ON / _OFF and reads it back here (measured 2026-11-30).</summary>
+    public const string SpoilersArmed = "A330_SPLR_ARM";
     public const string SpeedBrake = "A330_SPDBRK";           // INI_SPOILERS_HANDLE_POSITION, 0 retracted to 1 full (read only)
     public const string GearLever = "A330_GEAR";            // INI_GEAR_HANDLE_STATUS 1 Down (read only)
     public const string GearNose = "A330_GEAR_POS";           // GEAR CENTER POSITION, percent
@@ -368,7 +356,7 @@ public sealed class IniAirbusKeys
         yield return CabinCallAll;
         yield return RudderTrimReset;
         yield return Autobrake;
-        if (SpoilerArmWriteMeasured) yield return SpoilersArmed;
+        yield return SpoilersArmed;
         if (FlapWriteMeasured) yield return Flaps;
     }
 }

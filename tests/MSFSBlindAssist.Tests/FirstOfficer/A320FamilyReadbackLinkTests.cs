@@ -90,11 +90,9 @@ public class A320FamilyReadbackLinkTests
             // "Seat belts: ON" (usually "Already set" after Descent).
             yield return new object?[] { aircraft, "APPROACH", "AP_SEATBELTS", "AP_SEATBELTS", "APC_SEATBELTS" };
             // Landing (FOA-11): the arm completes its own line and the Landing Checklist's "Spoilers:
-            // ARMED"; the gear check, last, completes "Landing gear: DOWN" only. On the iniBuilds A330 the
-            // arm stays the Captain's until plan 06 Task 4 measures it: a read-only check completes the two
-            // lines instead.
-            if (ini) yield return new object?[] { aircraft, "LANDING", "LD_SPOILERS_CHECK", "LD_SPOILERS_ARM", "LDC_MEMO_SPLRS" };
-            else yield return new object?[] { aircraft, "LANDING", "LD_SPOILERS_ARM", "LD_SPOILERS_ARM", "LDC_MEMO_SPLRS" };
+            // ARMED"; the gear check, last, completes "Landing gear: DOWN" only. The iniBuilds A330's arm is
+            // the First Officer's since plan 06 Task 4 measured it (2026-11-30).
+            yield return new object?[] { aircraft, "LANDING", "LD_SPOILERS_ARM", "LD_SPOILERS_ARM", "LDC_MEMO_SPLRS" };
             yield return new object?[] { aircraft, "LANDING", "LD_GEAR_DOWN_CHECK", null, "LDC_MEMO_GEAR" };
             // Taxi: every write names its own action line, and the two whose item the takeoff memo
             // reads name that read-back line too. Neither radar write names "Radar and predictive

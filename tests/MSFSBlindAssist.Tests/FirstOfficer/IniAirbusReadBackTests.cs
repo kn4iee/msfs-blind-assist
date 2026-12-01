@@ -107,6 +107,39 @@ public class IniAirbusReadBackTests
         ("A330_AUTOBRAKE", 3, "the definition's own control, not in the map: INI_AUTOBRAKE_LEVEL 3 = MAX, its HI press never swept (defect 15)"),
     };
 
+    /// <summary>
+    /// The definition's own controls (not in the generated map, so no map position can prove them) whose First Officer
+    /// writes were measured in the simulator through the First Officer's own route, the definition's calculator line, and
+    /// read back: each (key, value) in the read domain, with the measurement. The gate passes these and still fails any
+    /// other write to a control the map does not hold, unless AwaitingProof lists it. The other flap detents (2, 3, full)
+    /// are not measured: the First Officer writes none of them (the flap schedule, which would, is off: IniAirbusAutoManagerTests).
+    /// </summary>
+    internal static readonly (string Key, int Value, string Measured)[] MeasuredOwnControls =
+    {
+        ("A330_SPLR_ARM", 1, "measured 2026-11-30 on the ground (plan 06 Task 4): SPOILERS_ARM_ON set INI_SPOILERS_ARMED to 1 within 2 s"),
+        ("A330_SPLR_ARM", 0, "measured 2026-11-30 on the ground (plan 06 Task 4): the definition's SPOILERS_ARM_OFF (a 0 before it on the stack) set INI_SPOILERS_ARMED to 0 within 2 s"),
+        ("A330_FLAPS", 1, "measured 2026-11-30 on the ground (plan 06 Task 4): FLAPS_SET moved FLAPS HANDLE INDEX to 1 at once"),
+        ("A330_FLAPS", 0, "measured 2026-11-30 on the ground (plan 06 Task 4): FLAPS_SET moved FLAPS HANDLE INDEX back to 0 within 2 s"),
+    };
+
+    /// <summary>The measured own-control writes are the definition's own registered controls, each listed once with its
+    /// measurement: never a map control (the map's own proof governs those), so a listed pair can never pass a map write.</summary>
+    [Fact]
+    public void The_measured_own_control_writes_are_the_definitions_own_controls()
+    {
+        var map = MapControls();
+        var vars = new IniA330Definition().GetVariables();
+        Assert.Equal(MeasuredOwnControls.Length, MeasuredOwnControls.Select(m => (m.Key, m.Value)).Distinct().Count());
+        foreach (var (key, value, measured) in MeasuredOwnControls)
+        {
+            Assert.False(map.ContainsKey(key), $"{key} is a map control: its proof is the map's");
+            Assert.True(vars.ContainsKey(key), $"{key} is not registered");
+            Assert.NotNull(new IniA330Definition().FoWriteRoute(key));
+            Assert.Contains("measured 2026-", measured, StringComparison.Ordinal);
+            Assert.True(vars[key].ValueDescriptions?.ContainsKey(value) == true, $"{key}={value} is no position of its row");
+        }
+    }
+
     /// <summary>One write the First Officer makes, and where it comes from.</summary>
     internal sealed record Write(string Key, int Value, string Source);
 
@@ -205,6 +238,7 @@ public class IniAirbusReadBackTests
         Assert.Contains(writes, w => w.Source.StartsWith("checklist", StringComparison.Ordinal));
         Assert.Contains(writes, w => w.Source == "phase monitor");
 
+        var measured = MeasuredOwnControls.Select(m => (m.Key, m.Value)).ToHashSet();
         var problems = new List<string>();
         var unproven = new HashSet<(string, int)>();
         foreach (var w in writes)
@@ -212,7 +246,9 @@ public class IniAirbusReadBackTests
             string key = ControlKey(w.Key);
             if (!map.TryGetValue(key, out var c))
             {
-                // the definition's own control (the autobrake): no map position, so no proof
+                // the definition's own control: no map position, so no proof but a measurement of its own (the spoiler arm
+                // and the flap lever, MeasuredOwnControls); any other (the autobrake, the FCU pushes) is listed or fails
+                if (measured.Contains((key, w.Value))) continue;
                 unproven.Add((key, w.Value));
                 if (!listed.ContainsKey((key, w.Value))) problems.Add($"{w.Source}: {key}={w.Value} is no map control, so nothing proves it");
                 continue;

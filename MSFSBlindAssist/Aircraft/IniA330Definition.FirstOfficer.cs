@@ -52,9 +52,11 @@ public partial class IniA330Definition
         // pressed while INI_AUTOBRAKE_LEVEL is unread
         if (key == A330SharedKeys.Autobrake)
             return (false, AutobrakeEvent(3), true, 0);
-        // the ground-spoiler arm (the definition's own control, a calculator write of SPOILERS_ARM_ON / _OFF): a route so the
-        // Landing flow can arm once IniAirbusKeys.SpoilerArmWriteMeasured is true. The First Officer writes nothing to it
-        // while that is false (plan 06 Task 3)
+        // the ground-spoiler arm (the definition's own control, the panel's calculator write of SPOILERS_ARM_ON / _OFF): the
+        // First Officer's, measured 2026-11-30 on the ground (plan 06 Task 4): each set INI_SPOILERS_ARMED within 2 s. The
+        // disarm lands only with a value before it on the calculator's stack: a bare (>K:SPOILERS_ARM_OFF) did nothing there.
+        // The definition's Write always puts its "n 0 *" first, which leaves that 0, so the panel's disarm works; a line
+        // written by hand for this aircraft's disarm needs the 0 too
         if (key == FirstOfficer.IniAirbus.IniAirbusKeys.SpoilersArmed)
             return (true, null, false, 0);
         // the flap lever (the definition's own control, the panel's calculator write of FLAPS_SET): a route so the

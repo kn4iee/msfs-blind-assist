@@ -112,14 +112,16 @@ public class IniAirbusFoTests
     public void The_first_officer_never_writes_an_unprobed_or_stock_event_control()
     {
         // ADIRS, fire handles and agents, IDG, RAT (never probed, generate_a330_map.py), the gear, parking
-        // brake, flaps and spoilers (stock events / unverified). The engine masters and mode selector are
-        // the First Officer's since 2026-10-28 (the engine start), and covered by the engine-start tests.
+        // brake, flaps and speed brake (stock events / unverified). The engine masters and mode selector are
+        // the First Officer's since 2026-10-28 (the engine start), and covered by the engine-start tests. The
+        // ground-spoiler arm (A330_SPLR_ARM) is the First Officer's since plan 06's Task 4 measured it, 2026-11-30.
         var forbidden = new[] { "_IR1", "_IR2", "_IR3", "_ADR", "_FIRE", "_AGENT", "_IDG", "_RAT", "_GEAR", "_PARKBRK",
-            "_FLAPS", "_SPLR", "_SPDBRK", "_MAN_START", "_FADEC", "_IRS1_MODE", "_IRS2_MODE", "_IRS3_MODE" };
+            "_FLAPS", "_SPDBRK", "_MAN_START", "_FADEC", "_IRS1_MODE", "_IRS2_MODE", "_IRS3_MODE" };
         foreach (var key in Keys.WriteKeys())
             Assert.False(forbidden.Any(f => key.Contains(f, StringComparison.Ordinal)), $"writes {key}");
         Assert.DoesNotContain(IniAirbusKeys.Flaps, Keys.WriteKeys());
-        Assert.DoesNotContain(IniAirbusKeys.SpoilersArmed, Keys.WriteKeys());
+        Assert.Contains(IniAirbusKeys.SpoilersArmed, Keys.WriteKeys());
+        Assert.DoesNotContain(IniAirbusKeys.SpeedBrake, Keys.WriteKeys());
         Assert.DoesNotContain(IniAirbusKeys.ParkingBrake, Keys.WriteKeys());
         Assert.DoesNotContain(IniAirbusKeys.GearLever, Keys.WriteKeys());
     }
