@@ -827,7 +827,44 @@ public class IniAirbusReadBackTests
             wing.Select(p => (p.Key, (double)p.Off)).Append((left, 0.0)).Append((right, 0.0)).ToArray());
         await Line("BEFORE_START", "BS_FUELPUMPS").CheckAction!(exec, state);
         Assert.Equal(wing.Select(p => $"set {EventOf(p.Key)} 1"), io.Sent);
-        Assert.Equal(new[] { $"Captain action required: Check {RowName(left)} and {RowName(right)}" }, speech.All);
+        Assert.Equal(new[] { $"Captain action required: Check {RowName(left)} and {RowName(right)} ON" }, speech.All);
+    }
+
+    /// <summary>
+    /// A hand tick's Captain check names the position wanted, as its flow step's does ("... Check TCAS Altitude ON"), never
+    /// the control alone: the pilot hears what to check it for. One control says the flow step's own words; several at one
+    /// position say it once, after them ("Center L and Center R ON"); several at different positions say each its own.
+    /// </summary>
+    [Fact]
+    public async Task A_hand_tick_captain_check_names_the_position()
+    {
+        foreach (var (group, id, key, echo) in new[]
+                 {
+                     ("PREFLIGHT", "PF_ALTRPTG", "A330_XPDR_ALT_RPTG", 1.0),
+                     ("PREFLIGHT", "PF_GNDCTL", "A330_CVR_GND_CTL", 1.0),
+                 })
+        {
+            var io = new A330PanelSetTests.FakeIo();
+            var (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(key) }, (key, echo));
+            await Line(group, id).CheckAction!(exec, state);
+            Assert.Empty(io.Sent);
+            Assert.Equal(new[] { FlowStep(group, id).LeaveAloneText }, speech.All);
+        }
+
+        // the wipers' line: the captain's already Off (read back), the first officer's echo already Off
+        string[] wipers = { "A330_CPT_WIPER", "A330_FO_WIPER" };
+        var wio = new A330PanelSetTests.FakeIo();
+        var (wexec, wstate, wspeech, _) = Rig(wio, A330ControlMap.Embedded, wipers.Select(EventOf).ToArray(), (wipers[0], 0), (wipers[1], 0));
+        await Line("ELEC_POWER_UP", "EPU_CHK_WIPERS").CheckAction!(wexec, wstate);
+        Assert.Empty(wio.Sent);
+        Assert.Equal(new[] { FlowStep("ELECTRICAL_POWER_UP", "EPU_CHK_WIPERS").LeaveAloneText }, wspeech.All);
+
+        // the words, in any culture
+        Assert.Equal("Center L and Center R ON", TestCulture.Run("de-DE",
+            () => IniAirbusActionExecutor.CheckedWhat(new[] { ("Center L", (string?)"On"), ("Center R", (string?)"On") })));
+        Assert.Equal("Center L ON and Center R OFF", TestCulture.Run("sv-SE",
+            () => IniAirbusActionExecutor.CheckedWhat(new[] { ("Center L", (string?)"On"), ("Center R", (string?)"Off") })));
+        Assert.Equal("TCAS Altitude", IniAirbusActionExecutor.CheckedWhat(new[] { ("TCAS Altitude", (string?)null) }));
     }
 
     /// <summary>

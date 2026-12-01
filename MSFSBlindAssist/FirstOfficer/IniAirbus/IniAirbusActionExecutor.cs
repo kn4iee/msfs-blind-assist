@@ -118,7 +118,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         var notPressed = new List<string>();
         var toRead = new List<(string Key, double Wanted)>();
         var unconfirmed = new List<string>();
-        var left = new List<string>();
+        var left = new List<(string Key, int Value)>();
         List<string> notSet;
         await _gate.WaitAsync();
         try
@@ -131,7 +131,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
                     case Written.NotPressed: notPressed.Add(RowName(key)); break;
                     case Written.ToRead: toRead.Add((sent.ReadKey!, sent.Wanted)); break;
                     case Written.Unconfirmed: unconfirmed.Add(RowName(key)); break;
-                    case Written.LeftUnconfirmed: left.Add(RowName(key)); break;
+                    case Written.LeftUnconfirmed: left.Add((key, value)); break;
                 }
             }
             notSet = (await ReadBackAsync(toRead)).Select(r => RowName(r.Key)).ToList();
@@ -139,7 +139,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         finally { _gate.Release(); }
         // a write's result, whatever "Speak flow progress" is (FO-26): a flow step's or a hand tick's, whose only confirmation it is
         if (unconfirmed.Count > 0) _announcer?.Announce(SentSentence(unconfirmed));
-        if (left.Count > 0) _announcer?.Announce(CaptainCheckSentence(ListOf(left)));
+        if (left.Count > 0) _announcer?.Announce(CaptainCheckSentence(CheckedWhat(left)));
         if (notPressed.Count + notSet.Count > 0) _announcer?.Announce(GroupSentence(notPressed, notSet, writes.Count));
         // a switch left as its echo shows was never sent, so the group is not done: a flow's step would fail and keep its
         // lines out of the latch, but a flow step never gets here with one (its leave-alone, EchoShows, hands the step to the
@@ -147,6 +147,16 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         // check above is what the pilot hears of that switch
         return notPressed.Count + notSet.Count + left.Count == 0;
     }
+
+    /// <summary>The Captain check's words for switches left as their echo shows: each by its row name and the position
+    /// wanted, by the row's own name for it, worded by the static CheckedWhat.</summary>
+    private string CheckedWhat(IReadOnlyList<(string Key, int Value)> left) =>
+        CheckedWhat(left.Select(l => (RowName(l.Key), PositionName(l.Key, l.Value))).ToList());
+
+    /// <summary>The row's own name for position <paramref name="value"/> of <paramref name="key"/>; null when it has none.</summary>
+    private string? PositionName(string key, int value) =>
+        _def?.GetVariables().TryGetValue(key, out var v) == true && v.ValueDescriptions is { } names
+        && names.TryGetValue(value, out var name) && !string.IsNullOrWhiteSpace(name) ? name : null;
 
     /// <summary>The control's row name, as its panel says it (an ECAM page pseudo-key: its page key's); the key itself
     /// when the definition has no such row.</summary>
@@ -196,7 +206,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
                 // nothing was sent, so the write is not done, and the Captain is asked to check it. A flow step never gets
                 // here (its leave-alone rule, EchoShows, hands it to the Captain first); a hand tick does, and its tick is
                 // judged by its line's own state, where the echo reads unread, so the Captain check is what it hears of it
-                _announcer?.Announce(CaptainCheckSentence(RowName(key)));
+                _announcer?.Announce(CaptainCheckSentence(CheckedWhat(new[] { (key, value) })));
                 return false;
             default:
                 return false;
@@ -377,8 +387,20 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     /// <summary>What is said when such a switch's read already shows the position wanted, so the panel would send nothing
     /// and nothing shows where the switch is: the Captain checks it, in the words FlowManager says a Captain reminder in
     /// ("Captain action required: Check Center L and R ON"). A flow step says it as its leave-alone text; a hand
-    /// tick names the rows ("Captain action required: Check Center L and Center R"). Always said. Words only.</summary>
+    /// tick names the rows and the position wanted (CheckedWhat: "Captain action required: Check Center L and Center R
+    /// ON"). Always said. Words only.</summary>
     internal static string CaptainCheckSentence(string what) => $"Captain action required: Check {what}";
+
+    /// <summary>What a hand tick's Captain check names: each control by its row name with the position wanted, in checklist
+    /// capitals, as a flow step's check says it. Several at one position say it once, after them ("Center L and Center R
+    /// ON"); at different positions each its own ("Center L ON and Center R OFF"); a control with no position name, its
+    /// name alone. Words only (invariant capitals), so no PC culture changes it.</summary>
+    internal static string CheckedWhat(IReadOnlyList<(string Name, string? Position)> left)
+    {
+        var positions = left.Select(l => l.Position?.ToUpperInvariant()).Distinct().ToList();
+        if (positions.Count == 1 && positions[0] is { } one) return $"{ListOf(left.Select(l => l.Name).ToList())} {one}";
+        return ListOf(left.Select(l => l.Position is { } p ? $"{l.Name} {p.ToUpperInvariant()}" : l.Name).ToList());
+    }
 
     /// <summary>"A", "A and B", "A, B and C".</summary>
     private static string ListOf(IReadOnlyList<string> names) =>
