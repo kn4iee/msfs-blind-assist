@@ -5561,9 +5561,26 @@
    "section": "Glareshield",
    "panel": "Captain EFIS",
    "label": "Captain PFD/ND",
-   "kind": "button",
+   "kind": "select",
    "event": "AIRLINER_CPT_PFD_ND",
-   "mode": "push"
+   "mode": "toggle",
+   "read": "INI_CPT_PFD_ND_TFR",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ],
+   "press": 1,
+   "notes": "its _Push and _Release changed nothing; one set of 1 took INI_CPT_PFD_ND_TFR 0 to 1 and a second set back to 0 (measured 2026-12-01 in flight)"
   },
   {
    "key": "A330_FO_LS",
@@ -5944,9 +5961,26 @@
    "section": "Glareshield",
    "panel": "First Officer EFIS",
    "label": "First Officer PFD/ND",
-   "kind": "button",
+   "kind": "select",
    "event": "AIRLINER_FO_PFD_ND",
-   "mode": "push"
+   "mode": "toggle",
+   "read": "INI_FO_PFD_ND_TFR",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ],
+   "press": 1,
+   "notes": "its _Push and _Release changed nothing; one set of 1 took INI_FO_PFD_ND_TFR 0 to 1 and a second set back to 0 (measured 2026-12-01 in flight)"
   },
   {
    "key": "A330_MASTER_WARN",
@@ -6610,18 +6644,52 @@
    "section": "Main Instrument Panel",
    "panel": "Standby Instrument",
    "label": "ISIS LS",
-   "kind": "button",
+   "kind": "select",
    "event": "AIRLINER_ISIS_LS",
-   "mode": "push"
+   "mode": "toggle",
+   "read": "INI_ISIS_LS_ACTIVE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ],
+   "press": 1,
+   "notes": "its _Push and _Release changed nothing (held, and after release); one set of 1 took INI_ISIS_LS_ACTIVE 0 to 1 and a second set back to 0 (measured 2026-12-01 in flight)"
   },
   {
    "key": "A330_ISIS_BUGS",
    "section": "Main Instrument Panel",
    "panel": "Standby Instrument",
    "label": "ISIS Bugs",
-   "kind": "button",
+   "kind": "select",
    "event": "AIRLINER_ISIS_BUGS",
-   "mode": "push"
+   "mode": "toggle",
+   "read": "INI_ISIS_PAGE",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Off",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "On",
+     "proven": false
+    }
+   ],
+   "press": 1,
+   "notes": "its _Push and _Release changed nothing (held, and quick); one set of 1 took INI_ISIS_PAGE 0 to 1 (the bugs page) and a second set back to 0 (measured 2026-12-01 in flight)"
   },
   {
    "key": "A330_ISIS_BRIGHTNESS",

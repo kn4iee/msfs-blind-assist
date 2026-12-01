@@ -205,6 +205,9 @@ public class A330ControlMapTests
         "A330_COM3_COM_AM", "A330_RMP3_NAV", "A330_COM3_COM_VOR", "A330_COM3_COM_LS", "A330_COM3_COM_ADF", "A330_COM3_COM_BFO",
         // the same survey: either EFB power key flipped INI_EFB_STATE, and the same set again flipped it back
         "A330_CPT_EFB_POWER", "A330_FO_EFB_POWER",
+        // measured 2026-12-01 in flight (plan 13): ISIS LS, ISIS Bugs and both PFD/ND transfer keys ignored _Push and
+        // _Release; one set of 1 flipped their own state and the same set again flipped it back
+        "A330_ISIS_LS", "A330_ISIS_BUGS", "A330_CPT_PFD_ND_XFR", "A330_FO_PFD_ND_XFR",
         // the same survey: the cockpit door video (INI_CKPT_DOOR_VIDEO) and the ECAM video key (INI_ECAM_VIDEO_STATE)
         "A330_CKPT_DOOR_VIDEO", "A330_ECAM_VIDEO",
         // the same survey: the passenger masks' guard (INI_OXYGEN_MASK_MAN_GUARD) and the oxygen timer reset (INI_TMR_RESET_STATE)
@@ -289,7 +292,7 @@ public class A330ControlMapTests
     [Fact]
     public void The_measured_toggles_are_pressed_in_the_embedded_map()
     {
-        Assert.Equal(120, MeasuredToggles.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(124, MeasuredToggles.Distinct(StringComparer.Ordinal).Count());
         foreach (string key in MeasuredToggles)
         {
             var c = Map.Controls.Single(x => x.Key == key);

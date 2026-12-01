@@ -231,6 +231,20 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(order.index("A330_CLOCK_CHR") + 1, order.index("A330_CLOCK_CHR_STATE"))
         self.assertIn("A330_CLOCK_CHR_STATE", gen.load_keys())
 
+    def test_the_isis_and_transfer_keys_are_toggles_with_their_state(self):
+        # plan 13, measured 2026-12-01 in flight: ISIS LS, ISIS Bugs and both PFD/ND transfer keys ignored _Push and
+        # _Release (held, and quick); one set of 1 switched each on and a second set off, each with its own variable.
+        # So they are toggles with their state, as the radio panels' VOR, LS, ADF and BFO keys are: an Off / On row,
+        # pressed by one set only when the read is known and differs
+        gen = load_generator()
+        by = {c["key"]: c for c in gen.build_controls(gen.load_curation())}
+        for key, read in (("A330_ISIS_LS", "INI_ISIS_LS_ACTIVE"), ("A330_ISIS_BUGS", "INI_ISIS_PAGE"),
+                          ("A330_CPT_PFD_ND_XFR", "INI_CPT_PFD_ND_TFR"), ("A330_FO_PFD_ND_XFR", "INI_FO_PFD_ND_TFR")):
+            c = by[key]
+            self.assertEqual(("select", "toggle", read, 1), (c["kind"], c["mode"], c["read"], c["press"]), key)
+            self.assertEqual([(0, "Off"), (1, "On")], [(p["value"], p["label"]) for p in c["positions"]], key)
+            self.assertNotIn("rpn", c, key)
+
     def test_the_cockpit_door_read_out_is_in_the_map(self):
         # plan 13 (2026-12-01): the Fenix's Cockpit Door panel says the door Closed or Open; the A330's lock switch opens
         # and closes it, and INI_COCKPIT_DOOR_OPEN follows the door (plan 04, measured 2026-11-29: 0 to 1 at the lock's
@@ -544,6 +558,9 @@ MEASURED_TOGGLES = [
     "A330_COM3_COM_AM", "A330_RMP3_NAV", "A330_COM3_COM_VOR", "A330_COM3_COM_LS", "A330_COM3_COM_ADF", "A330_COM3_COM_BFO",
     # the same survey: either EFB power key flipped INI_EFB_STATE, and the same set again flipped it back
     "A330_CPT_EFB_POWER", "A330_FO_EFB_POWER",
+    # measured 2026-12-01 in flight (plan 13): ISIS LS, ISIS Bugs and both PFD/ND transfer keys ignored _Push / _Release;
+    # one set of 1 flipped INI_ISIS_LS_ACTIVE, INI_ISIS_PAGE, INI_CPT_ / INI_FO_PFD_ND_TFR, and the same set again back
+    "A330_ISIS_LS", "A330_ISIS_BUGS", "A330_CPT_PFD_ND_XFR", "A330_FO_PFD_ND_XFR",
     # the same survey: the cockpit door video (INI_CKPT_DOOR_VIDEO) and the ECAM video key (INI_ECAM_VIDEO_STATE)
     "A330_CKPT_DOOR_VIDEO", "A330_ECAM_VIDEO",
     # the same survey: the passenger masks' guard (INI_OXYGEN_MASK_MAN_GUARD) and the oxygen timer reset (INI_TMR_RESET_STATE)
@@ -954,7 +971,7 @@ class ChronoCycleTests(unittest.TestCase):
 
 class MeasuredToggleTests(unittest.TestCase):
     def test_the_measured_toggles_are_pressed(self):
-        self.assertEqual(120, len(set(MEASURED_TOGGLES)))
+        self.assertEqual(124, len(set(MEASURED_TOGGLES)))
         gen = load_generator()
         curation = gen.load_curation()
         by = {c["key"]: c for c in gen.build_controls(curation)}
