@@ -225,28 +225,51 @@ public partial class IniA330Definition
     }
 
     // =====================================================================
-    // FCU set dialogs — the windows are written directly (measured: heading 270 written, the stock
-    // autopilot heading followed) and confirmed by a fresh read-back.
+    // FCU set windows — the dials are written directly (measured: heading 270 written, the stock
+    // autopilot heading followed) and confirmed by a fresh read-back. What a typed value writes and
+    // what is said after the read-back are A330FcuEntry's (tested apart from the forms).
     // =====================================================================
 
-    private void SetAndConfirm(SimConnectManager sim, ScreenReaderAnnouncer announcer, string lvar, string cacheKey,
-        double target, Func<double, string> describe, double tolerance = 0.6)
+    /// <summary>
+    /// A window's typed set: the plan's presses first (the speed window's unit swap) and the wait after them,
+    /// then the dial write, then a fresh read-back said through <see cref="A330FcuEntry.Confirm"/>. Started from
+    /// the window's Enter handler on the UI thread and awaited there, never on a pool thread: the presses, the
+    /// write and the read-back request go out from the UI thread ([SIM-20]), and the verdict is spoken from it.
+    /// </summary>
+    private async Task SetAndConfirm(SimConnectManager sim, ScreenReaderAnnouncer announcer, A330FcuWindow window, A330FcuPlan plan)
     {
         if (!CanCalc(sim, announcer, "FCU")) return;
-        var ui = SynchronizationContext.Current;
-        _ = Task.Run(async () =>
+        try
         {
-            Write(sim, $"{Num(target)} (>L:{lvar})");
-            await Task.Delay(400);
-            double? got = await sim.ReadFreshAsync(cacheKey, 1500);
-            string msg = got is null ? $"{describe(target)} sent, the FCU did not report back"
-                : Math.Abs(got.Value - target) < tolerance ? describe(got.Value)
-                : $"FCU shows {describe(got.Value)}, not {describe(target)}";
-            if (ui != null) ui.Post(_ => announcer.AnnounceImmediate(msg), null);
-        });
+            if (plan.PressesFirst.Count > 0)
+            {
+                // a refused swap says so itself; the value is not written in the other unit
+                foreach (var press in plan.PressesFirst)
+                    if (!SetInputEvent(sim, announcer, press.What, press.InputEvent, press.Value)) return;
+                await Task.Delay(A330FcuEntry.AfterPressesMs);
+            }
+            Write(sim, A330FcuEntry.Rpn(plan));
+            await Task.Delay(A330FcuEntry.ReadBackDelayMs);
+            double? got = await sim.ReadFreshAsync(plan.ReadBackKey, A330FcuEntry.ReadBackTimeoutMs);
+            announcer.AnnounceImmediate(got is double value ? A330FcuEntry.Confirm(window, value, plan) : A330FcuEntry.NotReported(plan));
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ShortName.ToLowerInvariant(), $"FCU {window} set failed: {ex.GetType().Name}: {ex.Message}", ex);
+        }
     }
 
-    // The typed-value rules of the FCU dialogs, apart from the forms so a test can reach them.
+    /// <summary>A window's Enter: the Fenix window's check (<see cref="A330FcuWindowSpec.Check"/>: its words, in
+    /// its order), the range verdict and the write from <see cref="A330FcuEntry.Plan"/>, with the FCU's modes
+    /// as they are at commit time.</summary>
+    private static A330FcuCommit CommitEntry(A330FcuWindow window, string typed, string article, string noun,
+        bool machShown, bool trackFpaShown, Action<A330FcuPlan> set)
+    {
+        A330FcuPlan? plan = A330FcuEntry.Plan(window, typed, machShown, trackFpaShown, out string? error);
+        return A330FcuWindowSpec.Check(typed, article, noun, _ => plan is null ? error : null, _ => () => set(plan!));
+    }
+
+    // The typed-value rule of the altimeter dialog, apart from the form so a test can reach it.
 
     /// <summary>Altimeter: hPa (900-1100) or inHg (26-32); hpa is always in hectopascals.</summary>
     internal static bool TryParseBaro(string? input, out double hpa)
@@ -256,54 +279,6 @@ public partial class IniA330Definition
         if (!((v >= 900 && v <= 1100) || (v >= 26 && v <= 32))) return false;
         hpa = v >= 900 ? v : v * 33.8639;
         return true;
-    }
-
-    /// <summary>Speed: knots (100-399) or Mach (0.1-0.89).</summary>
-    internal static bool TryParseSpeed(string? input, out double v)
-        => NumberParsing.TryParseTyped(input, out v) && ((v >= 100 && v <= 399) || (v >= 0.1 && v < 0.9));
-
-    /// <summary>Heading or track, whole degrees 0-360.</summary>
-    internal static bool TryParseHeading(string? input, out int h)
-    {
-        h = 0;
-        if (!NumberParsing.TryParseTyped(input, out double v) || v != Math.Floor(v) || v < 0 || v > 360) return false;
-        h = (int)v;
-        return true;
-    }
-
-    /// <summary>Altitude, whole feet 100-49000.</summary>
-    internal static bool TryParseAltitude(string? input, out int a)
-    {
-        a = 0;
-        if (!NumberParsing.TryParseTyped(input, out double v) || v != Math.Floor(v) || v < 100 || v > 49000) return false;
-        a = (int)v;
-        return true;
-    }
-
-    /// <summary>Vertical speed (+-6000 feet per minute) or, with fpa, flight path angle (+-9.9 degrees).</summary>
-    internal static bool TryParseVs(string? input, bool fpa, out double v)
-        => NumberParsing.TryParseTyped(input, out v) && (fpa ? Math.Abs(v) <= 9.9 : Math.Abs(v) <= 6000);
-
-    /// <summary>One dial write a dialog's commit decided on. Alt is TRK (heading dialog) or FPA (V/S dialog).</summary>
-    internal sealed record FcuDialSet(string Lvar, string CacheKey, double Target, double Tolerance, bool Alt);
-
-    /// <summary>The heading dialog's write: the track dial when isTrk() says the aircraft is in TRK-FPA, read now.</summary>
-    internal static FcuDialSet? HeadingSet(string? input, Func<bool> isTrk)
-    {
-        // as the Fenix's window: 0-360, a fraction rounds to the nearest degree
-        if (!NumberParsing.TryParseTyped(input, out double typed) || typed < 0 || typed > 360) return null;
-        int h = (int)Math.Round(typed);   // plain Math.Round, as the Fenix's window (270.5 -> 270)
-        bool trk = isTrk();
-        return new(trk ? "INI_TRK_DIAL" : "INI_HEADING_DIAL", trk ? A330SharedKeys.FcuTrk : A330SharedKeys.FcuHdg, h % 360, 0.6, trk);
-    }
-
-    /// <summary>The V/S dialog's write: the FPA dial or the V/S dial by isFpa(), read now.</summary>
-    internal static FcuDialSet? VsSet(string? input, Func<bool> isFpa)
-    {
-        bool fpa = isFpa();
-        if (!TryParseVs(input, fpa, out double v)) return null;
-        return fpa ? new("INI_FPA_DIAL", A330SharedKeys.FcuFpa, Math.Round(v, 1), 0.06, true)
-                   : new("INI_VVI_DIAL", A330SharedKeys.FcuVs, Math.Round(v / 100.0) * 100, 60, false);
     }
 
     internal const string AltButtonKey = "A330_ALT_BTN";
@@ -339,16 +314,10 @@ public partial class IniA330Definition
             },
             typed =>
             {
-                string now = isTrk() ? "track" : "heading";
-                return A330FcuWindowSpec.Check(typed, "a", now,
-                    v => v < 0 || v > 360 ? $"{char.ToUpperInvariant(now[0])}{now[1..]} must be between 0 and 360 degrees" : null,
-                    _ => () =>
-                    {
-                        // HDG or TRK as the aircraft is NOW
-                        if (HeadingSet(typed, isTrk) is not { } set) return;
-                        string w = set.Alt ? "track" : "heading";
-                        SetAndConfirm(sim, announcer, set.Lvar, set.CacheKey, set.Target, v => $"{w} {((int)Math.Round(v) % 360 + 360) % 360:000}", set.Tolerance);
-                    });
+                // HDG or TRK as the aircraft is NOW: the words, the check and the dial written
+                bool trk = isTrk();
+                return CommitEntry(A330FcuWindow.Heading, typed, "a", trk ? "track" : "heading", machShown: false, trk,
+                    plan => { _ = SetAndConfirm(sim, announcer, A330FcuWindow.Heading, plan); });
             });
     }
 
@@ -366,30 +335,14 @@ public partial class IniA330Definition
                 new A330FcuButton("SPD/MACH", "Toggle speed and mach mode",
                     () => SetInputEvent(sim, announcer, "Speed/Mach", "AIRLINER_SPDMACH", Fv(A330SharedKeys.MMach) == 1 ? 0 : 1)),
             },
-            typed => A330FcuWindowSpec.Check(typed, "a", "speed",
-                v => (v >= 100 && v <= 399) || (v >= 0.10 && v <= 0.89) ? null : "Speed must be 100-399 knots or 0.10-0.89 Mach",
-                v => () => SetSpeed(sim, announcer, v)));
+            // a value under 1 is Mach: a unit the window does not show is swapped first (the plan's presses)
+            typed => CommitEntry(A330FcuWindow.Speed, typed, "a", "speed", machShown: Fv(A330SharedKeys.MMach) == 1, trackFpaShown: false,
+                plan => SetSpeed(sim, announcer, plan)));
 
-    private void SetSpeed(SimConnectManager sim, ScreenReaderAnnouncer announcer, double v)
+    private void SetSpeed(SimConnectManager sim, ScreenReaderAnnouncer announcer, A330FcuPlan plan)
     {
         if (SpeedManaged()) announcer.AnnounceImmediate("Speed is managed; pull the speed knob to fly this speed.");
-        bool wantMach = v < 1, isMach = Fv(A330SharedKeys.MMach) == 1;
-        void Set() => SetAndConfirm(sim, announcer, "INI_AIRSPEED_DIAL", A330SharedKeys.FcuSpd, wantMach ? Math.Round(v, 2) : Math.Round(v),
-            s => wantMach ? FormattableString.Invariant($"Mach {s:0.00}") : $"speed {s:0} knots", wantMach ? 0.006 : 0.6);
-        if (wantMach != isMach)
-        {
-            // one window holds both (measured: SPD/MACH turned 100 into 0.151) — swap units first
-            SetInputEvent(sim, announcer, "Speed/Mach", "AIRLINER_SPDMACH", wantMach ? 1 : 0);
-            // awaited on the window's (UI) context: SetAndConfirm captures that context to speak its
-            // verdict, and from a pool thread it captured none and said nothing
-            _ = SetAfterSwap();
-            async Task SetAfterSwap()
-            {
-                await Task.Delay(600);
-                Set();
-            }
-        }
-        else Set();
+        _ = SetAndConfirm(sim, announcer, A330FcuWindow.Speed, plan);
     }
 
     internal A330FcuWindowSpec AltitudeWindowSpec(SimConnectManager sim, ScreenReaderAnnouncer announcer)
@@ -407,9 +360,8 @@ public partial class IniA330Definition
                 new A330FcuButton("Metric altitude", "Toggle metric altitude",
                     () => SetInputEvent(sim, announcer, "Metric altitude", "AIRLINER_METRIC", On(sim, "A330_METRIC") ? 0 : 1)),
             },
-            typed => A330FcuWindowSpec.Check(typed, "an", "altitude",
-                v => v < 100 || v > 49000 ? "Altitude must be between 100 and 49000 feet" : null,
-                v => () => SetAndConfirm(sim, announcer, "INI_ALTITUDE_DIAL", A330SharedKeys.FcuAlt, Math.Round(v / 100.0) * 100, x => $"altitude {x:0} feet")));
+            typed => CommitEntry(A330FcuWindow.Altitude, typed, "an", "altitude", machShown: false, trackFpaShown: false,
+                plan => { _ = SetAndConfirm(sim, announcer, A330FcuWindow.Altitude, plan); }));
 
     /// <summary>V/S or FPA: the label follows the mode the window opened in (openedFpa); the check, the
     /// messages and the dial written follow the mode at commit time (modeNow).</summary>
@@ -429,16 +381,10 @@ public partial class IniA330Definition
             },
             typed =>
             {
+                // V/S or FPA as the aircraft is NOW: the words, the check and the dial written
                 bool fpa = isFpa();
-                return A330FcuWindowSpec.Check(typed, "a", fpa ? "flight path angle" : "vertical speed",
-                    v => fpa ? (Math.Abs(v) > 9.9 ? "Flight path angle must be between -9.9 and 9.9 degrees" : null)
-                             : (Math.Abs(v) > 6000 ? "Vertical speed must be between -6000 and 6000 feet per minute" : null),
-                    _ => () =>
-                    {
-                        if (VsSet(typed, isFpa) is not { } set) return;
-                        if (set.Alt) SetAndConfirm(sim, announcer, set.Lvar, set.CacheKey, set.Target, x => FormattableString.Invariant($"flight path angle {x:0.0} degrees"), set.Tolerance);
-                        else SetAndConfirm(sim, announcer, set.Lvar, set.CacheKey, set.Target, x => $"vertical speed {x:0} feet per minute", set.Tolerance);
-                    });
+                return CommitEntry(A330FcuWindow.VerticalSpeed, typed, "a", fpa ? "flight path angle" : "vertical speed", machShown: false, fpa,
+                    plan => { _ = SetAndConfirm(sim, announcer, A330FcuWindow.VerticalSpeed, plan); });
             });
     }
 
@@ -474,12 +420,13 @@ public partial class IniA330Definition
         Watched(vars, "A330_AP1_ON", "INI_AP1_ON", "Autopilot 1", engaged);
         Watched(vars, "A330_AP2_ON", "INI_AP2_ON", "Autopilot 2", engaged);
         Watched(vars, "A330_ATHR_ON", "INI_AT_ON", "Autothrust", engaged);
-        Silent(vars, A330SharedKeys.FcuSpd, "INI_AIRSPEED_DIAL", "FCU speed");
-        Silent(vars, A330SharedKeys.FcuHdg, "INI_HEADING_DIAL", "FCU heading");
-        Silent(vars, A330SharedKeys.FcuTrk, "INI_TRK_DIAL", "FCU track");
-        Silent(vars, A330SharedKeys.FcuAlt, "INI_ALTITUDE_DIAL", "FCU altitude");
-        Silent(vars, A330SharedKeys.FcuVs, "INI_VVI_DIAL", "FCU vertical speed");
-        Silent(vars, A330SharedKeys.FcuFpa, "INI_FPA_DIAL", "FCU flight path angle");
+        // the dials the value windows write (A330FcuEntry) and read back through these keys
+        Silent(vars, A330SharedKeys.FcuSpd, A330FcuEntry.SpeedDial, "FCU speed");
+        Silent(vars, A330SharedKeys.FcuHdg, A330FcuEntry.HeadingDial, "FCU heading");
+        Silent(vars, A330SharedKeys.FcuTrk, A330FcuEntry.TrackDial, "FCU track");
+        Silent(vars, A330SharedKeys.FcuAlt, A330FcuEntry.AltitudeDial, "FCU altitude");
+        Silent(vars, A330SharedKeys.FcuVs, A330FcuEntry.VsDial, "FCU vertical speed");
+        Silent(vars, A330SharedKeys.FcuFpa, A330FcuEntry.FpaDial, "FCU flight path angle");
         Silent(vars, A330SharedKeys.Altitude, "INDICATED ALTITUDE", "Altitude", "feet", SimVarType.SimVar);
         // The base class also reads this name; two Continuous batched keys with one Name shift every later
         // struct slot in the batch ([VAR-7]), so this silent copy takes its own once-a-second subscription

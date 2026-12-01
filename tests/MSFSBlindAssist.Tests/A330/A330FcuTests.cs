@@ -65,26 +65,22 @@ public class A330FcuTests
     {
         TestCulture.Run(culture, () =>
         {
+            static double Written(A330FcuWindow window, string typed, bool trkFpa = false)
+                => A330FcuEntry.Plan(window, typed, false, trkFpa, out _)!.WriteValue;
             // FPA: "-0,5" is half a degree, never -5.0
-            Assert.True(IniA330Definition.TryParseVs("-0,5", true, out double fpa));
-            Assert.Equal(-0.5, fpa);
-            Assert.True(IniA330Definition.TryParseVs("-2.5", true, out fpa));
-            Assert.Equal(-2.5, fpa);
+            Assert.Equal(-0.5, Written(A330FcuWindow.VerticalSpeed, "-0,5", trkFpa: true));
+            Assert.Equal(-2.5, Written(A330FcuWindow.VerticalSpeed, "-2.5", trkFpa: true));
             // Mach with a comma
-            Assert.True(IniA330Definition.TryParseSpeed("0,82", out double mach));
-            Assert.Equal(0.82, mach);
-            Assert.True(IniA330Definition.TryParseSpeed("0.82", out mach));
-            Assert.Equal(0.82, mach);
+            Assert.Equal(0.82, Written(A330FcuWindow.Speed, "0,82"));
+            Assert.Equal(0.82, Written(A330FcuWindow.Speed, "0.82"));
             // inHg with a comma is 29.92 inHg, not 2992
             Assert.True(IniA330Definition.TryParseBaro("29,92", out double hpa));
             Assert.Equal(29.92 * 33.8639, hpa, 6);
             Assert.True(IniA330Definition.TryParseBaro("1013", out hpa));
             Assert.Equal(1013, hpa);
             // whole numbers
-            Assert.True(IniA330Definition.TryParseHeading("270", out int h));
-            Assert.Equal(270, h);
-            Assert.True(IniA330Definition.TryParseAltitude("35000", out int a));
-            Assert.Equal(35000, a);
+            Assert.Equal(270, Written(A330FcuWindow.Heading, "270"));
+            Assert.Equal(35000, Written(A330FcuWindow.Altitude, "35000"));
             return 0;
         });
     }
@@ -101,12 +97,14 @@ public class A330FcuTests
     [Fact]
     public void Ambiguous_or_out_of_range_input_is_refused()
     {
-        Assert.False(IniA330Definition.TryParseVs("-10", true, out _));
-        Assert.False(IniA330Definition.TryParseVs("6,001", false, out _));   // a thousands group, refused
-        Assert.False(IniA330Definition.TryParseSpeed("NaN", out _));
-        Assert.False(IniA330Definition.TryParseHeading("abc", out _));
-        Assert.False(IniA330Definition.TryParseHeading("361", out _));
-        Assert.False(IniA330Definition.TryParseAltitude("99", out _));
+        static bool Refused(A330FcuWindow window, string typed, bool trkFpa = false)
+            => A330FcuEntry.Plan(window, typed, false, trkFpa, out string? error) is null && error != null;
+        Assert.True(Refused(A330FcuWindow.VerticalSpeed, "-10", trkFpa: true));
+        Assert.True(Refused(A330FcuWindow.VerticalSpeed, "6,001"));   // a thousands group, refused
+        Assert.True(Refused(A330FcuWindow.Speed, "NaN"));
+        Assert.True(Refused(A330FcuWindow.Heading, "abc"));
+        Assert.True(Refused(A330FcuWindow.Heading, "361"));
+        Assert.True(Refused(A330FcuWindow.Altitude, "99"));
     }
 }
 

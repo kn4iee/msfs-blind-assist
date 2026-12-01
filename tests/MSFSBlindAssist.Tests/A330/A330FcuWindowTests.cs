@@ -195,12 +195,13 @@ public class A330FcuWindowTests
     [Fact]
     public void A_fractional_heading_is_rounded_as_on_the_Fenix()
     {
-        Assert.Equal(270, IniA330Definition.HeadingSet("270.4", () => false)!.Target);
-        Assert.Equal(271, IniA330Definition.HeadingSet("270.6", () => false)!.Target);
+        static double Written(string typed) => A330FcuEntry.Plan(A330FcuWindow.Heading, typed, false, false, out _)!.WriteValue;
+        Assert.Equal(270, Written("270.4"));
+        Assert.Equal(271, Written("270.6"));
         // half to even, as the Fenix's Math.Round
-        Assert.Equal(270, IniA330Definition.HeadingSet("270.5", () => false)!.Target);
-        Assert.Equal(272, IniA330Definition.HeadingSet("271.5", () => false)!.Target);
-        Assert.Equal(0, IniA330Definition.HeadingSet("359.6", () => false)!.Target);
+        Assert.Equal(270, Written("270.5"));
+        Assert.Equal(272, Written("271.5"));
+        Assert.Equal(0, Written("359.6"));
     }
 
     [Fact]
@@ -228,18 +229,17 @@ public class A330FcuWindowTests
     [Fact]
     public void The_dials_written_still_follow_the_mode_at_commit_time()
     {
-        bool trk = false, fpa = false;
-        Assert.Equal("INI_HEADING_DIAL", IniA330Definition.HeadingSet("270", () => trk)!.Lvar);
-        trk = true;
-        var set = IniA330Definition.HeadingSet("270", () => trk)!;
-        Assert.Equal(("INI_TRK_DIAL", "A330_FCU_TRK", 270.0, true), (set.Lvar, set.CacheKey, set.Target, set.Alt));
-        Assert.Equal(0, IniA330Definition.HeadingSet("360", () => trk)!.Target);
-        var vs = IniA330Definition.VsSet("-1500", () => fpa)!;
-        Assert.Equal(("INI_VVI_DIAL", -1500.0), (vs.Lvar, vs.Target));
-        fpa = true;
-        var angle = IniA330Definition.VsSet("-3", () => fpa)!;
-        Assert.Equal(("INI_FPA_DIAL", "A330_FCU_FPA", -3.0), (angle.Lvar, angle.CacheKey, angle.Target));
-        Assert.Null(IniA330Definition.VsSet("-1500", () => fpa));
+        // the windows hand A330FcuEntry.Plan the TRK-FPA mode they read at commit time
+        static A330FcuPlan? Plan(A330FcuWindow window, string typed, bool trkFpa) => A330FcuEntry.Plan(window, typed, false, trkFpa, out _);
+        Assert.Equal("INI_HEADING_DIAL", Plan(A330FcuWindow.Heading, "270", false)!.WriteVariable);
+        var set = Plan(A330FcuWindow.Heading, "270", true)!;
+        Assert.Equal(("INI_TRK_DIAL", "A330_FCU_TRK", 270.0), (set.WriteVariable, set.ReadBackKey, set.WriteValue));
+        Assert.Equal(0, Plan(A330FcuWindow.Heading, "360", true)!.WriteValue);
+        var vs = Plan(A330FcuWindow.VerticalSpeed, "-1500", false)!;
+        Assert.Equal(("INI_VVI_DIAL", -1500.0), (vs.WriteVariable, vs.WriteValue));
+        var angle = Plan(A330FcuWindow.VerticalSpeed, "-3", true)!;
+        Assert.Equal(("INI_FPA_DIAL", "A330_FCU_FPA", -3.0), (angle.WriteVariable, angle.ReadBackKey, angle.WriteValue));
+        Assert.Null(Plan(A330FcuWindow.VerticalSpeed, "-1500", true));
     }
 
     [Fact]
