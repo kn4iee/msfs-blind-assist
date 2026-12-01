@@ -489,7 +489,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildShutdown(IniAirbusKeys k) => new()
     {
         Id = "SHUTDOWN", Name = "Shutdown",
-        Description = "Parking brake and APU bleed, the engine masters off once the APU or ground power is on; then once every engine reads stopped: transponder, lights, signs, beacon, fuel pumps.",
+        Description = "Parking brake and APU bleed, the engine masters off once the APU or ground power is on; then once every engine reads stopped: seat belts, beacon, wing lights, fuel pumps, transponder, lights.",
         RelatedChecklistGroupIds = new[] { "SHUTDOWN" },
         Steps = Steps(
             OnGroundGuard("SD_ON_GROUND"),
@@ -510,12 +510,8 @@ public static class IniAirbusFlowDefinitions
             // nothing below runs until every engine reads stopped: the fuel pumps go off only then
             Done(WaitForField("SD_ENGINES_OFF", "Engines stopped", S.EnginesOff, v => v > 0.5, 120,
                 onTimeout: FlowStepFailurePolicy.Stop), "SD_ENGINES_OFF"),
-            Done(Skip(SW("SD_XPDR_STBY", "Transponder: STANDBY", k.XpdrMode, 0),
-                s => s.IsPosition(k.XpdrMode, 0)), "SD_XPDR_STBY"),
-            Done(Skip(SW("SD_TCAS_STBY", "TCAS: STANDBY", k.TcasMode, 0),
-                s => s.IsPosition(k.TcasMode, 0)), "SD_TCAS_STBY"),
-            Done(Skip(Multi("SD_LS_OFF", "LS captain and first officer: OFF", (k.CaptLs, 0), (k.FoLs, 0)),
-                s => s.GetValue(S.LsOff) > 0.5), "SD_LS_OFF"),
+            // in the simulator's parking order (IniAirbusProcedureOrderTests): the seat belts, the beacon, the wing lights and
+            // the fuel pumps, then the transponder; TCAS and the LS stay with the transponder
             Done(Skip(SW("SD_SEATBELTS_OFF", "Seat belts: OFF", k.SeatBelts, 0),
                 s => s.GetValue(S.SeatBeltsOff) > 0.5), "SD_SEATBELTS_OFF"),
             Done(Skip(SW("SD_BEACON_OFF", "Beacon: OFF", k.Beacon, 0),
@@ -527,6 +523,12 @@ public static class IniAirbusFlowDefinitions
                 s => WingPumps(k).All(p => s.IsPosition(p.Key, p.Off))),
             Done(EchoStep(Multi("SD_FUELPUMPS_OFF", "Centre tank pumps: OFF", CentrePumps(k).Select(p => (p.Key, (int?)p.Off)).ToArray()),
                 "SD_FUELPUMPS_OFF_WING", "the centre tank pumps OFF"), "SD_FUELPUMPS_OFF"),
+            Done(Skip(SW("SD_XPDR_STBY", "Transponder: STANDBY", k.XpdrMode, 0),
+                s => s.IsPosition(k.XpdrMode, 0)), "SD_XPDR_STBY"),
+            Done(Skip(SW("SD_TCAS_STBY", "TCAS: STANDBY", k.TcasMode, 0),
+                s => s.IsPosition(k.TcasMode, 0)), "SD_TCAS_STBY"),
+            Done(Skip(Multi("SD_LS_OFF", "LS captain and first officer: OFF", (k.CaptLs, 0), (k.FoLs, 0)),
+                s => s.GetValue(S.LsOff) > 0.5), "SD_LS_OFF"),
             Done(Skip(SW("SD_NOSE_OFF", "Nose light: OFF", k.NoseLight, 2),
                 s => s.IsPosition(k.NoseLight, 2)), "SD_NOSE_OFF"),
             Done(Skip(SW("SD_TURNOFF_OFF", "Runway turn-off lights: OFF", k.RunwayTurnoff, 0),

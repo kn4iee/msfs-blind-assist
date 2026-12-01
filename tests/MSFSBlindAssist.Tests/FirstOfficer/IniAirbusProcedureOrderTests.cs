@@ -88,6 +88,8 @@ public class IniAirbusProcedureOrderTests
         ("LANDING", new[] { "LANDING" }),
         // the after-landing procedure
         ("AFTER_LANDING", new[] { "AFTERLANDINGPROC" }),
+        // the parking procedure
+        ("SHUTDOWN", new[] { "PARKINGPROC" }),
     };
 
     /// <summary>Each checklist group and the simulator's procedures or checklists it follows: an action group its flow's,
@@ -120,6 +122,7 @@ public class IniAirbusProcedureOrderTests
         ("AFTER_LANDING", new[] { "AFTERLANDINGPROC" }),
         // the simulator's after-landing checklist
         ("AFTER_LANDING_CL", new[] { "AFTERLANDINGCHKLIST" }),
+        ("SHUTDOWN", new[] { "PARKINGPROC" }),
         // the simulator's parking checklist
         ("PARKING_CL", new[] { "PARKINGCHKLIST" }),
         // the simulator's securing checklist

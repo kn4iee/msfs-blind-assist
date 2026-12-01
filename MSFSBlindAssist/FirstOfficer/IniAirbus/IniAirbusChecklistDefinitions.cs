@@ -346,9 +346,7 @@ public static class IniAirbusChecklistDefinitions
                 s => NotOnGround(s) || !s.IsOn(IniAirbusKeys.ParkingBrake) || !s.IsOn(S.ApuOrExtPower),
                 $"Engine {n} master left on: not on the ground with the parking brake set and the APU or external power on.")),
             Auto("SD_ENGINES_OFF", "SHUTDOWN", "Engines: stopped", S.EnginesOff, v => v > 0.5, null),
-            Auto("SD_XPDR_STBY", "SHUTDOWN", "Transponder: STANDBY", k.XpdrMode, v => v < 0.5, (e, _) => e.Set(k.XpdrMode, 0)),
-            Auto("SD_TCAS_STBY", "SHUTDOWN", "TCAS: STANDBY", k.TcasMode, v => v < 0.5, (e, _) => e.Set(k.TcasMode, 0)),
-            Auto("SD_LS_OFF", "SHUTDOWN", "LS captain and first officer: OFF", S.LsOff, v => v > 0.5, SetAll(new[] { k.CaptLs, k.FoLs }, 0)),
+            // in the simulator's parking order, as the flow: the transponder after the fuel pumps
             Auto("SD_SEATBELTS_OFF", "SHUTDOWN", "Seat belts: OFF", S.SeatBeltsOff, v => v > 0.5, (e, _) => e.SetSeatbeltSign(false)),
             // beacon and fuel pumps off on a tick only once both engines read stopped (FO-25)
             LeaveAlone(Auto("SD_BEACON_OFF", "SHUTDOWN", "Beacon: OFF", k.Beacon, v => v < 0.5, (e, _) => e.Set(k.Beacon, 0)),
@@ -357,6 +355,9 @@ public static class IniAirbusChecklistDefinitions
             // ...and the fuel pumps never airborne either: engines out in flight, they feed a relight
             LeaveAlone(Auto("SD_FUELPUMPS_OFF", "SHUTDOWN", "Fuel pumps: ALL OFF", S.FuelPumpsOff, v => v > 0.5, SetPumps(k, on: false)),
                 s => NotOnGround(s) || EnginesNotStopped(s), "Fuel pumps left on: not on the ground with every engine stopped."),
+            Auto("SD_XPDR_STBY", "SHUTDOWN", "Transponder: STANDBY", k.XpdrMode, v => v < 0.5, (e, _) => e.Set(k.XpdrMode, 0)),
+            Auto("SD_TCAS_STBY", "SHUTDOWN", "TCAS: STANDBY", k.TcasMode, v => v < 0.5, (e, _) => e.Set(k.TcasMode, 0)),
+            Auto("SD_LS_OFF", "SHUTDOWN", "LS captain and first officer: OFF", S.LsOff, v => v > 0.5, SetAll(new[] { k.CaptLs, k.FoLs }, 0)),
             Auto("SD_NOSE_OFF", "SHUTDOWN", "Nose light: OFF", k.NoseLight, v => Math.Abs(v - 2) < 0.5, (e, _) => e.Set(k.NoseLight, 2)),
             Auto("SD_TURNOFF_OFF", "SHUTDOWN", "Runway turn-off lights: OFF", k.RunwayTurnoff, v => v < 0.5, (e, _) => e.Set(k.RunwayTurnoff, 0)),
             Auto("SD_ANN", "SHUTDOWN", "Annunciator lights: BRIGHT", k.AnnLights, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.AnnLights, 1)),
