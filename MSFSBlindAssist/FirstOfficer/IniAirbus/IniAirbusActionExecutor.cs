@@ -25,7 +25,10 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 /// never the shared flow's 2.6 s verify: a step is done only once the control's read shows the position written, and
 /// fails otherwise, so the flow says "Skipping" and keeps its lines out of the latch (FO-6, FO-7). A control whose state
 /// the aircraft keeps elsewhere is read back there (<see cref="IniAirbusKeys.StateReads"/>: recorder ground control on
-/// INI_GND_CTL). A momentary key (APU START, T.O CONFIG, CALL ALL) has no position: its press is the step. A control whose
+/// INI_GND_CTL). A momentary key (APU START, T.O CONFIG, CALL ALL) has no position: its press is the step. A held key (the
+/// fire tests, T.O CONFIG) is held for the map's hold, as the panel's own press holds it, and the step lasts it; a fire test
+/// is done only once its test reads lit during the hold (<see cref="NotLitSentence"/> otherwise), and a window that closes
+/// mid-hold releases the key at once (<see cref="ReleaseHeldPresses"/>). A control whose
 /// read cannot show the write (<see cref="IniAirbusKeys.EchoReads"/>: the centre tank pumps, altitude reporting, the first
 /// officer's wiper) is never
 /// read back: its write is said "sent, not confirmed" (<see cref="SentSentence"/>), never "set"; so is a press whose result
@@ -77,8 +80,8 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     /// batch, refreshed about once a second.</summary>
     internal const int ReadBackPollMs = 250;
 
-    /// <summary>The read-back's wait between two looks at a control's read; tests replace it, so a window passes
-    /// without a clock.</summary>
+    /// <summary>The read-back's wait between two looks at a control's read, and a held key's hold; tests replace it, so a
+    /// window passes without a clock.</summary>
     internal Func<int, Task> Wait { get; set; } = Task.Delay;
 
     public async Task WaitForDispatchDrainAsync()
@@ -119,6 +122,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         var toRead = new List<(string Key, double Wanted)>();
         var unconfirmed = new List<string>();
         var left = new List<(string Key, int Value)>();
+        var notLit = new List<string>();
         List<string> notSet;
         await _gate.WaitAsync();
         try
@@ -132,6 +136,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
                     case Written.ToRead: toRead.Add((sent.ReadKey!, sent.Wanted)); break;
                     case Written.Unconfirmed: unconfirmed.Add(RowName(key)); break;
                     case Written.LeftUnconfirmed: left.Add((key, value)); break;
+                    case Written.NotLit: notLit.Add(RowName(key)); break;
                 }
             }
             notSet = (await ReadBackAsync(toRead)).Select(r => RowName(r.Key)).ToList();
@@ -140,12 +145,13 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         // a write's result, whatever "Speak flow progress" is (FO-26): a flow step's or a hand tick's, whose only confirmation it is
         if (unconfirmed.Count > 0) _announcer?.Announce(SentSentence(unconfirmed));
         if (left.Count > 0) _announcer?.Announce(CaptainCheckSentence(CheckedWhat(left)));
+        if (notLit.Count > 0) _announcer?.Announce(NotLitSentence(notLit));
         if (notPressed.Count + notSet.Count > 0) _announcer?.Announce(GroupSentence(notPressed, notSet, writes.Count));
         // a switch left as its echo shows was never sent, so the group is not done: a flow's step would fail and keep its
         // lines out of the latch, but a flow step never gets here with one (its leave-alone, EchoShows, hands the step to the
         // Captain first). A hand tick's tick is judged by its line's own state, where the echo reads unread, so the Captain
         // check above is what the pilot hears of that switch
-        return notPressed.Count + notSet.Count + left.Count == 0;
+        return notPressed.Count + notSet.Count + left.Count + notLit.Count == 0;
     }
 
     /// <summary>The Captain check's words for switches left as their echo shows: each by its row name and the position
@@ -184,9 +190,10 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
 
     /// <summary>What one write came to before any read-back: not pressed (refused, by the executor or the panel),
     /// pressed (a momentary key, which has no position to read), sent with a read to wait for, sent with nothing that
-    /// can read it (<see cref="IniAirbusKeys.EchoReads"/>), or not sent because that read already showed the position
-    /// (the panel plans from it), so the switch is left as it is with nothing to say where it is.</summary>
-    private enum Written { NotPressed, Pressed, ToRead, Unconfirmed, LeftUnconfirmed }
+    /// can read it (<see cref="IniAirbusKeys.EchoReads"/>), not sent because that read already showed the position
+    /// (the panel plans from it), so the switch is left as it is with nothing to say where it is, or a held test that
+    /// never read lit during its hold (the fire tests).</summary>
+    private enum Written { NotPressed, Pressed, ToRead, Unconfirmed, LeftUnconfirmed, NotLit }
 
     // Must be called inside _gate. One write, then its read-back.
     private async Task<bool> DispatchCoreAsync(string key, int value)
@@ -207,6 +214,11 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
                 // here (its leave-alone rule, EchoShows, hands it to the Captain first); a hand tick does, and its tick is
                 // judged by its line's own state, where the echo reads unread, so the Captain check is what it hears of it
                 _announcer?.Announce(CaptainCheckSentence(CheckedWhat(new[] { (key, value) })));
+                return false;
+            case Written.NotLit:
+                // a write's result, whatever "Speak flow progress" is (FO-26): a flow says "Skipping" after it, and a hand
+                // tick hears nothing else (an action line has no state to revert)
+                _announcer?.Announce(NotLitSentence(new[] { RowName(key) }));
                 return false;
             default:
                 return false;
@@ -257,8 +269,9 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         sc = _sc;
         if (sc is not { IsConnected: true } || _def == null || _announcer == null) return Written.NotPressed;
 
-        var vars = _def.GetVariables();
-        var route = _def.FoWriteRoute(key);
+        var def = _def;
+        var vars = def.GetVariables();
+        var route = def.FoWriteRoute(key);
         string? refusal = Refusal(key, vars.ContainsKey(key), route, CalcCanLand(sc),
             ev => sc.HasInputEvent(ev), sc.GetCachedVariableValue(key));
         if (refusal != null)
@@ -283,14 +296,15 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         _announcer.Suppressed = true;
         bool ok;
         // FoSet: a pick the panel refused (its send failed, or its planner found the control unread) is false, never sent
-        try { ok = _def.FoSet(key, value, vars[key], sc, _announcer); }
+        try { ok = def.FoSet(key, value, vars[key], sc, _announcer); }
         finally { _announcer.Suppressed = prior; }
         _lastWriteUtc = DateTime.UtcNow;
         Log.Debug("fo_ini_airbus", $"A330: {key}={value} -> {(ok ? "sent" : "not claimed, or refused by the panel")}");
         if (!ok) return Written.NotPressed;
-        // A held momentary key (the fire and T.O CONFIG tests): the definition releases it itself after
-        // its hold; the step lasts as long, so the pilot hears the test while the step is on.
-        if (route!.Value.HoldMs > 0) await Task.Delay(route.Value.HoldMs);
+        // A held momentary key (the fire and T.O CONFIG tests): the panel's press releases it after the map's hold; the step
+        // lasts as long, so the pilot hears the test while the step is on and the key is released before the flow goes on.
+        // A fire test is done only once its test reads lit during the hold
+        if (route!.Value.HoldMs > 0 && !await HoldAsync(key, route.Value.HoldMs, sc, def)) return Written.NotLit;
         // a momentary key (a button row: APU START, T.O CONFIG, CALL ALL) has no position to read: its press is the step;
         // one whose result the app reads nothing of yet (the FCU knob pushes) is said sent, never set
         if (vars[key].RenderAsButton) return _keys.PressesNotReadBack.Contains(key) ? Written.Unconfirmed : Written.Pressed;
@@ -333,6 +347,49 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
 
     private bool ReadsAt(string key, double wanted) =>
         _sc?.GetCachedVariableValue(key) is double v && double.IsFinite(v) && Math.Abs(v - wanted) < 0.5;
+
+    // ---- held keys (the fire tests, T.O CONFIG) ----
+
+    /// <summary>The held presses still owed a release: one while a held key's hold runs. The panel's press releases the key
+    /// at the hold's end itself; a window that closes first sends the release at once (<see cref="ReleaseHeldPresses"/>).</summary>
+    private readonly HeldPresses _held = new();
+
+    /// <summary>The window is closing (an aircraft switch, app exit): a key still held is released now, while the sim still
+    /// listens (on app exit MainForm disconnects right after), never left to the hold's own timer, so a fire test never stays
+    /// held with its bell ringing. Called on the UI thread before the executor is detached.</summary>
+    public void ReleaseHeldPresses() => _held.ReleaseAll();
+
+    /// <summary>
+    /// The hold of a held momentary key, <paramref name="holdMs"/> from its press: the map's hold, for which the panel's own
+    /// press holds the key before it sends its release (the fire tests 5 s, T.O CONFIG 3 s). The step lasts it, looking
+    /// every <see cref="ReadBackPollMs"/>, so the key is released before the flow goes on, and until it ends the hold is owed
+    /// a release (<see cref="ReleaseHeldPresses"/>). True when the key has no test read, or its test read lit (1) during the
+    /// hold (<see cref="IniAirbusKeys.StateReads"/>: the fire tests, whose state the window polls once a second); false when
+    /// it never did. Lit or not, the whole hold is waited out.
+    /// </summary>
+    private async Task<bool> HoldAsync(string key, int holdMs, SimConnectManager sc, IniA330Definition def)
+    {
+        string read = _keys.ReadKeyOf(key);
+        bool lit = read == key;   // no test read: the press is the step
+        long hold = _held.Begin(() => { if (sc.IsConnected) def.FoReleaseHeld(key, sc); });
+        try
+        {
+            for (int waited = 0; waited < holdMs;)
+            {
+                lit |= ReadsAt(read, 1);
+                // a closed window (an aircraft switch) detaches the executor; its close released the key
+                if (_sc is not { IsConnected: true }) break;
+                int look = Math.Min(ReadBackPollMs, holdMs - waited);
+                await Wait(look);
+                waited += look;
+            }
+            lit |= ReadsAt(read, 1);
+        }
+        // the panel's press sends the release at the hold's end: nothing is owed once the hold has run
+        finally { _held.TakeOver(hold); }
+        if (!lit) Log.Warn("fo_ini_airbus", FormattableString.Invariant($"A330: {key}'s test ({read}) did not read lit within its {holdMs} ms hold"));
+        return lit;
+    }
 
     /// <summary>
     /// Why a write must not be sent, or null when it may. Pure: the definition's route, whether the
@@ -382,6 +439,10 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     /// tick names the rows and the position wanted (CheckedWhat: "Captain action required: Check Center L and Center R
     /// ON"). Always said. Words only.</summary>
     internal static string CaptainCheckSentence(string what) => $"Captain action required: Check {what}";
+
+    /// <summary>What is said of a held test that never read lit during its hold, by its row name: "Engine Fire Test did not
+    /// light." A write's result: said whatever "Speak flow progress" is (FO-26). Words only.</summary>
+    internal static string NotLitSentence(IReadOnlyList<string> names) => $"{ListOf(names)} did not light.";
 
     /// <summary>What a hand tick's Captain check names: each control by its row name with the position wanted, in checklist
     /// capitals, as a flow step's check says it. Several at one position say it once, after them ("Center L and Center R

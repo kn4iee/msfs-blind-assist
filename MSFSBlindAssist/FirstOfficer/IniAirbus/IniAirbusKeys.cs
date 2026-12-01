@@ -16,8 +16,14 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 /// silent (IniAirbusReadBackTests.MeasuredMapWrites, dated), or listed, with its reason, in
 /// IniAirbusReadBackTests.AwaitingProof for Task 4 to prove.
 ///
-/// Left to the Captain, so with no write key here at all: the fire handles and fire tests, gear,
+/// Left to the Captain, so with no write key here at all: the fire handles and agents, gear,
 /// parking brake, and the ADIRS (never probed; the First Officer only reads them back).
+///
+/// FIRE TESTS: the APU and engine fire tests are the First Officer's, as the Fenix's are. Measured 2026-11-30 on the
+/// ground (plan 06, the owner's run): each key's _Push held lit its test (<see cref="EngFireTestRead"/>,
+/// <see cref="ApuFireTestRead"/>) with the master warning and its ECAM page, and its _Release cleared them. Each is held
+/// for the map's hold, as the panel's own press holds it, and read back on its test's state during the hold
+/// (<see cref="StateReads"/>).
 ///
 /// GROUND SPOILERS AND FLAP LEVER: the arm and the disarm (<see cref="SpoilersArmed"/>) and the flap lever
 /// (<see cref="Flaps"/>) are the First Officer's. Measured 2026-11-30 on the ground (plan 06 Task 4) through the First
@@ -181,9 +187,10 @@ public sealed class IniAirbusKeys
     /// The controls the First Officer writes whose state is read on another registered key, write key to read key: the
     /// key's map read is no read of the switch (recorder ground control's is its own input event), and the aircraft keeps
     /// the state elsewhere. The evaluator reads the control there (<see cref="IniAirbusStateEvaluator"/>), so a step is
-    /// "Already set" and a line ticks from that state, and the executor reads a write of it back there. Each is a First
-    /// Officer read, OnRequest and silent, polled by the window. Recorder ground control: INI_GND_CTL followed the switch
-    /// both ways within 2 s (measured 2026-11-30 on the ground, plan 06, the owner's run).
+    /// "Already set" and a line ticks from that state, and the executor reads a write of it back there; a held test key's
+    /// (the fire tests') during its hold, lit at 1. Each is a First Officer read, OnRequest and silent, polled by the
+    /// window. Measured 2026-11-30 on the ground (plan 06, the owner's run): INI_GND_CTL followed recorder ground control
+    /// both ways within 2 s; INI_ENG_FIRE_TEST and INI_APU_FIRE_TEST read 1 while their key was held and 0 once released.
     /// </summary>
     public required IReadOnlyDictionary<string, string> StateReads { get; init; }
 
@@ -224,8 +231,9 @@ public sealed class IniAirbusKeys
     /// none. Measured 2026-11-30 on the ground before any take-off speeds were in (plan 06 Task 4): the speed push moved
     /// nothing readable (INI_SPEED_MANAGED, INI_FCU_SPD_DOT, INI_FCU_SPD_DASHED and INI_managed_speed read 0 before and
     /// after), as a managed-speed push has nothing to manage then. So a press of one is said "sent, not confirmed", as a
-    /// write to an <see cref="EchoReads"/> control is, never "set". The other momentary keys (APU START, T.O CONFIG, CALL
-    /// ALL, the rudder trim reset) are the step itself, as on the other Airbus profiles.
+    /// write to an <see cref="EchoReads"/> control is, never "set". The fire tests are read back on their test's state
+    /// during their hold (<see cref="StateReads"/>). The other momentary keys (APU START, T.O CONFIG, CALL ALL, the rudder
+    /// trim reset) are the step itself, as on the other Airbus profiles.
     /// </summary>
     public required IReadOnlyList<string> PressesNotReadBack { get; init; }
 
@@ -248,6 +256,14 @@ public sealed class IniAirbusKeys
     public required string TakeoffConfigTest { get; init; }
     /// <summary>The cabin CALL ALL push key.</summary>
     public required string CabinCallAll { get; init; }
+    /// <summary>The engine fire test key: ONE on this aircraft (INI_ENG1_FIRE_TEST and INI_ENG2_FIRE_TEST stayed 0 while it
+    /// was held, 2026-11-30).</summary>
+    public required string EngFireTest { get; init; }
+    /// <summary>The APU fire test key (AIRLINER_APU_AGENT_TEST).</summary>
+    public required string ApuFireTest { get; init; }
+    /// <summary>INI_ENG_FIRE_TEST and INI_APU_FIRE_TEST, each 1 while its test runs: the First Officer's reads of
+    /// <see cref="EngFireTest"/> and <see cref="ApuFireTest"/>.</summary>
+    public const string EngFireTestRead = IniA330Definition.FoEngFireTestKey, ApuFireTestRead = IniA330Definition.FoApuFireTestKey;
     /// <summary>The rudder trim's RESET push key (plan 04's Trim Reset: one set of its press value through its input
     /// event; the trim angle follows it with the hydraulics on, measured 2026-11-29).</summary>
     public required string RudderTrimReset { get; init; }
@@ -351,6 +367,8 @@ public sealed class IniAirbusKeys
         {
             // measured 2026-11-30 on the ground (plan 06, the owner's run)
             ["A330_CVR_GND_CTL"] = GndCtlRead,
+            ["A330_ENG_FIRE_TEST"] = EngFireTestRead,
+            ["A330_APU_FIRE_TEST"] = ApuFireTestRead,
         },
         CvrGndCtl = "A330_CVR_GND_CTL",
         EngAntiIce = Of("ENG1_ANTI_ICE", "ENG2_ANTI_ICE"),
@@ -372,13 +390,15 @@ public sealed class IniAirbusKeys
         Pws = "A330_WX_PWS",
         EcamPageRead = "A330_ECAM_PAGE",
         EcamKeyPrefix = "A330_ECAM_",
-        // The fire tests are the Captain's, so they have no key: AIRLINER_ENGINE_FIRE_TEST / _APU_AGENT_TEST
-        // are in the fire-handle family the generator says it never probed (and HubHop has no preset), so
-        // nothing shows a press only sounds the test and discharges nothing. T.O CONFIG
-        // (AIRLINER_ECAM_TOCONFIG) is an ECAM-panel key, in the probed set (the not-probed list is masters,
-        // start selector, ADIRS, IR/ADR, fire handles and agents, IDG, RAT, gear, parking brake).
+        // T.O CONFIG (AIRLINER_ECAM_TOCONFIG) is an ECAM-panel key, in the probed set (the not-probed list is masters,
+        // start selector, ADIRS, IR/ADR, fire handles and agents, IDG, RAT, gear, parking brake). The fire tests,
+        // AIRLINER_ENGINE_FIRE_TEST and AIRLINER_APU_AGENT_TEST, are in the family the generator never probed: plan 06
+        // measured them on 2026-11-30 (each held press lit its test and nothing more, and its release cleared it), so
+        // they are the First Officer's (the class summary).
         TakeoffConfigTest = "A330_TO_CONFIG",
         CabinCallAll = "A330_CALL_ALL",
+        EngFireTest = "A330_ENG_FIRE_TEST",
+        ApuFireTest = "A330_APU_FIRE_TEST",
         RudderTrimReset = "A330_RUD_TRIM_RESET",
     };
 
@@ -411,6 +431,7 @@ public sealed class IniAirbusKeys
         yield return WxSystem; yield return Pws;
         foreach (var page in EcamPages) yield return EcamKey(page);
         yield return TakeoffConfigTest;
+        yield return EngFireTest; yield return ApuFireTest;
         yield return CabinCallAll;
         yield return RudderTrimReset;
         yield return Autobrake;

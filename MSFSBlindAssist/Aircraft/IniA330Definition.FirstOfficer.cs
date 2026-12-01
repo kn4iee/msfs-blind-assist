@@ -15,6 +15,10 @@ public partial class IniA330Definition
     /// <summary>Recorder ground control's own state (FirstOfficer/IniAirbus: the read of A330_CVR_GND_CTL).</summary>
     internal const string FoGndCtlKey = "A330_FO_GND_CTL";
 
+    /// <summary>The fire tests' own state, lit while the test runs (FirstOfficer/IniAirbus: the reads of A330_ENG_FIRE_TEST
+    /// and A330_APU_FIRE_TEST).</summary>
+    internal const string FoEngFireTestKey = "A330_FO_ENG_FIRE_TEST", FoApuFireTestKey = "A330_FO_APU_FIRE_TEST";
+
     /// <summary>The flap schedule's speeds (FirstOfficer/IniAirbus/IniAirbusFlapSchedule).</summary>
     internal const string FoFSpeedKey = "A330_FO_F_SPEED", FoSSpeedKey = "A330_FO_S_SPEED", FoGreenDotKey = "A330_FO_GREEN_DOT";
 
@@ -34,6 +38,12 @@ public partial class IniA330Definition
         // by value through AIRLINER_GND_CTL, INI_GND_CTL followed the switch both ways within 2 s with nothing else changing,
         // and went 0 to 1 when the First Officer's Preflight step sent On.
         (FoGndCtlKey, "INI_GND_CTL", "Recorder ground control", "number", SimVarType.LVar),
+        // The fire tests' own state, 1 while the test runs: the First Officer's reads of A330_ENG_FIRE_TEST and
+        // A330_APU_FIRE_TEST. Measured 2026-11-30 on the ground (plan 06, the owner's run): each key's _Push held set its
+        // INI_*_FIRE_TEST to 1 with the master warning and its ECAM page (the APU's INI_APU_SQUIB too), and its _Release
+        // cleared them. INI_ENG1_FIRE_TEST and INI_ENG2_FIRE_TEST stayed 0: one engine test key on this aircraft.
+        (FoEngFireTestKey, "INI_ENG_FIRE_TEST", "Engine fire test lit", "number", SimVarType.LVar),
+        (FoApuFireTestKey, "INI_APU_FIRE_TEST", "APU fire test lit", "number", SimVarType.LVar),
         // The aircraft's own F, S and green dot speeds (plan 04's evidence, 2026-11-28): INI_F_SPEED, INI_S_SPEED and
         // INI_GREENDOT_SPEED, which the read-outs use, are not in the aircraft's list at load and read 0, while these
         // read 147, 173 and 209 kt on the ground, the MCDU PERF TAKE OFF page's F, S and O. Whether they are the speed
@@ -50,8 +60,10 @@ public partial class IniA330Definition
     /// Officer suppresses that). <c>Calc</c>: the calculator path (MobiFlight) — a push, rpn or toggle
     /// control. <c>InputEvent</c>: SetInputEvent / a value press on this input
     /// event. <c>Toggle</c>: the control presses only when its read differs, so an unread state must not
-    /// be written. <c>HoldMs</c>: a held momentary key (the tests). Null: not a control the First Officer
-    /// may write.
+    /// be written. <c>HoldMs</c>: a held momentary key: the map's hold, which the panel's own press holds it for
+    /// (<see cref="PushEvent"/>: the fire tests 5000 ms, T.O CONFIG 3000 ms), so the First Officer's press is the
+    /// panel's and its step lasts as long (a window closed mid-hold releases it at once: <see cref="FoReleaseHeld"/>).
+    /// Null: not a control the First Officer may write.
     /// </summary>
     internal (bool Calc, string? InputEvent, bool Toggle, int HoldMs)? FoWriteRoute(string key)
     {
@@ -106,6 +118,25 @@ public partial class IniA330Definition
         return HandleUIVariableSet(key, value, varDef, sim, announcer) && !_writeRefused;
     }
 
+    /// <summary>
+    /// Releases the held momentary key <paramref name="key"/> now: its own <c>_Release</c>, the line the panel's press sends
+    /// at the end of its hold (<see cref="PushEvent"/>), through the panel's calculator path. For a First Officer window that
+    /// closes mid-hold (an aircraft switch, app exit): on app exit MainForm disconnects right after closing the window, and
+    /// the press's own release would then go nowhere, leaving the test held (the fire bell ringing). The press's own
+    /// release still follows at the hold's end, a second <c>_Release</c> (unmeasured). False when the key is no held push
+    /// key or the calculator path is down.
+    /// </summary>
+    internal bool FoReleaseHeld(string key, SimConnectManager sim)
+    {
+        GetVariables();
+        if (!_controlsByKey.TryGetValue(key, out var c) || c.Mode != "push" || string.IsNullOrEmpty(c.Event)
+            || c.Press is not null || c.HoldMs is not > 0) return false;
+        var io = IoFor(sim);
+        if (!io.CanCalc()) return false;
+        io.Calc($"(>B:{c.Event}_Release)");
+        return true;
+    }
+
     /// <summary>The system display page the ECAM key <paramref name="key"/> selects, as the number the variable its
     /// <c>state</c> names reads (the map's <c>selects</c>); null when the map names none (A330_ECAM_STS: plan 04 found
     /// no key that selects the Status page). The First Officer reads a page press back by it, and where it is null by the
@@ -138,8 +169,8 @@ public partial class IniA330Definition
         // Each name is in the aircraft's own panel-state files (data/panelstates/*.ini in the streamed
         // package) with values that follow the state they name: ENGINE_n_AVAIL 0 cold and
         // dark, 1 ready for take-off (the E/WD's green AVAIL); INI_APU_FLAP_PERCENT 0 cold and dark, 1 with
-        // the APU running or still spinning down. The speeds are plan 04's evidence (above), INI_GND_CTL plan 06's
-        // measurement (above). Read only — the First Officer never writes them.
+        // the APU running or still spinning down. The speeds are plan 04's evidence (above), INI_GND_CTL and the fire
+        // tests' states plan 06's measurements (above). Read only — the First Officer never writes them.
         foreach (var (key, name, display, units, type) in FoReadVars)
             if (!vars.ContainsKey(key)) OnRequestVar(vars, key, name, display, units, type);
     }

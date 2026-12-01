@@ -33,8 +33,9 @@ using S = IniAirbusStateEvaluator;
 /// <item>Parking brake: its write direction is listed unverified in docs/ini-a330.md.</item>
 /// <item>Altimeter STD/QNH: the STD presses are untested (docs/ini-a330.md), so the phase monitor speaks
 /// the transition reminders instead.</item>
-/// <item>Fire tests: in the never-probed fire family.</item>
 /// </list>
+/// The APU and engine fire tests are the First Officer's, as the Fenix's: plan 06 measured them on 2026-11-30 (each held
+/// key lit its test, and its release cleared it), so Preflight holds each for the panel's own hold and reads the test lit.
 /// The ground spoilers and the flap lever are the First Officer's, as on the Fenix: plan 06's Task 4 measured the
 /// arm, the disarm and every flap detent on 2026-11-30, so After Start arms and sets the plan's take-off flaps, After
 /// Takeoff and After Landing disarm, Landing re-arms and After Landing sets the flaps up, each read back. After Start
@@ -113,12 +114,15 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildPreflight(IniAirbusKeys k) => new()
     {
         Id = "PREFLIGHT", Name = "Preflight",
-        Description = "Cockpit preparation: APU fire test and crossbleed, recorder ground control, IRS, oxygen, lights and signs, air conditioning, engine fire tests, transponder, flight directors.",
+        Description = "Cockpit preparation: APU fire test and crossbleed, recorder ground control, IRS, oxygen, lights and signs, air conditioning, engine fire test, transponder, flight directors.",
         RelatedChecklistGroupIds = new[] { "PREFLIGHT" },
         Steps = Steps(
             // in the simulator's order (IniAirbusProcedureOrderTests): the preliminary cockpit preparation's APU fire test and
-            // crossbleed first, then the cockpit preparation, which opens with recorder ground control
-            Captain("PF_FIRE_APU", "APU fire test"),
+            // crossbleed first, then the cockpit preparation, which opens with recorder ground control.
+            // The APU fire test, the First Officer's as the Fenix's (measured 2026-11-30: its key held lit INI_APU_FIRE_TEST
+            // with the master warning and the ECAM APU page, and its release cleared them): held for the panel's own hold,
+            // done once the test reads lit during it (IniAirbusActionExecutor)
+            Done(SW("PF_FIRE_APU", "APU Fire Test", k.ApuFireTest, 1), "PF_FIRE_APU"),
             Done(Skip(SW("PF_XBLEED", "X-Bleed Selector: AUTO", k.CrossBleed, 1),
                 s => s.IsPosition(k.CrossBleed, 1)), "PF_XBLEED"),
             // recorder ground control, as the Headwind A330's: read on its own state, INI_GND_CTL (IniAirbusKeys.StateReads,
@@ -148,7 +152,9 @@ public static class IniAirbusFlowDefinitions
                 s => s.GetValue(S.HotAirOn) > 0.5), "PF_HOTAIR"),
             Done(Skip(SW("PF_PRESSMODE", "Mode Select: AUTO", k.PressMode, IniAirbusKeys.PressAuto),
                 s => s.IsPosition(k.PressMode, IniAirbusKeys.PressAuto)), "PF_PRESSMODE"),
-            Captain("PF_FIRE_ENG", "Engine Fire Test"),
+            // the engine fire test, as the APU's (measured the same day: INI_ENG_FIRE_TEST, the ECAM ENG page). ONE key on this
+            // aircraft (INI_ENG1_FIRE_TEST and INI_ENG2_FIRE_TEST stayed 0), so one step where the Fenix has one per engine
+            Done(SW("PF_FIRE_ENG", "Engine Fire Test", k.EngFireTest, 1), "PF_FIRE_ENG"),
             // its read is its own input event (EchoStep): never "Already set" from it
             Done(EchoStep(SW("PF_ALTRPTG", "TCAS Altitude: ON", k.AltReporting, 1), null, "TCAS Altitude ON"), "PF_ALTRPTG"),
             Done(Skip(SW("PF_TCASTRAFFIC", "Traffic Selector: ALL", k.TcasTraffic, 1),

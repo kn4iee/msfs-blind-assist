@@ -113,7 +113,9 @@ public static class IniAirbusChecklistDefinitions
         Items = Items(
             // in the simulator's order, as the flow: the preliminary preparation's APU fire test and crossbleed, then the
             // cockpit preparation's lines
-            Reminder("PF_FIRE_APU", "PREFLIGHT", "APU fire test"),
+            // the fire tests: action lines, as the Fenix's (measured 2026-11-30); a tick holds the key and reads the test lit,
+            // as the flow does
+            ActionManual("PF_FIRE_APU", "PREFLIGHT", "APU Fire Test", (e, _) => e.Set(k.ApuFireTest, 1)),
             Auto("PF_XBLEED", "PREFLIGHT", "X-Bleed Selector: AUTO", k.CrossBleed, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.CrossBleed, 1)),
             // the Headwind A330's line, ticked from the recorder's own state, INI_GND_CTL (IniAirbusKeys.StateReads, measured
             // 2026-11-30), never from the switch's input event
@@ -130,7 +132,7 @@ public static class IniAirbusChecklistDefinitions
             Auto("PF_HOTAIR", "PREFLIGHT", "Hot air: ON", S.HotAirOn, v => v > 0.5, SetAll(k.HotAir, 1)),
             Auto("PF_PRESSMODE", "PREFLIGHT", "Mode Select: AUTO", k.PressMode,
                 v => Math.Abs(v - IniAirbusKeys.PressAuto) < 0.5, (e, _) => e.Set(k.PressMode, IniAirbusKeys.PressAuto)),
-            Reminder("PF_FIRE_ENG", "PREFLIGHT", "Engine Fire Test"),
+            ActionManual("PF_FIRE_ENG", "PREFLIGHT", "Engine Fire Test", (e, _) => e.Set(k.EngFireTest, 1)),
             Auto("PF_ALTRPTG", "PREFLIGHT", "TCAS Altitude: ON", k.AltReporting, v => v > 0.5, (e, _) => e.Set(k.AltReporting, 1)),
             Auto("PF_TCASTRAFFIC", "PREFLIGHT", "Traffic Selector: ALL", k.TcasTraffic, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.TcasTraffic, 1)),
             Auto("PF_FDS", "PREFLIGHT", "Captain and First Officer FD: ON", S.FdsOn, v => v > 0.5, SetAll(new[] { k.CaptFd, k.FoFd }, 1)),

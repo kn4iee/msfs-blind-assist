@@ -155,10 +155,8 @@ public class IniAirbusProcedureOrderTests
     /// the control it names. The same ids in the flows and their action groups.</summary>
     private static readonly Dictionary<string, string[]> ReminderControls = new(StringComparer.Ordinal)
     {
-        // the APU fire test, the Captain's (fire tests are never the First Officer's)
-        ["PF_FIRE_APU"] = new[] { "A330_APU_FIRE_TEST" },
-        // the engine fire tests, the Captain's
-        ["PF_FIRE_ENG"] = new[] { "A330_ENG_FIRE_TEST" },
+        // (the APU and engine fire tests were placed here by the key each named until 2026-11-30, when they became the First
+        // Officer's: each step now presses its key, which places it)
         // engine and wing anti-ice as required, the Captain's
         ["AS_ANTIICE"] = new[] { "A330_ENG1_ANTI_ICE", "A330_ENG2_ANTI_ICE", "A330_WING_ANTI_ICE" },
         // "Rudder trim: NEUTRAL", which the simulator's after-start checklist names by the trim's reset

@@ -117,11 +117,18 @@ public class IniAirbusFoTests
         // brake and speed brake (stock events / unverified). The engine masters and mode selector are
         // the First Officer's since 2026-10-28 (the engine start), and covered by the engine-start tests. The
         // ground-spoiler arm (A330_SPLR_ARM) and the flap lever (A330_FLAPS) are the First Officer's since plan 06's
-        // Task 4 measured them, 2026-11-30.
+        // Task 4 measured them, 2026-11-30. The fire TESTS (never the handles or agents) are the First Officer's since plan
+        // 06 measured them, 2026-11-30 (IniAirbusReadBackTests.MeasuredMapWrites): only a measured key leaves the family.
         var forbidden = new[] { "_IR1", "_IR2", "_IR3", "_ADR", "_FIRE", "_AGENT", "_IDG", "_RAT", "_GEAR", "_PARKBRK",
             "_SPDBRK", "_MAN_START", "_FADEC", "_IRS1_MODE", "_IRS2_MODE", "_IRS3_MODE" };
-        foreach (var key in Keys.WriteKeys())
+        var measured = IniAirbusReadBackTests.MeasuredMapWrites.Select(m => m.Key).ToHashSet();
+        foreach (var key in Keys.WriteKeys().Where(k => !measured.Contains(k)))
             Assert.False(forbidden.Any(f => key.Contains(f, StringComparison.Ordinal)), $"writes {key}");
+        foreach (var key in new[] { Keys.EngFireTest, Keys.ApuFireTest })
+        {
+            Assert.Contains(key, measured);
+            Assert.Contains(key, Keys.WriteKeys());
+        }
         Assert.Contains(IniAirbusKeys.Flaps, Keys.WriteKeys());
         Assert.Contains(IniAirbusKeys.SpoilersArmed, Keys.WriteKeys());
         Assert.DoesNotContain(IniAirbusKeys.SpeedBrake, Keys.WriteKeys());
@@ -129,12 +136,32 @@ public class IniAirbusFoTests
         Assert.DoesNotContain(IniAirbusKeys.GearLever, Keys.WriteKeys());
     }
 
+    /// <summary>The fire tests are the First Officer's, as the Fenix's are (measured 2026-11-30): each a switch step that
+    /// presses its key and completes its own line, an action line, where the Fenix's are, with the Fenix's APU step's ids
+    /// and words. The A330 has ONE engine fire test key, so one engine step (PF_FIRE_ENG), never one per engine.</summary>
     [Fact]
-    public void Fire_tests_are_the_captains_and_the_config_test_the_first_officers()
+    public void The_fire_tests_and_the_config_test_are_the_first_officers()
     {
+        Assert.Equal(("A330_ENG_FIRE_TEST", "A330_APU_FIRE_TEST"), (Keys.EngFireTest, Keys.ApuFireTest));
         var steps = IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == "PREFLIGHT").Steps;
-        Assert.Equal(FlowStepActionType.CaptainReminder, steps.Single(s => s.Id == "PF_FIRE_APU").ActionType);
-        Assert.Equal(FlowStepActionType.CaptainReminder, steps.Single(s => s.Id == "PF_FIRE_ENG").ActionType);
+        var lines = IniAirbusChecklistDefinitions.Build(Keys).Single(g => g.Id == "PREFLIGHT").Items;
+        foreach (var (id, key) in new[] { ("PF_FIRE_APU", Keys.ApuFireTest), ("PF_FIRE_ENG", Keys.EngFireTest) })
+        {
+            var step = steps.Single(s => s.Id == id);
+            Assert.Equal((FlowStepActionType.SetSwitch, key, 1), (step.ActionType, step.EventName, step.TargetValue));
+            Assert.Equal(new[] { id }, step.LinkedChecklistItemIds);
+            Assert.Equal(ChecklistItemType.Actionable, lines.Single(i => i.Id == id).Type);
+        }
+        Assert.DoesNotContain(steps, s => s.Id is "PF_FIRE_ENG1" or "PF_FIRE_ENG2");
+
+        var fenix = MSFSBlindAssist.FirstOfficer.Fenix.FenixFlowDefinitions.Build().Single(f => f.Id == "PREFLIGHT").Steps
+            .Single(s => s.Id == "PF_FIRE_APU");
+        var apu = steps.Single(s => s.Id == "PF_FIRE_APU");
+        Assert.Equal(fenix.ActionType, apu.ActionType);
+        Assert.Equal(fenix.LinkedChecklistItemIds, apu.LinkedChecklistItemIds);
+        Assert.Equal(fenix.Label, apu.Label, ignoreCase: true);
+        Assert.Equal(ChecklistItemType.Actionable, MSFSBlindAssist.FirstOfficer.Fenix.FenixChecklistDefinitions.Build()
+            .Single(g => g.Id == "PREFLIGHT").Items.Single(i => i.Id == "PF_FIRE_APU").Type);
         // the T.O CONFIG key is a probed ECAM key
         Assert.Equal("A330_TO_CONFIG", Keys.TakeoffConfigTest);
     }

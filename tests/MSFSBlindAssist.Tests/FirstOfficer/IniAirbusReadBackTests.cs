@@ -137,6 +137,11 @@ public class IniAirbusReadBackTests
     {
         ("A330_CVR_GND_CTL", 1, "measured 2026-11-30 on the ground (plan 06, the owner's run): set by value through AIRLINER_GND_CTL, "
             + "INI_GND_CTL followed the switch both ways within 2 s, and went 0 to 1 when the First Officer's Preflight step sent On"),
+        // the fire tests: push keys, in the fire family the generator never probed
+        ("A330_ENG_FIRE_TEST", 1, "measured 2026-11-30 on the ground (plan 06, the owner's run): AIRLINER_ENGINE_FIRE_TEST's _Push held "
+            + "set INI_ENG_FIRE_TEST and INI_MASTER_WARNING_ACTIVE to 1 and showed the ECAM ENG page; its _Release cleared them"),
+        ("A330_APU_FIRE_TEST", 1, "measured 2026-11-30 on the ground (plan 06, the owner's run): AIRLINER_APU_AGENT_TEST's _Push held "
+            + "set INI_APU_FIRE_TEST, INI_APU_SQUIB and INI_MASTER_WARNING_ACTIVE to 1 and showed the ECAM APU page; its _Release cleared them"),
     };
 
     /// <summary>Each measured map write is a map control the First Officer writes, listed once with its dated measurement,
@@ -529,6 +534,10 @@ public class IniAirbusReadBackTests
                         break;
                     case "press" when c?.Selects is double page:
                         Move(Keys.EcamPageRead, page);
+                        break;
+                    // a held test key lights its test while held (the fire tests, measured 2026-11-30)
+                    case "press" when c?.Key is { } held && Keys.StateReads.TryGetValue(held, out var lit):
+                        Move(lit, 1);
                         break;
                     // an ECAM key the map names no page for shows its measured page (STS: 14, measured 2026-11-30)
                     case "press" when c?.Key is { } ecam && ecam.StartsWith(Keys.EcamKeyPrefix, StringComparison.Ordinal)
@@ -1096,6 +1105,160 @@ public class IniAirbusReadBackTests
         Assert.Empty(io.Sent);
     }
 
+    // ---------------------------------------------------------------- the fire tests (measured 2026-11-30)
+
+    /// <summary>The hold the map gives a held key, which the panel's own press holds it for (the definition's PushEvent:
+    /// the key's _Push, then its _Release after the hold).</summary>
+    private static int HoldOf(string key) => MapControls()[key].HoldMs!.Value;
+
+    /// <summary>The engine fire test: the aircraft's one engine fire test key, lit on INI_ENG_FIRE_TEST.</summary>
+    [Fact]
+    public Task The_engine_fire_test_is_held_and_read_back() =>
+        AFireTestIsHeldAndReadBack("PF_FIRE_ENG", "A330_ENG_FIRE_TEST", "Engine Fire Test", "INI_ENG_FIRE_TEST");
+
+    /// <summary>The APU fire test (AIRLINER_APU_AGENT_TEST), lit on INI_APU_FIRE_TEST.</summary>
+    [Fact]
+    public Task The_apu_fire_test_is_held_and_read_back() =>
+        AFireTestIsHeldAndReadBack("PF_FIRE_APU", "A330_APU_FIRE_TEST", "APU Fire Test", "INI_APU_FIRE_TEST");
+
+    /// <summary>
+    /// A fire test is the First Officer's, as the Fenix's are (measured 2026-11-30 on the ground, the owner's run: the held
+    /// key lit its test with the master warning and its ECAM page, and the release cleared them). Its Preflight step, said
+    /// by the map's name, presses the key through the panel's own press, held for the map's hold (5 s, as long as the
+    /// panel's button holds it), and is done once the test reads lit during the hold, here a second in; the step lasts the
+    /// whole hold, so the key is released before the flow goes on. The test's state is a First Officer read (OnRequest,
+    /// silent). Its line is an action line, as the Fenix's, whose tick does the same, with nothing said when it lights.
+    /// </summary>
+    private static async Task AFireTestIsHeldAndReadBack(string stepId, string key, string name, string variable)
+    {
+        var def = new IniA330Definition();
+        string read = Keys.ReadKeyOf(key);
+        var row = def.GetVariables()[read];
+        Assert.Equal((variable, MSFSBlindAssist.SimConnect.UpdateFrequency.OnRequest, false), (row.Name, row.UpdateFrequency, row.IsAnnounced));
+        Assert.Contains(read, new S(Keys).OnRequestPollFields);
+        Assert.Null(def.FoWriteRoute(read));   // read only
+        Assert.Contains(key, Keys.WriteKeys());
+        Assert.Equal(name, RowName(key));
+        int hold = HoldOf(key);
+        Assert.Equal(5000, hold);
+        var route = def.FoWriteRoute(key);
+        Assert.True(route is { Calc: true, InputEvent: null, Toggle: false } r && r.HoldMs == hold, $"route {route}");
+
+        var step = FlowStep("PREFLIGHT", stepId);
+        Assert.Equal((name, FlowStepActionType.SetSwitch, key, 1), (step.Label, step.ActionType, step.EventName, step.TargetValue));
+        Assert.Equal(new[] { stepId }, step.LinkedChecklistItemIds);
+        var line = Line("PREFLIGHT", stepId);
+        Assert.Equal((name, ChecklistItemType.Actionable), (line.Label, line.Type));
+        Assert.Equal(new[] { (key, 1) }, await ActionWrites(line));
+
+        // the flow: lit a second into the hold, done at its end
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), (read, 0));
+        exec.CalcCanLand = _ => true;
+        aircraft.LagMs = 1000;
+        var (flow, checklist) = await RunSteps(exec, state, speech, "PREFLIGHT", stepId);
+        Assert.Equal(new[] { $"press {EventOf(key)} {hold}" }, io.Sent);
+        Assert.Equal(1, state.GetValue(read));
+        Assert.Equal(hold, aircraft.Waited);
+        Assert.DoesNotContain(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal)
+            || l.Contains("did not light", StringComparison.Ordinal));
+        Assert.True(checklist.FindItem("PREFLIGHT", stepId)!.IsChecked, $"{stepId} was not ticked");
+        Assert.DoesNotContain(stepId, flow.UnfinishedChecklistItemIds);
+
+        // a hand tick: the same held press, read back the same way, nothing said
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), (read, 0));
+        exec.CalcCanLand = _ => true;
+        await line.CheckAction!(exec, state);
+        Assert.Equal(new[] { $"press {EventOf(key)} {hold}" }, io.Sent);
+        Assert.Equal(hold, aircraft.Waited);
+        Assert.Empty(speech.All);
+    }
+
+    /// <summary>
+    /// A fire test that never lights during its hold fails its step, said aloud: the First Officer names it ("Engine Fire
+    /// Test did not light.") before the flow's "Skipping", and the line stays out of the latch. The key is held to the end
+    /// all the same, so it is released before the flow goes on. A hand tick says it too: an action line has no state to
+    /// revert, so nothing else would. A test whose state is unread is no light either.
+    /// </summary>
+    [Theory]
+    [InlineData("PF_FIRE_ENG", "A330_ENG_FIRE_TEST")]
+    [InlineData("PF_FIRE_APU", "A330_APU_FIRE_TEST")]
+    public async Task A_fire_test_that_never_lights_fails(string stepId, string key)
+    {
+        string read = Keys.ReadKeyOf(key);
+        Assert.NotEqual(key, read);
+        int hold = HoldOf(key);
+        string notLit = $"{RowName(key)} did not light.";
+
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), (read, 0));
+        exec.CalcCanLand = _ => true;
+        aircraft.Stuck.Add(read);
+        var (flow, checklist) = await RunSteps(exec, state, speech, "PREFLIGHT", stepId);
+        Assert.Equal(new[] { $"press {EventOf(key)} {hold}" }, io.Sent);
+        Assert.Equal(hold, aircraft.Waited);
+        int said = speech.All.IndexOf(notLit), skipped = speech.All.IndexOf($"Skipping: {RowName(key)}");
+        Assert.True(said >= 0 && skipped > said, "the test that never lit was not named before the skip: " + string.Join(" | ", speech.All));
+        Assert.Contains(stepId, flow.UnfinishedChecklistItemIds);
+        Assert.False(checklist.FindItem("PREFLIGHT", stepId)!.IsChecked);
+
+        // a hand tick
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), (read, 0));
+        exec.CalcCanLand = _ => true;
+        aircraft.Stuck.Add(read);
+        await Line("PREFLIGHT", stepId).CheckAction!(exec, state);
+        Assert.Equal(new[] { notLit }, speech.All);
+
+        // the test's state unread
+        io = new A330PanelSetTests.FakeIo();
+        (exec, _, speech, aircraft) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>());
+        exec.CalcCanLand = _ => true;
+        aircraft.Stuck.Add(read);
+        Assert.False(await exec.Set(key, 1), "a test whose state is unread was done");
+        Assert.Equal(new[] { notLit }, speech.All);
+    }
+
+    /// <summary>
+    /// A held key is never left held. The panel's own press, lit or not, is the key's _Push and its _Release after the
+    /// map's hold (the definition's PushEvent), and the step lasts that hold (above). A First Officer window closed mid-hold
+    /// (an aircraft switch, app exit) releases it at once, through the panel's calculator path, as the other profiles'
+    /// held presses are (ReleaseHeldPresses): on app exit MainForm disconnects right after closing the window, and a
+    /// release left to the hold's own timer would leave the fire bell ringing. Released once; a hold that ended on its own
+    /// leaves nothing for the window to send. The T.O CONFIG test, a held key of the same path, likewise.
+    /// </summary>
+    [Theory]
+    [InlineData("A330_ENG_FIRE_TEST")]
+    [InlineData("A330_APU_FIRE_TEST")]
+    [InlineData("A330_TO_CONFIG")]
+    public async Task A_held_test_key_is_always_released(string key)
+    {
+        string ev = EventOf(key);
+        string press = $"press {ev} {HoldOf(key)}", release = $"calc (>B:{ev}_Release)";
+        var seed = Keys.StateReads.TryGetValue(key, out var read) ? new[] { (read, 1.0) } : Array.Empty<(string, double)>();
+
+        // the window closes a second into the hold
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, _, _, aircraft) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), seed);
+        exec.CalcCanLand = _ => true;
+        IFoActionExecutor window = exec;
+        int waited = 0;
+        exec.Wait = ms => { waited += ms; if (waited == 1000) window.ReleaseHeldPresses(); return aircraft.Wait(ms); };
+        await exec.Set(key, 1);
+        Assert.Equal(new[] { press, release }, io.Sent);
+        window.ReleaseHeldPresses();
+        Assert.Equal(new[] { press, release }, io.Sent);   // once
+
+        // the hold ends on its own: the panel's press releases the key; nothing is left for the window to send
+        io = new A330PanelSetTests.FakeIo();
+        (exec, _, _, _) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), seed);
+        exec.CalcCanLand = _ => true;
+        Assert.True(await exec.Set(key, 1));
+        ((IFoActionExecutor)exec).ReleaseHeldPresses();
+        Assert.Equal(new[] { press }, io.Sent);
+    }
+
     /// <summary>
     /// Before Start's FCU knob pushes (defect 14) have nothing the app reads back yet: of plan 05's managed reads only the
     /// speed's (A330_M_SPD_MANAGED) is registered, unmeasured on the ground, and the heading and the altitude have none;
@@ -1531,5 +1694,8 @@ public class IniAirbusReadBackTests
         // an echo already at the position: the Captain checks it
         Assert.Equal("Captain action required: Check Center L and R ON", TestCulture.Run(culture,
             () => IniAirbusActionExecutor.CaptainCheckSentence("Center L and R ON")));
+        // a held test that never lit
+        Assert.Equal("Engine Fire Test did not light.", TestCulture.Run(culture,
+            () => IniAirbusActionExecutor.NotLitSentence(new[] { "Engine Fire Test" })));
     }
 }

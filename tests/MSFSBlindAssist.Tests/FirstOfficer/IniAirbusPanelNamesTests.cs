@@ -417,10 +417,8 @@ public class IniAirbusPanelNamesTests
             ("checklist BS_EXTPWR_OFF leave-alone", Line("BEFORE_START", "BS_EXTPWR_OFF").LeaveAloneText, new[] { "External A and B" }),
             ("flow TX_AUTOBRAKE leave-alone", Step("TAXI", "TX_AUTOBRAKE").LeaveAloneText, new[] { autobrake }),
             ("checklist TX_AUTOBRAKE leave-alone", Line("TAXI", "TX_AUTOBRAKE").LeaveAloneText, new[] { autobrake }),
-            ("flow PF_FIRE_APU", Step("PREFLIGHT", "PF_FIRE_APU").Label, new[] { NameOf("A330_APU_FIRE_TEST") }),
-            ("checklist PF_FIRE_APU", Line("PREFLIGHT", "PF_FIRE_APU").Label, new[] { NameOf("A330_APU_FIRE_TEST") }),
-            ("flow PF_FIRE_ENG", Step("PREFLIGHT", "PF_FIRE_ENG").Label, new[] { NameOf("A330_ENG_FIRE_TEST") }),
-            ("checklist PF_FIRE_ENG", Line("PREFLIGHT", "PF_FIRE_ENG").Label, new[] { NameOf("A330_ENG_FIRE_TEST") }),
+            // (the fire tests' reminders were here until 2026-11-30; their steps and lines now press the keys, which the
+            // rule above checks by name)
             ("flow AS_FLAPS_CAPT", Step("AFTER_START", "AS_FLAPS_CAPT").Label, new[] { flaps }),
             ("flow DC_AUTOBRAKE", Step("DESCENT", "DC_AUTOBRAKE").Label, new[] { autobrake }),
             ("checklist DC_AUTOBRAKE", Line("DESCENT", "DC_AUTOBRAKE").Label, new[] { autobrake }),
