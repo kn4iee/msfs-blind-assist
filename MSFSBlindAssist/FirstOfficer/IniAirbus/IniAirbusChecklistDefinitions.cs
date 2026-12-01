@@ -220,19 +220,22 @@ public static class IniAirbusChecklistDefinitions
             // where the simulator's after engines start sets it, as the flow
             Reminder("AS_ANTIICE", "AFTER_START", "Set engine and wing anti-ice as required"),
             Auto("AS_APUMASTER_OFF", "AFTER_START", "APU master: OFF", k.ApuMaster, v => v < 0.5, (e, _) => e.Set(k.ApuMaster, 0)),
-            // a tick arms as the flow does, as the Fenix's line (measured 2026-11-30)
-            Auto("AS_SPOILERS_ARM", "AFTER_START", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, v => v > 0.5,
-                (e, _) => e.Set(IniAirbusKeys.SpoilersArmed, 1)),
+            // a tick arms as the flow does, as the Fenix's line (measured 2026-11-30); on the ground only, as the flow (its
+            // ground guard): an A330 difference from the Fenix, on purpose
+            LeaveAlone(Auto("AS_SPOILERS_ARM", "AFTER_START", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, v => v > 0.5,
+                    (e, _) => e.Set(IniAirbusKeys.SpoilersArmed, 1)),
+                NotOnGround, NotOnGroundText),
             ActionManual("AS_RUDDERTRIM", "AFTER_START", "Trim Reset", (e, _) => e.Set(k.RudderTrimReset, 1)),
             // a take-off lever (1-3) ticks it; a tick sets the plan's take-off flaps, as the Fenix's line does. With no plan the
             // tick writes nothing, so it reverts with "Unable to complete" unless the pilot sets the lever within the grace
-            // (FO-9). Every detent measured 2026-11-30
-            Auto("AS_FLAPS", "AFTER_START", "Flaps: takeoff setting", IniAirbusKeys.Flaps, S.IsTakeoffFlaps,
-                async (e, s) =>
-                {
-                    int f = s.TakeoffFlapsLeverIndex();
-                    if (f >= 1) await e.Set(IniAirbusKeys.Flaps, f);
-                }),
+            // (FO-9). Every detent measured 2026-11-30. On the ground only, as the arm above
+            LeaveAlone(Auto("AS_FLAPS", "AFTER_START", "Flaps: takeoff setting", IniAirbusKeys.Flaps, S.IsTakeoffFlaps,
+                    async (e, s) =>
+                    {
+                        int f = s.TakeoffFlapsLeverIndex();
+                        if (f >= 1) await e.Set(IniAirbusKeys.Flaps, f);
+                    }),
+                NotOnGround, NotOnGroundText),
             Auto("AS_NOSE_TAXI", "AFTER_START", "Nose Lights: TAXI", k.NoseLight, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.NoseLight, 1)),
             Reminder("AS_PITCHTRIM", "AFTER_START", "Set pitch trim per the loadsheet"),
             Auto("AS_ANN", "AFTER_START", "Annunciator Light: DIM", k.AnnLights, v => Math.Abs(v - 2) < 0.5, (e, _) => e.Set(k.AnnLights, 2)),
@@ -328,12 +331,16 @@ public static class IniAirbusChecklistDefinitions
     {
         Id = "AFTER_LANDING", Name = "After Landing",
         Items = Items(
-            // a tick disarms as the flow does, as the Fenix's AL_SPOILERS (measured 2026-11-30)
-            Auto("AL_SPOILERS", "AFTER_LANDING", "Ground spoilers: DISARMED", IniAirbusKeys.SpoilersArmed, v => v < 0.5,
-                (e, _) => e.Set(IniAirbusKeys.SpoilersArmed, 0)),
+            // a tick disarms as the flow does, as the Fenix's AL_SPOILERS (measured 2026-11-30); on the ground only, as the flow
+            // (its ground guard): an A330 difference from the Fenix, on purpose
+            LeaveAlone(Auto("AL_SPOILERS", "AFTER_LANDING", "Ground spoilers: DISARMED", IniAirbusKeys.SpoilersArmed, v => v < 0.5,
+                    (e, _) => e.Set(IniAirbusKeys.SpoilersArmed, 0)),
+                NotOnGround, NotOnGroundText),
             // a tick sets the lever up as the flow does, as the Fenix's AL_FLAPS_UP (measured 2026-11-30); FLAPS HANDLE INDEX 0
-            // is Up
-            Auto("AL_FLAPS_UP", "AFTER_LANDING", "Flaps: UP", IniAirbusKeys.Flaps, v => v < 0.5, (e, _) => e.Set(IniAirbusKeys.Flaps, 0)),
+            // is Up. On the ground only, as the disarm above
+            LeaveAlone(Auto("AL_FLAPS_UP", "AFTER_LANDING", "Flaps: UP", IniAirbusKeys.Flaps, v => v < 0.5,
+                    (e, _) => e.Set(IniAirbusKeys.Flaps, 0)),
+                NotOnGround, NotOnGroundText),
             // in the simulator's order, as the flow
             Auto("AL_LANDING_OFF", "AFTER_LANDING", "Landing lights: OFF", k.LandingLight, v => v < 0.5,
                 (e, _) => e.SetLandingLights(false)),

@@ -37,7 +37,9 @@ using S = IniAirbusStateEvaluator;
 /// </list>
 /// The ground spoilers and the flap lever are the First Officer's, as on the Fenix: plan 06's Task 4 measured the
 /// arm, the disarm and every flap detent on 2026-11-30, so After Start arms and sets the plan's take-off flaps, After
-/// Takeoff and After Landing disarm, Landing re-arms and After Landing sets the flaps up, each read back.
+/// Takeoff and After Landing disarm, Landing re-arms and After Landing sets the flaps up, each read back. After Start
+/// and After Landing open with the ground guard, and their spoiler and flap lines are left alone off the ground: an A330
+/// difference from the Fenix, on purpose, since these writes move real controls.
 /// Engine running is read from the aircraft's own ENGINE_n_AVAIL (N2 when that is unread), and every
 /// engine, fuel and battery cut is behind a read-only guard (FO-25).
 /// </summary>
@@ -268,9 +270,12 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildAfterStart(IniAirbusKeys k) => new()
     {
         Id = "AFTER_START", Name = "After Start",
-        Description = "Engine mode NORM, APU bleed off, anti-ice for the Captain, APU off, ground spoilers armed, rudder trim reset, takeoff flaps from the plan, nose light taxi, pitch trim for the Captain, lights dim, ECAM status.",
+        Description = "On the ground only: engine mode NORM, APU bleed off, anti-ice for the Captain, APU off, ground spoilers armed, rudder trim reset, takeoff flaps from the plan, nose light taxi, pitch trim for the Captain, lights dim, ECAM status.",
         RelatedChecklistGroupIds = new[] { "AFTER_START" },
         Steps = Steps(
+            // on the ground only, read only, Stop: the arm and the take-off flaps below move real controls (an A330
+            // difference from the Fenix, on purpose). Links no line
+            OnGroundGuard("AS_ON_GROUND"),
             Done(Skip(SW("AS_MODE_NORM", "Engine Start Selector: NORM", k.EngineModeSelector, IniAirbusKeys.ModeNorm),
                 s => s.IsPosition(k.EngineModeSelector, IniAirbusKeys.ModeNorm)), "AS_MODE_NORM"),
             Done(Skip(SW("AS_APUBLEED_OFF", "APU bleed: OFF", k.ApuBleed, 0),
@@ -440,9 +445,12 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildAfterLanding(IniAirbusKeys k) => new()
     {
         Id = "AFTER_LANDING", Name = "After Landing",
-        Description = "Clean up after vacating: spoilers disarmed, flaps up, landing lights, strobes, nose light, radar, APU start, anti-ice off.",
+        Description = "Clean up after vacating, on the ground only: spoilers disarmed, flaps up, landing lights, strobes, nose light, radar, APU start, anti-ice off.",
         RelatedChecklistGroupIds = new[] { "AFTER_LANDING" },
         Steps = Steps(
+            // on the ground only, read only, Stop: started in flight, the disarm and the flaps up below would move real
+            // controls (an A330 difference from the Fenix, on purpose). Links no line
+            OnGroundGuard("AL_ON_GROUND"),
             // the disarm, the Fenix's and the A32NX's AL_SPOILERS, as After Takeoff's (measured 2026-11-30), read back
             Done(Skip(SW("AL_SPOILERS", "Ground spoilers: DISARMED", IniAirbusKeys.SpoilersArmed, 0),
                 s => s.IsPosition(IniAirbusKeys.SpoilersArmed, 0)), "AL_SPOILERS"),

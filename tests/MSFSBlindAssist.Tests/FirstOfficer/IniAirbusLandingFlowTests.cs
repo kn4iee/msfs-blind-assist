@@ -278,7 +278,9 @@ public class IniAirbusLandingFlowTests
     }
 
     /// <summary>After Start's arm is the Fenix's and the A32NX's shape: no leave-alone over the speed brake (theirs has
-    /// none; the Landing arm's is FOA-11's), and it comes before the rudder trim reset, as theirs does.</summary>
+    /// none; the Landing arm's is FOA-11's), and it comes before the rudder trim reset, as theirs does. Its line's only
+    /// leave-alone is the ground one (an A330 difference, on purpose: A_hand_tick_of_a_ground_only_write_in_the_air_is_left_alone),
+    /// so on the ground an extended speed brake does not hold it.</summary>
     [Fact]
     public void After_starts_arm_has_the_fenixs_shape()
     {
@@ -287,7 +289,9 @@ public class IniAirbusLandingFlowTests
         var step = Step(K, "AFTER_START", "AS_SPOILERS_ARM");
         Assert.Null(fenix.LeaveAloneWhen);
         Assert.Null(step.LeaveAloneWhen);
-        Assert.Null(Line(K, "AFTER_START", "AS_SPOILERS_ARM").LeaveAloneWhen);
+        var line = Line(K, "AFTER_START", "AS_SPOILERS_ARM");
+        Assert.Equal(IniAirbusChecklistDefinitions.NotOnGroundText, line.LeaveAloneText);
+        Assert.False(line.LeaveAloneWhen!(Reading(K, ("SIM_ON_GROUND", 1), (SpeedBrake, 0.5), (Armed, 0))));
         Assert.Null(step.RequiresStepId);
         var ids = Flow(K, "AFTER_START").Steps.Select(s => s.Id).ToList();
         Assert.Equal(ids.IndexOf("AS_SPOILERS_ARM") + 1, ids.IndexOf("AS_RUDDERTRIM"));
@@ -444,6 +448,141 @@ public class IniAirbusLandingFlowTests
             await line.CheckAction!(exec, s);
             Assert.Equal(expected, writes.ToArray());
         }
+    }
+
+    // ------------------------------------------------------------ ground only: After Start and After Landing
+
+    // An A330 difference from the Fenix, on purpose: these flows' spoiler and flap writes move real controls, so neither
+    // flow writes in the air (an After Landing started in flight would disarm the spoilers and raise the flaps; an After
+    // Start in flight would set take-off flaps and arm the spoilers). The A330's own ground guard, as its Electrical Power
+    // Up, Engine Start, Shutdown and Securing have: stock SIM ON GROUND, read only, Stop, unread fails.
+
+    [Theory]
+    [InlineData("AFTER_START", "AS_ON_GROUND")]
+    [InlineData("AFTER_LANDING", "AL_ON_GROUND")]
+    public void After_start_and_after_landing_open_with_the_ground_guard(string flowId, string guardId)
+    {
+        var guard = Flow(K, flowId).Steps[0];
+        var shutdownGuard = Flow(K, "SHUTDOWN").Steps[0];
+        Assert.Equal(guardId, guard.Id);
+        Assert.Equal("SD_ON_GROUND", shutdownGuard.Id);
+        Assert.Equal(FlowStepActionType.WaitForCondition, guard.ActionType);
+        Assert.Equal((shutdownGuard.Label, shutdownGuard.ConditionFieldName, shutdownGuard.TimeoutSeconds, shutdownGuard.FailurePolicy),
+            (guard.Label, guard.ConditionFieldName, guard.TimeoutSeconds, guard.FailurePolicy));
+        Assert.Equal("SIM_ON_GROUND", guard.ConditionFieldName);
+        Assert.Equal(FlowStepFailurePolicy.Stop, guard.FailurePolicy);
+        Assert.True(guard.Condition!(1));
+        Assert.False(guard.Condition!(0));
+        Assert.False(guard.Condition!(double.NaN));   // unread fails
+        Assert.Null(guard.SkipCondition);
+        Assert.Empty(guard.LinkedChecklistItemIds);
+        Assert.Null(guard.EventName);
+        Assert.Empty(guard.MultiActions);
+    }
+
+    /// <summary>An executor that can send (a connected sim, the definition, an announcer), so every write a flow dispatches
+    /// reaches <c>WriteAsked</c>; the calculator path is down, so nothing is sent.</summary>
+    private static IniAirbusActionExecutor SendingExecutor(MSFSBlindAssist.SimConnect.SimConnectManager sc, List<(string, int)> writes)
+    {
+        var exec = new IniAirbusActionExecutor(K)
+        {
+            CalcCanLand = _ => false,
+            WriteAsked = (k, v) => { lock (writes) writes.Add((k, v)); },
+        };
+        exec.SetSimConnect(sc);
+        exec.SetDefinition(new MSFSBlindAssist.Aircraft.IniA330Definition());
+        exec.SetAnnouncer(new GatedSpeechCapture());
+        return exec;
+    }
+
+    /// <summary>The flow's guard and its spoiler and flap writes, run through a real FlowManager on a cache with
+    /// <paramref name="seed"/>: what was said and what the executor was asked to write.</summary>
+    private static async Task<(List<string> Said, List<(string, int)> Writes)> RunGroundOnly(string flowId, string[] stepIds,
+        int? planFlaps, params (string Key, double Value)[] seed)
+    {
+        var sc = SeededSimConnectCache.ConnectedWith(seed);
+        var state = new S(K);
+        state.SetSimConnect(sc);
+        if (planFlaps is int f) state.SetTakeoffFlaps(f);
+        var writes = new List<(string, int)>();
+        var exec = SendingExecutor(sc, writes);
+        var speech = new GatedSpeechCapture();
+        var flow = Flow(K, flowId);
+        flow.Steps = flow.Steps.Where(s => stepIds.Contains(s.Id)).ToList();
+        Assert.Equal(stepIds, flow.Steps.Select(s => s.Id).ToArray());
+        var fm = new FlowManager<IniAirbusActionExecutor, S>(state, exec,
+            new ChecklistManager<IniAirbusActionExecutor, S>(state, exec, IniAirbusChecklistDefinitions.Build(K)), speech);
+        await RunToEnd(fm, flow);
+        await exec.WaitForDispatchDrainAsync();
+        lock (writes) return (speech.All, writes.ToList());
+    }
+
+    [Fact]
+    public async Task After_landing_stops_in_the_air_before_any_write()
+    {
+        string[] steps = { "AL_ON_GROUND", "AL_SPOILERS", "AL_FLAPS_UP" };
+        (string, double)[] landed = { (Armed, 1), (IniAirbusKeys.Flaps, 4) };
+
+        // in the air, and with the ground unread: stopped at the guard, nothing asked
+        foreach (var ground in new (string, double)[][] { new[] { ("SIM_ON_GROUND", 0.0) }, Array.Empty<(string, double)>() })
+        {
+            var (said, writes) = await RunGroundOnly("AFTER_LANDING", steps, null, landed.Concat(ground).ToArray());
+            Assert.Empty(writes);
+            Assert.Contains("After Landing flow stopped. Unable to complete: On the ground", said);
+        }
+
+        // on the ground the same steps ask for the disarm and the flaps up, so the silence above is the guard's
+        var (_, onGround) = await RunGroundOnly("AFTER_LANDING", steps, null, landed.Append(("SIM_ON_GROUND", 1.0)).ToArray());
+        Assert.Equal(new[] { (Armed, 0), (IniAirbusKeys.Flaps, 0) }, onGround.ToArray());
+    }
+
+    [Fact]
+    public async Task After_start_stops_in_the_air_before_any_write()
+    {
+        string[] steps = { "AS_ON_GROUND", "AS_SPOILERS_ARM", "AS_FLAPS" };
+        (string, double)[] parked = { (Armed, 0), (IniAirbusKeys.Flaps, 0) };
+
+        foreach (var ground in new (string, double)[][] { new[] { ("SIM_ON_GROUND", 0.0) }, Array.Empty<(string, double)>() })
+        {
+            var (said, writes) = await RunGroundOnly("AFTER_START", steps, planFlaps: 2, parked.Concat(ground).ToArray());
+            Assert.Empty(writes);
+            Assert.Contains("After Start flow stopped. Unable to complete: On the ground", said);
+        }
+
+        var (_, onGround) = await RunGroundOnly("AFTER_START", steps, planFlaps: 2, parked.Append(("SIM_ON_GROUND", 1.0)).ToArray());
+        Assert.Equal(new[] { (Armed, 1), (IniAirbusKeys.Flaps, 2) }, onGround.ToArray());
+    }
+
+    /// <summary>The same writes' checklist lines: a hand tick in the air (or with the ground unread) is left alone in the
+    /// words of the A330's other ground leave-alones, never written; on the ground it writes.</summary>
+    [Theory]
+    [InlineData("AFTER_START", "AS_SPOILERS_ARM")]
+    [InlineData("AFTER_START", "AS_FLAPS")]
+    [InlineData("AFTER_LANDING", "AL_SPOILERS")]
+    [InlineData("AFTER_LANDING", "AL_FLAPS_UP")]
+    public async Task A_hand_tick_of_a_ground_only_write_in_the_air_is_left_alone(string groupId, string id)
+    {
+        var line = Line(K, groupId, id);
+        Assert.Equal(IniAirbusChecklistDefinitions.NotOnGroundText, line.LeaveAloneText);
+        Assert.Equal(Line(K, "SECURE", "SC_APUMASTER").LeaveAloneText, line.LeaveAloneText);
+        Assert.True(line.LeaveAloneWhen!(Reading(K, ("SIM_ON_GROUND", 0))));
+        Assert.True(line.LeaveAloneWhen!(Reading(K)), "an unread ground is not the ground");
+        Assert.False(line.LeaveAloneWhen!(Reading(K, ("SIM_ON_GROUND", 1))));
+
+        // through a real ChecklistManager: refused in the air, with the leave-alone words, and nothing asked
+        // (the spoilers armed and the flaps at full, so each line reads not done)
+        var sc = SeededSimConnectCache.ConnectedWith(("SIM_ON_GROUND", 0), (Armed, groupId == "AFTER_START" ? 0 : 1),
+            (IniAirbusKeys.Flaps, groupId == "AFTER_START" ? 0 : 4));
+        var state = new S(K);
+        state.SetSimConnect(sc);
+        state.SetTakeoffFlaps(2);
+        var writes = new List<(string, int)>();
+        var checklist = new ChecklistManager<IniAirbusActionExecutor, S>(state, SendingExecutor(sc, writes), IniAirbusChecklistDefinitions.Build(K));
+        Assert.False(checklist.ToggleItem(groupId, id, out var said));
+        Assert.Equal(IniAirbusChecklistDefinitions.NotOnGroundText, said);
+        Assert.False(checklist.FindItem(groupId, id)!.IsChecked);
+        await Task.Delay(50);
+        lock (writes) Assert.Empty(writes);
     }
 
     private static async Task RunToEnd(FlowManager<IniAirbusActionExecutor, S> flowManager, FlowDefinition<S> flow)
