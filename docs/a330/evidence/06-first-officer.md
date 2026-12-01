@@ -717,3 +717,180 @@ Left out, each with its reason:
 - Step 7(c), the cockpit door: control found, `A330_CKPT_DOOR_LOCK` (Unlock and Lock proven, Norm unproven). Not added: the switch rests at NORM, so a step would write Lock and then NORM, an unproven position; its read is the switch, not the door, and the door's own read (`INI_COCKPIT_DOOR_OPEN`) is not registered; and the simulator's procedures never touch it.
 - The engine mode lines (Step 7(d)) say the selector in the panel's own words, the map's position labels (Crank, Norm, Ign Start): a selector position is a cockpit word, said as the aircraft writes it, inside the line the Fenix and the A32NX have.
 - Left for Task 4: the T.O CONFIG test's master lights (press it with the flaps up, time both reads), then the Fenix's verdict; a read that follows GND CTL; a read-back for the FCU pushes once plan 05 registers its managed and selected reads; the door (prove NORM, register the door's read, then the Headwind A330's Before Start and Shutdown steps); and "Rudder trim: NEUTRAL" from `RUDDER_TRIM_ACTUAL_ANGLE` (registered as `A330_RUD_TRIM_POS`) once the angle a reset leaves is measured.
+
+## Against the simulator's procedures (Task 5)
+
+Each flow and checklist group laid against the simulator's own procedures for its phase, by control key and place only. The order is plan 04's order file, copied byte for byte to the fixture `tests/MSFSBlindAssist.Tests/A330/Fixtures/p06_procedure_order.json`. `IniAirbusProcedureOrderTests` pins it: `Each_flows_steps_follow_the_simulators_order` and `Each_checklists_items_follow_the_simulators_order`, one row per flow and group. The written sweep above keeps the order the steps had at 80071e81c.
+
+How to read it:
+
+- A place is the control's position, counted from 1, in that procedure's list of controls in the order file. It is not the simulator's item number.
+- A step takes part when one of its controls is in its procedures' list: what it writes, else what its own read looks at, else the control a Captain reminder names. The reminders with a control: PF_FIRE_APU, PF_FIRE_ENG, AS_ANTIICE, ASC_RUDDER, TXC_MEMO_TOCFG and AP_ENGMODE.
+- A control the joined list names twice: the step takes the first place at or after the step before it.
+- Each flow's subsection covers its action group too, which keeps the flow's order. The read-back groups have their own.
+- "Kept" means the Fenix A320, the FlyByWire A32NX and the Headwind A330 have the same step id, unless the line says otherwise, and the aircraft has the control.
+- "Not added" means no other Airbus profile's same step acts on that control, so it is recorded only. No missing step was added.
+
+### Electrical Power Up (ELECTRICAL_POWER_UP)
+
+- Procedures: PRELIMPREP, then COCKPITPREP, shared with Preflight.
+- Order changed (3e0e4cd39): EPU_NAVLOGO (A330_NAV_LOGO, COCKPITPREP 17) moved from before the annunciator lights to last, after EPU_DOME (A330_DOME, PRELIMPREP 20) and EPU_STBYCOMPASS (A330_STBY_COMPASS_LT, PRELIMPREP 21).
+- In the procedure, done by another flow: A330_APU_FIRE_TEST and A330_XBLEED (PRELIMPREP 11, 15: Preflight); A330_APU_MASTER, A330_APU_START and A330_APU_BLEED (PRELIMPREP 12 to 14: Before Start).
+- In the procedure, not in the flow, not added: A330_WX_GAIN and A330_WX_MODE (4, 5); A330_EXT_B (9; the flow switches A330_EXT_A only, 10); A330_CKPT_TEMP, A330_CABIN_TEMP, A330_FWD_CARGO_TEMP and A330_BULK_TEMP (16 to 19); the console, overhead, map, reading, flood and integral lights (22, 23, 25 to 34); A330_FADEC1 and A330_FADEC2 (35, 36).
+- In the flow, not in the procedure, kept: A330_GEAR and A330_PARKBRK, read only (EPU_CHK_GEAR, EPU_CHK_PARK); A330_CPT_WIPER and A330_FO_WIPER (EPU_CHK_WIPERS, split here into EPU_CHK_WIPER_CPT and EPU_CHK_WIPERS); A330_WX_SYS (EPU_CHK_WXR); A330_ANN_LT (EPU_ANN, the others' EPU_COCKPITLT, which writes their annunciator light switch).
+
+### Preflight (PREFLIGHT)
+
+- Procedures: PRELIMPREP, then COCKPITPREP.
+- Order changed (391ade5c2): PF_FIRE_APU (A330_APU_FIRE_TEST, PRELIMPREP 11) and PF_XBLEED (A330_XBLEED, PRELIMPREP 15) now open the flow, before PF_GNDCTL (A330_CVR_GND_CTL, COCKPITPREP 1). PF_PACKFLOW (A330_PACK_FLOW, 25) moved after PF_EMEREXIT (23), with PF_PACKS, PF_HOTAIR and PF_PRESSMODE beside it. PF_FIRE_ENG (A330_ENG_FIRE_TEST, 32) moved after the air conditioning, before PF_ALTRPTG (56). PF_ECAMDOOR (A330_ECAM_DOOR, 71) moved from before the packs to after the flight directors.
+- IniAirbusParityLinesTests now pins recorder ground control as the cockpit preparation's first step, after the two preliminary ones, instead of the flow's first step.
+- In the procedure, done by another flow: the masters, A330_ENG_MODE, the batteries, external power, the dome and the standby compass (Electrical Power Up); the fuel pumps (COCKPITPREP 6 to 13), A330_BEACON (15) and A330_SEAT_BELTS (21) (Before Start); A330_NAV_LOGO (17, Electrical Power Up); A330_XPDR_MODE (55, Taxi); A330_CPT_LS and A330_FO_LS (61, 62: Approach and Shutdown).
+- In the procedure, not in any flow, not added: A330_EVAC_CAPT_PURS (2, never the First Officer's); A330_RWY_TURNOFF, A330_LANDING_LT and A330_NOSE_LT (18 to 20); A330_LDG_ELEV (24); A330_ECAM_ELDC (26); A330_FUEL_TRIM_MODE and A330_TRIM_TANK_FEED (30, 31); A330_ISIS_MINUS, A330_ISIS_PLUS and A330_ISIS_RST (33 to 35); A330_CLOCK_GPS (36); A330_GRAVITY_GEAR (37, never the First Officer's); A330_ANTISKID (38); the audio panels' receivers and volumes (39 to 46); the switching panel, A330_ATT_HDG to A330_FO_EFIS_DMC (47 to 53); A330_XPDR_SYSTEM (57); the loudspeakers (58, 59); A330_ISIS_BARO_STD (60, the altimeters are the Captain's); the ND modes, ranges and navaid selectors (63 to 70); A330_ECAM_PRESS and A330_ECAM_STS (72, 73).
+- In the flow, not in the procedure, kept: A330_CREW_OXY (PF_OXY; the securing procedure has it); A330_PACK1 and A330_PACK2 (PF_PACKS); A330_HOT_AIR1 and A330_HOT_AIR2 (PF_HOTAIR); A330_PRESS_MODE (PF_PRESSMODE); A330_TCAS_TRAFFIC (PF_TCASTRAFFIC); A330_CPT_FD and A330_FO_FD (PF_FDS, the others' PF_FD1 and PF_FD2).
+
+### Cockpit Preparation Checklist (COCKPIT_PREP_CL)
+
+- Not mapped: the simulator has no cockpit preparation checklist. Its lines stay the Airbus card's (FOA-8), as on the other Airbus profiles.
+
+### Before Start (BEFORE_START)
+
+- Procedures: BEFOREPUSHORSTART, BEFOREENGSTARTTOLINE, BEFOREENGINESTART, BEFOREENGSTARTBLWLINE.
+- Order: already the simulator's. BS_EXTPWR_OFF (A330_EXT_A, A330_EXT_B), then BS_SEATBELTS (A330_SEAT_BELTS), then BS_BEACON (A330_BEACON).
+- In the procedures, not in the flow, not added: A330_NO_SMOKING (BEFOREENGSTARTTOLINE 2; Preflight sets AUTO); A330_XPDR_MODE (BEFOREENGINESTART 1, BEFOREENGSTARTBLWLINE 2; Taxi sets AUTO).
+- In the flow, not in the procedures, kept: A330_ECAM_APU (BS_ECAMAPU); A330_APU_MASTER and A330_APU_START (BS_APU_MASTER, BS_APU_START; PRELIMPREP 12, 13 start the APU); A330_APU_BLEED (BS_APUBLEED; PRELIMPREP 14); the eight fuel pumps (BS_FUELPUMPS, split here into the wing and the centre steps; COCKPITPREP 6 to 13); A330_SPD_PUSH, A330_HDG_PUSH and A330_ALT_PUSH (BS_FCUSPD, BS_FCUHDG, BS_FCUALT).
+
+### Before Start Checklist (BEFORE_START_CL)
+
+- Checklists: BEFOREENGSTARTTOLINE, BEFOREENGSTARTBLWLINE.
+- Order: already the simulator's. BSC_BEACON reads A330_BEACON (BEFOREENGSTARTBLWLINE 1).
+- In the checklists, not in the group, not added: A330_SEAT_BELTS and A330_NO_SMOKING (BEFOREENGSTARTTOLINE 1, 2); A330_XPDR_MODE (BEFOREENGSTARTBLWLINE 2).
+- In the group, not in the checklists, kept: A330_PARKBRK (BSC_PARKBRK's live value); the take-off speeds (BSC_TOSPEEDS).
+
+### Engine Start (ENGINE_START)
+
+- Procedures: ENGINESTART, refined with AFTERENGSTART, whose first control is the selector back to NORM, the flow's last step (ES_MODE_NORM). The action group follows ENGINESTART only.
+- Order kept (constraint): ES_ENG2 (A330_ENG2_MASTER, ENGINESTART 3) stays before ES_ENG1 (A330_ENG1_MASTER, 2). Engine 2 starts first, one engine at a time (`IniAirbusKeys.StartOrder`), and the start checklist keeps its interleave: master 2, engine 2 running, master 1, engine 1 running. Exempt in the test, flow and group.
+- In the flow, not in the procedure, kept: A330_ECAM_ENG (ES_ECAMENG). The on-ground and engine-covers guards read no panel control.
+
+### After Start (AFTER_START)
+
+- Procedure: AFTERENGSTART.
+- Order changed (e528bfa6e): AS_ANTIICE, the Captain's engine and wing anti-ice (A330_ENG1_ANTI_ICE, A330_ENG2_ANTI_ICE, A330_WING_ANTI_ICE, AFTERENGSTART 3 to 5), moved from after the nose light to between AS_APUBLEED_OFF (A330_APU_BLEED, 2) and AS_APUMASTER_OFF (A330_APU_MASTER, 6). AS_RUDDERTRIM (A330_RUD_TRIM_RESET, 7) and AS_ECAMSTS (A330_ECAM_STS, 8) were in place; the rudder trim reset still follows the spoilers' check.
+- In the procedure, not in the flow: none.
+- In the flow, not in the procedure, kept: A330_SPLR_ARM and A330_FLAPS, the Captain's, read only (the others' AS_SPOILERS_ARM, AS_FLAPS_CAPT and AS_FLAPS); A330_NOSE_LT (AS_NOSE_TAXI; TAXIOUT 1 has it); A330_ANN_LT (AS_ANN, the others' AS_COCKPITLT); A330_DOME (AS_DOME).
+
+### After Start Checklist (AFTER_START_CL)
+
+- Checklist: AFTERSTARTCHKLIST.
+- Order: already the simulator's. ASC_ANTIICE's live anti-ice (1 to 3), then ASC_RUDDER (A330_RUD_TRIM_RESET, 4).
+- In the group, with no control in the checklist, kept: ASC_ECAMSTS and ASC_PITCH.
+
+### Taxi (TAXI)
+
+- Procedures: TAXIOUT, BEFORETAKEOFFTOLINE.
+- Order: already the simulator's. TX_CONFIG (A330_TO_CONFIG) takes BEFORETAKEOFFTOLINE 4, after TX_MEMO_CHECK's seat belts and no smoking (BEFORETAKEOFFTOLINE 2, 3), not TAXIOUT 9: the place that fits.
+- In the procedures, not in the flow, not added: A330_NOSE_LT (TAXIOUT 1; After Start sets TAXI); A330_RWY_TURNOFF (TAXIOUT 2; Line-up switches it on); A330_CPT_TERR_ON_ND and A330_FO_TERR_ON_ND (6, 7); A330_CALL_FWD (8).
+- In the flow, not in the procedures, kept: A330_AUTOBRAKE (TX_AUTOBRAKE); A330_SPLR_ARM and A330_FLAPS, read by TX_MEMO_CHECK.
+
+### Taxi Checklist (TAXI_CL)
+
+- Checklist: BEFORETAKEOFFTOLINE.
+- Order: already the simulator's. TXC_MEMO_SIGNS (A330_SEAT_BELTS, A330_NO_SMOKING, 2, 3), then TXC_MEMO_TOCFG (A330_TO_CONFIG's result, 4).
+- In the checklist, not in the group, not added: A330_XPDR_MODE (1).
+- In the group, not in the checklist, kept: A330_WX_SYS and A330_WX_PWS (TXC_WXR); A330_ENG_MODE (TXC_ENGMODE's live value); A330_AUTOBRAKE (TXC_MEMO_AUTOBRK); A330_SPLR_ARM (TXC_MEMO_SPLRS); A330_FLAPS (TXC_FLAPS, TXC_MEMO_FLAPS).
+
+### Line-up (LINEUP)
+
+- Procedures: RUNWAYLINEUP, BEFORETAKEOFFBLWLINE, and TAKEOFF, whose nose, runway turn-off and landing lights are the ones this flow switches on.
+- Order changed (fe6520625): LU_STROBE (A330_STROBE, RUNWAYLINEUP 1) moved before LU_TCAS (A330_TCAS_MODE, 2); LU_NOSE_TO (A330_NOSE_LT, TAKEOFF 1) moved before LU_TURNOFF (A330_RWY_TURNOFF, TAKEOFF 2); LU_LANDING_LT (TAKEOFF 3) stays after them. LU_CABIN stays first, LU_CLEARANCE last.
+- A320FamilyTaxiAndRunwayEntryFlowTests pinned this order for all four Airbus profiles: only the iniBuilds A330's row changed, to the simulator's order.
+- In the procedures, not in the flow, not added: A330_ENG_MODE (RUNWAYLINEUP 3, BEFORETAKEOFFBLWLINE 2); A330_PACK1 and A330_PACK2 (RUNWAYLINEUP 4, 5, BEFORETAKEOFFBLWLINE 3, 4, TAKEOFF 5, 6; After Takeoff switches them on); A330_CLOCK_CHR (TAKEOFF 4); A330_WING_LT and A330_NAV_LOGO (TAKEOFF 7, 8).
+- In the flow, not in the procedures, kept: A330_CALL_ALL (LU_CABIN).
+
+### Line-up Checklist (LINEUP_CL)
+
+- Checklist: BEFORETAKEOFFBLWLINE.
+- Order: already the simulator's. LUC_TCAS (1), then LUC_PACKS' live packs (3, 4).
+- In the checklist, not in the group, not added: A330_ENG_MODE (2).
+
+### After Takeoff (AFTER_TAKEOFF)
+
+- Procedures: AFTERTAKEOFF, CLIMBTOLINE, CLIMB, CLIMBBLWLINE, FL100CLIMB. The flow acts on none of their controls, so nothing is ordered.
+- Not TAKEOFF: the flow's packs and turn-off lights are TAKEOFF's (5, 6 and 2), and TAKEOFF names each control once. That one place cannot order the lights' OFF after take-off against their ON at line-up, so TAKEOFF stays with Line-up.
+- In the procedures, not in the flow, not added: A330_APU_BLEED, A330_APU_MASTER, A330_ENG_MODE, A330_TCAS_MODE and the engine and wing anti-ice (AFTERTAKEOFF 1 to 7); A330_ISIS_BARO_STD and the engine anti-ice (CLIMB 1 to 3; the altimeters are the Captain's); A330_LANDING_LT and A330_SEAT_BELTS (FL100CLIMB 1, 2; the phase monitor's 10,000 ft lights and the seat belt automation do both); the ND filter keys (FL100CLIMB 3 to 12).
+- In the flow, not in the procedures, kept: A330_SPLR_ARM, read only (AT_SPOILERS_DISARM); A330_PACK1 and A330_PACK2 (AT_PACKS); A330_RWY_TURNOFF (AT_TURNOFF_OFF); the gear, read last (AT_GEAR_UP_CHECK, FO-13).
+
+### Descent (DESCENT)
+
+- Procedures: DESCENTPREP, DESCENT. Nothing is ordered.
+- In the procedures, not in the flow, not added: A330_CPT_TERR_ON_ND, A330_FO_TERR_ON_ND, A330_WX_TILT, A330_WX_GAIN and the engine and wing anti-ice (DESCENTPREP 1 to 7).
+- In the flow, not in the procedures, kept: A330_SEAT_BELTS (DC_SEATBELTS; FL100DESCENT 2 and APPROACH 1 have it).
+
+### Approach (APPROACH)
+
+- Procedures: FL100DESCENT, refined in because the LS go on there as in this flow, then APPROACH, INITIALAPPROACH, FINALAPPROACH. ILSAPPROACH, RNAVAPPROACH and NONPRECSNAPPROACH act only on the autopilot disconnects and the flight directors: not mapped.
+- Order: already the simulator's. AP_LS (A330_CPT_LS, A330_FO_LS, FL100DESCENT 5, 6), then AP_SEATBELTS (APPROACH 1, the place that fits), then the Captain's AP_ENGMODE (A330_ENG_MODE, APPROACH 2).
+- In the procedures, not in the flow, not added: A330_LANDING_LT (FL100DESCENT 1; the phase monitor's 10,000 ft lights); A330_CPT_ND_CSTR and A330_FO_ND_CSTR (FL100DESCENT 3, 4); A330_WX_TILT and A330_WX_GAIN (INITIALAPPROACH 1, 2); A330_TCAS_MODE, A330_NOSE_LT, A330_RWY_TURNOFF and A330_WING_ANTI_ICE (FINALAPPROACH 1 to 4).
+- In the flow, not in the procedures, kept: A330_CALL_ALL (AP_CABIN).
+
+### Approach Checklist (APPROACH_CL)
+
+- Procedure: APPROACH.
+- Order: already the simulator's. APC_SEATBELTS (1), then APC_ENGMODE's live selector (2).
+- In the group, not in the procedure, kept: the altimeter (APC_BARO's live value); A330_AUTOBRAKE (APC_AUTOBRAKE's live value).
+
+### Landing (LANDING) and the Landing Checklist (LANDING_CL)
+
+- Procedure: LANDING, which names no control. Nothing is ordered or missing.
+- In the flow and the groups, kept: the spoiler arm, the landing memo and the gear, read only (LD_SPOILERS_ARM, LD_MEMO_CHECK, LD_GEAR_DOWN_CHECK last, FO-13; the LDC_ lines).
+
+### After Landing (AFTER_LANDING)
+
+- Procedure: AFTERLANDINGPROC.
+- Order changed (5b23cdfb1): AL_LANDING_OFF (A330_LANDING_LT, 1), AL_STROBE_AUTO (A330_STROBE, 2) and AL_NOSE_TAXI (A330_NOSE_LT, 3) moved before AL_WXR_OFF (A330_WX_SYS, 6), AL_PWS_OFF (A330_WX_PWS, 7) and AL_WXR_PWS_CHECK. The APU (A330_APU_MASTER, A330_APU_START, 11, 12) and AL_ANTIICE_OFF (13 to 15) were already after them. The Fenix, the A32NX and the Headwind A330 keep the radar first; this aircraft follows its own procedure (the plan's Global Constraint).
+- In the procedure, not in the flow, not added: A330_WING_LT and A330_NAV_LOGO (4, 5); A330_ENG_MODE (8); A330_TCAS_MODE and A330_XPDR_MODE (9, 10; Shutdown sets both to STANDBY); A330_BRAKE_FAN (16).
+- In the flow, not in the procedure, kept: A330_SPLR_ARM and A330_FLAPS, the Captain's, read only (the others' AL_SPOILERS and AL_FLAPS_UP).
+
+### After Landing Checklist (AFTER_LANDING_CL)
+
+- Checklist: AFTERLANDINGCHKLIST.
+- Order: already the simulator's. ALC_WXR reads A330_WX_SYS and A330_WX_PWS (3, 4).
+- In the checklist, not in the group, not added: A330_APU_MASTER and A330_APU_START (1, 2; the After Landing flow starts the APU).
+
+### Shutdown (SHUTDOWN)
+
+- Procedure: PARKINGPROC.
+- Order changed (eab686206): after SD_ENGINES_OFF, SD_SEATBELTS_OFF (A330_SEAT_BELTS, 7), SD_BEACON_OFF (A330_BEACON, 8), SD_WING_LT_OFF (A330_WING_LT, 9) and the fuel pumps (11 to 18) moved before SD_XPDR_STBY (A330_XPDR_MODE, 19). SD_TCAS_STBY and SD_LS_OFF stay with the transponder. The on-ground guard, the parking brake check, SD_APUBLEED_ON (4), the power source wait and the masters (5, 6) kept their places.
+- In the procedure, not in the flow, not added: the engine and wing anti-ice (1 to 3; After Landing switches them off); A330_NAV_LOGO (10).
+- In the flow, not in the procedure, kept: A330_PARKBRK, read only (SD_PARKBRAKE); A330_TCAS_MODE (SD_TCAS_STBY); A330_CPT_LS and A330_FO_LS (SD_LS_OFF, the others' SD_LS1 and SD_LS2); A330_NOSE_LT (SD_NOSE_OFF) and A330_RWY_TURNOFF (SD_TURNOFF_OFF), both in PARKINGCHKLIST (11, 9); A330_ANN_LT (SD_ANN, the others' SD_COCKPITLT); A330_DOME (SD_DOME); A330_ECAM_DOOR (SD_ECAMDOOR).
+
+### Parking Checklist (PARKING_CL)
+
+- Checklist: PARKINGCHKLIST.
+- Order: already the simulator's. PKC_WINGLT (7), then PKC_FUELPUMPS (12 to 17).
+- In the checklist, not in the group, not added: A330_APU_BLEED (1); the masters (2, 3; PKC_ENGINES reads the engines stopped, not the masters); A330_SEAT_BELTS (4); A330_STROBE and A330_BEACON (5, 6); A330_NAV_LOGO, A330_RWY_TURNOFF, A330_LANDING_LT and A330_NOSE_LT (8 to 11); A330_XPDR_MODE (20).
+- In the group, not in the checklist, kept: A330_PARKBRK (PKC_PARKBRK's live value).
+
+### Securing (SECURE)
+
+- Procedure: SECUREAIRCRAFTPROC.
+- Order changed (81338f235): behind the guards, SC_OXY (A330_CREW_OXY, 1) moved before the ADIRS (SC_ADIRS_CAPT and SC_ADIRS_CHECK, A330_IRS1_MODE to A330_IRS3_MODE, 2 to 4). SC_APUBLEED (12) and SC_APUMASTER (15) moved before SC_EMEREXIT (A330_EMER_EXIT_LT, 16) and SC_NOSMOKE (A330_NO_SMOKING, 18), which now come after external power and before the batteries (19 to 21).
+- Order kept (constraint): SC_EXTPWR_OFF (A330_EXT_A, A330_EXT_B, 13, 14) stays after SC_APUMASTER (15) and the APU flap wait (FOA-10: the flap needs APU or external power to close). Exempt in the test, flow and group; the test also checks the exemption is still needed.
+- In the procedure, not in the flow, not added: A330_STROBE, A330_BEACON, A330_WING_LT, A330_NAV_LOGO, A330_RWY_TURNOFF, A330_LANDING_LT and A330_NOSE_LT (5 to 11); A330_SEAT_BELTS (17). Shutdown switches the beacon, the wing, nose and turn-off lights and the seat belts off.
+- In the flow, not in the procedure, kept: A330_DOME (SC_DOME); A330_STBY_COMPASS_LT (SC_STBYCOMPASS: the A32NX and the Headwind A330 have it, the Fenix does not).
+
+### Securing Checklist (SECURING_CL)
+
+- Checklist: SECUREAIRCRAFTCHKLIST.
+- Order: already the simulator's. SCC_OXY (4), SCC_EMEREXIT (6), then SCC_BAT (9 to 11).
+- In the checklist, not in the group, not added: A330_IRS1_MODE to A330_IRS3_MODE (1 to 3; the Securing group's SC_ADIRS reads them); A330_APU_BLEED (5); A330_SEAT_BELTS and A330_NO_SMOKING (7, 8).
+
+### Procedures no flow follows
+
+- CRUISE (the radar tilt only), GOAROUND, ILSAPPROACH, RNAVAPPROACH and NONPRECSNAPPROACH (the autopilot disconnects and the flight directors only): there is no flow for them.
+
+### For the owner (Step 3)
+
+- The steps kept because the other Airbus profiles have them are the "kept" lines above.
+- Two orders stay against the simulator's: engine 2 starts first, and external power goes after the APU flap.
+- Where the A330 now differs in order from the Fenix, the A32NX and the Headwind A330 (Electrical Power Up, Preflight, After Start, Line-up, After Landing, Shutdown, Securing), it follows its own procedure.
