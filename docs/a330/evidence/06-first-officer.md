@@ -50,7 +50,7 @@ Risk words:
 - EPU_CHK_MODE: A330_ENG_MODE, input event; sends 1 = "Norm" (unproven; measured 2026-11-19); done when sent, already set when INI_IGNITION_KNOB reads 1 (its own read); risk: not read.
 - EPU_CHK_GEAR: A330_GEAR, none (read-only, 5 s); sends nothing; done when INI_GEAR_HANDLE_STATUS reads 1; risk: none.
 - EPU_CHK_PARK: A330_PARKBRK, none (read-only, 5 s); sends nothing; done when INI_PARKING_BRAKE_STATUS reads 1 (proven 2026-11-29: the PARK BRK memo); risk: none.
-- EPU_CHK_WIPERS: A330_CPT_WIPER and A330_FO_WIPER, input event (group); sends 0 = "Off" to each (the captain's proven 2026-11-29, the first officer's unproven); done when sent, already set when CPT_WIPER_SWITCH and FO_WIPER_SWITCH both read 0; risk: not read; unseen, the first officer's (defect 4).
+- EPU_CHK_WIPERS: A330_CPT_WIPER and A330_FO_WIPER, input event (group); sends 0 = "Off" to each (the captain's proven 2026-11-29, the first officer's unproven); done when sent, already set when CPT_WIPER_SWITCH and FO_WIPER_SWITCH both read 0; risk: not read; unseen, the first officer's (defect 4). Since fadde2d51 the first officer's wiper is read back on FO_WIPER_SWITCH and the step is one group step over both wipers (below, "The wipers and altitude reporting (2026-12-01)").
 - EPU_CHK_WXR: A330_WX_SYS, input event; sends 1 = "Off" (proven 2026-11-29); done when sent, already set when INI_WX_SYS_SWITCH reads 1 (its own read; the proof is the ND); risk: not read.
 - EPU_BATS: A330_BAT1, A330_BAT2 and A330_APU_BAT, toggle (group); sends 1 = "Auto" to each (unproven); done when sent, already set when all three INI_OVHD_ELEC_BAT_n_PB_IS_AUTO read 1; risk: not read; name; lag, 2.1 to 2.3 s from cold, so the line can un-tick once; group.
 - EPU_EXTPWR: A330_EXT_A, toggle; sends 1 = "On" (unproven); done when sent, already set when INI_GEN_EXT_A_ONLINE or INI_GEN_EXT_B_ONLINE reads 1, left alone when the AVAIL lamp INI_GPU_AVAIL reads 0; risk: not read; name; lag, the lamp is read about 2 s after the batteries' write (not settled, below).
@@ -76,7 +76,7 @@ Risk words:
 - PF_WING_LT: A330_WING_LT, input event; sends 0 = "Off" (unproven); done when sent, already set when INI_WING_LIGHT_SWITCH reads 0; risk: not read; name.
 - PF_NOSMOKE: A330_NO_SMOKING, input event; sends 1 = "Auto" (unproven; "On" at 0 proven 2026-11-29); done when sent, already set when INI_NO_SMOKING_SWITCH reads 1; risk: not read; name.
 - PF_EMEREXIT: A330_EMER_EXIT_LT, input event; sends 1 = "Arm" (unproven); done when sent, already set when INI_EMER_EXIT_SWITCH reads 1; risk: not read; name.
-- PF_ALTRPTG: A330_XPDR_ALT_RPTG, input event; sends 1 = "On" (unproven); done when sent, already set when B:AIRLINER_TCAS_ALT reads 1 (read is its own input event); risk: not read; echo; name (defect 4).
+- PF_ALTRPTG: A330_XPDR_ALT_RPTG, input event; sends 1 = "On" (unproven); done when sent, already set when B:AIRLINER_TCAS_ALT reads 1 (read is its own input event); risk: not read; echo; name (defect 4). Since 43a4b8069 its own input value is its read and the step is a normal read-back step.
 - PF_TCASTRAFFIC: A330_TCAS_TRAFFIC, input event; sends 1 = "All" (unproven); done when sent, already set when INI_TCAS_MODE reads 1; risk: not read; name.
 - PF_FDS: A330_CPT_FD and A330_FO_FD, toggle (group); sends 1 = "On" to each (unproven); done when sent, already set when INI_FD1_ON and INI_FD2_ON read 1; risk: not read; name; group.
 - PF_BARO: no key, none (Captain reminder); sends nothing; done when said; risk: none.
@@ -247,7 +247,7 @@ Risk words:
 - EPU_CHK_MODE: A330_ENG_MODE, input event; sends 1 = "Norm" (unproven; measured 2026-11-19); done when INI_IGNITION_KNOB reads 1 (its own read); risk: none.
 - EPU_CHK_GEAR: A330_GEAR, none (read-only); sends nothing; done when INI_GEAR_HANDLE_STATUS reads 1; risk: none.
 - EPU_CHK_PARK: A330_PARKBRK, none (read-only); sends nothing; done when INI_PARKING_BRAKE_STATUS reads 1 (proven 2026-11-29); risk: none.
-- EPU_CHK_WIPERS: A330_CPT_WIPER and A330_FO_WIPER, input event (both); sends 0 = "Off" (the captain's proven 2026-11-29, the first officer's unproven); done when CPT_WIPER_SWITCH and FO_WIPER_SWITCH read 0; risk: unseen, the first officer's (defect 4).
+- EPU_CHK_WIPERS: A330_CPT_WIPER and A330_FO_WIPER, input event (both); sends 0 = "Off" (the captain's proven 2026-11-29, the first officer's unproven); done when CPT_WIPER_SWITCH and FO_WIPER_SWITCH read 0; risk: unseen, the first officer's (defect 4). Since fadde2d51 both are read back and the line ticks from both reads.
 - EPU_CHK_WXR: A330_WX_SYS, input event; sends 1 = "Off" (proven 2026-11-29); done when INI_WX_SYS_SWITCH reads 1 (its own read); risk: none.
 - EPU_BATS: A330_BAT1, A330_BAT2 and A330_APU_BAT, toggle (each); sends 1 = "Auto" (unproven); done when all three INI_OVHD_ELEC_BAT_n_PB_IS_AUTO read 1; risk: name.
 - EPU_EXTPWR: A330_EXT_A, toggle; sends 1 = "On" (unproven); done when INI_GEN_EXT_A_ONLINE or INI_GEN_EXT_B_ONLINE reads 1; left alone when INI_GPU_AVAIL reads 0; risk: name.
@@ -272,7 +272,7 @@ Risk words:
 - PF_WING_LT: A330_WING_LT, input event; sends 0 = "Off" (unproven); done when INI_WING_LIGHT_SWITCH reads 0; risk: name.
 - PF_NOSMOKE: A330_NO_SMOKING, input event; sends 1 = "Auto" (unproven); done when INI_NO_SMOKING_SWITCH reads 1; risk: name.
 - PF_EMEREXIT: A330_EMER_EXIT_LT, input event; sends 1 = "Arm" (unproven); done when INI_EMER_EXIT_SWITCH reads 1; risk: name.
-- PF_ALTRPTG: A330_XPDR_ALT_RPTG, input event; sends 1 = "On" (unproven); done when B:AIRLINER_TCAS_ALT reads 1 (read is its own input event); risk: echo; name (defect 4).
+- PF_ALTRPTG: A330_XPDR_ALT_RPTG, input event; sends 1 = "On" (unproven); done when B:AIRLINER_TCAS_ALT reads 1 (read is its own input event); risk: echo; name (defect 4). Since 43a4b8069 the line ticks from that read, which is the only state the aircraft keeps for the switch.
 - PF_TCASTRAFFIC: A330_TCAS_TRAFFIC, input event; sends 1 = "All" (unproven); done when INI_TCAS_MODE reads 1; risk: name.
 - PF_FDS: A330_CPT_FD and A330_FO_FD, toggle (each); sends 1 = "On" (unproven); done when INI_FD1_ON and INI_FD2_ON read 1; risk: name.
 - PF_BARO: no key, none (reminder); sends nothing; nothing read, ticked by hand or when the flow ends; risk: none.
@@ -529,7 +529,7 @@ No unproven value the First Officer writes makes aviation sense only the other w
    - Steps: PF_ALTRPTG and EPU_CHK_WIPERS, flow and checklist.
    - What is wrong: altitude reporting reads its own input event (`B:AIRLINER_TCAS_ALT`), so it reads On after any write of 1. The first officer's wiper now reads FO_WIPER_SWITCH, a variable seen only at rest, never written; the captain's CPT_WIPER_SWITCH follows 0 to 2 (measured 2026-11-29). Each needs a downstream read, still to find.
    - Evidence: `a330_control_map.json:3245, 7985`; `IniAirbusFlowDefinitions.cs:77-78, 131-132`; `IniAirbusChecklistDefinitions.cs:88, 126`; `IniAirbusStateEvaluator.cs:280`; `docs/a330/evidence/04-panels.md:1030`.
-   - Test: `A_step_read_from_its_own_input_event_says_sent_not_set`.
+   - Test: `A_step_read_from_its_own_input_event_says_sent_not_set`, then; since fadde2d51 and 43a4b8069 both are read back (`The_first_officers_wiper_is_read_back_on_its_switch`, `Altitude_reporting_is_a_normal_step_read_on_its_own_switch`).
 
 5. An ECAM page press is never read back. 2026-11-22 review: still present.
    - Steps: PF_ECAMDOOR, BS_ECAMAPU, ES_ECAMENG, AS_ECAMSTS and SD_ECAMDOOR, flow and checklist.
@@ -639,7 +639,7 @@ No unproven value the First Officer writes makes aviation sense only the other w
 - 1, the centre tank pumps: their read is never taken as the pumps. It is never read back, never "Already set", and ticks no line (ddb9ff425); where it already shows the position the panel sends nothing, and the pumps are the Captain's to check (54d76584a, which replaced 54ad9713b's failed step). Still open, for Task 4: whether a set of these events is a press, and a read that follows each pump.
 - 2, the dome light: fixed by 343062574.
 - 3, a switch step done when sent: fixed by 719f7e285.
-- 4, altitude reporting and the first officer's wiper: said "sent", no line is ticked from their reads, and a read already at the position is the Captain's to check (ddb9ff425, 54d76584a). Still open, for Task 4: a read of each that follows the switch.
+- 4, altitude reporting and the first officer's wiper: said "sent" then, no line ticked from their reads, and a read already at the position the Captain's to check (ddb9ff425, 54d76584a); since fadde2d51 the first officer's wiper is read back on FO_WIPER_SWITCH, which follows the switch, and since 43a4b8069 altitude reporting is read back on its own input value, the only state the aircraft keeps for it (both measured 2026-12-01, below).
 - 5, the ECAM page presses: fixed by ab876901b.
 - 6, the status page's number: fixed by ab876901b. The number is the map's, and the map names none for STS, so an STS press was said "sent" then, left alone while the page row read its Status, 14 (cde5e260e), with whether STS shows page 14 left for Task 4; since 0e9d1fc45 it is measured (14, 2026-11-30) and the press is read back on it.
 - 7, the start flow's 2.6 s window: fixed by 33ff1c74c, with a provisional 5 s window. Still open, for Task 4: the masters' and the start selector's measured settle time.
@@ -665,14 +665,14 @@ No unproven value the First Officer writes makes aviation sense only the other w
 
 ### What says "sent"
 
-- The reads that cannot show their switch: the centre tank pumps (their own input event), altitude reporting (its own input event) and the first officer's wiper (a variable never seen to follow a write). None has a read elsewhere in the app yet; the FUEL page and the ND are later plans. Recorder ground control was one (its own input event, since a2d5ff582) until the owner's run found `INI_GND_CTL`; since 58031595e it is read back there (below).
+- The reads that cannot show their switch: the centre tank pumps (their own input event); altitude reporting (its own input event) and the first officer's wiper (a variable never seen to follow a write) were two more then, and are read back since 43a4b8069 and fadde2d51. Neither centre pump has a read elsewhere in the app yet; the FUEL page is a later plan. Recorder ground control was one (its own input event, since a2d5ff582) until the owner's run found `INI_GND_CTL`; since 58031595e it is read back there (below).
 - The FCU's knob pushes before start (since 3b20d0d87): nothing reads a push back yet (`IniAirbusKeys.PressesNotReadBack`). Of plan 05's managed reads only the speed's is registered (`A330_M_SPD_MANAGED`, INI_SPEED_MANAGED), unmeasured on the ground then, and Task 4's first lead; since 0aeac305a it is measured (2026-11-30): the push moved nothing readable before take-off speeds were in, so the pushes stay "sent". The heading and the altitude have no read.
 - The STS page press: said "sent" then, since the map names no page for it, and left alone while INI_ECAM_ACTIVE_PAGE read 14 (unproven); since 0e9d1fc45 it is read back on its measured page, 14, and still left alone while 14 shows.
 - A write of one of these is said "<row> sent, not confirmed." It is the write's result, not a step-by-step line, so it is said whatever "Speak flow progress" is (FO-26), in a flow and on a hand tick alike; on a hand tick it is the only confirmation the pilot gets.
 - Where one of the three switches already reads the position wanted, the panel would send nothing: nothing is sent and the step is the Captain's to check, in a Captain reminder's words ("Captain action required: Check Center L and R ON"). It is neither failed nor done: no "Skipping", and its line stays unticked and out of the latch. Nothing is forced: if these controls toggle, a send would flip one that is right. A hand tick names the rows and the position wanted, as the flow step does ("Captain action required: Check Center L and Center R ON").
-- The mixed groups are split so their readable switches keep their read-back: Before Start and Shutdown write the wing pumps first (BS_FUELPUMPS_WING "Fuel pumps engine 1 and 2: ON", SD_FUELPUMPS_OFF_WING "Fuel pumps engine 1 and 2: OFF"), then the centre pumps; Electrical Power Up writes the captain's wiper (EPU_CHK_WIPER_CPT), then the first officer's. Only the echo-read step carries the line, and when the readable step did not complete it is the Captain's too, so a line is never ticked over a readable switch that failed.
-- The steps: BS_FUELPUMPS and SD_FUELPUMPS_OFF (the centre pumps, flow and checklist), PF_ALTRPTG (flow and checklist), EPU_CHK_WIPERS (the first officer's wiper, flow and checklist); AS_ECAMSTS (flow and checklist) was one then, and is read back since 0e9d1fc45.
-- Lines never ticked from those reads: BS_FUELPUMPS, SD_FUELPUMPS_OFF, PKC_FUELPUMPS, PF_ALTRPTG, EPU_CHK_WIPERS. Only the flow's send or a hand tick ticks them.
+- The mixed groups are split so their readable switches keep their read-back: Before Start and Shutdown write the wing pumps first (BS_FUELPUMPS_WING "Fuel pumps engine 1 and 2: ON", SD_FUELPUMPS_OFF_WING "Fuel pumps engine 1 and 2: OFF"), then the centre pumps; Electrical Power Up wrote the captain's wiper (EPU_CHK_WIPER_CPT), then the first officer's, then; since fadde2d51 it is one step over both. Only the echo-read step carries the line, and when the readable step did not complete it is the Captain's too, so a line is never ticked over a readable switch that failed.
+- The steps: BS_FUELPUMPS and SD_FUELPUMPS_OFF (the centre pumps, flow and checklist), PF_ALTRPTG (flow and checklist; read back since 43a4b8069), EPU_CHK_WIPERS (the first officer's wiper, flow and checklist; read back since fadde2d51); AS_ECAMSTS (flow and checklist) was one then, and is read back since 0e9d1fc45.
+- Lines never ticked from those reads: BS_FUELPUMPS, SD_FUELPUMPS_OFF, PKC_FUELPUMPS, and then PF_ALTRPTG and EPU_CHK_WIPERS (both tick from their reads since 43a4b8069 and fadde2d51). Only the flow's send or a hand tick ticks the pump lines.
 - "Sent, not confirmed" is the A330's own sentence; the Fenix and the FlyByWire A32NX have none for a write nothing can read. The Captain check uses the words every profile's Captain reminder says. A failed single switch says the same as theirs: "Skipping: <step>" in a flow, "Unable to complete: <line>" on a hand tick.
 
 ### The proof gate
@@ -1039,7 +1039,7 @@ What changed in the code, test-first, one commit each:
 
 Left as it was, with why:
 
-- Altitude reporting stays an echo read: "sent, not confirmed" over an echo that differs, the Captain's check over one already On. A `TRANSPONDER STATE` read with the transponder on is the proof to measure.
+- Altitude reporting stayed an echo read then: "sent, not confirmed" over an echo that differs, the Captain's check over one already On. A `TRANSPONDER STATE` read with the transponder on was the proof to measure; measured 2026-12-01, and since 43a4b8069 it is read back (below).
 
 For Task 6's in-sim checks:
 
@@ -1052,3 +1052,17 @@ The owner closed BA, powered the aircraft off and asked Claude to run Electrical
 
 - Electrical Power Up (34 s): masters off, start selector NORM, gear down, parking brake, the captain's wiper and the weather radar off, all read and left as they were; batteries 1, 2 and APU sent and confirmed (`INI_OVHD_ELEC_BAT_1/2/3_PB_IS_AUTO` 0 to 1, `INI_DC_BAT_BUS_IS_POWERED` 0 to 1); external A sent and confirmed (`INI_GEN_EXT_A_ONLINE` 0 to 1, AC buses 1, 2, ESS and ESS SHED 0 to 1); the annunciator lights, dome, standby compass and nav and logo lights already right; the first officer's wiper handed to the Captain (an echo read). `INI_EXT_PWR_ON` stayed 0 throughout: it is not what external power on the buses reads.
 - Preflight (55 s): both fire tests pressed, held and confirmed lit, the master warning clear and the ECAM back on its page afterwards; recorder ground control already On by `INI_GND_CTL`; IRS 1, 2 and 3 sent from 2 (ATT) to 1 (NAV) through BA's own route and read back on `INI_IRSn_STATE`, all three then aligning (`INI_IRSn_IS_ALIGNING` 1, 6 to 6.5 minutes left), so BA's route for NAV is now seen; altitude reporting handed to the Captain (still an echo read); the rest already right; the Captain reminders (QNH, cleared altitude, squawk, EFB, MCDU) spoken.
+
+### The wipers and altitude reporting (2026-12-01)
+
+About 01:00, on the ground with the aircraft powered, with the owner's go-ahead. Each input event was set through the calculator and put back; every L:var was dumped before and after.
+
+- The first officer's wiper (`A330_FO_WIPER`; input event `AIRLINER_FO_WIPER_SWITCH`, map read `FO_WIPER_SWITCH`, 0 Off, 1 Slow, 2 Fast): Slow took `FO_WIPER_SWITCH` from 0 to 1 and started `WIPER_ANIMATION_FO`; Off took it from 1 to 0 and stopped the animation. The map's read follows the switch, so it is no echo read; the sweep's "never written" was an assumption.
+- Altitude reporting (`A330_XPDR_ALT_RPTG`; input event `AIRLINER_TCAS_ALT`, map read `B:AIRLINER_TCAS_ALT`, 0 Off, 1 On): with the transponder On, `TRANSPONDER STATE:1` read 4 (ALT). Switching altitude reporting Off changed no L:var at all and `TRANSPONDER STATE` stayed 4. The aircraft does not model the switch: its own input value is the only state it has.
+
+What changed in the code, test-first, one commit each:
+
+- fadde2d51, the first officer's wiper is read back on `FO_WIPER_SWITCH`. `A330_FO_WIPER` left `EchoReads`. Electrical Power Up's two wiper steps became one group step, "Captain and First Officer Wiper Selector: OFF" (the panel names' collective for both, the id `EPU_CHK_WIPERS` kept, `EPU_CHK_WIPER_CPT` dropped): skipped when both read 0, each read back, a wiper that never moves named ("<name> not set; the others went through."), and its checklist line ticks from both reads. `(A330_FO_WIPER, 0)` left `AwaitingProof` for `MeasuredMapWrites`, dated. Tests: `The_first_officers_wiper_is_read_back_on_its_switch`, `Electrical_power_up_checks_both_wipers_as_one_step`.
+- 43a4b8069, altitude reporting is read on its own input value. `A330_XPDR_ALT_RPTG` left `EchoReads`, so `PF_ALTRPTG` is a normal step as the Fenix's: already set when it reads 1, done once it reads 1 after the write, failed ("Skipping") otherwise, and its line ticks from it. A write the aircraft ignored still reads as done: the aircraft keeps no other state to tell. `(A330_XPDR_ALT_RPTG, 1)` left `AwaitingProof` for `MeasuredMapWrites`, dated. Tests: `Altitude_reporting_is_a_normal_step_read_on_its_own_switch`; the echo tests lost their wiper and altitude cases, and `A_step_with_no_read_back_says_sent_not_set` lists the one control whose own input is its state.
+
+Only the two centre tank pumps are echo reads now.
