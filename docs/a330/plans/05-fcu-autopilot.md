@@ -130,10 +130,10 @@ As plan 01's Task 0, with this file's path and `docs(a330): claim plan 05` (`Pla
 
 Kept in this file only, so no other plan's push ever touches it.
 
-- **Status:** not started
-- **Claimed by:** none
-- **Worked by:**
-- **Started:**
+- **Status:** in progress
+- **Claimed by:** wolfman1360
+- **Worked by:** wolfman1360, with Claude (subagent-driven development: an implementer and a review a task, a whole-plan review)
+- **Started:** 2026-12-01, from 3bb416199 (the branch tip, plans 01 to 04 and 07 landed)
 - **Landed:**
 - **Tests at landing:**
 - **Tasks:**
