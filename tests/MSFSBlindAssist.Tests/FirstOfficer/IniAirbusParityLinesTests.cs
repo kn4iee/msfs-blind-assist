@@ -71,11 +71,12 @@ public class IniAirbusParityLinesTests
     private static readonly string[] BeforeGndCtl = { "PF_FIRE_APU", "PF_XBLEED" };
 
     /// <summary>
-    /// Preflight's cockpit preparation opens with "Recorder ground control: ON", as the Headwind A330's Preflight does
+    /// Preflight's cockpit preparation opens with recorder ground control ON, as the Headwind A330's Preflight does
     /// and the simulator's cockpit preparation (which presses RCDR GND CTL first), after the preliminary preparation's APU
-    /// fire test and crossbleed: the map's GND CTL at its On. Its read is its own input event, so it is an echo
+    /// fire test and crossbleed: the map's GND CTL at its On, said by its panel name, "Ground CTL: ON"
+    /// (IniAirbusPanelNamesTests). Its read is its own input event, so it is an echo
     /// (<see cref="IniAirbusKeys.EchoReads"/>): the step hands an echo already at On to the Captain, its write is said
-    /// sent (IniAirbusReadBackTests), and the line, in the Headwind A330's words, is never ticked from the echo.
+    /// sent (IniAirbusReadBackTests), and the line is never ticked from the echo.
     /// </summary>
     [Fact]
     public void Recorder_ground_control_opens_the_cockpit_preparation_in_preflight()
@@ -87,10 +88,10 @@ public class IniAirbusParityLinesTests
         var steps = Flow("PREFLIGHT").Steps;
         Assert.Equal(BeforeGndCtl, steps.Take(BeforeGndCtl.Length).Select(s => s.Id));
         var step = steps[BeforeGndCtl.Length];
-        Assert.Equal(("PF_GNDCTL", "Recorder ground control: ON", FlowStepActionType.SetSwitch, GndCtl, 1),
+        Assert.Equal(("PF_GNDCTL", "Ground CTL: ON", FlowStepActionType.SetSwitch, GndCtl, 1),
             (step.Id, step.Label, step.ActionType, step.EventName, step.TargetValue));
         Assert.Equal(new[] { "PF_GNDCTL" }, step.LinkedChecklistItemIds);
-        Assert.Equal("Captain action required: Check recorder ground control ON", step.LeaveAloneText);
+        Assert.Equal("Captain action required: Check Ground CTL ON", step.LeaveAloneText);
 
         var group = IniAirbusChecklistDefinitions.Build(Keys).Single(g => g.Id == "PREFLIGHT");
         Assert.Equal(BeforeGndCtl, group.Items.Take(BeforeGndCtl.Length).Select(i => i.Id));
@@ -114,8 +115,9 @@ public class IniAirbusParityLinesTests
     /// Before Start pushes the FCU knobs as the Headwind A330 (and the Fenix and the FlyByWire A32NX) do: speed managed,
     /// heading managed, the Captain sets the cleared altitude, then the altitude pushed, one after the other where the
     /// single Captain reminder "Set the FCU: ..." was. Each push is the definition's own FCU knob push (plan 05's press
-    /// flag, through the calculator), the panel's own write; ids, words and order are the Headwind A330's, flow and
-    /// checklist alike. A push nothing reads back yet is said sent (IniAirbusReadBackTests).
+    /// flag, through the calculator), the panel's own write; ids and order are the Headwind A330's, flow and checklist
+    /// alike, and each push is said by its FCU panel row's name (IniAirbusPanelNamesTests), the Captain's reminder in the
+    /// Headwind A330's words. A push nothing reads back yet is said sent (IniAirbusReadBackTests).
     /// </summary>
     [Fact]
     public async Task Before_start_pushes_the_fcu_knobs_as_the_headwind_a330()
@@ -138,7 +140,7 @@ public class IniAirbusParityLinesTests
         {
             var step = steps.Single(s => s.Id == id);
             var line = lines.Single(i => i.Id == id);
-            Assert.Equal(headwindSteps.Single(s => s.Id == id).Label, step.Label);
+            Assert.Equal(key == null ? headwindSteps.Single(s => s.Id == id).Label : def.GetVariables()[key].DisplayName, step.Label);
             Assert.Equal(headwindLines.Single(i => i.Id == id).Label, line.Label);
             if (key == null)
             {
@@ -165,21 +167,23 @@ public class IniAirbusParityLinesTests
     /// <summary>
     /// After Start resets the rudder trim, as the Headwind A330, the Fenix and the FlyByWire A32NX do (the simulator's
     /// After Engine Start presses the trim's RESET push-button too): plan 04 added the aircraft's Trim Reset key. The
-    /// step comes where the Headwind A330's does, after the ground spoilers; it presses the key once (its press is the
-    /// step, as APU START's), and completes its own line and the After Start Checklist's "Rudder trim: NEUTRAL", as theirs
-    /// do, so a reset that could not be sent leaves both unticked. "Rudder trim: NEUTRAL" stays a line the pilot confirms.
-    /// The route is the panel's own press of a key with a press value: one set through its input event.
+    /// step comes where the Headwind A330's does, after the ground spoilers, said by its panel name, "Trim Reset"
+    /// (IniAirbusPanelNamesTests); it presses the key once (its press is the step, as APU START's), and completes its own
+    /// line and the After Start Checklist's "Rudder trim: NEUTRAL", as theirs do, so a reset that could not be sent leaves
+    /// both unticked. "Rudder trim: NEUTRAL" stays a line the pilot confirms. The route is the panel's own press of a key
+    /// with a press value: one set through its input event.
     /// </summary>
     [Fact]
     public async Task The_rudder_trim_is_reset_after_start_as_the_headwind_a330()
     {
-        var headwindStep = HwA330FlowDefinitions.Build().Single(f => f.Id == "AFTER_START").Steps.Single(s => s.Id == "AS_RUDDERTRIM");
         var headwindLine = HwA330ChecklistDefinitions.Build().Single(g => g.Id == "AFTER_START").Items.Single(i => i.Id == "AS_RUDDERTRIM");
+        string panelName = new IniA330Definition().GetVariables()[TrimReset].DisplayName;
+        Assert.Equal("Trim Reset", panelName);
         var steps = Flow("AFTER_START").Steps;
         var ids = steps.Select(s => s.Id).ToList();
         Assert.Equal(ids.IndexOf("AS_SPOILERS_CHECK") + 1, ids.IndexOf("AS_RUDDERTRIM"));
         var step = steps.Single(s => s.Id == "AS_RUDDERTRIM");
-        Assert.Equal((headwindStep.Label, FlowStepActionType.SetSwitch, TrimReset, 1),
+        Assert.Equal((panelName, FlowStepActionType.SetSwitch, TrimReset, 1),
             (step.Label, step.ActionType, step.EventName, step.TargetValue));
         Assert.Equal(new[] { "AS_RUDDERTRIM", "ASC_RUDDER" }, step.LinkedChecklistItemIds);
 

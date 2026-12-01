@@ -312,7 +312,7 @@ public class IniAirbusReadBackTests
     private const string DomeKey = "A330_DOME";        // CTL TOGGLE: 0 On, 1 Off (both proven 2026-11-29)
     private const string DomeLtsKey = "A330_STORM_LT"; // DOME LTS: 1 Bright, 2 Dim (both proven 2026-11-29)
 
-    /// <summary>"Dome light: OFF" aims at the aircraft's own Off (1), never the nameless 2, and a dome at its own Off
+    /// <summary>"CTL Toggle: OFF" (the dome light off) aims at the aircraft's own Off (1), never the nameless 2, and a dome at its own Off
     /// reads done: it was pressed to 2, and a tick on a switch that was right stayed open.</summary>
     [Theory]
     [InlineData("AFTER_START", "AS_DOME")]
@@ -332,7 +332,7 @@ public class IniAirbusReadBackTests
         Assert.Equal(new[] { (DomeKey, 1) }, await ActionWrites(line));
     }
 
-    /// <summary>"Dome light: BRIGHT" switches the dome on (CTL TOGGLE 0) AND sets DOME LTS to Bright (1): the dome's
+    /// <summary>"CTL Toggle: ON, Dome Lights: BRIGHT" switches the dome on (CTL TOGGLE 0) AND sets DOME LTS to Bright (1): the dome's
     /// brightness is DOME LTS's, which the First Officer never wrote, so BRIGHT lit it at whatever DOME LTS was.</summary>
     [Theory]
     [InlineData("ELECTRICAL_POWER_UP", "ELEC_POWER_UP", "EPU_DOME")]
@@ -471,10 +471,10 @@ public class IniAirbusReadBackTests
     // ---------------------------------------------------------------- a group step (defect 8)
 
     /// <summary>
-    /// Electrical Power Up's "Batteries: ON" with batteries 1 and 2 read Off and the APU battery unread: the APU
+    /// Electrical Power Up's "Batteries: AUTO" with batteries 1 and 2 read Off and the APU battery unread: the APU
     /// battery, a toggle whose state is unknown, is refused, after the other two were pressed. The step still fails, so
     /// its line stays out of the latch (FO-6, FO-7), but the First Officer first names the switch it could not press, so
-    /// "Skipping: Batteries: ON" is never heard alone over two batteries that moved. The checklist line's action says
+    /// "Skipping: Batteries: AUTO" is never heard alone over two batteries that moved. The checklist line's action says
     /// the same. The names are the definition's own row names.
     /// </summary>
     [Fact]
@@ -496,7 +496,7 @@ public class IniAirbusReadBackTests
         await RunToEnd(flowManager, flow);
 
         Assert.Equal(new[] { "set AIRLINER_ELEC_BAT1 1", "set AIRLINER_ELEC_BAT2 1" }, io.Sent);
-        int named = speech.All.IndexOf(said), skipped = speech.All.IndexOf("Skipping: Batteries: ON");
+        int named = speech.All.IndexOf(said), skipped = speech.All.IndexOf("Skipping: Batteries: AUTO");
         Assert.True(named >= 0, "the switch it could not press was never named: " + string.Join(" | ", speech.All));
         Assert.True(skipped > named, "the step's skip was not said after the switch it could not press: " + string.Join(" | ", speech.All));
         Assert.Contains("EPU_BATS", flowManager.UnfinishedChecklistItemIds);   // a failed step stays out of the latch
@@ -589,7 +589,7 @@ public class IniAirbusReadBackTests
         Assert.Equal(3, io.Sent.Count);
         string battery2 = new IniA330Definition().GetVariables()["A330_BAT2"].DisplayName;
         string said = $"{battery2} not set; the others went through.";
-        int named = speech.All.IndexOf(said), skipped = speech.All.IndexOf("Skipping: Batteries: ON");
+        int named = speech.All.IndexOf(said), skipped = speech.All.IndexOf("Skipping: Batteries: AUTO");
         Assert.True(named >= 0 && skipped > named, "the battery that never moved was not named before the skip: " + string.Join(" | ", speech.All));
         Assert.Contains("EPU_BATS", flowManager.UnfinishedChecklistItemIds);
     }
@@ -741,7 +741,7 @@ public class IniAirbusReadBackTests
         var (flow, checklist) = await RunSteps(exec, state, speech, "BEFORE_START", "BS_FUELPUMPS_WING", "BS_FUELPUMPS");
         Assert.Equal(wing.Select(p => $"set {EventOf(p.Key)} 1"), io.Sent);   // each wing pump pressed once, none centre
         Assert.All(wing, p => Assert.Equal(p.On, state.GetValue(p.Key)));       // and read back On
-        AssertCaptainChecks(speech, flow, checklist, "BEFORE_START", "BS_FUELPUMPS", "the centre tank pumps ON");
+        AssertCaptainChecks(speech, flow, checklist, "BEFORE_START", "BS_FUELPUMPS", "Center L and R ON");
 
         // the first officer's wiper OFF on a cold start: the captain's already reads Off, the first officer's goes to the Captain
         string[] wipers = { "A330_CPT_WIPER", "A330_FO_WIPER" };
@@ -749,7 +749,7 @@ public class IniAirbusReadBackTests
         (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, wipers.Select(EventOf).ToArray(), (wipers[0], 0), (wipers[1], 0));
         (flow, checklist) = await RunSteps(exec, state, speech, "ELECTRICAL_POWER_UP", "EPU_CHK_WIPER_CPT", "EPU_CHK_WIPERS");
         Assert.Empty(io.Sent);
-        AssertCaptainChecks(speech, flow, checklist, "ELEC_POWER_UP", "EPU_CHK_WIPERS", "the first officer's wiper OFF");
+        AssertCaptainChecks(speech, flow, checklist, "ELEC_POWER_UP", "EPU_CHK_WIPERS", $"{RowName(wipers[1])} OFF");
 
         // altitude reporting over an echo of On
         const string alt = "A330_XPDR_ALT_RPTG";
@@ -757,7 +757,7 @@ public class IniAirbusReadBackTests
         (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(alt) }, (alt, 1));
         (flow, checklist) = await RunSteps(exec, state, speech, "PREFLIGHT", "PF_ALTRPTG");
         Assert.Empty(io.Sent);
-        AssertCaptainChecks(speech, flow, checklist, "PREFLIGHT", "PF_ALTRPTG", "altitude reporting ON");
+        AssertCaptainChecks(speech, flow, checklist, "PREFLIGHT", "PF_ALTRPTG", $"{RowName(alt)} ON");
 
         // the centre pumps OFF at Shutdown over an echo of Off; the wing pumps already read Off
         io = new A330PanelSetTests.FakeIo();
@@ -765,7 +765,7 @@ public class IniAirbusReadBackTests
             wing.Select(p => (p.Key, (double)p.Off)).Append((left, 1.0)).Append((right, 1.0)).ToArray());
         (flow, checklist) = await RunSteps(exec, state, speech, "SHUTDOWN", "SD_FUELPUMPS_OFF_WING", "SD_FUELPUMPS_OFF");
         Assert.Empty(io.Sent);
-        AssertCaptainChecks(speech, flow, checklist, "SHUTDOWN", "SD_FUELPUMPS_OFF", "the centre tank pumps OFF");
+        AssertCaptainChecks(speech, flow, checklist, "SHUTDOWN", "SD_FUELPUMPS_OFF", "Center L and R OFF");
 
         // a hand tick: the wing pumps written and read back, the centre pumps named for the Captain
         io = new A330PanelSetTests.FakeIo();
@@ -799,7 +799,7 @@ public class IniAirbusReadBackTests
         (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(gnd) }, (gnd, 1));
         (flow, checklist) = await RunSteps(exec, state, speech, "PREFLIGHT", "PF_GNDCTL");
         Assert.Empty(io.Sent);
-        AssertCaptainChecks(speech, flow, checklist, "PREFLIGHT", "PF_GNDCTL", "recorder ground control ON");
+        AssertCaptainChecks(speech, flow, checklist, "PREFLIGHT", "PF_GNDCTL", $"{RowName(gnd)} ON");
     }
 
     /// <summary>
@@ -826,7 +826,7 @@ public class IniAirbusReadBackTests
         (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>());
         exec.CalcCanLand = _ => false;
         (flow, _) = await RunSteps(exec, state, speech, "BEFORE_START", steps);
-        Assert.Contains("Skipping: FCU speed: managed", speech.All);
+        Assert.Contains($"Skipping: {RowName("A330_SPD_PUSH")}", speech.All);
         Assert.DoesNotContain(speech.All, l => l.Contains(" sent, ", StringComparison.Ordinal));
         Assert.All(steps, id => Assert.Contains(id, flow.UnfinishedChecklistItemIds));
     }
@@ -926,7 +926,7 @@ public class IniAirbusReadBackTests
     }
 
     /// <summary>
-    /// "ECAM page: door" presses DOOR, and the step is done only once the system display reads the door page (the
+    /// "ECAM Door" presses DOOR, and the step is done only once the system display reads the door page (the
     /// number the map's key selects); a page that never shows fails it, once the switch window has passed. A page
     /// already showing is not pressed again (a second press returns the display to automatic). The status page, which
     /// the map names no number for, is pressed, never read back, and said sent.
@@ -1124,7 +1124,7 @@ public class IniAirbusReadBackTests
         Assert.Equal("TCAS Altitude sent, not confirmed.", TestCulture.Run(culture,
             () => IniAirbusActionExecutor.SentSentence(new[] { "TCAS Altitude" })));
         // an echo already at the position: the Captain checks it
-        Assert.Equal("Captain action required: Check the centre tank pumps ON", TestCulture.Run(culture,
-            () => IniAirbusActionExecutor.CaptainCheckSentence("the centre tank pumps ON")));
+        Assert.Equal("Captain action required: Check Center L and R ON", TestCulture.Run(culture,
+            () => IniAirbusActionExecutor.CaptainCheckSentence("Center L and R ON")));
     }
 }
