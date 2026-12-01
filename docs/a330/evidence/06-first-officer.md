@@ -641,13 +641,13 @@ No unproven value the First Officer writes makes aviation sense only the other w
 - 3, a switch step done when sent: fixed by 719f7e285.
 - 4, altitude reporting and the first officer's wiper: said "sent", no line is ticked from their reads, and a read already at the position is the Captain's to check (ddb9ff425, 54d76584a). Still open, for Task 4: a read of each that follows the switch.
 - 5, the ECAM page presses: fixed by ab876901b.
-- 6, the status page's number: fixed by ab876901b. The number is now the map's, and the map names none for STS, so an STS press is said "sent"; it is left alone while the page row reads its Status, 14 (cde5e260e). Still open, for Task 4: whether STS shows page 14.
+- 6, the status page's number: fixed by ab876901b. The number is the map's, and the map names none for STS, so an STS press was said "sent" then, left alone while the page row read its Status, 14 (cde5e260e), with whether STS shows page 14 left for Task 4; since 0e9d1fc45 it is measured (14, 2026-11-30) and the press is read back on it.
 - 7, the start flow's 2.6 s window: fixed by 33ff1c74c, with a provisional 5 s window. Still open, for Task 4: the masters' and the start selector's measured settle time.
 - 8, a group refused on one key: fixed by 657e0bc51.
 - 9, a write the panel refuses: fixed by 667f040c6.
 - 10, Electrical Power Up in flight: fixed by d9dbaa40b. The cut-guard sweep's opening-guard check pins it; no separate test.
-- 11, three Captain lines ticked with nothing read: fixed by 0af1d78b2. After Takeoff's and After Landing's "Ground spoilers: DISARM" and After Landing's "Flaps: UP" are each a Captain reminder followed by a read-only check, and the line is ticked only when its state reads true (`A_captain_line_is_ticked_only_when_its_state_reads_true`).
-- 12, the Landing reminder over an extended speed brake: fixed by e56550200. While the arm is the Captain's, the reminder reads `A330_SPDBRK` and says the shared leave-alone words over an extended speed brake instead of ARM (`The_arm_reminder_warns_over_an_extended_speed_brake`). The First Officer's own arm, as the Fenix's, waits for Task 4 to measure it.
+- 11, three Captain lines ticked with nothing read: fixed by 0af1d78b2, which made After Takeoff's and After Landing's "Ground spoilers: DISARM" and After Landing's "Flaps: UP" each a Captain reminder followed by a read-only check then; since cc548dd53 and cc2c803e4 (Task 4's measurements) they are First Officer writes, read back, as the Fenix's (`A_first_officer_line_writes_and_reads_back_its_control_as_the_fenixs`).
+- 12, the Landing reminder over an extended speed brake: fixed by e56550200, which made the Captain's reminder read `A330_SPDBRK` and say the shared leave-alone words instead of ARM then; since 975c31c85 the arm is the First Officer's, as the Fenix's, and is left alone over an extended speed brake (`The_arm_is_already_set_only_when_armed_and_left_alone_over_an_extended_speed_brake`).
 - 13, both masters open together: for Task 6 (Step 1).
 - 14, the lines the Headwind A330 has and this profile lacks: fixed by a2d5ff582 (Preflight's "Recorder ground control: ON"), 3b20d0d87 (Before Start's FCU managed pushes) and 03f4ff8ed with 0ee15753e (the Taxi and Approach engine mode lines say the selector, in the panel's words). Below, "Task 3's parity items".
 - 15, the autobrake's route: fixed by 3364fa8e6.
@@ -658,20 +658,20 @@ No unproven value the First Officer writes makes aviation sense only the other w
 - A switch's window is 4 s: the batteries from cold, the slowest switch plan 04 measured, settle in 2.1 to 2.3 s. The ECAM page presses use it too.
 - The engine masters and the start selector, wherever they are written, have 5 s. It is provisional until Task 4 measures them in the sim.
 - A step is done only once its control reads the position written. Otherwise it fails: the flow says "Skipping: <step>" and keeps its lines out of the latch. A group names a switch that never moved: "Battery 2 not set; the others went through."
-- An ECAM page press is done once INI_ECAM_ACTIVE_PAGE shows the page the map's key selects; a page already showing is still left alone.
-- The checklist lines of those pages (PF_ECAMDOOR, BS_ECAMAPU, ES_ECAMENG, SD_ECAMDOOR) read the same page, so a hand tick whose page never shows is undone and said "Unable to complete" (FO-9), where it once stayed ticked in silence; a tick over the page already showing presses nothing. The STS line reads nothing (the map names no number for its page): its press is said "sent".
+- An ECAM page press is done once INI_ECAM_ACTIVE_PAGE shows the page the map's key selects (STS: its measured 14, since 0e9d1fc45); a page already showing is still left alone.
+- The checklist lines of those pages (PF_ECAMDOOR, BS_ECAMAPU, ES_ECAMENG, SD_ECAMDOOR, and AS_ECAMSTS since 0e9d1fc45) read the same page, so a hand tick whose page never shows is undone and said "Unable to complete" (FO-9), where it once stayed ticked in silence; a tick over the page already showing presses nothing. The STS line read nothing then (the map names no number for its page) and its press was said "sent"; since 0e9d1fc45 it reads its measured page.
 - A momentary key (APU START, T.O CONFIG, CALL ALL) has no position: its press is the step, as on the other Airbus profiles. APU START is followed by the AVAIL wait.
 - The 10,000 ft landing and nose light writes are read back too; the call-out itself is still said as the altitude is crossed.
 
 ### What says "sent"
 
 - The reads that cannot show their switch: the centre tank pumps (their own input event), altitude reporting (its own input event), recorder ground control (its own input event, since a2d5ff582) and the first officer's wiper (a variable never seen to follow a write). None has a read elsewhere in the app yet; the FUEL page and the ND are later plans.
-- The FCU's knob pushes before start (since 3b20d0d87): nothing reads a push back yet (`IniAirbusKeys.PressesNotReadBack`). Of plan 05's managed reads only the speed's is registered (`A330_M_SPD_MANAGED`, INI_SPEED_MANAGED), and it is unmeasured on the ground; the heading and the altitude have none. That speed read is Task 4's first lead for reading the speed push back.
-- The STS page press: the map names no page for it. It is left alone while INI_ECAM_ACTIVE_PAGE reads 14, the number the map's page row names Status (unproven: if it is wrong, the guard only never fires).
+- The FCU's knob pushes before start (since 3b20d0d87): nothing reads a push back yet (`IniAirbusKeys.PressesNotReadBack`). Of plan 05's managed reads only the speed's is registered (`A330_M_SPD_MANAGED`, INI_SPEED_MANAGED), unmeasured on the ground then, and Task 4's first lead; since 0aeac305a it is measured (2026-11-30): the push moved nothing readable before take-off speeds were in, so the pushes stay "sent". The heading and the altitude have no read.
+- The STS page press: said "sent" then, since the map names no page for it, and left alone while INI_ECAM_ACTIVE_PAGE read 14 (unproven); since 0e9d1fc45 it is read back on its measured page, 14, and still left alone while 14 shows.
 - A write of one of these is said "<row> sent, not confirmed." It is the write's result, not a step-by-step line, so it is said whatever "Speak flow progress" is (FO-26), in a flow and on a hand tick alike; on a hand tick it is the only confirmation the pilot gets.
 - Where one of the three switches already reads the position wanted, the panel would send nothing: nothing is sent and the step is the Captain's to check, in a Captain reminder's words ("Captain action required: Check Center L and R ON"). It is neither failed nor done: no "Skipping", and its line stays unticked and out of the latch. Nothing is forced: if these controls toggle, a send would flip one that is right. A hand tick names the rows and the position wanted, as the flow step does ("Captain action required: Check Center L and Center R ON").
 - The mixed groups are split so their readable switches keep their read-back: Before Start and Shutdown write the wing pumps first (BS_FUELPUMPS_WING "Fuel pumps engine 1 and 2: ON", SD_FUELPUMPS_OFF_WING "Fuel pumps engine 1 and 2: OFF"), then the centre pumps; Electrical Power Up writes the captain's wiper (EPU_CHK_WIPER_CPT), then the first officer's. Only the echo-read step carries the line, and when the readable step did not complete it is the Captain's too, so a line is never ticked over a readable switch that failed.
-- The steps: BS_FUELPUMPS and SD_FUELPUMPS_OFF (the centre pumps, flow and checklist), PF_ALTRPTG (flow and checklist), EPU_CHK_WIPERS (the first officer's wiper, flow and checklist), AS_ECAMSTS (flow and checklist).
+- The steps: BS_FUELPUMPS and SD_FUELPUMPS_OFF (the centre pumps, flow and checklist), PF_ALTRPTG (flow and checklist), EPU_CHK_WIPERS (the first officer's wiper, flow and checklist); AS_ECAMSTS (flow and checklist) was one then, and is read back since 0e9d1fc45.
 - Lines never ticked from those reads: BS_FUELPUMPS, SD_FUELPUMPS_OFF, PKC_FUELPUMPS, PF_ALTRPTG, EPU_CHK_WIPERS. Only the flow's send or a hand tick ticks them.
 - "Sent, not confirmed" is the A330's own sentence; the Fenix and the FlyByWire A32NX have none for a write nothing can read. The Captain check uses the words every profile's Captain reminder says. A failed single switch says the same as theirs: "Skipping: <step>" in a flow, "Unable to complete: <line>" on a hand tick.
 
@@ -700,10 +700,10 @@ The A330 joined these:
 
 Left out, each with its reason:
 
-- A320FamilyLandingFlowTests and A320FamilyLandingFlowBehaviourTests: the Landing flow writes no spoiler arm; the spoilers stay the Captain's until Task 4 measures the arm.
-- A320FamilyTakeoffFlapsNoPlanTests: no takeoff flaps write; the flaps stay the Captain's.
+- A320FamilyLandingFlowTests and A320FamilyLandingFlowBehaviourTests: left out then, as the Landing flow wrote no spoiler arm; since 975c31c85 (the behaviour runs) and 60bdb88e5 (the structure, once After Start's arm was the First Officer's too) the A330 is in both.
+- A320FamilyTakeoffFlapsNoPlanTests: left out then, as there was no take-off flaps write; since e22f6c3a5 (every flap detent measured) the A330 is in it.
 - A320FamilyLabelWordingTests' cockpit lights and CVR theory: the aircraft has no cockpit lighting scene and no CVR test control.
-- The behaviour tests' LD_SPOILERS_ARM row: no spoiler arm write until Task 4. The rudder trim rows left this list with 0a55b8998, which added the reset.
+- The behaviour tests' LD_SPOILERS_ARM row: left out then, with no spoiler arm write; since 975c31c85 the A330 runs it. The rudder trim rows left this list with 0a55b8998, which added the reset.
 - FoEngineAndGroundGuardTests' engine and IRS ticks: the two master ticks only; SC_ADIRS writes nothing, as the ADIRS are the Captain's.
 - A320FamilyParityTests: it compares a Fenix side with an A32NX side, and the A330 is a copy of neither.
 
@@ -935,6 +935,7 @@ The decisions Claude took while building plan 06, and where the result differs f
 - The STS page. Until Task 4 its press was said "sent", never read back, since the map names no page number for STS, and left alone while the page read 14, unproven. Measured 2026-11-30: STS shows page 14. Its press is now read back by that measured page (a constant, `IniAirbusKeys.EcamStatusPage`, used only where the map is silent; the map is plan 04's and stays as it is), still left alone while 14 shows, and its checklist line reads the page, as the ENG, APU and DOOR presses read the map's own number.
 - Lines whose real check is a display say "sent". The FUEL page and the ND would confirm the echo-read switches, but those windows are plans 08 and 09. If wrong: a weaker check until then.
 - A momentary key (APU START, T.O CONFIG, CALL ALL, the rudder trim reset) is the step itself, as on every Airbus profile; its result is read elsewhere (the APU's AVAIL wait, the memo).
+- After Start and After Landing write only on the ground (8bc6f708f): their ground guard and the airborne leave-alones on the arm, take-off flaps, disarm and flaps up lines are an A330 difference from the Fenix, on purpose, since these writes now move real controls. Why: started in flight, After Landing would disarm the spoilers and raise the flaps. If wrong: a flow run late in the air stops at its guard. Also seen on the Fenix, the A32NX and the Headwind A330, for their own work.
 
 ### The automatic flaps (spec D6)
 
@@ -978,9 +979,11 @@ The decisions Claude took while building plan 06, and where the result differs f
 - Built on the A330 branch's tip, which holds plan 04's landed work. Pushed to the shared branch at the owner's word on 2026-11-30.
 - Task 4 (the writes measured in the sim) and Task 6's run need the owner and the simulator; everything else was done in code first, each change test-first.
 
-### For Task 6's in-sim Securing check
+### For Task 6's in-sim checks
 
-- The dome and standby compass steps now come after the batteries go off, and each is read back. Confirm their reads still move on a dark aircraft; if they do not, those two steps say "Skipping" there.
+- Securing: the dome and standby compass steps now come after the batteries go off, and each is read back. Confirm their reads still move on a dark aircraft; if they do not, those two steps say "Skipping" there.
+- After Start's spoiler arm over an extended speed brake: it has no leave-alone, as the Fenix's and the A32NX's After Start arms have none (only the Landing arm's, FOA-11). Confirm what the arm does to an extended speed brake lever on the ground.
+- After Takeoff's disarm in flight: the disarm was measured on the ground only (2026-11-30). Confirm it lands and reads back in the air.
 
 ## Measured on 2026-11-30 (Task 4, on the ground)
 
@@ -1012,6 +1015,7 @@ Each change test-first, one commit each:
 - 0aeac305a, the comments: the FCU speed push keeps "sent", with this measurement; the schedule's detents then unmeasured were named.
 - 60bdb88e5, After Start arms the ground spoilers, as the Fenix's: `AS_SPOILERS_ARM` writes the arm, read back, with no leave-alone (theirs has none), replacing the Captain reminder and read-only check; the A330 joins `A320FamilyLandingFlowTests`.
 - e22f6c3a5, the take-off flaps from the plan, as the Fenix's: `AS_FLAPS` takes the SimBrief plan's take-off flaps (1, 2 or 3, the lever's index), read back on the lever, skips silently with no plan (FO-20), and "Flaps: set for takeoff" follows unless the lever reads a take-off position; the A330 joins `A320FamilyTakeoffFlapsNoPlanTests`; the proof gate lists the lever at 2, 3 and 4.
+- 8bc6f708f, After Start and After Landing write only on the ground: each opens with the A330's ground guard (`AS_ON_GROUND`, `AL_ON_GROUND`: stock SIM ON GROUND, read only, Stop, unread fails), and the arm, take-off flaps, disarm and flaps up lines are left alone off the ground. An A330 difference from the Fenix, on purpose: these writes now move real controls (started in flight, After Landing would disarm the spoilers and raise the flaps). Also seen on the Fenix, the A32NX and the Headwind A330, for their own work.
 
 Left as they were, with why:
 
