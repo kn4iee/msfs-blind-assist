@@ -63,6 +63,28 @@ public partial class IniA330Definition
         }
     }
 
+    // ---- The app's automation (UniversalAutomationService): AP 1 is a toggle, pressed only on a definite OFF. ----
+
+    /// <summary>Presses AP 1, the same press the AP 1 button sends, when both autopilots read off. No announcer: when
+    /// the calculator path cannot land nothing is pressed and nothing is said (the service retries); a press is
+    /// never queued for later. Called from the UI thread ([SIM-20]).</summary>
+    public override void EngageAutopilot(SimConnectManager simConnect)
+    {
+        string? key = A330FcuAutopilotEngage.PressFor(simConnect.GetCachedVariableValue);
+        if (key == null || !simConnect.CalcWriteCanLand) return;
+        string? pulse = AutopilotButtons.FirstOrDefault(b => b.key == key).pulse;
+        if (pulse != null) Pulse(simConnect, pulse);
+    }
+
+    public override bool? IsAutopilotEngaged(SimConnectManager simConnect)
+        => A330FcuAutopilotEngage.IsEngaged(simConnect.GetCachedVariableValue);
+
+    /// <summary>The AP state reaches the cache with the 1 Hz batch: a retry sooner could land on an autopilot the
+    /// previous press already engaged, and the toggle would switch it off.</summary>
+    public override int AutopilotEngageRetryIntervalMs => ToggleAutopilotEngageRetryIntervalMs;
+
+    public override bool AutopilotEngageWaitsForState => true;
+
     // Also used by Readouts (plan 10).
     private bool SpeedManaged() => (_sim?.GetCachedVariableValue(A330SharedKeys.MSpdManaged) ?? 0) > 0.5;
 

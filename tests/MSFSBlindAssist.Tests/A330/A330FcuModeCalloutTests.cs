@@ -10,7 +10,7 @@ namespace MSFSBlindAssist.Tests;
 /// own Ctrl+M row, the first reading silent. The generic announce path is MainForm's Step 6; Deliver below mirrors
 /// it (the definition first, the Ctrl+M mute, the description from the variable, the monitor's first-reading rule).</summary>
 [Collection("SettingsManagerGlobalState")]
-public class A330FcuModeCalloutTests : IDisposable
+public class A330FcuModeCalloutTests : A330FcuAnnounceTestBase
 {
     private static readonly (string A330Key, string FenixKey)[] Pairs =
     {
@@ -18,57 +18,6 @@ public class A330FcuModeCalloutTests : IDisposable
         (A330FcuState.HeadingDot, "I_FCU_HEADING_MANAGED"),
         (A330FcuState.AltitudeDot, "I_FCU_ALTITUDE_MANAGED"),
     };
-
-    private readonly List<string> _savedMutes;
-
-    public A330FcuModeCalloutTests()
-    {
-        _savedMutes = SettingsManager.Current.A330DisabledMonitorVariables;
-        SettingsManager.Current.A330DisabledMonitorVariables = new List<string>();
-        SettingsManager.Current.RebuildDisabledMonitorVariableCaches();
-    }
-
-    public void Dispose()
-    {
-        SettingsManager.Current.A330DisabledMonitorVariables = _savedMutes;
-        SettingsManager.Current.RebuildDisabledMonitorVariableCaches();
-    }
-
-    public static TheoryData<string> Cultures() => new() { "de-DE", "sv-SE", "en-US" };
-
-    private sealed class Session
-    {
-        public readonly IniA330Definition Def = new();
-        public readonly SpeechCapture Speech = new();
-        private readonly SimVarMonitor _monitor = new();
-        private readonly Dictionary<string, SimVarDefinition> _vars;
-
-        public Session()
-        {
-            _vars = Def.GetVariables();
-            _monitor.EnableAnnouncements();
-            _monitor.ValueChanged += (_, e) => { if (!e.IsInitialValue && e.Description.Length > 0) Speech.Announce(e.Description); };
-        }
-
-        /// <summary>One delivery as MainForm's Step 6 handles it for a Continuous announced variable.</summary>
-        public void Deliver(string key, double value)
-        {
-            if (Def.ProcessSimVarUpdate(key, value, Speech)) return;
-            var d = _vars[key];
-            if (!d.IsAnnounced || d.UpdateFrequency != UpdateFrequency.Continuous) return;
-            if (IniA330Definition.DisabledMonitorSet.Contains(key)) return;
-            string description = d.ValueDescriptions.TryGetValue(value, out string? text)
-                ? $"{d.DisplayName}: {text}"
-                : FormattableString.Invariant($"{d.DisplayName}: {value}");
-            _monitor.ProcessUpdate(key, value, description);
-        }
-    }
-
-    private static void Mute(string key)
-    {
-        SettingsManager.Current.A330DisabledMonitorVariables.Add(key);
-        SettingsManager.Current.RebuildDisabledMonitorVariableCaches();
-    }
 
     [Fact]
     public void The_sentences_are_the_Fenixs_own()
