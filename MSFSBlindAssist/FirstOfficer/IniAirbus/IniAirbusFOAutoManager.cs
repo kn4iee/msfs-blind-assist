@@ -4,9 +4,10 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 
 /// <summary>
 /// The iniBuilds A330's automation manager: the FlyByWire A32NX's and A380's automatic flap schedule (spec D6), behind
-/// the same "Auto-manage flaps" setting, and SWITCHED OFF until plan 06's Task 4 measures the flap lever's write and
-/// read through the First Officer's route (<see cref="IniAirbusKeys.FlapWriteMeasured"/>): while that is false nothing
-/// reaches the lever, whatever the setting says. Each transition is <see cref="IniAirbusFlapSchedule.Decide"/>; the
+/// the same "Auto-manage flaps" setting, and SWITCHED OFF until both of D6's conditions are measured: the flap lever's
+/// write and read through the First Officer's route (<see cref="IniAirbusKeys.FlapWriteMeasured"/>, plan 06's Task 4)
+/// and the F, S and green dot speeds live in flight (<see cref="IniAirbusKeys.FlapSpeedsMeasured"/>, plan 11): while
+/// either is false nothing reaches the lever, whatever the setting says. Each transition is <see cref="IniAirbusFlapSchedule.Decide"/>; the
 /// rest is the FlyByWire managers' (<c>FbwA320FOAutoManager</c>, <c>FbwA380FOAutoManager</c>), constant for constant:
 /// the approach context armed only on a real descent, the go-around detection, the retraction only after a takeoff or
 /// go-around it watched, the 4 s dwell and never re-fighting the pilot. Takeoff flaps stay the Captain's, and so does
@@ -41,8 +42,10 @@ public sealed class IniAirbusFOAutoManager : IFoAutoManager
     }
     private bool _autoFlapsEnabled;
 
-    /// <summary>Whether the schedule may move the lever at all: false until Task 4 measures it.</summary>
-    private bool FlapWriteMeasured => _executor.Keys.FlapWriteMeasured;
+    /// <summary>Whether the schedule may move the lever at all: both of spec D6's conditions, the lever's write
+    /// (<see cref="IniAirbusKeys.FlapWriteMeasured"/>) and the speeds live in flight (<see cref="IniAirbusKeys.FlapSpeedsMeasured"/>,
+    /// plan 11).</summary>
+    private bool ScheduleMeasured => _executor.Keys.FlapWriteMeasured && _executor.Keys.FlapSpeedsMeasured;
 
     private bool? _lastOnGround;   // null = no sample since construction or Reset
 
@@ -139,8 +142,8 @@ public sealed class IniAirbusFOAutoManager : IFoAutoManager
         if (!climbing) _climbingSinceUtc = null;
         else _climbingSinceUtc ??= _utcNow();
 
-        // nothing reaches the lever until Task 4 has measured it, whatever the setting
-        if (AutoFlapsEnabled && FlapWriteMeasured)
+        // nothing reaches the lever until both gates are measured, whatever the setting
+        if (AutoFlapsEnabled && ScheduleMeasured)
             CheckFlaps(airspeedKts, verticalSpeedFpm, altitudeAgl, altitudeMsl, climbing, descending);
     }
 
@@ -260,7 +263,7 @@ public sealed class IniAirbusFOAutoManager : IFoAutoManager
     // spoken just before it is never cut off.
     private void CommandFlaps(int target, string announcement)
     {
-        if (!FlapWriteMeasured) return;   // never reached while false (Update), kept so no other path can write
+        if (!ScheduleMeasured) return;   // never reached while false (Update), kept so no other path can write
         _ = _executor.Set(IniAirbusKeys.Flaps, target);
         _announcer.Announce(announcement);
         _lastFlapMoveUtc = _utcNow();

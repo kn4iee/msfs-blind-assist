@@ -198,8 +198,9 @@ public class IniAirbusReadBackTests
     }
 
     /// <summary>The automation manager's flap writes over a whole flight (IniAirbusAutoManagerTests.FlightWrites): none
-    /// while <see cref="IniAirbusKeys.FlapWriteMeasured"/> is false, so once Task 4 sets it the lever's positions come
-    /// through this gate like every other write.</summary>
+    /// while either of the schedule's gates is false (<see cref="IniAirbusKeys.FlapWriteMeasured"/>,
+    /// <see cref="IniAirbusKeys.FlapSpeedsMeasured"/>), so once both are set the lever's positions come through this gate
+    /// like every other write, and its unmeasured detents (2, 3, full) fail it until they are measured.</summary>
     internal static async Task<List<Write>> AutoManagerWrites() =>
         (await IniAirbusAutoManagerTests.FlightWrites(Keys)).Select(w => new Write(w.Key, w.Value, "auto manager")).ToList();
 

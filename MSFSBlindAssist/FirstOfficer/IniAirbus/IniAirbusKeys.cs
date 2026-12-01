@@ -53,6 +53,23 @@ public sealed class IniAirbusKeys
     }
 
     /// <summary>
+    /// The automatic flap schedule's second gate, spec D6's other condition: whether the F, S and green dot speeds it turns
+    /// on (<see cref="FSpeed"/>, <see cref="SSpeed"/>, <see cref="GreenDot"/>: FCPC_F_SPEED, FCPC_S_SPEED, FMGEC_GD_SPD) are
+    /// live in flight. False: they read 147, 173 and 209 kt on the ground (plan 04's evidence), and plan 11 measures them in
+    /// flight. The automation manager moves the lever only with the setting on and both this and
+    /// <see cref="FlapWriteMeasured"/> true, and the speeds are not polled until then.
+    /// </summary>
+    public bool FlapSpeedsMeasured { get; private set; }
+
+    /// <summary>These keys with <see cref="FlapSpeedsMeasured"/> set (the tests' pure-logic run of the gate on).</summary>
+    internal IniAirbusKeys WithFlapSpeedsMeasured(bool measured)
+    {
+        var copy = (IniAirbusKeys)MemberwiseClone();
+        copy.FlapSpeedsMeasured = measured;
+        return copy;
+    }
+
+    /// <summary>
     /// The registered key that reads VFE next (the VFE of the next flap configuration), or null where none is known.
     /// Null on this aircraft: plan 10 finds its variable. The flap schedule's extension holds while VFE next is
     /// unread, as the FlyByWire managers' does, so with null the approach extends nothing.

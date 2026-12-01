@@ -16,10 +16,11 @@ using S = IniAirbusStateEvaluator;
 /// <summary>
 /// The iniBuilds A330's automation manager (plan 06, Task 3; spec D6): the FlyByWire managers' flap schedule
 /// (<see cref="IniAirbusFlapSchedule"/> for each transition; arming, go-around detection, dwell and "never re-fight
-/// the pilot" as theirs), switched off until Task 4 measures the flap lever's write and read through the First
-/// Officer's route (<see cref="IniAirbusKeys.FlapWriteMeasured"/>, false today): while it is false nothing reaches the
-/// lever, whatever the setting and the inputs. The flights with it on are the FlyByWire family's second-review
-/// flights (FbwFamilyAutoManagerSecondReviewTests), flown on this aircraft's keys.
+/// the pilot" as theirs), behind two gates, spec D6's two conditions: the flap lever's write and read through the First
+/// Officer's route (<see cref="IniAirbusKeys.FlapWriteMeasured"/>, Task 4) and the F, S and green dot speeds live in
+/// flight (<see cref="IniAirbusKeys.FlapSpeedsMeasured"/>, false today: plan 11's flight). While either is false nothing
+/// reaches the lever, whatever the setting and the inputs. The flights with both on are the FlyByWire family's
+/// second-review flights (FbwFamilyAutoManagerSecondReviewTests), flown on this aircraft's keys.
 ///
 /// The rig: the manager's evaluator reads a seeded cache that reads as connected; its executor has the real
 /// definition, and every write it is asked for is seen (<c>WriteAsked</c>) and then refused (no MobiFlight in a test),
@@ -35,9 +36,14 @@ public class IniAirbusAutoManagerTests
     internal const string TestVfeNextKey = "A330_TEST_VFE_NEXT";
 
     private static readonly IniAirbusKeys Off = IniAirbusKeys.A330;
-    private static readonly IniAirbusKeys On = IniAirbusKeys.A330.WithFlapWriteMeasured(true);
+    /// <summary>The schedule switched on: both its gates true, the lever's write and the in-flight speeds.</summary>
+    private static readonly IniAirbusKeys On = IniAirbusKeys.A330.WithFlapWriteMeasured(true).WithFlapSpeedsMeasured(true);
+    /// <summary>The lever's write measured, the speeds not: the schedule must still be off.</summary>
+    private static readonly IniAirbusKeys WriteOnly = IniAirbusKeys.A330.WithFlapWriteMeasured(true).WithFlapSpeedsMeasured(false);
+    /// <summary>The speeds measured, the lever's write not: the schedule must still be off.</summary>
+    private static readonly IniAirbusKeys SpeedsOnly = IniAirbusKeys.A330.WithFlapWriteMeasured(false).WithFlapSpeedsMeasured(true);
 
-    // ------------------------------------------------------------ switched off until Task 4 measures the lever
+    // ------------------------------------------------------------ switched off until both gates are measured
 
     [Fact]
     public void The_flap_lever_is_not_the_first_officers_until_task_4_measures_it()
@@ -49,10 +55,22 @@ public class IniAirbusAutoManagerTests
         Assert.Null(IniAirbusKeys.A330.VfeNextRead);
     }
 
+    /// <summary>Spec D6's other condition: the F, S and green dot speeds (FCPC_F_SPEED, FCPC_S_SPEED, FMGEC_GD_SPD) live in
+    /// flight, which plan 11's flight measures. Until then the schedule's second gate is false.</summary>
     [Fact]
-    public async Task With_the_flap_write_unmeasured_nothing_reaches_the_lever_whatever_the_inputs()
+    public void The_schedule_waits_on_the_in_flight_speeds_too()
     {
-        var rig = FlapRig.For(Off.WithVfeNextRead(TestVfeNextKey));
+        Assert.False(IniAirbusKeys.A330.FlapSpeedsMeasured);
+    }
+
+    [Theory]
+    [InlineData("today")]
+    [InlineData("write only")]
+    [InlineData("speeds only")]
+    public async Task Unless_both_gates_are_measured_nothing_reaches_the_lever_whatever_the_inputs(string gates)
+    {
+        var keys = gates switch { "today" => Off, "write only" => WriteOnly, _ => SpeedsOnly };
+        var rig = FlapRig.For(keys.WithVfeNextRead(TestVfeNextKey));
         Assert.True(rig.Manager.AutoFlapsEnabled);
         FlyAFlight(rig);
         Sweep(rig);
@@ -60,18 +78,20 @@ public class IniAirbusAutoManagerTests
         Assert.Empty(await rig.AllWrites());
         Assert.Empty(rig.Speech.All);
 
-        // the same flight with the write measured moves the lever, so the silence above is the flag's
+        // the same flight with both gates true moves the lever, so the silence above is the gates'
         var on = FlapRig.For(On.WithVfeNextRead(TestVfeNextKey));
         FlyAFlight(on);
         Assert.NotEmpty(await on.LeverWrites());
     }
 
     [Fact]
-    public async Task The_proof_gate_walk_sees_no_lever_write_while_the_flag_is_off()
+    public async Task The_proof_gate_walk_sees_no_lever_write_while_a_gate_is_off()
     {
         Assert.Empty(await FlightWrites(Off));
         Assert.Empty(await FlightWrites(Off.WithVfeNextRead(TestVfeNextKey)));
-        // switched on as Task 4 would leave it today (no VFE next): the climb-out and the go-around still move it
+        Assert.Empty(await FlightWrites(WriteOnly));
+        Assert.Empty(await FlightWrites(SpeedsOnly));
+        // switched on with no VFE next, as this aircraft is: the climb-out and the go-around still move it
         Assert.Equal(new[] { 0, 3, 1, 0 }, (await FlightWrites(On)).Select(w => w.Value).ToArray());
         Assert.All(await FlightWrites(On), w => Assert.Equal(Lever, w.Key));
     }
@@ -99,13 +119,16 @@ public class IniAirbusAutoManagerTests
     }
 
     [Fact]
-    public void The_speeds_are_polled_only_once_the_flap_write_is_measured()
+    public void The_speeds_are_polled_only_once_both_gates_are_measured()
     {
         var speeds = new[] { IniAirbusKeys.FSpeed, IniAirbusKeys.SSpeed, IniAirbusKeys.GreenDot };
         Assert.Empty(new S(Off).OnRequestPollFields.Intersect(speeds));
+        Assert.Empty(new S(WriteOnly).OnRequestPollFields.Intersect(speeds));
+        Assert.Empty(new S(SpeedsOnly).OnRequestPollFields.Intersect(speeds));
         Assert.Equal(speeds.Order(), new S(On).OnRequestPollFields.Intersect(speeds).Order());
         Assert.Contains(TestVfeNextKey, new S(On.WithVfeNextRead(TestVfeNextKey)).OnRequestPollFields);
         Assert.DoesNotContain(TestVfeNextKey, new S(Off.WithVfeNextRead(TestVfeNextKey)).OnRequestPollFields);
+        Assert.DoesNotContain(TestVfeNextKey, new S(WriteOnly.WithVfeNextRead(TestVfeNextKey)).OnRequestPollFields);
     }
 
     /// <summary>The lever's write is the panel's own (HandleUIVariableSet's calculator FLAPS_SET), never one of the

@@ -30,8 +30,9 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
             IniAirbusKeys.GearLeft, IniAirbusKeys.GearRight, IniAirbusKeys.EngineCovers,
             IniAirbusKeys.BaroMb, IniAirbusKeys.BaroMode,
         };
-        // the flap schedule's speeds, only once it may act (IniAirbusFOAutoManager): no reads for a schedule that is off
-        if (keys.FlapWriteMeasured)
+        // the flap schedule's speeds, only once it may act (IniAirbusFOAutoManager, both its gates): no reads for a schedule
+        // that is off
+        if (keys.FlapWriteMeasured && keys.FlapSpeedsMeasured)
         {
             poll.AddRange(new[] { IniAirbusKeys.FSpeed, IniAirbusKeys.SSpeed, IniAirbusKeys.GreenDot });
             if (keys.VfeNextRead is { } vfe) poll.Add(vfe);
