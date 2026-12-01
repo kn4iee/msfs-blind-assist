@@ -399,7 +399,7 @@ public class IniAirbusPanelNamesTests
         ChecklistItem<IniAirbusActionExecutor, S> Line(string group, string id) =>
             groups.Single(g => g.Id == group).Items.Single(i => i.Id == id);
         string mode = NameOf(Keys.EngineModeSelector), park = NameOf(IniAirbusKeys.ParkingBrake);
-        string autobrake = NameOf(IniAirbusKeys.Autobrake), spoilers = NameOf(IniAirbusKeys.SpoilersArmed);
+        string autobrake = NameOf(IniAirbusKeys.Autobrake);
         string flaps = NameOf(IniAirbusKeys.Flaps), extA = NameOf(Keys.ExtPower[0]);
 
         var lines = new List<(string Where, string? Text, string[] Names)>
@@ -414,7 +414,6 @@ public class IniAirbusPanelNamesTests
             ("checklist PF_FIRE_APU", Line("PREFLIGHT", "PF_FIRE_APU").Label, new[] { NameOf("A330_APU_FIRE_TEST") }),
             ("flow PF_FIRE_ENG", Step("PREFLIGHT", "PF_FIRE_ENG").Label, new[] { NameOf("A330_ENG_FIRE_TEST") }),
             ("checklist PF_FIRE_ENG", Line("PREFLIGHT", "PF_FIRE_ENG").Label, new[] { NameOf("A330_ENG_FIRE_TEST") }),
-            ("flow AS_SPOILERS_CAPT", Step("AFTER_START", "AS_SPOILERS_CAPT").Label, new[] { spoilers }),
             ("flow AS_FLAPS_CAPT", Step("AFTER_START", "AS_FLAPS_CAPT").Label, new[] { flaps }),
             ("flow DC_AUTOBRAKE", Step("DESCENT", "DC_AUTOBRAKE").Label, new[] { autobrake }),
             ("checklist DC_AUTOBRAKE", Line("DESCENT", "DC_AUTOBRAKE").Label, new[] { autobrake }),

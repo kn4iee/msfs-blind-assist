@@ -20,9 +20,9 @@ using S = IniAirbusStateEvaluator;
 /// (the A320FamilyLandingFlowTests shape), through the shared <see cref="AirbusGroundSpoilers"/>, and leaves an extended
 /// speed brake alone with <see cref="AirbusGroundSpoilers.LeaveAloneText"/>. The disarms after take-off and landing are the
 /// First Officer's writes too, read back, with the Fenix's step ids and links (SPOILERS_ARM_OFF set INI_SPOILERS_ARMED to 0
-/// within 2 s, the same day), and so is After Landing's flaps UP (FLAPS_SET moved FLAPS HANDLE INDEX to 1 and back to 0
-/// within 2 s). After Start's arm and take-off flaps stay the Captain's, each ticked only by a read-only check (defect 11).
-/// Pure logic and short real runs.
+/// within 2 s, the same day), and so are After Start's arm and After Landing's flaps UP (FLAPS_SET moved FLAPS HANDLE INDEX
+/// to 1 and back to 0 within 2 s). After Start's take-off flaps stay the Captain's, ticked only by a read-only check
+/// (defect 11). Pure logic and short real runs.
 /// </summary>
 public class IniAirbusLandingFlowTests
 {
@@ -260,6 +260,10 @@ public class IniAirbusLandingFlowTests
         // the flap lever up: measured 2026-11-30 (the definition's FLAPS_SET moved FLAPS HANDLE INDEX 1 to 0 within 2 s)
         new object[] { "AFTER_LANDING", "AL_FLAPS_UP", IniAirbusKeys.Flaps, 0, 4.0, "Flaps: UP",
             new[] { "AL_FLAPS_CAPT", "AL_FLAPS_CHECK" } },
+        // After Start's arm, as the Fenix's and the A32NX's AS_SPOILERS_ARM (no leave-alone, as theirs has none): measured
+        // 2026-11-30 (the definition's SPOILERS_ARM_ON set INI_SPOILERS_ARMED to 1 within 2 s)
+        new object[] { "AFTER_START", "AS_SPOILERS_ARM", Armed, 1, 0.0, "Ground spoilers: ARMED",
+            new[] { "AS_SPOILERS_CAPT", "AS_SPOILERS_CHECK" } },
     };
 
     /// <summary>The flap lever and the spoiler arm are read back in the switch window, which covers the 2 s each took to
@@ -272,6 +276,22 @@ public class IniAirbusLandingFlowTests
         Assert.Equal(IniAirbusActionExecutor.SwitchReadBackMs, exec.ReadBackWindowMs(Armed));
         Assert.True(IniAirbusActionExecutor.SwitchReadBackMs > 2000);
         Assert.Contains(IniAirbusKeys.Flaps, K.WriteKeys());
+    }
+
+    /// <summary>After Start's arm is the Fenix's and the A32NX's shape: no leave-alone over the speed brake (theirs has
+    /// none; the Landing arm's is FOA-11's), and it comes before the rudder trim reset, as theirs does.</summary>
+    [Fact]
+    public void After_starts_arm_has_the_fenixs_shape()
+    {
+        var fenix = MSFSBlindAssist.FirstOfficer.Fenix.FenixFlowDefinitions.Build().Single(f => f.Id == "AFTER_START").Steps
+            .Single(s => s.Id == "AS_SPOILERS_ARM");
+        var step = Step(K, "AFTER_START", "AS_SPOILERS_ARM");
+        Assert.Null(fenix.LeaveAloneWhen);
+        Assert.Null(step.LeaveAloneWhen);
+        Assert.Null(Line(K, "AFTER_START", "AS_SPOILERS_ARM").LeaveAloneWhen);
+        Assert.Null(step.RequiresStepId);
+        var ids = Flow(K, "AFTER_START").Steps.Select(s => s.Id).ToList();
+        Assert.Equal(ids.IndexOf("AS_SPOILERS_ARM") + 1, ids.IndexOf("AS_RUDDERTRIM"));
     }
 
     /// <summary>
@@ -350,17 +370,15 @@ public class IniAirbusLandingFlowTests
 
     // ------------------------------------------------------------ the Captain's lines are ticked by their read (defect 11)
 
-    /// <summary>After Start's lines that stay the Captain's: the take-off flaps (a plan's take-off setting can ask for
-    /// detents 2 and 3, which Task 4 did not measure) and the arm there, left for the owner to rule on (the record's
-    /// Task 4 section).</summary>
+    /// <summary>The line that stays the Captain's: After Start's take-off flaps (a plan's take-off setting can ask for
+    /// detents 2 and 3, which Task 4 did not measure).</summary>
     public static IEnumerable<object[]> CaptainLines() => new[]
     {
-        new object[] { "AFTER_START", "AFTER_START", "AS_SPOILERS_CAPT", "AS_SPOILERS_CHECK", "AS_SPOILERS_ARM", Armed, 1.0, 0.0 },
         new object[] { "AFTER_START", "AFTER_START", "AS_FLAPS_CAPT", "AS_FLAPS_CHECK", "AS_FLAPS", IniAirbusKeys.Flaps, 1.0, 0.0 },
     };
 
     /// <summary>The Captain reminder ticks nothing; the read-only check after it ticks its line, and only when the
-    /// state reads true (the spoilers armed, the flap handle at a take-off position). An unread state is not true.</summary>
+    /// state reads true (the flap handle at a take-off position). An unread state is not true.</summary>
     [Theory]
     [MemberData(nameof(CaptainLines))]
     public void A_captain_line_is_ticked_only_when_its_state_reads_true(

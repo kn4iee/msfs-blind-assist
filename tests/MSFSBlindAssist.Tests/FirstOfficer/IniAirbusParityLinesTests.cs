@@ -179,7 +179,7 @@ public class IniAirbusParityLinesTests
         Assert.Equal("Trim Reset", panelName);
         var steps = Flow("AFTER_START").Steps;
         var ids = steps.Select(s => s.Id).ToList();
-        Assert.Equal(ids.IndexOf("AS_SPOILERS_CHECK") + 1, ids.IndexOf("AS_RUDDERTRIM"));
+        Assert.Equal(ids.IndexOf("AS_SPOILERS_ARM") + 1, ids.IndexOf("AS_RUDDERTRIM"));
         var step = steps.Single(s => s.Id == "AS_RUDDERTRIM");
         Assert.Equal((panelName, FlowStepActionType.SetSwitch, TrimReset, 1),
             (step.Label, step.ActionType, step.EventName, step.TargetValue));

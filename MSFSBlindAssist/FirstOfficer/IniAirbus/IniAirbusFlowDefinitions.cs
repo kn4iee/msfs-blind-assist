@@ -30,10 +30,10 @@ using S = IniAirbusStateEvaluator;
 /// WHAT THE FIRST OFFICER DOES NOT DO HERE, and why (each is a Captain reminder, never a write):
 /// <list type="bullet">
 /// <item>ADIRS mode selectors: never probed. The First Officer reads them back after the reminder.</item>
-/// <item>After Start's take-off flaps and ground-spoiler arm: each a reminder with a read-only check. Task 4
-/// measured the flap lever at 1 and 0 and the arm and disarm (2026-11-30), so the Landing flow's arm, the disarms
-/// after take-off and landing and After Landing's flaps up are the First Officer's; a take-off setting can need
-/// detents 2 and 3, which are not measured, and After Start's arm is left for the owner to rule on.</item>
+/// <item>After Start's take-off flaps: a reminder with a read-only check. Task 4 measured the flap lever at 1 and 0
+/// and the arm and disarm (2026-11-30), so the arms in After Start and Landing, the disarms after take-off and
+/// landing and After Landing's flaps up are the First Officer's; a take-off setting can need detents 2 and 3, which
+/// are not measured.</item>
 /// <item>Parking brake: its write direction is listed unverified in docs/ini-a330.md.</item>
 /// <item>Altimeter STD/QNH: the STD presses are untested (docs/ini-a330.md), so the phase monitor speaks
 /// the transition reminders instead.</item>
@@ -269,7 +269,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildAfterStart(IniAirbusKeys k) => new()
     {
         Id = "AFTER_START", Name = "After Start",
-        Description = "Engine mode NORM, APU bleed off, anti-ice for the Captain, APU off, ground spoilers for the Captain, rudder trim reset, flaps for the Captain, nose light taxi, pitch trim for the Captain, lights dim, ECAM status.",
+        Description = "Engine mode NORM, APU bleed off, anti-ice for the Captain, APU off, ground spoilers armed, rudder trim reset, flaps for the Captain, nose light taxi, pitch trim for the Captain, lights dim, ECAM status.",
         RelatedChecklistGroupIds = new[] { "AFTER_START" },
         Steps = Steps(
             Done(Skip(SW("AS_MODE_NORM", "Engine Start Selector: NORM", k.EngineModeSelector, IniAirbusKeys.ModeNorm),
@@ -281,15 +281,16 @@ public static class IniAirbusFlowDefinitions
             Captain("AS_ANTIICE", "Set engine and wing anti-ice as required"),
             Done(Skip(SW("AS_APUMASTER_OFF", "APU master: OFF", k.ApuMaster, 0),
                 s => s.IsPosition(k.ApuMaster, 0)), "AS_APUMASTER_OFF"),
-            // ground spoilers and take-off flaps: the Captain's, then read back. Task 4 measured the arm and the lever at 1
-            // and 0 (2026-11-30); a take-off setting can need detents 2 and 3, not measured, and the arm here is left for
-            // the owner to rule on (the record), so both stay reminders
-            Skip(Captain("AS_SPOILERS_CAPT", "Ground spoilers: ARM"), s => s.IsOn(IniAirbusKeys.SpoilersArmed)),
-            Done(Skip(WaitForField("AS_SPOILERS_CHECK", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, v => v > 0.5, 15),
+            // the ground-spoiler arm, the Fenix's and the A32NX's AS_SPOILERS_ARM (no leave-alone, as theirs has none): the
+            // First Officer's since Task 4 measured it on 2026-11-30 (the definition's calculator SPOILERS_ARM_ON set
+            // INI_SPOILERS_ARMED to 1 within 2 s), read back by the executor
+            Done(Skip(SW("AS_SPOILERS_ARM", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, 1),
                 s => s.IsOn(IniAirbusKeys.SpoilersArmed)), "AS_SPOILERS_ARM"),
             // the rudder trim reset, where the Headwind A330's is: a press, the step itself; it completes the After Start
             // Checklist's "Rudder trim: NEUTRAL" too, as theirs does, so a reset not sent keeps that line out of the latch (FO-6)
             Also(Done(SW("AS_RUDDERTRIM", "Trim Reset", k.RudderTrimReset, 1), "AS_RUDDERTRIM"), "ASC_RUDDER"),
+            // the take-off flaps: the Captain's, then read back. Task 4 measured the lever at 1 and 0 (2026-11-30); a
+            // take-off setting can need detents 2 and 3, not measured yet
             Skip(Captain("AS_FLAPS_CAPT", "Flaps: set for takeoff"), s => S.IsTakeoffFlaps(s.GetValue(IniAirbusKeys.Flaps))),
             Done(Skip(WaitForField("AS_FLAPS_CHECK", "Flaps: takeoff setting", IniAirbusKeys.Flaps, S.IsTakeoffFlaps, 20),
                 s => S.IsTakeoffFlaps(s.GetValue(IniAirbusKeys.Flaps))), "AS_FLAPS"),

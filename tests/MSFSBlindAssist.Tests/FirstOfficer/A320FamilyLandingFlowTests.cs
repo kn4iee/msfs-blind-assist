@@ -7,6 +7,7 @@ using MSFSBlindAssist.FirstOfficer.FBWA320;
 using MSFSBlindAssist.FirstOfficer.Fenix;
 using MSFSBlindAssist.FirstOfficer.Generic;
 using MSFSBlindAssist.FirstOfficer.HWA330;
+using MSFSBlindAssist.FirstOfficer.IniAirbus;
 using MSFSBlindAssist.FirstOfficer.Models;
 using Xunit;
 
@@ -300,12 +301,33 @@ public sealed class A320FamilyLandingFlowA32nxTests
     protected override string Flap3Var => "A32NX_GPWS_FLAPS3";
 }
 
-// The iniBuilds A330-200 (IniA330Definition) has no class here yet. Its Landing flow arms the ground
-// spoilers as the others' do since plan 06 Task 4 measured the arm (2026-11-30), and its runs are in
-// A320FamilyLandingFlowBehaviourIniA330Tests and its structure in IniAirbusLandingFlowTests. But this
-// class pins the Landing arm as After Start's own write (AS_SPOILERS_ARM), and the A330's After Start
-// still has the Captain arm, then reads the arm back (AS_SPOILERS_CAPT, AS_SPOILERS_CHECK): it joins
-// once After Start's arm is the First Officer's too.
+/// <summary>The iniBuilds A330-200, IniA330Definition, not the Headwind A330 below [INI-8] (see
+/// <see cref="A320FamilyLandingFlowTests{TExec, TState}"/>), on its own keys. Its After Start and Landing arms are the
+/// First Officer's since plan 06 Task 4 measured the arm (2026-11-30: the definition's calculator SPOILERS_ARM_ON set
+/// INI_SPOILERS_ARMED to 1 within 2 s).</summary>
+public sealed class A320FamilyLandingFlowIniA330Tests
+    : A320FamilyLandingFlowTests<IniAirbusActionExecutor, IniAirbusStateEvaluator>
+{
+    private static readonly IniAirbusKeys K = IniAirbusKeys.A330;
+
+    protected override IniAirbusStateEvaluator NewState() => new(K);
+    protected override List<ChecklistGroup<IniAirbusActionExecutor, IniAirbusStateEvaluator>> BuildChecklists() =>
+        IniAirbusChecklistDefinitions.Build(K);
+    protected override List<FlowDefinition<IniAirbusStateEvaluator>> BuildFlows() => IniAirbusFlowDefinitions.Build(K);
+    // INI_SPOILERS_ARMED: 1 armed, 0 disarmed.
+    protected override string SpoilersVar => IniAirbusKeys.SpoilersArmed;
+    protected override double[] SpoilersRaw => new[] { 1.0, 0.0 };
+    // INI_SPOILERS_HANDLE_POSITION: 0 retracted to 1 full, read through the FlyByWire jets' threshold.
+    protected override string SpeedBrakeVar => IniAirbusKeys.SpeedBrake;
+    protected override double[] SpeedBrakeRetracted => new[] { 0.0, 0.04 };
+    protected override double[] SpeedBrakeExtended => new[] { 0.06, 0.5, 1.0 };
+    protected override string SeatBeltsVar => K.SeatBelts;
+    protected override double[] SeatBeltsRaw => new[] { 1.0, 0.0 };
+    protected override string FlapLeverVar => IniAirbusKeys.Flaps;
+    // The A330 reads no CONF 3 selection (its landing memo takes FULL: IniAirbusStateEvaluator.IsLandingFlaps), so the
+    // grid's third input is a key nothing reads, and its rows only repeat.
+    protected override string Flap3Var => "A330_TEST_NO_CONF3_READ";
+}
 
 /// <summary>The Headwind A330 (see <see cref="A320FamilyLandingFlowTests{TExec, TState}"/>).</summary>
 public sealed class A320FamilyLandingFlowA330Tests

@@ -220,9 +220,11 @@ public static class IniAirbusChecklistDefinitions
             // where the simulator's after engines start sets it, as the flow
             Reminder("AS_ANTIICE", "AFTER_START", "Set engine and wing anti-ice as required"),
             Auto("AS_APUMASTER_OFF", "AFTER_START", "APU master: OFF", k.ApuMaster, v => v < 0.5, (e, _) => e.Set(k.ApuMaster, 0)),
-            // read only: the Captain arms the spoilers and sets the take-off flaps (as the flow says why)
-            Auto("AS_SPOILERS_ARM", "AFTER_START", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, v => v > 0.5, null),
+            // a tick arms as the flow does, as the Fenix's line (measured 2026-11-30)
+            Auto("AS_SPOILERS_ARM", "AFTER_START", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, v => v > 0.5,
+                (e, _) => e.Set(IniAirbusKeys.SpoilersArmed, 1)),
             ActionManual("AS_RUDDERTRIM", "AFTER_START", "Trim Reset", (e, _) => e.Set(k.RudderTrimReset, 1)),
+            // read only: the Captain sets the take-off flaps (detents 2 and 3 are not measured: the flow says why)
             Auto("AS_FLAPS", "AFTER_START", "Flaps: takeoff setting", IniAirbusKeys.Flaps, S.IsTakeoffFlaps, null),
             Auto("AS_NOSE_TAXI", "AFTER_START", "Nose Lights: TAXI", k.NoseLight, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.NoseLight, 1)),
             Reminder("AS_PITCHTRIM", "AFTER_START", "Set pitch trim per the loadsheet"),
