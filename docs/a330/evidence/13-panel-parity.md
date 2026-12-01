@@ -1,0 +1,58 @@
+# Plan 13 evidence: the A330's panels against the Fenix A320's
+
+## Measured on 2026-12-01 (pitch trim)
+
+By the owner's session, live, on the ground with both engines running. The simulator's version and the A330 variant were not recorded with the measurement; the next [sim] task records them.
+
+- The stock `ELEV_TRIM_UP` event moved nothing, sent through the calculator and as a SimConnect event.
+- `B:AIRLINER_ELEVATORTRIM_Inc` moved nothing.
+- `5149 (>B:AIRLINER_ELEVATORTRIM_Set)` set the stabiliser at once to 4.3998 degrees nose up, and it held. 5149 is 16384 × 4.3998 / 14, and 14 is `ELEVATOR TRIM UP LIMIT`: n is the nose-up share of 16384 of the up limit.
+- The aircraft followed the write: `FBW_THS_ORDER` read -4.3998 (negative is nose up).
+- `ELEVATOR TRIM POSITION` (degrees, nose up positive) equals the MCDU PERF page's THS (`FMGS_THS_PERF`).
+- Not measured: a negative n (nose down, against the 2 degree `ELEVATOR TRIM DOWN LIMIT`), and a write without hydraulic pressure.
+- Before this, plan 04 had left `AIRLINER_ELEVATORTRIM` out ("the pitch trim wheel: moved nothing measurable (2026-11-28)"); its record does not give that day's hydraulic state. The rudder trim ran only with hydraulic pressure (plan 04, 2026-11-29).
+
+## The audit (2026-12-01, no sim)
+
+Each Fenix A320 panel (`FenixA320Definition.BuildPanelControls`, `AddVariantPanelControls`), its controls against the A330's: the generated map (`Resources/a330_control_map.json`), the definition's own rows (`IniA330Definition.Panels.cs`, `OwnPlacedControls`; the FCU panel, `IniA330Definition.Fcu.cs`) and the aircraft's catalogue (`tools/a330-gen/data/input_events.tsv`, 649 events), which says what the A330 has. "Not on the A330" means its catalogue has no such event; the A330 is another type, so that is by design, not a gap.
+
+### Overhead
+
+- **Electrical:** on the A330 (batteries, generators, external power, bus tie, AC ESS feed, IDGs, galley, commercial, emergency generator test and MAN ON with their guards); the APU master and start in the A330's APU panel. Not on the A330: the Fenix's Emergency Gen 1 Line.
+- **ADIRS:** the IR mode selectors, IR and ADR push-buttons on the A330. Not on the A330: the ADIRS keypad and the data and system display selectors.
+- **Air Conditioning and Pressurization:** on the A330, split into Air Conditioning, Bleed Air, Pressurization and Ventilation. The Fenix's temperatures and landing elevation are its raw knob positions; the A330's are 0 to 100 knob positions with a hint; neither says degrees C or feet (the FlyByWire A32NX does). Not on the A330: Blower (the A330 has Ground Cool and Extract).
+- **Fire:** on the A330 (fire handles, agents, the APU's; one engine fire test key for both engines).
+- **Hydraulic, Fuel, Anti-Ice, Signs, Exterior Lights, Interior Lights, Flight Control Computers, Oxygen, Evacuation, Calls, Wipers, Cargo Smoke, GPWS, Engine, Maintenance:** on the A330, with its own systems' controls. Not on the A330: the Fenix's separate left, right and both landing lights (the A330 has one landing light switch), GPWS Landing Flap 3, CVR Erase and Test, Oxygen High Altitude Landing.
+- **Voice Recorder:** the A330's Recorders panel (Ground CTL, DFDR Event).
+- **Cockpit Door:** the A330 has the lock switch and the two video keys. **Gap:** the Fenix says the door's state, Closed or Open; the A330's panel does not, though `INI_COCKPIT_DOOR_OPEN` follows the door (plan 04, measured 2026-11-29). Task 3.
+
+### Pedestal
+
+- **Engines:** the masters on the A330 (Engine Masters). The engine mode selector is on the A330 in Overhead, Engine Start: an owner question (Task 5 Step 3).
+- **Weather Radar:** on the A330. Not on the A330: GCS and Multiscan.
+- **ECAM:** on the A330 (every page key, T.O. CONFIG, ALL, STS, CLR, RCL, EMER CANC); the brightness knobs in Display Brightness.
+- **Flight Controls:** on the A330: the rudder trim (left, right, reset, read-out), the AP and A/THR disconnects, and in their own panels the flaps, speedbrake and parking brake. **Gap:** pitch trim, no control at all (Task 2; nose down, Task 4). **Plan 04's ruling:** the thrust levers are left out (Task 5 Step 1).
+- **ATC TCAS:** on the A330 (both mode selectors, ATC system, altitude reporting, traffic, IDENT, the typed squawk). Its keypad and CLR are left out: the typed squawk replaces them.
+- **Radio Management Panel, Audio Control Panel:** on the A330 (three radio panels, three audio panels, typed COM 1 and 2 frequencies; COM 3 is the data radio and takes no stock tuning). Not on the A330: ACP RESET and VOICE.
+
+### Main Instrument Panel
+
+- **Auto Brakes:** on the A330, one Autobrake row (Off, LO, MED, MAX) as the A32NX has it, in Brakes with the brake fan and anti-skid.
+- **Landing Gear:** on the A330 (gear lever, gravity extension).
+- **Console Floor Lights:** the A330's Captain and First Officer Console Light, in Interior Lights.
+- **ISIS:** on the A330 (Standby Instrument: bugs, LS, plus, minus, reset, baro STD, brightness). **Gap, unmeasured:** the Fenix's ISIS baro steps; the A330's standby baro knob moved nothing on 2026-11-28 (Task 6).
+- **GPWS/Terrain:** Terrain on ND is on the A330 in each EFIS panel. Not on the A330: the GPWS G/S visual alert keys.
+- **Warnings/Messages, Autoland:** on the A330 (Warnings: master warning and caution, ATC message, chrono, autoland).
+- **Main Instrument Lights, Audio:** on the A330 (Interior Lights, Display Brightness; the loudspeakers in the audio panels). Not on the A330: the chart lights.
+- **Switching:** on the A330 (Instrument Switching: ATT HDG, AIR DATA, the DMC selectors, ECAM/ND XFR; PFD/ND XFR in each EFIS panel).
+- **Clock (a Fenix variant panel):** the keys on the A330 (Clocks). **Gap, unmeasured:** the Fenix shows the chrono and elapsed time; the A330 says only the chrono's state (Task 7).
+
+### Glareshield
+
+- **EFIS Left, EFIS Right:** on the A330 (ND mode and range, NAV 1 and 2, the ND option keys, FD, LS, baro unit). For plan 05: the baro STD and QNH presses and the setting are in the altimeter window only.
+- **FCU:** on the A330 as the FCU panel and the value windows (typed values, not knob steps; plan 05). Not on the A330: EXPED.
+
+### Cockpit (Fenix section)
+
+- **Cockpit Door (the door itself), Captain Seat, First Officer Seat, Windows and Shades, Cockpit Other:** **Plan 04's ruling:** the A330's seat armrests, blinds, windows, visors, trays and the mask stowage doors are left out as furniture (Task 5 Step 2).
+- **Standby Instruments:** the Fenix's standby compass and attitude cage; the A330 has its Standby Compass Light only.
