@@ -720,7 +720,7 @@ Left out, each with its reason:
 
 ### The panels' names (Task 5 Step 2)
 
-- Every flow step and checklist line that acts on or reads panel controls now says each control by its panel name and each position by the panel's word (aef7a6806 the flows, ac448c4d2 the checklists; `IniAirbusPanelNamesTests`). Kept with their old words, for the owner (Step 3), because a wording rule every Airbus profile shares finds them by those words: the masters' OFF lines (EPU_CHK_MASTERn, SD_ENGn_OFF: the FO-25 cut sweep's "engine n master: off"), the line-up cabin call (LU_CABIN: the one-cabin-call rule's "cabin"), the memo lines and checks (TXC_MEMO_SIGNS, TXC_MEMO_SPLRS, LDC_MEMO_SIGNS, LDC_MEMO_SPLRS, LDC_MEMO_FLAPS, TX_MEMO_CHECK, LD_MEMO_CHECK) and the radar and predictive windshear checks (TX_WXR_PWS_CHECK, TXC_WXR, AL_WXR_PWS_CHECK, ALC_WXR).
+- Every flow step and every action or state checklist line that acts on or reads panel controls now says each control by its panel name and each position by the panel's word (aef7a6806 the flows, ac448c4d2 the checklists; `IniAirbusPanelNamesTests`), and so do their leave-alone, skip, wait and Captain reminder lines that name one control (92f6428da). The read-back groups keep the Airbus card's words (FOA-8; d749d2a36 put back the five it had renamed). Kept with their old words, because a wording rule every Airbus profile shares finds them by those words: the masters' OFF lines (EPU_CHK_MASTERn, SD_ENGn_OFF: the FO-25 cut sweep's "engine n master: off"), the line-up cabin call (LU_CABIN: the one-cabin-call rule's "cabin"), the take-off and landing memo checks (TX_MEMO_CHECK, LD_MEMO_CHECK) and the radar and predictive windshear checks (TX_WXR_PWS_CHECK, AL_WXR_PWS_CHECK). Below, "For the owner (Task 5 Step 3): the panels' names".
 
 ## Against the simulator's procedures (Task 5)
 
@@ -898,3 +898,21 @@ How to read it:
 - The steps kept because the other Airbus profiles have them are the "kept" lines above.
 - Two orders stay against the simulator's: engine 2 starts first, and external power goes after the APU flap.
 - Where the A330 now differs in order from the Fenix, the A32NX and the Headwind A330 (Electrical Power Up, Preflight, After Start, Line-up, After Landing, Shutdown, Securing), it follows its own procedure.
+
+### For the owner (Task 5 Step 3): the panels' names
+
+The First Officer now says the panels' names (Task 5 Step 2, above). Lines that sound odd as spoken now, each with the panel control it comes from; the map is plan 04's and stays as it is:
+
+- "TCAS Mode: AUTO" and "TCAS Mode: STANDBY": the transponder mode selector, A330_XPDR_MODE, whose row is "TCAS Mode", beside the TCAS selector's "TCAS Mode Selector: TA/RA" (A330_TCAS_MODE).
+- "Engine 2 Master Cutoff: ON", and "Engine 2 Master Cutoff stays ON" in the start wait: the engine masters, A330_ENG1_MASTER and A330_ENG2_MASTER, rows "Engine n Master Cutoff" with On and Off, so ON is the master open.
+- "Mode Select: AUTO": the pressurization mode push-button, A330_PRESS_MODE.
+- "CTL Toggle: OFF", and "CTL Toggle: ON, Dome Lights: BRIGHT": the dome light switch, A330_DOME, with the dome brightness, A330_STORM_LT (row "Dome Lights").
+- "Nav Logo Lights: 1": A330_NAV_LOGO, whose positions are "2", "1" and "Off".
+- "WX System: 1": the weather radar system, A330_WX_SYS, whose positions are "1", "Off" and "2".
+- "TCAS Altitude: ON": altitude reporting, A330_XPDR_ALT_RPTG.
+
+Mismatches kept, each with its reason:
+
+- The masters: the ON lines (ES_ENGn) and the start and shutdown skip, wait and leave-alone lines say "Engine n Master Cutoff", while the OFF lines (EPU_CHK_MASTERn, SD_ENGn_OFF) keep "Engine n master: OFF". `FoCutGuardSweepTests` finds every profile's engine cut by "engine n master: off" in its label; the panel's words would drop these cuts from the FO-25 sweep unseen. A wider pattern there would let them follow.
+- The cabin calls: LU_CABIN keeps "Advise the cabin crew for takeoff (call all)", because every Airbus profile's one cabin call at line-up is found by the word "cabin" (`A320FamilyTaxiAndRunwayEntryFlowTests`); AP_CABIN says the panel's "Call All".
+- The read-back groups keep the Airbus card's words (FOA-8), so a read-back line can differ from its flow step: "Beacon: ON" after "Beacon Lights: ON", "Seat belts: ON" after "Seatbelt Lights: ON", "TCAS: TA/RA" after "TCAS Mode Selector: TA/RA", "Oxygen: OFF" after "Oxygen Crew: OFF".
