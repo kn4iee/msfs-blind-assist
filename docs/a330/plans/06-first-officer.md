@@ -228,7 +228,7 @@ Kept in this file only, so no other plan's push ever touches it.
 - **Worked by:** wolfman1360, with Claude (subagent-driven development: an implementer and a review a task, a whole-plan review)
 - **Started:** 2026-11-30, from 15e1478a5 (the branch tip, plans 01 to 04 and 07 landed); rebased the same day onto dcb3e91b5 (the branch with main merged).
 - **Landed:**
-- **Tests at landing:** not landed yet. On the rebased code after Task 4's part (2026-11-30, 131cd0723, filter `FullyQualifiedName!~ClaudeRulesHookTests`): 28,576 passed, 1 failed, `SceneryPackageCensusTests.An_addon_folder_that_cannot_be_listed_makes_the_answer_short`, which fails on the worker's machine at the base commit too (a folder-permission test); no build warning from this plan's files.
+- **Tests at landing:** not landed yet. On the rebased code after Task 4's part (2026-11-30, 131cd0723, filter `FullyQualifiedName!~ClaudeRulesHookTests`): 28,576 passed, 1 failed, `SceneryPackageCensusTests.An_addon_folder_that_cannot_be_listed_makes_the_answer_short`, an artifact of how the suite was run, not of the code: it was run from an elevated Git Bash, whose runtime switches on the Windows backup privilege, and that lets a listing through the deny rule the test sets. Run from PowerShell, all 19 of that class's tests pass (checked 2026-11-30); no build warning from this plan's files.
 - **Tasks:**
   - Task 0, the claim: 0cb564105.
   - Task 1a: done by plan 04 at 302fdad9d, with plan 04's Task 2a.
