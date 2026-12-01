@@ -1,5 +1,6 @@
 using MSFSBlindAssist.Aircraft;
 using MSFSBlindAssist.Aircraft.A330;
+using MSFSBlindAssist.SimConnect;
 using MSFSBlindAssist.Tests.FirstOfficer;
 
 namespace MSFSBlindAssist.Tests;
@@ -7,12 +8,18 @@ namespace MSFSBlindAssist.Tests;
 /// <summary>The Ctrl+P autopilot window shows each button's state; built on in-memory rows and a seeded cache.</summary>
 public class A330AutopilotWindowTests
 {
-    private static Dictionary<string, string> States(params (string Key, double Value)[] cache)
+    private static (IniA330Definition def, SimConnectManager sim) Shown(params (string Key, double Value)[] cache)
     {
         var sim = SeededSimConnectCache.With(cache);
         var def = new IniA330Definition();
         def.GetVariables();
         def.OnDisplayPanelShown("test", sim);   // hands the definition its cache, as MainForm does
+        return (def, sim);
+    }
+
+    private static Dictionary<string, string> States(params (string Key, double Value)[] cache)
+    {
+        var (def, sim) = Shown(cache);
         return def.AutopilotRows(sim, new SpeechCapture()).ToDictionary(r => r.Label, r => r.State());
     }
 
@@ -89,22 +96,48 @@ public class A330AutopilotWindowTests
         Assert.Equal("dashes", dashed["V/S Pull"]);
     }
 
+    /// <summary>The text of a method from its signature to its closing brace.</summary>
+    private static string BodyOf(string source, string signature)
+    {
+        int start = source.IndexOf(signature, StringComparison.Ordinal);
+        Assert.True(start >= 0, signature + " was not found");
+        int open = source.IndexOf('{', start);
+        int depth = 0;
+        for (int i = open; i < source.Length; i++)
+        {
+            if (source[i] == '{') depth++;
+            else if (source[i] == '}' && --depth == 0) return source[(open + 1)..i];
+        }
+        throw new InvalidOperationException(signature + " has no closing brace");
+    }
+
     [Fact]
     public void A_press_is_not_spoken_again()
     {
-        // a never-connected sim cannot take a write, so a press that reaches the calculator path can only refuse
-        // ("unavailable"); a press that lands (the A/THR input event, unconnected here) says nothing at all.
-        // Either way no row's press reads its own state back: the screen reader reads the button's new text.
-        var sim = SeededSimConnectCache.With(("A330_AP1_ON", 1));
-        var def = new IniA330Definition();
-        def.GetVariables();
-        def.OnDisplayPanelShown("test", sim);
+        // No row's press can be driven to a successful send in a test: a never-connected sim refuses on the
+        // calculator path, and the SimConnect SDK's native library is absent for the input-event path. So the
+        // CORE-7 guard is a scan of the real code: a press speaks only through CanCalc's refusal, and the
+        // rows' press lambdas only call PressAutopilot (the "Read flight modes" row, whose job is to speak, excepted).
+        string source = File.ReadAllText(Path.Combine(ClaudeContextBudgetTests.RepoRoot(),
+            "MSFSBlindAssist", "Aircraft", "IniA330Definition.Fcu.cs"));
+        string press = BodyOf(source, "private void PressAutopilot(");
+        string rows = BodyOf(source, "internal IEnumerable<Forms.IniA330.IniA330AutopilotWindow.Row> AutopilotRows(");
+        string pressLeft = press.Replace("CanCalc(sim, announcer, b.label)", "");
+        Assert.DoesNotContain("announcer", pressLeft);
+        Assert.DoesNotContain("Announce", pressLeft);
+        string rowsLeft = string.Join("\n", rows.Split('\n').Where(l => !l.Contains("Read flight modes")))
+            .Replace("PressAutopilot(sim, announcer, key)", "");
+        Assert.DoesNotContain("announcer", rowsLeft);
+        Assert.DoesNotContain("Announce", rowsLeft);
+
+        // and on the real rows: nothing is spoken but CanCalc's own refusal. A row pressed by input event reaches
+        // the SimConnect SDK first, whose library the test run lacks: only that exact failure is tolerated.
+        var (def, sim) = Shown();
         var speech = new SpeechCapture();
         foreach (var row in def.AutopilotRows(sim, speech).Where(r => r.Label != "Read flight modes"))
         {
-            // a row pressed by input event reaches the SimConnect SDK, whose native library the test run lacks;
-            // that happens before anything could be spoken, so it is no speech either way
-            try { row.Press(); } catch (FileNotFoundException) { }
+            try { row.Press(); }
+            catch (FileNotFoundException e) when (e.Message.Contains("Microsoft.FlightSimulator.SimConnect")) { }
             Assert.All(speech.All, line => Assert.EndsWith("unavailable: the MobiFlight module is not responding.", line));
             speech.All.Clear();
         }
