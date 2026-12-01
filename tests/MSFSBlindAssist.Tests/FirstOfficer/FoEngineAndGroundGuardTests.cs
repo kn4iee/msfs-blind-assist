@@ -215,13 +215,10 @@ public class FoEngineAndGroundGuardTests
         var a330 = new HwA330StateEvaluator();
         foreach (var id in new[] { "SD_ENG1_OFF", "SD_ENG2_OFF", "SC_ADIRS" })
             Assert.True(GuardOf(HwA330ChecklistDefinitions.Build(), id)(a330), id);
-        // The iniBuilds A330: its masters only. Its SC_ADIRS writes nothing (the ADIRS are the Captain's
-        // until plan 06 Task 4 measures the selectors: a read-only line with no CheckAction), so there is
-        // no tick to guard.
+        // The iniBuilds A330: its masters and, since plan 06, its ADIRS (the First Officer sets the selectors Off).
         var ini = new IniState();
-        foreach (var id in new[] { "SD_ENG1_OFF", "SD_ENG2_OFF" })
+        foreach (var id in new[] { "SD_ENG1_OFF", "SD_ENG2_OFF", "SC_ADIRS" })
             Assert.True(GuardOf(IniChecklists(), id)(ini), id);
-        Assert.Null(IniChecklists().SelectMany(g => g.Items).Single(i => i.Id == "SC_ADIRS").CheckAction);
         var a380 = new FbwA380StateEvaluator();
         foreach (var id in new[] { "CP_MASTERS_OFF", "PK_MASTERS_OFF", "SC_ADIRS" })
             Assert.True(GuardOf(FbwA380ChecklistDefinitions.Build(), id)(a380), id);

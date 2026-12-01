@@ -29,11 +29,13 @@ using S = IniAirbusStateEvaluator;
 ///
 /// WHAT THE FIRST OFFICER DOES NOT DO HERE, and why (each is a Captain reminder, never a write):
 /// <list type="bullet">
-/// <item>ADIRS mode selectors: never probed. The First Officer reads them back after the reminder.</item>
 /// <item>Parking brake: its write direction is listed unverified in docs/ini-a330.md.</item>
 /// <item>Altimeter STD/QNH: the STD presses are untested (docs/ini-a330.md), so the phase monitor speaks
 /// the transition reminders instead.</item>
 /// </list>
+/// The ADIRS are the First Officer's, as the Fenix's: IRS NAV by value was measured 2026-11-19 through the calculator (all three
+/// aligned); BA's own route is measured in the owner's live run (plan 06 Task 4). Preflight sets the three to Nav and Securing,
+/// behind its ground and engines-stopped guards (FO-25), to Off, each read back on INI_IRSn_STATE.
 /// The APU and engine fire tests are the First Officer's, as the Fenix's: plan 06 measured them on 2026-11-30 (each held
 /// key lit its test, and its release cleared it), so Preflight holds each for the panel's own hold and reads the test lit.
 /// The ground spoilers and the flap lever are the First Officer's, as on the Fenix: plan 06's Task 4 measured the
@@ -129,9 +131,9 @@ public static class IniAirbusFlowDefinitions
             // measured 2026-11-30), so already set when it reads On, and the write read back there
             Done(Skip(SW("PF_GNDCTL", "Ground CTL: ON", k.CvrGndCtl, 1),
                 s => s.IsPosition(k.CvrGndCtl, 1)), "PF_GNDCTL"),
-            // ADIRS: the Captain's (never probed), then read back
-            Skip(Captain("PF_IRS_CAPT", "Set IRS 1, 2 and 3 to NAV"), s => s.GetValue(S.IrsNav) > 0.5),
-            Done(Skip(WaitForField("PF_IRS_CHECK", "ADIRS: NAV", S.IrsNav, v => v > 0.5, 20),
+            // ADIRS, the First Officer's as the Fenix's: the three mode selectors to Nav, each read back on its own state
+            // (INI_IRSn_STATE) by the executor, one that never moves named; already set when all three read Nav
+            Done(Skip(Multi("PF_IRS", "ADIRS: NAV", k.IrsModeReads.Select(i => (i, (int?)1)).ToArray()),
                 s => s.GetValue(S.IrsNav) > 0.5), "PF_IRS"),
             Done(Skip(SW("PF_OXY", "Oxygen Crew: ON", k.CrewOxygen, 1),
                 s => s.IsOn(k.CrewOxygen)), "PF_OXY"),
@@ -551,7 +553,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildSecure(IniAirbusKeys k) => new()
     {
         Id = "SECURE", Name = "Securing",
-        Description = "Oxygen, ADIRS for the Captain, APU off, wait for the APU flap, external power off, emergency lights, signs, batteries off, then the dome and standby compass lights off.",
+        Description = "Oxygen, ADIRS off, APU off, wait for the APU flap, external power off, emergency lights, signs, batteries off, then the dome and standby compass lights off.",
         RelatedChecklistGroupIds = new[] { "SECURE", "SECURING_CL" },
         Steps = Steps(
             OnGroundGuard("SC_ON_GROUND"),
@@ -561,8 +563,7 @@ public static class IniAirbusFlowDefinitions
             // procedure has it before the APU master), the emergency exit lights, no smoking, then the batteries
             Also(Done(Skip(SW("SC_OXY", "Oxygen Crew: OFF", k.CrewOxygen, 0),
                 s => s.IsPosition(k.CrewOxygen, 0)), "SC_OXY"), "SCC_OXY"),
-            Skip(Captain("SC_ADIRS_CAPT", "Set IRS 1, 2 and 3 to OFF"), s => s.GetValue(S.IrsOff) > 0.5),
-            Done(Skip(WaitForField("SC_ADIRS_CHECK", "ADIRS: OFF", S.IrsOff, v => v > 0.5, 20),
+            Done(Skip(Multi("SC_ADIRS", "ADIRS: OFF", k.IrsModeReads.Select(i => (i, (int?)0)).ToArray()),
                 s => s.GetValue(S.IrsOff) > 0.5), "SC_ADIRS"),
             Done(Skip(SW("SC_APUBLEED", "APU bleed: OFF", k.ApuBleed, 0),
                 s => s.IsPosition(k.ApuBleed, 0)), "SC_APUBLEED"),

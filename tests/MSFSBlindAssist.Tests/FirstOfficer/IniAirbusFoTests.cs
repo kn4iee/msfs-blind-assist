@@ -120,7 +120,7 @@ public class IniAirbusFoTests
         // Task 4 measured them, 2026-11-30. The fire TESTS (never the handles or agents) are the First Officer's since plan
         // 06 measured them, 2026-11-30 (IniAirbusReadBackTests.MeasuredMapWrites): only a measured key leaves the family.
         var forbidden = new[] { "_IR1", "_IR2", "_IR3", "_ADR", "_FIRE", "_AGENT", "_IDG", "_RAT", "_GEAR", "_PARKBRK",
-            "_SPDBRK", "_MAN_START", "_FADEC", "_IRS1_MODE", "_IRS2_MODE", "_IRS3_MODE" };
+            "_SPDBRK", "_MAN_START", "_FADEC" };   // (the IRS mode selectors left the family: the First Officer's since plan 06, AwaitingProof)
         var measured = IniAirbusReadBackTests.MeasuredMapWrites.Select(m => m.Key).ToHashSet();
         foreach (var key in Keys.WriteKeys().Where(k => !measured.Contains(k)))
             Assert.False(forbidden.Any(f => key.Contains(f, StringComparison.Ordinal)), $"writes {key}");

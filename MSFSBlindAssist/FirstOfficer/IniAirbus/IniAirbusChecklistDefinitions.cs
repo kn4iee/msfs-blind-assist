@@ -120,8 +120,8 @@ public static class IniAirbusChecklistDefinitions
             // the Headwind A330's line, ticked from the recorder's own state, INI_GND_CTL (IniAirbusKeys.StateReads, measured
             // 2026-11-30), never from the switch's input event
             Auto("PF_GNDCTL", "PREFLIGHT", "Ground CTL: ON", k.CvrGndCtl, v => v > 0.5, (e, _) => e.Set(k.CvrGndCtl, 1)),
-            // ADIRS: the Captain's selectors (never probed), read back
-            Auto("PF_IRS", "PREFLIGHT", "ADIRS: NAV", S.IrsNav, v => v > 0.5, null),
+            // ADIRS, the First Officer's as the Fenix's: a tick sets the three selectors to Nav, read back as the flow's step does
+            Auto("PF_IRS", "PREFLIGHT", "ADIRS: NAV", S.IrsNav, v => v > 0.5, SetAll(k.IrsModeReads, 1)),
             Auto("PF_OXY", "PREFLIGHT", "Oxygen Crew: ON", k.CrewOxygen, v => v > 0.5, (e, _) => e.Set(k.CrewOxygen, 1)),
             Auto("PF_STROBE", "PREFLIGHT", "Strobe Lights: AUTO", k.Strobe, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.Strobe, 1)),
             Auto("PF_WING_LT", "PREFLIGHT", "Wing lights: OFF", k.WingLights, v => v < 0.5, (e, _) => e.Set(k.WingLights, 0)),
@@ -399,8 +399,9 @@ public static class IniAirbusChecklistDefinitions
             // in the simulator's securing order, as the flow
             LeaveAlone(Auto("SC_OXY", "SECURE", "Oxygen Crew: OFF", k.CrewOxygen, v => v < 0.5, (e, _) => e.Set(k.CrewOxygen, 0)),
                 NotOnGround, NotOnGroundText),
-            // ADIRS: the Captain's selectors (never probed), read back
-            Auto("SC_ADIRS", "SECURE", "ADIRS: OFF", S.IrsOff, v => v > 0.5, null),
+            // ADIRS off on a tick only on the ground with both engines stopped (FO-25), as the flow's guards
+            LeaveAlone(Auto("SC_ADIRS", "SECURE", "ADIRS: OFF", S.IrsOff, v => v > 0.5, SetAll(k.IrsModeReads, 0)),
+                s => NotOnGround(s) || EnginesNotStopped(s), "ADIRS left on: not on the ground with every engine stopped."),
             Auto("SC_APUBLEED", "SECURE", "APU bleed: OFF", k.ApuBleed, v => v < 0.5, (e, _) => e.Set(k.ApuBleed, 0)),
             LeaveAlone(Auto("SC_APUMASTER", "SECURE", "APU master: OFF", k.ApuMaster, v => v < 0.5, (e, _) => e.Set(k.ApuMaster, 0)),
                 NotOnGround, NotOnGroundText),

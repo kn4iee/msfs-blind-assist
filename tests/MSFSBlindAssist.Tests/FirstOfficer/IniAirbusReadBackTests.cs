@@ -34,6 +34,8 @@ public class IniAirbusReadBackTests
         "selector; its read is its own position variable, no indication outside it yet: plan 04 Task 4";
     private const string EngineMeasured =
         "measured 2026-11-19 on the ground (an engine 2 start reached ENGINE_2_AVAIL); never swept, so the map's proof is to come: plan 04 Task 4";
+    private const string IrsMeasured =
+        "NAV measured 2026-11-19 by calculator; BA's route in the owner's live run (plan 06 Task 4)";
     private const string OwnInputEvent =
         "read is its own input event (a write the aircraft ignored still reads as done): defect 1 / 4, plan 04 Task 4";
     private const string FcuPush =
@@ -71,6 +73,10 @@ public class IniAirbusReadBackTests
         // the centre pumps (0 On, 1 Off)
         ("A330_FUEL_CTR_L", 0, OwnInputEvent), ("A330_FUEL_CTR_L", 1, OwnInputEvent),
         ("A330_FUEL_CTR_R", 0, OwnInputEvent), ("A330_FUEL_CTR_R", 1, OwnInputEvent),
+        // ADIRS (1 Nav, 0 Off)
+        ("A330_IRS1_MODE", 1, IrsMeasured), ("A330_IRS1_MODE", 0, IrsMeasured),
+        ("A330_IRS2_MODE", 1, IrsMeasured), ("A330_IRS2_MODE", 0, IrsMeasured),
+        ("A330_IRS3_MODE", 1, IrsMeasured), ("A330_IRS3_MODE", 0, IrsMeasured),
         // air and oxygen
         ("A330_PACK1", 1, ToggleOwnRead), ("A330_PACK2", 1, ToggleOwnRead),
         ("A330_XBLEED", 1, "selector; Auto is not told apart from Open (Shut at 0 proven 2026-11-29): plan 04 Task 4"),
@@ -703,6 +709,129 @@ public class IniAirbusReadBackTests
         int named = speech.All.IndexOf(said), skipped = speech.All.IndexOf("Skipping: Batteries: AUTO");
         Assert.True(named >= 0 && skipped > named, "the battery that never moved was not named before the skip: " + string.Join(" | ", speech.All));
         Assert.Contains("EPU_BATS", flowManager.UnfinishedChecklistItemIds);
+    }
+
+    // ---------------------------------------------------------------- the ADIRS (plan 06), the First Officer's as the Fenix's
+
+    private static string[] IrsEvents() => Keys.IrsModeReads.Select(EventOf).ToArray();
+
+    /// <summary>Preflight's one ADIRS step writes the three mode selectors to Nav (1) through their input events, as the
+    /// Fenix's "IRS 1, 2 and 3: NAV" does, and is done once each reads Nav; its line is ticked.</summary>
+    [Fact]
+    public async Task Preflight_sets_the_three_irs_to_nav()
+    {
+        var step = FlowStep("PREFLIGHT", "PF_IRS");
+        Assert.Equal(FlowStepActionType.SetSwitchMultiple, step.ActionType);
+        Assert.Equal(Keys.IrsModeReads.Select(k => (k, (int?)1)), step.MultiActions);
+        Assert.Equal(new[] { "PF_IRS" }, step.LinkedChecklistItemIds);
+        Assert.DoesNotContain(IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == "PREFLIGHT").Steps,
+            s => s.Id is "PF_IRS_CAPT" or "PF_IRS_CHECK");
+
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, IrsEvents(), Keys.IrsModeReads.Select(k => (k, 0.0)).ToArray());
+        aircraft.LagMs = 1000;
+        var (flow, checklist) = await RunSteps(exec, state, speech, "PREFLIGHT", "PF_IRS");
+        Assert.Equal(IrsEvents().Select(e => $"set {e} 1"), io.Sent);
+        Assert.All(Keys.IrsModeReads, k => Assert.Equal(1, state.GetValue(k)));
+        Assert.DoesNotContain(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal));
+        Assert.DoesNotContain("PF_IRS", flow.UnfinishedChecklistItemIds);
+        Assert.True(checklist.FindItem("PREFLIGHT", "PF_IRS")!.IsChecked);
+
+        // the line's action writes the same three
+        Assert.Equal(Keys.IrsModeReads.Select(k => (k, 1)), await ActionWrites(Line("PREFLIGHT", "PF_IRS")));
+    }
+
+    /// <summary>All three already at Nav: the step is skipped, nothing is sent. One short of Nav is written.</summary>
+    [Fact]
+    public async Task Irs_already_at_nav_are_left_alone()
+    {
+        var step = FlowStep("PREFLIGHT", "PF_IRS");
+        Assert.True(step.SkipCondition!(Reading(Keys.IrsModeReads.Select(k => (k, 1.0)).ToArray())));
+        Assert.False(step.SkipCondition!(Reading(Keys.IrsModeReads.Select((k, i) => (k, i == 1 ? 0.0 : 1.0)).ToArray())));
+        Assert.False(step.SkipCondition!(Reading()));   // unread: not set
+
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, IrsEvents(), Keys.IrsModeReads.Select(k => (k, 1.0)).ToArray());
+        await RunSteps(exec, state, speech, "PREFLIGHT", "PF_IRS");
+        Assert.Empty(io.Sent);
+    }
+
+    /// <summary>An IRS that never reaches Nav is named, after the others went through, before the flow's skip; the line
+    /// stays out of the latch.</summary>
+    [Fact]
+    public async Task An_irs_that_never_reaches_nav_is_named()
+    {
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, IrsEvents(), Keys.IrsModeReads.Select(k => (k, 0.0)).ToArray());
+        aircraft.Stuck.Add("A330_IRS2_MODE");
+        var (flow, _) = await RunSteps(exec, state, speech, "PREFLIGHT", "PF_IRS");
+        Assert.Equal(3, io.Sent.Count);
+        string said = $"{RowName("A330_IRS2_MODE")} not set; the others went through.";
+        int named = speech.All.IndexOf(said), skipped = speech.All.IndexOf("Skipping: ADIRS: NAV");
+        Assert.True(named >= 0 && skipped > named, "the IRS that never moved was not named before the skip: " + string.Join(" | ", speech.All));
+        Assert.Contains("PF_IRS", flow.UnfinishedChecklistItemIds);
+    }
+
+    /// <summary>Securing's ADIRS step writes the three to Off (0) and carries every FO-25 guard: the ground and the
+    /// engines-stopped checks come first, read-only, and stop the flow; the checklist line is left alone unless on the
+    /// ground with every engine stopped.</summary>
+    [Fact]
+    public async Task Securing_switches_the_irs_off_only_on_the_ground_with_engines_stopped()
+    {
+        var steps = IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == "SECURE").Steps;
+        Assert.Equal(("SC_ON_GROUND", FlowStepFailurePolicy.Stop, "SIM_ON_GROUND"), (steps[0].Id, steps[0].FailurePolicy, steps[0].ConditionFieldName));
+        Assert.Equal(("SC_ENGINES_STOPPED", FlowStepFailurePolicy.Stop, S.EnginesOff), (steps[1].Id, steps[1].FailurePolicy, steps[1].ConditionFieldName));
+        Assert.DoesNotContain(steps, s => s.Id is "SC_ADIRS_CAPT" or "SC_ADIRS_CHECK");
+        var step = steps.Single(s => s.Id == "SC_ADIRS");
+        Assert.True(steps.IndexOf(step) > 1);
+        Assert.Equal(FlowStepActionType.SetSwitchMultiple, step.ActionType);
+        Assert.Equal(Keys.IrsModeReads.Select(k => (k, (int?)0)), step.MultiActions);
+        Assert.Equal(new[] { "SC_ADIRS" }, step.LinkedChecklistItemIds);
+        Assert.True(step.SkipCondition!(Reading(Keys.IrsModeReads.Select(k => (k, 0.0)).ToArray())));
+        Assert.False(step.SkipCondition!(Reading(Keys.IrsModeReads.Select(k => (k, 1.0)).ToArray())));
+
+        // the step writes Off and reads it back
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, IrsEvents(), Keys.IrsModeReads.Select(k => (k, 1.0)).ToArray());
+        var (flow, _) = await RunSteps(exec, state, speech, "SECURE", "SC_ADIRS");
+        Assert.Equal(IrsEvents().Select(e => $"set {e} 0"), io.Sent);
+        Assert.DoesNotContain("SC_ADIRS", flow.UnfinishedChecklistItemIds);
+
+        // the line: left alone unless on the ground and every engine stopped
+        var line = Line("SECURE", "SC_ADIRS");
+        Assert.NotNull(line.LeaveAloneWhen);
+        Assert.True(line.LeaveAloneWhen!(Reading()));                                   // unread
+        Assert.True(line.LeaveAloneWhen!(Reading(("SIM_ON_GROUND", 0))));               // airborne
+        Assert.True(line.LeaveAloneWhen!(Reading(("SIM_ON_GROUND", 1))));               // engines unread
+        Assert.Equal(Keys.IrsModeReads.Select(k => (k, 0)), await ActionWrites(line));
+    }
+
+    /// <summary>A fire test cut short by closing the window (the executor detached mid-hold) says nothing: it did not
+    /// fail, it was never finished, so "did not light" would be false. Still not done.</summary>
+    [Theory]
+    [InlineData("A330_ENG_FIRE_TEST")]
+    [InlineData("A330_APU_FIRE_TEST")]
+    public async Task A_fire_test_cut_short_by_closing_the_window_says_nothing_false(string key)
+    {
+        string read = Keys.ReadKeyOf(key);
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, _, speech, aircraft) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), (read, 0));
+        exec.CalcCanLand = _ => true;
+        aircraft.Stuck.Add(read);
+        int waited = 0;
+        exec.Wait = ms => { waited += ms; if (waited == 1000) exec.SetSimConnect(null); return aircraft.Wait(ms); };
+        Assert.False(await exec.Set(key, 1));
+        Assert.Empty(speech.All);
+
+        // in a group too
+        io = new A330PanelSetTests.FakeIo();
+        (exec, _, speech, aircraft) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), (read, 0));
+        exec.CalcCanLand = _ => true;
+        aircraft.Stuck.Add(read);
+        waited = 0;
+        exec.Wait = ms => { waited += ms; if (waited == 1000) exec.SetSimConnect(null); return aircraft.Wait(ms); };
+        Assert.False(await exec.SetGroupAsync(new[] { (key, 1) }));
+        Assert.Empty(speech.All);
     }
 
     // ---------------------------------------------------------------- reads that cannot show a write (defects 1 and 4)

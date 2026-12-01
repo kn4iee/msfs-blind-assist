@@ -17,7 +17,7 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 /// IniAirbusReadBackTests.AwaitingProof for Task 4 to prove.
 ///
 /// Left to the Captain, so with no write key here at all: the fire handles and agents, gear,
-/// parking brake, and the ADIRS (never probed; the First Officer only reads them back).
+/// parking brake. (The ADIRS mode selectors are the First Officer's since plan 06: <see cref="IrsModeReads"/>.)
 ///
 /// FIRE TESTS: the APU and engine fire tests are the First Officer's, as the Fenix's are. Measured 2026-11-30 on the
 /// ground (plan 06, the owner's run): each key's _Push held lit its test (<see cref="EngFireTestRead"/>,
@@ -144,8 +144,8 @@ public sealed class IniAirbusKeys
     public required string PressMode { get; init; }
 
     // ---- ADIRS / oxygen ----
-    /// <summary>The IRS mode selectors (0 Off, 1 Nav). READ ONLY: the generator did not probe them, so
-    /// setting them is the Captain's and the First Officer reads them back.</summary>
+    /// <summary>The IRS mode selectors (0 Off, 1 Nav). The First Officer's since plan 06, as the Fenix's: NAV by value measured
+    /// 2026-11-19 through the calculator (AwaitingProof until BA's own route is seen); each reads its own INI_IRSn_STATE.</summary>
     public required IReadOnlyList<string> IrsModeReads { get; init; }
     public required string CrewOxygen { get; init; }                         // 1 On, 0 Off
 
@@ -408,6 +408,7 @@ public sealed class IniAirbusKeys
     {
         foreach (var k in EngineMasters) yield return k;
         yield return EngineModeSelector;
+        foreach (var k in IrsModeReads) yield return k;
         foreach (var k in Batteries) yield return k;
         foreach (var k in ExtPower) yield return k;
         yield return ApuMaster; yield return ApuStart; yield return ApuBleed;
