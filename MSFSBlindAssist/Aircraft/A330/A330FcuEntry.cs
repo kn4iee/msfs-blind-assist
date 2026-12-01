@@ -72,6 +72,16 @@ internal static class A330FcuEntry
             : $"{Name(dial)} set to {Short(dial, readBack)}, not {Short(dial, plan.WriteValue)}.";
     }
 
+    /// <summary>A value as a window says it ("Heading 270", "Mach 0.82", "Flight path angle -2.5 degrees"): the one
+    /// formatter the windows' read-back and <see cref="A330FcuState.Describe"/> share, so they cannot drift.</summary>
+    public static string Say(A330FcuWindow window, double value, bool machShown, bool trackFpaShown) => Said(window switch
+    {
+        A330FcuWindow.Heading => trackFpaShown ? Dial.Track : Dial.Heading,
+        A330FcuWindow.Speed => machShown ? Dial.Mach : Dial.Knots,
+        A330FcuWindow.Altitude => Dial.Altitude,
+        _ => trackFpaShown ? Dial.FlightPathAngle : Dial.VerticalSpeed,
+    }, value);
+
     /// <summary>What is said when the FCU did not answer the read-back.</summary>
     public static string NotReported(A330FcuPlan plan) => $"{plan.Spoken} sent, the FCU did not report back";
 

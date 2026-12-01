@@ -427,6 +427,13 @@ public partial class IniA330Definition
         Silent(vars, A330SharedKeys.FcuAlt, A330FcuEntry.AltitudeDial, "FCU altitude");
         Silent(vars, A330SharedKeys.FcuVs, A330FcuEntry.VsDial, "FCU vertical speed");
         Silent(vars, A330SharedKeys.FcuFpa, A330FcuEntry.FpaDial, "FCU flight path angle");
+        // what each window shows: dashes, and the managed dot (A330FcuState reads them; measured 2026-11-20 at the gate)
+        Silent(vars, A330FcuState.SpeedDashed, "INI_FCU_SPD_DASHED", "FCU speed dashes");
+        Silent(vars, A330FcuState.HeadingDashed, "INI_FCU_HDG_DASHED", "FCU heading dashes");
+        Silent(vars, A330FcuState.VerticalSpeedDashed, "INI_FCU_VS_DASHED", "FCU vertical speed dashes");
+        Silent(vars, A330FcuState.SpeedDot, "INI_FCU_SPD_DOT", "FCU speed managed dot");
+        Silent(vars, A330FcuState.HeadingDot, "INI_FCU_HDG_DOT", "FCU heading managed dot");
+        Silent(vars, A330FcuState.AltitudeDot, "INI_FCU_ALT_DOT", "FCU altitude managed dot");
         Silent(vars, A330SharedKeys.Altitude, "INDICATED ALTITUDE", "Altitude", "feet", SimVarType.SimVar);
         // The base class also reads this name; two Continuous batched keys with one Name shift every later
         // struct slot in the batch ([VAR-7]), so this silent copy takes its own once-a-second subscription
@@ -472,23 +479,15 @@ public partial class IniA330Definition
 
     partial void FormatFcuDisplay(string varKey, double value, ref string? text)
     {
-        bool fpa = Fv(A330SharedKeys.MTrkfpa) == 1;
+        // the four dial rows say what the window shows (A330FcuState); the value just delivered stands in for its cache
+        Func<string, double?> read = key => key == varKey ? value : _sim?.GetCachedVariableValue(key);
         switch (varKey)
         {
             case A330SharedKeys.FmaAp: text = ApStatus(); return;
-            case A330SharedKeys.FcuSpd:
-                text = SpeedManaged() ? "Managed" : Fv(A330SharedKeys.MMach) == 1 ? FormattableString.Invariant($"Mach {value:0.00}") : $"{value:0} knots";
-                return;
-            case A330SharedKeys.FcuHdg:
-            {
-                double v = fpa ? _sim?.GetCachedVariableValue(A330SharedKeys.FcuTrk) ?? value : value;
-                text = $"{(fpa ? "track" : "heading")} {((int)Math.Round(v) % 360 + 360) % 360:000}";
-                return;
-            }
-            case A330SharedKeys.FcuAlt: text = $"{value:0} feet"; return;
-            case A330SharedKeys.FcuVs:
-                text = fpa ? FormattableString.Invariant($"flight path angle {(_sim?.GetCachedVariableValue(A330SharedKeys.FcuFpa) ?? 0):0.0} degrees") : $"{value:0} feet per minute";
-                return;
+            case A330SharedKeys.FcuSpd: text = A330FcuState.Describe(A330FcuWindow.Speed, read); return;
+            case A330SharedKeys.FcuHdg: text = A330FcuState.Describe(A330FcuWindow.Heading, read); return;
+            case A330SharedKeys.FcuAlt: text = A330FcuState.Describe(A330FcuWindow.Altitude, read); return;
+            case A330SharedKeys.FcuVs: text = A330FcuState.Describe(A330FcuWindow.VerticalSpeed, read); return;
         }
     }
 

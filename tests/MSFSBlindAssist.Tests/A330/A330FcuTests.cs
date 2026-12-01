@@ -148,9 +148,9 @@ public class A330FcuCultureTests
             var (mach, _) = Shown(("A330_M_MACH", 1));
             Assert.Equal("Mach 0.82", Display(mach, "A330_FCU_SPD", 0.82));
             var (knots, _) = Shown(("A330_M_MACH", 0));
-            Assert.Equal("250 knots", Display(knots, "A330_FCU_SPD", 250.4));
-            var (managed, _) = Shown(("A330_M_SPD_MANAGED", 1));
-            Assert.Equal("Managed", Display(managed, "A330_FCU_SPD", 250));
+            Assert.Equal("Speed 250 knots", Display(knots, "A330_FCU_SPD", 250.4));
+            var (managed, _) = Shown((A330FcuState.SpeedDot, 1));
+            Assert.Equal("Speed 250 knots, managed", Display(managed, "A330_FCU_SPD", 250));
             return 0;
         });
 
@@ -160,13 +160,13 @@ public class A330FcuCultureTests
         _ = TestCulture.Run(culture, () =>
         {
             var (fpa, _) = Shown(("A330_M_TRKFPA", 1), ("A330_FCU_FPA", -2.5));
-            Assert.Equal("flight path angle -2.5 degrees", Display(fpa, "A330_FCU_VS", 0));
+            Assert.Equal("Flight path angle -2.5 degrees", Display(fpa, "A330_FCU_VS", 0));
             var (vs, _) = Shown(("A330_M_TRKFPA", 0));
             string text = Display(vs, "A330_FCU_VS", 1500);
-            Assert.Equal("1500 feet per minute", text);
+            Assert.Equal("Vertical speed 1500 feet per minute", text);
             // sv-SE writes its own minus sign (U+2212) for a whole negative number: a sign a screen reader
             // says as "minus", not a separator, so only the digits and the absence of a group mark are pinned
-            Assert.Equal("-1500 feet per minute", Display(vs, "A330_FCU_VS", -1500).Replace('−', '-'));
+            Assert.Equal("Vertical speed -1500 feet per minute", Display(vs, "A330_FCU_VS", -1500).Replace('−', '-'));
             return 0;
         });
 }
