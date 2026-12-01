@@ -29,8 +29,7 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 /// fire tests, T.O CONFIG) is held for the map's hold, as the panel's own press holds it, and the step lasts it; a fire test
 /// is done only once its test reads lit during the hold (<see cref="NotLitSentence"/> otherwise), and a window that closes
 /// mid-hold releases the key at once (<see cref="ReleaseHeldPresses"/>). A control whose
-/// read cannot show the write (<see cref="IniAirbusKeys.EchoReads"/>: the centre tank pumps, altitude reporting, the first
-/// officer's wiper) is never
+/// read cannot show the write (<see cref="IniAirbusKeys.EchoReads"/>: the centre tank pumps, altitude reporting) is never
 /// read back: its write is said "sent, not confirmed" (<see cref="SentSentence"/>), never "set"; so is a press whose result
 /// nothing reads yet (<see cref="IniAirbusKeys.PressesNotReadBack"/>: the FCU knob pushes).
 ///

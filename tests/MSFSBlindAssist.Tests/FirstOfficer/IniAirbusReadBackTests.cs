@@ -97,7 +97,6 @@ public class IniAirbusReadBackTests
         ("A330_EMER_EXIT_LT", 1, SelectorOwnRead), ("A330_EMER_EXIT_LT", 2, SelectorOwnRead),
         ("A330_ANN_LT", 1, SelectorOwnRead), ("A330_ANN_LT", 2, SelectorOwnRead),
         ("A330_STBY_COMPASS_LT", 1, SelectorOwnRead), ("A330_STBY_COMPASS_LT", 0, SelectorOwnRead),
-        ("A330_FO_WIPER", 0, "selector; FO_WIPER_SWITCH was never seen to follow a write (the captain's Off is proven by its animation): defect 4, plan 04 Task 4"),
         // anti-ice (0 Off)
         ("A330_ENG1_ANTI_ICE", 0, ToggleOwnRead), ("A330_ENG2_ANTI_ICE", 0, ToggleOwnRead), ("A330_WING_ANTI_ICE", 0, ToggleOwnRead),
         // EFIS (1 On, 0 Off)
@@ -143,6 +142,8 @@ public class IniAirbusReadBackTests
     {
         ("A330_CVR_GND_CTL", 1, "measured 2026-11-30 on the ground (plan 06, the owner's run): set by value through AIRLINER_GND_CTL, "
             + "INI_GND_CTL followed the switch both ways within 2 s, and went 0 to 1 when the First Officer's Preflight step sent On"),
+        ("A330_FO_WIPER", 0, "measured 2026-12-01 on the ground, powered (plan 06): AIRLINER_FO_WIPER_SWITCH set to Slow took FO_WIPER_SWITCH 0 to 1 "
+            + "and started WIPER_ANIMATION_FO; set to Off took it 1 to 0 and stopped the animation: the map's read follows the switch"),
         // the fire tests: push keys, in the fire family the generator never probed
         ("A330_ENG_FIRE_TEST", 1, "measured 2026-11-30 on the ground (plan 06, the owner's run): AIRLINER_ENGINE_FIRE_TEST's _Push held "
             + "set INI_ENG_FIRE_TEST and INI_MASTER_WARNING_ACTIVE to 1 and showed the ECAM ENG page; its _Release cleared them"),
@@ -840,8 +841,7 @@ public class IniAirbusReadBackTests
 
     /// <summary>
     /// A write nothing can read back is said "sent, not confirmed", never "set", and is never read back. Every control
-    /// the First Officer writes whose map read is its own input event is in <see cref="IniAirbusKeys.EchoReads"/> (with
-    /// the first officer's wiper, whose read was never seen to follow a write), unless the aircraft keeps its state on a
+    /// the First Officer writes whose map read is its own input event is in <see cref="IniAirbusKeys.EchoReads"/>, unless the aircraft keeps its state on a
     /// key the First Officer reads (<see cref="IniAirbusKeys.StateReads"/>: recorder ground control's INI_GND_CTL, measured
     /// 2026-11-30), and each listed one is written by the
     /// First Officer. The evaluator reads each as unread whatever its cache holds, and a write of each, over a read that
@@ -874,9 +874,8 @@ public class IniAirbusReadBackTests
     /// <summary>
     /// Altitude reporting reads its own input event, so a read of On after a write of On says nothing about the switch
     /// (defect 4). Over an echo that differs, the Preflight step is never "Already set" from it; its write is sent and
-    /// said "sent, not confirmed", and the flow's send ticks the line, which is never ticked from the echo. The wipers:
-    /// the captain's is read back, the first officer's (FO_WIPER_SWITCH, never seen to follow a write) is said sent, and
-    /// that send ticks the line. An echo already at the position is the Captain's to check
+    /// said "sent, not confirmed", and the flow's send ticks the line, which is never ticked from the echo. An echo
+    /// already at the position is the Captain's to check
     /// (<see cref="An_echo_already_at_the_wanted_position_asks_the_captain_to_check"/>).
     /// </summary>
     [Fact]
@@ -893,18 +892,97 @@ public class IniAirbusReadBackTests
         Assert.DoesNotContain(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal));
         Assert.DoesNotContain("PF_ALTRPTG", flowManager.UnfinishedChecklistItemIds);   // the flow's send ticks it
         Assert.False(Done(line, Reading((alt, 1))), "the line is ticked from the echo of a write");
+    }
 
-        string[] wipers = { "A330_CPT_WIPER", "A330_FO_WIPER" };
+    /// <summary>
+    /// The first officer's wiper reads FO_WIPER_SWITCH, which follows the switch (measured 2026-12-01: Slow took it 0 to 1
+    /// and started the animation, Off took it back): it is no echo read, so a write of it is read back there, done once
+    /// it reads Off, and a wiper that never moves is named. The line ticks from it.
+    /// </summary>
+    [Fact]
+    public async Task The_first_officers_wiper_is_read_back_on_its_switch()
+    {
+        const string fo = "A330_FO_WIPER";
+        Assert.DoesNotContain(fo, Keys.EchoReads);
+        Assert.Equal(fo, Keys.ReadKeyOf(fo));
+        Assert.Equal(1, Reading((fo, 1)).GetValue(fo));   // read, never unread
+
+        // a wiper running (Slow, 1): the write is sent, the aircraft follows, nothing says "sent, not confirmed"
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(fo) }, (fo, 1));
+        aircraft.LagMs = 1000;
+        Assert.True(await exec.Set(fo, 0));
+        Assert.Single(io.Sent);
+        Assert.True(aircraft.Moved, "the write was done before the wiper's switch read Off");
+        Assert.Equal(0, state.GetValue(fo));
+        Assert.Empty(speech.All);
+
+        // a wiper whose switch never moves is named, and the step fails
         io = new A330PanelSetTests.FakeIo();
-        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, wipers.Select(EventOf).ToArray(), (wipers[0], 2), (wipers[1], 2));
-        var (flow, checklist) = await RunSteps(exec, state, speech, "ELECTRICAL_POWER_UP", "EPU_CHK_WIPER_CPT", "EPU_CHK_WIPERS");
+        (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(fo) }, (fo, 1));
+        aircraft.Stuck.Add(fo);
+        Assert.False(await exec.SetGroupAsync(new[] { (fo, 0) }));
+        Assert.Equal(new[] { $"{RowName(fo)} not set." }, speech.All);
+    }
+
+    /// <summary>
+    /// Electrical Power Up checks both wipers as one group step, the Fenix's "Wipers: OFF" (the id stays
+    /// EPU_CHK_WIPERS): skipped when both read Off, each written and read back otherwise, a wiper that never moves named,
+    /// and the checklist line ticks from both reads, never from a send.
+    /// </summary>
+    [Fact]
+    public async Task Electrical_power_up_checks_both_wipers_as_one_step()
+    {
+        string[] wipers = { "A330_CPT_WIPER", "A330_FO_WIPER" };
+        var flowDef = IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == "ELECTRICAL_POWER_UP");
+        Assert.DoesNotContain(flowDef.Steps, s => s.Id == "EPU_CHK_WIPER_CPT");
+        var step = flowDef.Steps.Single(s => s.Id == "EPU_CHK_WIPERS");
+        var line = Line("ELEC_POWER_UP", "EPU_CHK_WIPERS");
+        Assert.Equal(FlowStepActionType.SetSwitchMultiple, step.ActionType);
+        Assert.Equal(wipers.Select(w => (w, 0)), StepWrites(step));
+        Assert.Equal("EPU_CHK_WIPERS", step.CompletesChecklistItemId);
+        Assert.Equal(line.Label, step.Label);
+        Assert.Null(step.LeaveAloneWhen);
+        Assert.Null(step.RequiresStepId);
+        Assert.True(step.SkipCondition!(Reading((wipers[0], 0), (wipers[1], 0))), "both Off is already set");
+        Assert.False(step.SkipCondition!(Reading((wipers[0], 0), (wipers[1], 1))));
+        Assert.False(step.SkipCondition!(Reading((wipers[0], 2), (wipers[1], 0))));
+        Assert.False(step.SkipCondition!(Reading((wipers[0], 0))), "an unread wiper is not already set");
+
+        // the line, from both reads
+        Assert.True(Done(line, Reading((wipers[0], 0), (wipers[1], 0))));
+        Assert.False(Done(line, Reading((wipers[0], 0), (wipers[1], 1))));
+        Assert.False(Done(line, Reading((wipers[0], 0))));
+
+        // both running: each written and read back, no "sent", no "Skipping", the line ticked
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, wipers.Select(EventOf).ToArray(), (wipers[0], 2), (wipers[1], 2));
+        var (flow, checklist) = await RunSteps(exec, state, speech, "ELECTRICAL_POWER_UP", "EPU_CHK_WIPERS");
         Assert.Equal(2, io.Sent.Count);
-        Assert.Contains($"{RowName(wipers[1])} sent, not confirmed.", speech.All);
-        Assert.DoesNotContain(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal));
-        Assert.Equal(0, state.GetValue(wipers[0]));   // the captain's: read back
-        Assert.True(double.IsNaN(state.GetValue(S.WipersOff)), "the wipers line reads done from the first officer's wiper");
-        Assert.True(checklist.FindItem("ELEC_POWER_UP", "EPU_CHK_WIPERS")!.IsChecked, "the flow's send did not tick the wipers line");
+        Assert.Equal(0, state.GetValue(wipers[0]));
+        Assert.Equal(0, state.GetValue(wipers[1]));
+        Assert.DoesNotContain(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal) || l.Contains("sent, not confirmed", StringComparison.Ordinal));
+        Assert.True(checklist.FindItem("ELEC_POWER_UP", "EPU_CHK_WIPERS")!.IsChecked);
         Assert.DoesNotContain("EPU_CHK_WIPERS", flow.UnfinishedChecklistItemIds);
+
+        // both already Off: nothing sent, nothing asked of the Captain
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, wipers.Select(EventOf).ToArray(), (wipers[0], 0), (wipers[1], 0));
+        (flow, checklist) = await RunSteps(exec, state, speech, "ELECTRICAL_POWER_UP", "EPU_CHK_WIPERS");
+        Assert.Empty(io.Sent);
+        Assert.DoesNotContain(speech.All, l => l.StartsWith("Captain action", StringComparison.Ordinal) || l.StartsWith("Skipping", StringComparison.Ordinal));
+        Assert.DoesNotContain("EPU_CHK_WIPERS", flow.UnfinishedChecklistItemIds);
+
+        // the first officer's wiper never moves: it is named, the step fails and the line stays out of the latch
+        io = new A330PanelSetTests.FakeIo();
+        Aircraft aircraft;
+        (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, wipers.Select(EventOf).ToArray(), (wipers[0], 2), (wipers[1], 2));
+        aircraft.Stuck.Add(wipers[1]);
+        (flow, checklist) = await RunSteps(exec, state, speech, "ELECTRICAL_POWER_UP", "EPU_CHK_WIPERS");
+        Assert.Contains($"{RowName(wipers[1])} not set; the others went through.", speech.All);
+        Assert.Contains(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal));
+        Assert.Contains("EPU_CHK_WIPERS", flow.UnfinishedChecklistItemIds);
+        Assert.False(checklist.FindItem("ELEC_POWER_UP", "EPU_CHK_WIPERS")!.IsChecked);
     }
 
     /// <summary>
@@ -1010,8 +1088,7 @@ public class IniAirbusReadBackTests
     /// "Skipping" is said, the Captain is asked to check that control, and its line stays unticked and out of the
     /// latch, as a skipped step's does. In a group the readable switches keep their write and read-back; only the
     /// echo-read ones go to the Captain. Cases: the centre pumps on a fresh load (their echo reads On) while the wing
-    /// pumps read Off; the first officer's wiper OFF on a cold start (it reads Off at rest); altitude reporting over an
-    /// echo of On; the centre pumps OFF at Shutdown over an echo of Off; and a hand tick of "Fuel pumps: ON", where
+    /// pumps read Off; altitude reporting over an echo of On; the centre pumps OFF at Shutdown over an echo of Off; and a hand tick of "Fuel pumps: ON", where
     /// the First Officer names the pumps for the Captain to check.
     /// </summary>
     [Fact]
@@ -1040,14 +1117,6 @@ public class IniAirbusReadBackTests
         Assert.Equal(wing.Select(p => $"set {EventOf(p.Key)} 1"), io.Sent);   // each wing pump pressed once, none centre
         Assert.All(wing, p => Assert.Equal(p.On, state.GetValue(p.Key)));       // and read back On
         AssertCaptainChecks(speech, flow, checklist, "BEFORE_START", "BS_FUELPUMPS", "Center L and R ON");
-
-        // the first officer's wiper OFF on a cold start: the captain's already reads Off, the first officer's goes to the Captain
-        string[] wipers = { "A330_CPT_WIPER", "A330_FO_WIPER" };
-        io = new A330PanelSetTests.FakeIo();
-        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, wipers.Select(EventOf).ToArray(), (wipers[0], 0), (wipers[1], 0));
-        (flow, checklist) = await RunSteps(exec, state, speech, "ELECTRICAL_POWER_UP", "EPU_CHK_WIPER_CPT", "EPU_CHK_WIPERS");
-        Assert.Empty(io.Sent);
-        AssertCaptainChecks(speech, flow, checklist, "ELEC_POWER_UP", "EPU_CHK_WIPERS", $"{RowName(wipers[1])} OFF");
 
         // altitude reporting over an echo of On
         const string alt = "A330_XPDR_ALT_RPTG";
@@ -1124,14 +1193,6 @@ public class IniAirbusReadBackTests
             Assert.Empty(io.Sent);
             Assert.Equal(new[] { FlowStep(group, id).LeaveAloneText }, speech.All);
         }
-
-        // the wipers' line: the captain's already Off (read back), the first officer's echo already Off
-        string[] wipers = { "A330_CPT_WIPER", "A330_FO_WIPER" };
-        var wio = new A330PanelSetTests.FakeIo();
-        var (wexec, wstate, wspeech, _) = Rig(wio, A330ControlMap.Embedded, wipers.Select(EventOf).ToArray(), (wipers[0], 0), (wipers[1], 0));
-        await Line("ELEC_POWER_UP", "EPU_CHK_WIPERS").CheckAction!(wexec, wstate);
-        Assert.Empty(wio.Sent);
-        Assert.Equal(new[] { FlowStep("ELECTRICAL_POWER_UP", "EPU_CHK_WIPERS").LeaveAloneText }, wspeech.All);
 
         // the words, in any culture
         Assert.Equal("Center L and Center R ON", TestCulture.Run("de-DE",

@@ -173,8 +173,8 @@ public sealed class IniAirbusKeys
     // ---- Reads that cannot show a write ----
     /// <summary>
     /// The controls the First Officer writes whose read cannot show that a write landed: the two centre tank pumps and
-    /// altitude reporting read their own input event (the last value written, whether the switch moved or not), and the
-    /// first officer's wiper reads FO_WIPER_SWITCH, seen only at rest, never seen to follow a write. A write to one is
+    /// altitude reporting read their own input event (the last value written, whether the switch moved or not). (The
+    /// first officer's wiper reads FO_WIPER_SWITCH, which follows the switch, measured 2026-12-01: it is read back.) A write to one is
     /// never read back: it is said "sent, not confirmed", and the evaluator reads the control as unread, so nothing is
     /// "Already set" and no checklist line is ticked from it. None has a read elsewhere in the app yet (the FUEL page,
     /// the ND). Altitude reporting's INI_TCAS_ALT_STATE did not follow the switch on the ground with the transponder in
@@ -362,7 +362,9 @@ public sealed class IniAirbusKeys
         AnnLights = "A330_ANN_LT",
         StbyCompassLight = "A330_STBY_COMPASS_LT",
         Wipers = Of("CPT_WIPER", "FO_WIPER"),
-        EchoReads = Of("FUEL_CTR_L", "FUEL_CTR_R", "XPDR_ALT_RPTG", "FO_WIPER"),
+        // the first officer's wiper reads FO_WIPER_SWITCH, which follows the switch (measured 2026-12-01 on the ground: Slow
+        // took it 0 to 1 and started WIPER_ANIMATION_FO, Off took it back and stopped it): read back there, no echo
+        EchoReads = Of("FUEL_CTR_L", "FUEL_CTR_R", "XPDR_ALT_RPTG"),
         StateReads = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             // measured 2026-11-30 on the ground (plan 06, the owner's run)

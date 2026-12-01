@@ -87,11 +87,11 @@ public static class IniAirbusFlowDefinitions
                 s => s.GetValue(IniAirbusKeys.GearLever) > 0.5), "EPU_CHK_GEAR"),
             Done(Skip(WaitForField("EPU_CHK_PARK", "Parking brake: ON", IniAirbusKeys.ParkingBrake, v => v > 0.5, 5),
                 s => s.GetValue(IniAirbusKeys.ParkingBrake) > 0.5), "EPU_CHK_PARK"),
-            // the wipers: the captain's is read back; the first officer's reads FO_WIPER_SWITCH, which cannot show a write
-            // (EchoStep). Only the first officer's step carries the line, after the captain's
-            Skip(SW("EPU_CHK_WIPER_CPT", "Captain Wiper Selector: OFF", k.Wipers[0], 0), s => s.IsPosition(k.Wipers[0], 0)),
-            Done(EchoStep(SW("EPU_CHK_WIPERS", "First Officer Wiper Selector: OFF", k.Wipers[1], 0), "EPU_CHK_WIPER_CPT",
-                "First Officer Wiper Selector OFF"), "EPU_CHK_WIPERS"),
+            // the wipers, one group step as the Fenix's: both read back on their own switch (CPT_WIPER_SWITCH and
+            // FO_WIPER_SWITCH, the latter measured to follow its switch 2026-12-01), a wiper that never moves named by the
+            // executor; already set when both read Off
+            Done(Skip(Multi("EPU_CHK_WIPERS", "Captain and First Officer Wiper Selector: OFF", k.Wipers.Select(w => (w, (int?)0)).ToArray()),
+                s => s.GetValue(S.WipersOff) > 0.5), "EPU_CHK_WIPERS"),
             Done(Skip(SW("EPU_CHK_WXR", "WX System: OFF", k.WxSystem, 1),
                 s => s.IsPosition(k.WxSystem, 1)), "EPU_CHK_WXR"),
             Done(Skip(Multi("EPU_BATS", "Batteries: AUTO", k.Batteries.Select(b => (b, (int?)1)).ToArray()),
