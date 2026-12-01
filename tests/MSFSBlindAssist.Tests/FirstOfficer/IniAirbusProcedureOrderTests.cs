@@ -71,6 +71,9 @@ public class IniAirbusProcedureOrderTests
         ("AFTER_START", new[] { "AFTERENGSTART" }),
         // taxi out, then before take-off down to the line (the take-off memo's signs, then T.O CONFIG)
         ("TAXI", new[] { "TAXIOUT", "BEFORETAKEOFFTOLINE" }),
+        // runway line-up and before take-off below the line; take-off too, whose nose, runway turn-off and landing lights
+        // are the ones this flow switches on for take-off
+        ("LINEUP", new[] { "RUNWAYLINEUP", "BEFORETAKEOFFBLWLINE", "TAKEOFF" }),
         // after take-off and the climb's procedures. The flow's packs and turn-off lights are take-off's items, which
         // names each control once: one place for the lights' ON at line-up and their OFF after take-off cannot order the
         // OFF, so take-off stays with Line-up. The climb's controls (the altimeters, the 10,000 ft lights and signs, the
@@ -102,6 +105,7 @@ public class IniAirbusProcedureOrderTests
         ("TAXI", new[] { "TAXIOUT", "BEFORETAKEOFFTOLINE" }),
         // the simulator's before-take-off checklist down to the line
         ("TAXI_CL", new[] { "BEFORETAKEOFFTOLINE" }),
+        ("LINEUP", new[] { "RUNWAYLINEUP", "BEFORETAKEOFFBLWLINE", "TAKEOFF" }),
         // the simulator's before-take-off checklist below the line
         ("LINEUP_CL", new[] { "BEFORETAKEOFFBLWLINE" }),
         ("AFTER_TAKEOFF", new[] { "AFTERTAKEOFF", "CLIMBTOLINE", "CLIMB", "CLIMBBLWLINE", "FL100CLIMB" }),

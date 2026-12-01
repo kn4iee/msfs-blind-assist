@@ -250,10 +250,11 @@ public static class IniAirbusChecklistDefinitions
         Id = "LINEUP", Name = "Line-up",
         Items = Items(
             ActionManual("LU_CABIN", "LINEUP", "Advise the cabin crew for takeoff (call all)", (e, _) => e.Set(k.CabinCallAll, 1)),
-            Auto("LU_TCAS", "LINEUP", "TCAS: TA/RA", k.TcasMode, v => Math.Abs(v - 2) < 0.5, (e, _) => e.Set(k.TcasMode, 2)),
+            // in the simulator's order, as the flow
             Auto("LU_STROBE", "LINEUP", "Strobes: ON", k.Strobe, v => Math.Abs(v) < 0.5, (e, _) => e.Set(k.Strobe, 0)),
-            Auto("LU_TURNOFF", "LINEUP", "Runway turn-off lights: ON", k.RunwayTurnoff, v => v > 0.5, (e, _) => e.Set(k.RunwayTurnoff, 1)),
+            Auto("LU_TCAS", "LINEUP", "TCAS: TA/RA", k.TcasMode, v => Math.Abs(v - 2) < 0.5, (e, _) => e.Set(k.TcasMode, 2)),
             Auto("LU_NOSE_TO", "LINEUP", "Nose light: TAKEOFF", k.NoseLight, v => Math.Abs(v) < 0.5, (e, _) => e.Set(k.NoseLight, 0)),
+            Auto("LU_TURNOFF", "LINEUP", "Runway turn-off lights: ON", k.RunwayTurnoff, v => v > 0.5, (e, _) => e.Set(k.RunwayTurnoff, 1)),
             Auto("LU_LANDING_LT", "LINEUP", "Landing lights: ON", k.LandingLight, v => v > 0.5,
                 (e, _) => e.SetLandingLights(true)),
             Reminder("LU_CLEARANCE", "LINEUP", "Obtain takeoff clearance"))

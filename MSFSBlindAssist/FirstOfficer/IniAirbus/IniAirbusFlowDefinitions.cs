@@ -327,18 +327,20 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildLineup(IniAirbusKeys k) => new()
     {
         Id = "LINEUP", Name = "Line-up",
-        Description = "Cabin call, TCAS TA/RA, strobes, runway turn-off, nose and landing lights, then the takeoff clearance reminder.",
+        Description = "Cabin call, strobes, TCAS TA/RA, nose, runway turn-off and landing lights, then the takeoff clearance reminder.",
         RelatedChecklistGroupIds = new[] { "LINEUP" },
         Steps = Steps(
             Also(Done(SW("LU_CABIN", "Advise the cabin crew for takeoff (call all)", k.CabinCallAll, 1), "LU_CABIN"), "LUC_CABIN"),
-            Also(Done(Skip(SW("LU_TCAS", "TCAS: TA/RA", k.TcasMode, 2),
-                s => s.IsPosition(k.TcasMode, 2)), "LU_TCAS"), "LUC_TCAS"),
+            // in the simulator's order (IniAirbusProcedureOrderTests): its runway line-up sets the strobes before TCAS, and its
+            // take-off the nose light, the runway turn-off lights, then the landing lights
             Done(Skip(SW("LU_STROBE", "Strobes: ON", k.Strobe, 0),
                 s => s.IsPosition(k.Strobe, 0)), "LU_STROBE"),
-            Done(Skip(SW("LU_TURNOFF", "Runway turn-off lights: ON", k.RunwayTurnoff, 1),
-                s => s.IsOn(k.RunwayTurnoff)), "LU_TURNOFF"),
+            Also(Done(Skip(SW("LU_TCAS", "TCAS: TA/RA", k.TcasMode, 2),
+                s => s.IsPosition(k.TcasMode, 2)), "LU_TCAS"), "LUC_TCAS"),
             Done(Skip(SW("LU_NOSE_TO", "Nose light: TAKEOFF", k.NoseLight, 0),
                 s => s.IsPosition(k.NoseLight, 0)), "LU_NOSE_TO"),
+            Done(Skip(SW("LU_TURNOFF", "Runway turn-off lights: ON", k.RunwayTurnoff, 1),
+                s => s.IsOn(k.RunwayTurnoff)), "LU_TURNOFF"),
             Done(Skip(SW("LU_LANDING_LT", "Landing lights: ON", k.LandingLight, 1),
                 s => s.IsOn(k.LandingLight)), "LU_LANDING_LT"),
             Captain("LU_CLEARANCE", "Obtain takeoff clearance"))
