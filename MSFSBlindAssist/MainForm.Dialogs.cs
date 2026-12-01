@@ -188,7 +188,7 @@ public partial class MainForm
                 // and it clears the spot cache without touching the readonly provider, so it
                 // could not fix a database switch even if something did call it.
                 var gateResolver = new Services.GateResolver(Database.DatabaseSelector.SelectProvider(), BuildGateDataSource);
-                tcasForm = new Forms.TcasForm(tcasService!, announcer, gateResolver);
+                tcasForm = new Forms.TcasForm(tcasService!, announcer, gateResolver, groundTrafficMonitor);
             }
             tcasForm.ShowForm();
         }
@@ -610,7 +610,8 @@ public partial class MainForm
         }
         if (simTabletForm == null || simTabletForm.IsDisposed)
         {
-            simTabletForm = new Forms.FBWA380.FbwEfbForm(coherentSimTablet, announcer, "In-Sim Tablet", "In-sim tablet", "In-sim tablet");
+            simTabletForm = new Forms.FBWA380.FbwEfbForm(coherentSimTablet, announcer, "In-Sim Tablet", "In-sim tablet", "In-sim tablet",
+                notConnectedHint: Forms.FBWA380.FbwEfbForm.SimTabletNotConnectedHint);
             // Idle-gate the scrape to the window's visibility; the socket and reader stay warm.
             var f = simTabletForm;
             f.VisibleChanged += (_, _) => coherentSimTablet?.SetActive(!f.IsDisposed && f.Visible);
@@ -927,8 +928,13 @@ public partial class MainForm
         // the handler or, with the -=/+= pattern previously used here, hide the fact
         // that other entry points like the Landing Exit Planner were never wired up.)
 
+        // The Airport box the first time; then the step kind list with a route live (its list trimmed to what is
+        // still ahead), else the destination type (spec 8.2). Chosen before Show(), so the window's activation lands
+        // there and the screen reader names one control once; after Show() it is focused only if activation did not.
+        taxiAssistForm.PrepareForOpening();
         taxiAssistForm.Show();
         taxiAssistForm.BringToFront();
+        taxiAssistForm.FocusForOpening();
     }
 
     /// <summary>
