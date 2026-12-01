@@ -143,8 +143,11 @@ public class IniAirbusPanelNamesTests
         return cache.Reads;
     }
 
-    /// <summary>True when <paramref name="field"/> reads the aircraft's state: anything that is no panel control.</summary>
-    private static bool ReadsAircraftState(string field) => ReadsOf(field).Any(k => !PanelControls.Value.Contains(k));
+    /// <summary>True when <paramref name="field"/> reads the aircraft's state: anything that is no panel control. The system
+    /// display page (a status row) is the ECAM keys' own read, the page a press shows, so a page line is checked by the key
+    /// it presses.</summary>
+    private static bool ReadsAircraftState(string field) =>
+        ReadsOf(field).Any(k => !PanelControls.Value.Contains(k) && k != Keys.EcamPageRead);
 
     /// <summary>
     /// A read-only check's controls, with the one position it checks: the position name all of them share at which alone
@@ -332,8 +335,12 @@ public class IniAirbusPanelNamesTests
     [MemberData(nameof(Lists))]
     public async Task Each_items_name_is_its_controls_panel_name(string kind, string id)
     {
+        var entries = await EntriesOf(kind, id);
+        // the floor: every list acts on or reads some panel control, so a list whose items were all left out (a walk that
+        // silently stopped finding them) fails here instead of passing with nothing checked
+        Assert.True(entries.Count > 0, $"{kind} {id}: no item was checked against the panels' names");
         var problems = new List<string>();
-        foreach (var e in await EntriesOf(kind, id))
+        foreach (var e in entries)
         {
             var wrong = Problems(e);
             if (!Exempt.ContainsKey(e.Id)) problems.AddRange(wrong);
@@ -357,6 +364,15 @@ public class IniAirbusPanelNamesTests
             Assert.False(string.IsNullOrWhiteSpace(why), $"{id} has no reason");
             Assert.True(entries.Any(e => e.Id == id), $"the exemption {id} names no item in the test: drop it");
         }
+        // the ECAM page lines, which read the system display page (a status row, no panel control), are still checked by
+        // the key each presses
+        foreach (var (where, id) in new[]
+                 {
+                     ("checklist PREFLIGHT", "PF_ECAMDOOR"), ("checklist BEFORE_START", "BS_ECAMAPU"),
+                     ("checklist ENGINE_START", "ES_ECAMENG"), ("checklist SHUTDOWN", "SD_ECAMDOOR"),
+                     ("checklist AFTER_START", "AS_ECAMSTS"),
+                 })
+            Assert.True(entries.Any(e => e.Where == where && e.Id == id), $"{where}.{id} is left out of the test");
         foreach (var (name, members) in Collectives)
         {
             Assert.NotEmpty(members);
