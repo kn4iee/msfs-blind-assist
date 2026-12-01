@@ -18,8 +18,10 @@ using S = IniAirbusStateEvaluator;
 /// arm is the First Officer's: measured on 2026-11-30 (Task 4 Step 2) through the First Officer's own route, the definition's
 /// calculator SPOILERS_ARM_ON, read back on INI_SPOILERS_ARMED within 2 s. So the Landing flow arms as the Fenix's does
 /// (the A320FamilyLandingFlowTests shape), through the shared <see cref="AirbusGroundSpoilers"/>, and leaves an extended
-/// speed brake alone with <see cref="AirbusGroundSpoilers.LeaveAloneText"/>. The Captain's DISARM and flaps UP lines are
-/// ticked only by a read-only check (defect 11). Pure logic and short real runs.
+/// speed brake alone with <see cref="AirbusGroundSpoilers.LeaveAloneText"/>. The disarms after take-off and landing are the
+/// First Officer's writes too, read back, with the Fenix's step ids and links (SPOILERS_ARM_OFF set INI_SPOILERS_ARMED to 0
+/// within 2 s, the same day). The Captain's flaps UP line is ticked only by a read-only check (defect 11). Pure logic and
+/// short real runs.
 /// </summary>
 public class IniAirbusLandingFlowTests
 {
@@ -241,12 +243,99 @@ public class IniAirbusLandingFlowTests
         Assert.Equal("Landing flow complete", said[^1]);
     }
 
+    // ------------------------------------------------------------ the First Officer's lines, as the Fenix's
+
+    /// <summary>The lines the First Officer writes after take-off and landing, as the Fenix's and the A32NX's do, with
+    /// their step ids and checklist links: flow, step (and line) id, the control, the position written, a position it is
+    /// not, the label (the panels' names: "Ground spoilers" at "Disarmed"), and the Captain reminder and read-only check
+    /// it replaced.</summary>
+    public static IEnumerable<object[]> FirstOfficerLines() => new[]
+    {
+        // the disarm: measured 2026-11-30 (the definition's SPOILERS_ARM_OFF set INI_SPOILERS_ARMED to 0 within 2 s)
+        new object[] { "AFTER_TAKEOFF", "AT_SPOILERS_DISARM", Armed, 0, 1.0, "Ground spoilers: DISARMED",
+            new[] { "AT_SPOILERS_CAPT", "AT_SPOILERS_CHECK" } },
+        new object[] { "AFTER_LANDING", "AL_SPOILERS", Armed, 0, 1.0, "Ground spoilers: DISARMED",
+            new[] { "AL_SPOILERS_CAPT", "AL_SPOILERS_CHECK", "AL_SPOILERS_DISARM" } },
+    };
+
+    /// <summary>
+    /// A First Officer write with its read-back, in the Fenix's shape: one switch step that writes the position, is
+    /// "Already set" only when the control reads it (unread is not), and links exactly its own line, which no other step
+    /// links; the step id and its link are the Fenix's for the same flow. The line reads the same control and a tick
+    /// writes the same position. No Captain reminder or read-only check is left for it.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(FirstOfficerLines))]
+    public async Task A_first_officer_line_writes_and_reads_back_its_control_as_the_fenixs(
+        string flowId, string id, string field, int target, double other, string label, string[] replaced)
+    {
+        var step = Step(K, flowId, id);
+        Assert.Equal(FlowStepActionType.SetSwitch, step.ActionType);
+        Assert.Equal(label, step.Label);
+        Assert.Equal(field, step.EventName);
+        Assert.Equal(target, step.TargetValue);
+        Assert.Equal(FlowStepFailurePolicy.Skip, step.FailurePolicy);
+        Assert.Equal(new[] { id }, step.LinkedChecklistItemIds);
+        Assert.True(step.SkipCondition!(Reading(K, (field, target))));
+        Assert.False(step.SkipCondition!(Reading(K, (field, other))));
+        Assert.False(step.SkipCondition!(Reading(K)));   // unread: not set
+        Assert.Equal(new[] { id }, IniAirbusFlowDefinitions.Build(K).SelectMany(f => f.Steps)
+            .Where(s => s.LinkedChecklistItemIds.Contains(id)).Select(s => s.Id));
+        Assert.DoesNotContain(Flow(K, flowId).Steps, s => replaced.Contains(s.Id));
+        Assert.DoesNotContain(IniAirbusChecklistDefinitions.Build(K).SelectMany(g => g.Items), i => replaced.Contains(i.Id));
+
+        // the Fenix's step of the same id, in the same flow, links the same line
+        var fenix = MSFSBlindAssist.FirstOfficer.Fenix.FenixFlowDefinitions.Build().Single(f => f.Id == flowId).Steps.Single(s => s.Id == id);
+        Assert.Equal(fenix.LinkedChecklistItemIds, step.LinkedChecklistItemIds);
+
+        var line = Line(K, flowId, id);
+        Assert.Equal(ChecklistItemType.AutoDetectable, line.Type);
+        Assert.Equal(label, line.Label);
+        Assert.Equal(field, line.StateFieldName);
+        Assert.True(line.EvaluateState(target));
+        Assert.False(line.EvaluateState(other));
+        Assert.False(line.EvaluateState(double.NaN));
+        var writes = new List<(string, int)>();
+        var exec = new IniAirbusActionExecutor(K) { WriteAsked = (k, v) => writes.Add((k, v)) };
+        await line.CheckAction!(exec, new S(K));
+        Assert.Equal(new[] { (field, target) }, writes.ToArray());
+    }
+
+    /// <summary>Through a real FlowManager: a disarm already read is "Already set", writes nothing and ticks its line; one
+    /// that still reads armed is written (here with no sim, so FlowManager says it cannot) and its line stays open.</summary>
+    [Fact]
+    public async Task The_disarm_after_takeoff_is_already_set_when_disarmed_and_written_when_armed()
+    {
+        async Task<(List<string> Said, bool Ticked, IReadOnlyCollection<string> Unfinished)> Run(double armed)
+        {
+            var state = new S(K);
+            state.SetSimConnect(SeededSimConnectCache.ConnectedWith((Armed, armed)));
+            var exec = new IniAirbusActionExecutor(K);
+            var checklist = new ChecklistManager<IniAirbusActionExecutor, S>(state, exec, IniAirbusChecklistDefinitions.Build(K));
+            var speech = new GatedSpeechCapture();
+            var flow = Flow(K, "AFTER_TAKEOFF");
+            flow.Steps = flow.Steps.Where(s => s.Id == "AT_SPOILERS_DISARM").ToList();
+            var fm = new FlowManager<IniAirbusActionExecutor, S>(state, exec, checklist, speech);
+            await RunToEnd(fm, flow);
+            return (speech.All, checklist.FindItem("AFTER_TAKEOFF", "AT_SPOILERS_DISARM")!.IsChecked, fm.UnfinishedChecklistItemIds);
+        }
+
+        var (said, ticked, unfinished) = await Run(armed: 0);
+        Assert.Contains("Already set: Ground spoilers: DISARMED", said);
+        Assert.True(ticked);
+        Assert.Empty(unfinished);
+
+        (said, ticked, unfinished) = await Run(armed: 1);
+        Assert.Contains("Sim not connected — cannot perform: Ground spoilers: DISARMED", said);
+        Assert.DoesNotContain(said, l => l.StartsWith("Captain action required", StringComparison.Ordinal));
+        Assert.False(ticked);
+        Assert.Equal(new[] { "AT_SPOILERS_DISARM" }, unfinished.ToArray());
+    }
+
     // ------------------------------------------------------------ the Captain's lines are ticked by their read (defect 11)
 
     public static IEnumerable<object[]> CaptainLines() => new[]
     {
-        new object[] { "AFTER_TAKEOFF", "AFTER_TAKEOFF", "AT_SPOILERS_CAPT", "AT_SPOILERS_CHECK", "AT_SPOILERS_DISARM", Armed, 0.0, 1.0 },
-        new object[] { "AFTER_LANDING", "AFTER_LANDING", "AL_SPOILERS_CAPT", "AL_SPOILERS_CHECK", "AL_SPOILERS_DISARM", Armed, 0.0, 1.0 },
         new object[] { "AFTER_LANDING", "AFTER_LANDING", "AL_FLAPS_CAPT", "AL_FLAPS_CHECK", "AL_FLAPS_UP", IniAirbusKeys.Flaps, 0.0, 4.0 },
     };
 
@@ -294,24 +383,6 @@ public class IniAirbusLandingFlowTests
         Assert.False(line.EvaluateState(double.NaN));
         Assert.Null(line.CheckAction);   // the Captain's: nothing for a tick to write
         Assert.DoesNotContain(IniAirbusChecklistDefinitions.Build(Off).SelectMany(g => g.Items), i => i.Id == captId);
-    }
-
-    /// <summary>Through a real FlowManager: a state that reads true ticks the line.</summary>
-    [Fact]
-    public async Task A_captain_line_whose_state_reads_true_is_ticked_by_the_flow()
-    {
-        var state = new S(Off);
-        state.SetSimConnect(SeededSimConnectCache.ConnectedWith((Armed, 0.0)));
-        var groups = IniAirbusChecklistDefinitions.Build(Off);
-        var exec = new IniAirbusActionExecutor(Off);
-        var checklist = new ChecklistManager<IniAirbusActionExecutor, S>(state, exec, groups);
-        var flow = Flow(Off, "AFTER_TAKEOFF");
-        flow.Steps = flow.Steps.Where(s => s.Id is "AT_SPOILERS_CAPT" or "AT_SPOILERS_CHECK").ToList();
-        var fm = new FlowManager<IniAirbusActionExecutor, S>(state, exec, checklist, new GatedSpeechCapture());
-        await RunToEnd(fm, flow);
-
-        Assert.DoesNotContain("AT_SPOILERS_DISARM", fm.UnfinishedChecklistItemIds);
-        Assert.True(checklist.FindItem("AFTER_TAKEOFF", "AT_SPOILERS_DISARM")!.IsChecked);
     }
 
     private static async Task RunToEnd(FlowManager<IniAirbusActionExecutor, S> flowManager, FlowDefinition<S> flow)

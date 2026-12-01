@@ -32,9 +32,8 @@ using S = IniAirbusStateEvaluator;
 /// <item>ADIRS mode selectors: never probed. The First Officer reads them back after the reminder.</item>
 /// <item>Flaps: the definition drives them with a stock FLAPS_SET nothing measured on this aircraft. Read-only
 /// checks follow each reminder.</item>
-/// <item>Ground spoilers, but for the Landing flow's arm: After Start's arm and the disarms after take-off and
-/// landing are reminders with read-only checks. The arm is measured (2026-11-30, Task 4) and the Landing flow's
-/// is the First Officer's.</item>
+/// <item>After Start's ground-spoiler arm: a reminder with a read-only check. The arm and the disarm are measured
+/// (2026-11-30, Task 4): the Landing flow's arm and the disarms after take-off and landing are the First Officer's.</item>
 /// <item>Parking brake: its write direction is listed unverified in docs/ini-a330.md.</item>
 /// <item>Altimeter STD/QNH: the STD presses are untested (docs/ini-a330.md), so the phase monitor speaks
 /// the transition reminders instead.</item>
@@ -356,12 +355,13 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildAfterTakeoff(IniAirbusKeys k) => new()
     {
         Id = "AFTER_TAKEOFF", Name = "After Takeoff",
-        Description = "Ground spoilers for the Captain, packs, runway turn-off lights off; ends by confirming the gear is up.",
+        Description = "Ground spoilers disarmed, packs, runway turn-off lights off; ends by confirming the gear is up.",
         RelatedChecklistGroupIds = new[] { "AFTER_TAKEOFF" },
         Steps = Steps(
-            // the Captain's, then read back: the line is ticked only when INI_SPOILERS_ARMED reads disarmed (defect 11)
-            Skip(Captain("AT_SPOILERS_CAPT", "Ground spoilers: DISARM"), s => s.IsPosition(IniAirbusKeys.SpoilersArmed, 0)),
-            Done(Skip(WaitForField("AT_SPOILERS_CHECK", "Ground spoilers: DISARMED", IniAirbusKeys.SpoilersArmed, v => v < 0.5, 15),
+            // the disarm, the Fenix's and the A32NX's AT_SPOILERS_DISARM: the First Officer's since Task 4 measured it on
+            // 2026-11-30 (the definition's calculator SPOILERS_ARM_OFF set INI_SPOILERS_ARMED to 0 within 2 s), read back by
+            // the executor, so its line is ticked only once the spoilers read disarmed
+            Done(Skip(SW("AT_SPOILERS_DISARM", "Ground spoilers: DISARMED", IniAirbusKeys.SpoilersArmed, 0),
                 s => s.IsPosition(IniAirbusKeys.SpoilersArmed, 0)), "AT_SPOILERS_DISARM"),
             Done(Skip(Multi("AT_PACKS", "Packs 1 and 2: ON", k.Packs.Select(p => (p, (int?)1)).ToArray()),
                 s => s.GetValue(S.PacksOn) > 0.5), "AT_PACKS"),
@@ -433,14 +433,14 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildAfterLanding(IniAirbusKeys k) => new()
     {
         Id = "AFTER_LANDING", Name = "After Landing",
-        Description = "Clean up after vacating: spoilers and flaps for the Captain, landing lights, strobes, nose light, radar, APU start, anti-ice off.",
+        Description = "Clean up after vacating: spoilers disarmed, flaps for the Captain, landing lights, strobes, nose light, radar, APU start, anti-ice off.",
         RelatedChecklistGroupIds = new[] { "AFTER_LANDING" },
         Steps = Steps(
-            // the Captain's, then read back, as After Start's: a line is ticked only when its state reads true (defect 11).
-            // FLAPS HANDLE INDEX 0 is Up
-            Skip(Captain("AL_SPOILERS_CAPT", "Ground spoilers: DISARM"), s => s.IsPosition(IniAirbusKeys.SpoilersArmed, 0)),
-            Done(Skip(WaitForField("AL_SPOILERS_CHECK", "Ground spoilers: DISARMED", IniAirbusKeys.SpoilersArmed, v => v < 0.5, 15),
-                s => s.IsPosition(IniAirbusKeys.SpoilersArmed, 0)), "AL_SPOILERS_DISARM"),
+            // the disarm, the Fenix's and the A32NX's AL_SPOILERS, as After Takeoff's (measured 2026-11-30), read back
+            Done(Skip(SW("AL_SPOILERS", "Ground spoilers: DISARMED", IniAirbusKeys.SpoilersArmed, 0),
+                s => s.IsPosition(IniAirbusKeys.SpoilersArmed, 0)), "AL_SPOILERS"),
+            // the flaps: the Captain's, then read back, as After Start's: the line is ticked only when its state reads true
+            // (defect 11). FLAPS HANDLE INDEX 0 is Up
             Skip(Captain("AL_FLAPS_CAPT", "Flaps: UP"), s => s.IsPosition(IniAirbusKeys.Flaps, 0)),
             Done(Skip(WaitForField("AL_FLAPS_CHECK", "Flaps: UP", IniAirbusKeys.Flaps, v => v < 0.5, 20),
                 s => s.IsPosition(IniAirbusKeys.Flaps, 0)), "AL_FLAPS_UP"),

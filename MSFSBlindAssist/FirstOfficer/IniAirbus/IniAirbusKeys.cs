@@ -20,7 +20,7 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 /// and the ADIRS (never probed; the First Officer only reads them back). The flaps become the First Officer's
 /// only once Task 4 measures them (<see cref="FlapWriteMeasured"/>).
 ///
-/// GROUND SPOILERS: the arm (<see cref="SpoilersArmed"/>) is the First Officer's. Measured 2026-11-30 on the ground
+/// GROUND SPOILERS: the arm and the disarm (<see cref="SpoilersArmed"/>) are the First Officer's. Measured 2026-11-30 on the ground
 /// (plan 06 Task 4) through the First Officer's own route, the definition's calculator SPOILERS_ARM_ON / _OFF: each set
 /// INI_SPOILERS_ARMED within 2 s, and the executor reads the write back there.
 ///

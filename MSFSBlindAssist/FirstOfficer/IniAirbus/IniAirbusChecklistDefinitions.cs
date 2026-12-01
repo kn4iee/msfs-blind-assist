@@ -270,8 +270,9 @@ public static class IniAirbusChecklistDefinitions
     {
         Id = "AFTER_TAKEOFF", Name = "After Takeoff",
         Items = Items(
-            // the Captain's: read only, ticked by the flow's read-back (defect 11)
-            Auto("AT_SPOILERS_DISARM", "AFTER_TAKEOFF", "Ground spoilers: DISARMED", IniAirbusKeys.SpoilersArmed, v => v < 0.5, null),
+            // a tick disarms as the flow does, as the Fenix's line (measured 2026-11-30)
+            Auto("AT_SPOILERS_DISARM", "AFTER_TAKEOFF", "Ground spoilers: DISARMED", IniAirbusKeys.SpoilersArmed, v => v < 0.5,
+                (e, _) => e.Set(IniAirbusKeys.SpoilersArmed, 0)),
             Auto("AT_PACKS", "AFTER_TAKEOFF", "Packs 1 and 2: ON", S.PacksOn, v => v > 0.5, SetAll(k.Packs, 1)),
             Auto("AT_TURNOFF_OFF", "AFTER_TAKEOFF", "Runway Turn Off Lights: OFF", k.RunwayTurnoff, v => v < 0.5,
                 (e, _) => e.Set(k.RunwayTurnoff, 0)))
@@ -318,8 +319,10 @@ public static class IniAirbusChecklistDefinitions
     {
         Id = "AFTER_LANDING", Name = "After Landing",
         Items = Items(
+            // a tick disarms as the flow does, as the Fenix's AL_SPOILERS (measured 2026-11-30)
+            Auto("AL_SPOILERS", "AFTER_LANDING", "Ground spoilers: DISARMED", IniAirbusKeys.SpoilersArmed, v => v < 0.5,
+                (e, _) => e.Set(IniAirbusKeys.SpoilersArmed, 0)),
             // the Captain's: read only, ticked by the flow's read-back (defect 11); FLAPS HANDLE INDEX 0 is Up
-            Auto("AL_SPOILERS_DISARM", "AFTER_LANDING", "Ground spoilers: DISARMED", IniAirbusKeys.SpoilersArmed, v => v < 0.5, null),
             Auto("AL_FLAPS_UP", "AFTER_LANDING", "Flaps: UP", IniAirbusKeys.Flaps, v => v < 0.5, null),
             // in the simulator's order, as the flow
             Auto("AL_LANDING_OFF", "AFTER_LANDING", "Landing lights: OFF", k.LandingLight, v => v < 0.5,
