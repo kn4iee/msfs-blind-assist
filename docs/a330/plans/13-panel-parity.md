@@ -116,10 +116,10 @@ Each is plan 04's ruling, the owner's to keep or reverse. For each "offer it": a
 
 Kept in this file only, so no other plan's push ever touches it.
 
-- **Status:** not started
-- **Claimed by:** none
-- **Worked by:**
-- **Started:**
+- **Status:** in progress (claimed locally; counts once pushed)
+- **Claimed by:** wolfman1360
+- **Worked by:** wolfman1360, with Claude
+- **Started:** 2026-12-01, from 3bb416199 (the branch tip; plan 04 landed)
 - **Landed:**
 - **Tests at landing:**
 - **Tasks:**
