@@ -269,29 +269,39 @@ public partial class IniA330Definition
             input => TryParseBaro(input, out _)
                 ? (true, "") : (false, "Enter hPa (900-1100) or inHg (26.00-32.00)"),
             toggles,
-            input =>
-            {
-                if (!TryParseBaro(input, out double hpa)) return;
-                if (!CanCalc(sim, announcer, "Altimeter")) return;
-                string mb16 = Num(Math.Round(hpa * 16));
-                // captain, first officer and standby: index first, then millibars x 16
-                for (int i = 1; i <= 3; i++) Write(sim, $"{i} {mb16} (>K:2:KOHLSMAN_SET)");
-                var ui = SynchronizationContext.Current;
-                _ = Task.Run(async () =>
-                {
-                    await Task.Delay(500);
-                    double? got = await sim.ReadFreshAsync("A330_BARO_FRESH", 1500);
-                    double? mode = await ReadBaroModeAsync(sim);
-                    Log.Info(log, $"altimeter set {hpa:0.0} hPa: reads {got?.ToString(CultureInfo.InvariantCulture) ?? "none"}, mode {mode?.ToString(CultureInfo.InvariantCulture) ?? "none"}");
-                    string msg = got is null ? "Altimeter sent, it did not report back"
-                        : Math.Abs(got.Value - hpa) > 0.6 ? $"Altimeter shows {got.Value:0} hectopascals, not {hpa:0}"
-                        : IsStdMode(mode) ? $"{DescribeAltimeter(got, 0)} set behind standard. Standard is still selected."
-                        : DescribeAltimeter(got, mode);
-                    if (ui != null) ui.Post(_ => announcer.AnnounceImmediate(msg), null);
-                });
-            });
+            input => { _ = SetBaroAndConfirm(sim, announcer, input, log); });
         dlg.ShowCancelButton = false;
         dlg.Show(parent);
+    }
+
+    /// <summary>
+    /// The altimeter window's typed QNH: written to all three altimeters, then all three read back and said
+    /// (<see cref="A330FcuAltimeter.QnhVerdict"/>). Started from the window's Enter on the UI thread and awaited there,
+    /// never on a pool thread: the writes, the wait and the read-back requests go out from the UI thread ([SIM-20]).
+    /// </summary>
+    private async Task SetBaroAndConfirm(SimConnectManager sim, ScreenReaderAnnouncer announcer, string input, string log)
+    {
+        if (!TryParseBaro(input, out double hpa)) return;
+        if (!CanCalc(sim, announcer, "Altimeter")) return;
+        try
+        {
+            string mb16 = Num(Math.Round(hpa * 16));
+            // captain, first officer and standby: index first, then millibars x 16
+            for (int i = 1; i <= 3; i++) Write(sim, $"{i} {mb16} (>K:2:KOHLSMAN_SET)");
+            await Task.Delay(A330FcuAltimeter.QnhReadBackDelayMs);
+            double? captain = await sim.ReadFreshAsync(A330FcuAltimeter.CaptainMbKey, 1500);
+            double? firstOfficer = await sim.ReadFreshAsync(A330FcuAltimeter.FirstOfficerMbKey, 1500);
+            double? standby = await sim.ReadFreshAsync(A330FcuAltimeter.StandbyMbKey, 1500);
+            double? mode = await ReadBaroModeAsync(sim);
+            static string N(double? v) => v?.ToString(CultureInfo.InvariantCulture) ?? "none";
+            Log.Info(log, $"altimeter set {hpa.ToString("0.0", CultureInfo.InvariantCulture)} hPa: reads captain {N(captain)}, "
+                + $"first officer {N(firstOfficer)}, standby {N(standby)}; captain mode {N(mode)}");
+            announcer.AnnounceImmediate(A330FcuAltimeter.QnhVerdict(hpa, captain, mode, firstOfficer, standby));
+        }
+        catch (Exception ex)
+        {
+            Log.Error(log, $"altimeter set failed: {ex.GetType().Name}: {ex.Message}", ex);
+        }
     }
 
     // =====================================================================
@@ -523,6 +533,9 @@ public partial class IniA330Definition
         // knob's pull / push, 2026-11-20); its setting is said when that side alone went back to QNH
         OnRequestVar(vars, A330FcuAltimeter.FirstOfficerModeKey, "XMLVAR_Baro2_Mode", "First officer altimeter mode");
         OnRequestVar(vars, A330FcuAltimeter.FirstOfficerMbKey, "KOHLSMAN SETTING MB:2", "First officer altimeter setting", "millibars", SimVarType.SimVar);
+        // the altimeter window's typed QNH is read back from all three (index 2 the first officer's, 3 the standby's,
+        // as the write assumes; not measured on this aircraft)
+        OnRequestVar(vars, A330FcuAltimeter.StandbyMbKey, "KOHLSMAN SETTING MB:3", "Standby altimeter setting", "millibars", SimVarType.SimVar);
     }
 
     partial void HandleFcuSet(string varKey, double value, SimVarDefinition varDef, SimConnectManager sim, ScreenReaderAnnouncer announcer, ref bool handled)

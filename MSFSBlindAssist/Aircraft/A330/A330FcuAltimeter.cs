@@ -16,6 +16,12 @@ internal static class A330FcuAltimeter
     internal const string CaptainMbKey = "A330_BARO_FRESH";
     internal const string FirstOfficerMbKey = "A330_BARO2_FRESH";
 
+    /// <summary>The standby altimeter's setting in millibars, on request (index 3; not measured on this aircraft).</summary>
+    internal const string StandbyMbKey = "A330_BARO3_FRESH";
+
+    /// <summary>The wait after a typed QNH's writes before the three altimeters are read back.</summary>
+    internal const int QnhReadBackDelayMs = 500;
+
     /// <summary>The wait after the presses before the modes are read back.</summary>
     internal const int ReadBackDelayMs = 700;
 
@@ -82,6 +88,39 @@ internal static class A330FcuAltimeter
         }
         return Join(first, named);
     }
+
+    /// <summary>
+    /// What the altimeter window (Ctrl+B) says after a typed QNH is written to all three altimeters and read back
+    /// (null: that altimeter did not report). The captain's sentence first, with its own cases (did not report, shows
+    /// another value, set behind Standard); then the first officer's and the standby's, each named only when it did
+    /// not report or differs from what was typed by more than <see cref="QnhToleranceHpa"/>. Every number in the
+    /// invariant culture ([CORE-21]).
+    /// </summary>
+    public static string QnhVerdict(double typedHpa, double? captainMb, double? captainMode, double? firstOfficerMb, double? standbyMb)
+    {
+        string first = captainMb is not double cpt ? "Altimeter sent, it did not report back"
+            : !Within(cpt, typedHpa) ? $"Altimeter shows {Hpa(cpt)} hectopascals, not {Hpa(typedHpa)}"
+            : IsStd(captainMode) ? $"{Describe(cpt, 0)} set behind standard. Standard is still selected."
+            : Describe(cpt, captainMode);
+        var named = new List<string>();
+        Other("First officer's", firstOfficerMb);
+        Other("Standby", standbyMb);
+        // the behind-standard sentence ends with its own full stop
+        if (first.EndsWith('.') && named.Count > 0) first = first[..^1];
+        return Join(first, named);
+
+        void Other(string side, double? mb)
+        {
+            if (mb is not double v) named.Add($"{side} altimeter did not report back");
+            else if (!Within(v, typedHpa)) named.Add($"{side} altimeter shows {Hpa(v)} hectopascals, {Inches(v)} inches");
+        }
+    }
+
+    /// <summary>How far an altimeter may read from the typed setting and still count as set (the captain's existing
+    /// tolerance: the setting is written in sixteenths of a millibar and read back in millibars).</summary>
+    internal const double QnhToleranceHpa = 0.6;
+
+    private static bool Within(double readHpa, double typedHpa) => Math.Abs(readHpa - typedHpa) <= QnhToleranceHpa;
 
     private static string SideMiss(string side, double? mode)
         => mode is null ? $"{side} altimeter did not report back" : $"{side} altimeter did not change";

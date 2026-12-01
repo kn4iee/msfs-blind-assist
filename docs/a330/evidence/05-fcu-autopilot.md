@@ -121,8 +121,27 @@ and a side that did not change, or did not report, is named:
 | The first officer's did not report | Altimeter standard. First officer's altimeter did not report back. |
 | Neither reported | Altimeter did not report back |
 
+### The typed QNH: all three read back
+
+The altimeter window (Ctrl+B) writes a typed QNH to altimeters 1, 2 and 3 (`KOHLSMAN_SET` by index), then reads back
+`KOHLSMAN SETTING MB:1`, `:2` and `:3`. The captain's sentence comes first, with its own cases; the first officer's
+and the standby's are named only when one differs from what was typed by more than 0.6 hectopascals or did not report.
+Every number is said in the invariant culture.
+
+| Read back | Said |
+| --- | --- |
+| All three as typed | Altimeter 1013 hectopascals, 29.91 inches |
+| The standby differs | Altimeter 1013 hectopascals, 29.91 inches. Standby altimeter shows 1012 hectopascals, 29.88 inches. |
+| The first officer's did not report | Altimeter 1013 hectopascals, 29.91 inches. First officer's altimeter did not report back. |
+| The captain's differs | Altimeter shows 1012 hectopascals, not 1013 |
+| The captain's in Standard | Altimeter 1013 hectopascals, 29.91 inches set behind standard. Standard is still selected. |
+| The captain's did not report | Altimeter sent, it did not report back |
+
 ### Still to measure
 
 - Standard in a climb, on both knobs, passing the transition altitude (plan 11 flies it).
 - That each deleted fallback is no longer needed: the by-value presses alone set Standard and QNH on both sides in
   flight, so nothing else has to be sent.
+- That altimeter index 2 is the first officer's and index 3 the standby's on this aircraft: set a QNH, then compare
+  `KOHLSMAN SETTING MB:2` with the first officer's PFD and `KOHLSMAN SETTING MB:3` with the standby instrument. The
+  write already assumes it; it is not measured.

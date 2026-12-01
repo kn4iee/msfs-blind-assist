@@ -102,4 +102,39 @@ public class A330FcuAltimeterTests
                 A330FcuAltimeter.StandardVerdict(toStd: false, captainMode: 0, firstOfficerMode: 3, captainMb: 1013.2, firstOfficerMb: 1013.2));
             return 0;
         });
+
+    [Theory]
+    [InlineData("de-DE")]
+    [InlineData("sv-SE")]
+    [InlineData("en-US")]
+    public void The_altimeter_window_reads_back_all_three_altimeters_on_every_culture(string culture) =>
+        _ = TestCulture.Run(culture, () =>
+        {
+            static string Say(double typed, double? cpt, double? fo, double? stby, double? cptMode = 0)
+                => A330FcuAltimeter.QnhVerdict(typed, cpt, cptMode, fo, stby);
+
+            // all three within tolerance of what was typed: today's one sentence
+            Assert.Equal("Altimeter 1013 hectopascals, 29.91 inches", Say(1013, 1013, 1013.2, 1012.8));
+            // inches typed: 29.92 inHg is 1013.2 hPa
+            Assert.Equal("Altimeter 1013 hectopascals, 29.92 inches", Say(29.92 * 33.8639, 1013.2, 1013.2, 1013.2));
+
+            // one that differs or does not report is named after it
+            Assert.Equal("Altimeter 1013 hectopascals, 29.91 inches. Standby altimeter shows 1012 hectopascals, 29.88 inches.",
+                Say(1013, 1013, 1013, 1012));
+            Assert.Equal("Altimeter 1013 hectopascals, 29.91 inches. First officer's altimeter did not report back.",
+                Say(1013, 1013, null, 1013));
+            Assert.Equal("Altimeter 1013 hectopascals, 29.91 inches. First officer's altimeter shows 1020 hectopascals, 30.12 inches. "
+                + "Standby altimeter did not report back.", Say(1013, 1013, 1020, null));
+
+            // the captain's own special cases stay, with the others named after them
+            Assert.Equal("Altimeter shows 1012 hectopascals, not 1013", Say(1013.4, 1012, 1013.4, 1013.4));
+            Assert.Equal("Altimeter shows 1012 hectopascals, not 1013. First officer's altimeter did not report back.",
+                Say(1013.4, 1012, null, 1013.4));
+            Assert.Equal("Altimeter 1013 hectopascals, 29.91 inches set behind standard. Standard is still selected.",
+                Say(1013, 1013, 1013, 1013, cptMode: 3));
+            Assert.Equal("Altimeter sent, it did not report back", Say(1013, null, 1013, 1013));
+            Assert.Equal("Altimeter sent, it did not report back. Standby altimeter shows 1012 hectopascals, 29.88 inches.",
+                Say(1013, null, 1013, 1012));
+            return 0;
+        });
 }
