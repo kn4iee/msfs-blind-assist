@@ -1073,3 +1073,7 @@ The owner found the engine and APU fire tests ran too long against the A320s and
 
 - 92e0022a6, the two fire test keys hold 3 s. The hold is the map's (`holdMs` in `tools/a330-gen/curation.json`, for `AIRLINER_ENGINE_FIRE_TEST` and `AIRLINER_APU_AGENT_TEST`), so the map was regenerated: only those two holds changed. The Captain's panel button and the First Officer's step hold the same 3 s. The cargo smoke test keeps its 5 s. The read-back still looks once a second and saw each test lit about a second in during the live run, so 3 s leaves it about three looks. Test: `The_fire_tests_are_held_three_seconds_as_the_fenixs`; `AFireTestIsHeldAndReadBack` now pins 3000.
 - Not yet seen in the sim at 3 s: the next Preflight run shows it.
+
+### The owner's flight (2026-12-01)
+
+The owner flew with a build of dc990edcb and reported that the First Officer worked as intended and the flight went fine so far.
