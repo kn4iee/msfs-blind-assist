@@ -37,7 +37,7 @@ public class IniAirbusReadBackTests
     private const string OwnInputEvent =
         "read is its own input event (a write the aircraft ignored still reads as done): defect 1 / 4, plan 04 Task 4";
     private const string FcuPush =
-        "the definition's own FCU knob push, not in the map: a press flag nothing reads back yet (plan 05's managed reads), said sent: for Task 4";
+        "the definition's own FCU knob push, not in the map: a press flag nothing reads back yet (only the speed's managed read is registered, unmeasured), said sent: for Task 4";
 
     /// <summary>
     /// The First Officer's writes to a position the map does not mark proven, today: the record. Each (key, value) is
@@ -925,10 +925,11 @@ public class IniAirbusReadBackTests
     }
 
     /// <summary>
-    /// Before Start's FCU knob pushes (defect 14) have nothing the app reads back yet: plan 05's managed and selected
-    /// reads are not registered. Each press is said "sent, not confirmed", never "set", with no wait on a read, and the
-    /// flow's send ticks its line. With the calculator path down each is refused: the flow says "Skipping" and the line
-    /// stays out of the latch.
+    /// Before Start's FCU knob pushes (defect 14) have nothing the app reads back yet: of plan 05's managed reads only the
+    /// speed's (A330_M_SPD_MANAGED) is registered, unmeasured on the ground, and the heading and the altitude have none;
+    /// the speed read is Task 4's first lead. Each press is said "sent, not confirmed", never "set", with no wait on a
+    /// read, and the flow's send ticks its line. With the calculator path down each is refused: the flow says "Skipping"
+    /// and the line stays out of the latch.
     /// </summary>
     [Fact]
     public async Task An_fcu_push_is_said_sent_not_confirmed()
