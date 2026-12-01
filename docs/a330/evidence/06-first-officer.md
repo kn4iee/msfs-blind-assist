@@ -1045,3 +1045,10 @@ For Task 6's in-sim checks:
 
 - Preflight's fire tests: each sounds for 5 s, then the master warning clears and the ECAM goes back to its page before the next step.
 - A First Officer window closed during a fire test: the test stops at once. The press's own release then follows at the end of the hold, a second `_Release` onto a released key: unmeasured.
+
+### The live run (2026-12-01, 00:44 to 00:47)
+
+The owner closed BA, powered the aircraft off and asked Claude to run Electrical Power Up and Preflight and check that they, and the ADIRS after power-up, do what is needed. Build 249c32482 (`D:\MSFS blind assist A330 flight 3`), MSFS 2024 1.9.24.0, on the ground, ground power available (`INI_GPU_AVAIL` 1). Claude started the flows from the First Officer window through Windows UI Automation (nothing typed into the simulator), and checked every step against a dump of every L:var before and after.
+
+- Electrical Power Up (34 s): masters off, start selector NORM, gear down, parking brake, the captain's wiper and the weather radar off, all read and left as they were; batteries 1, 2 and APU sent and confirmed (`INI_OVHD_ELEC_BAT_1/2/3_PB_IS_AUTO` 0 to 1, `INI_DC_BAT_BUS_IS_POWERED` 0 to 1); external A sent and confirmed (`INI_GEN_EXT_A_ONLINE` 0 to 1, AC buses 1, 2, ESS and ESS SHED 0 to 1); the annunciator lights, dome, standby compass and nav and logo lights already right; the first officer's wiper handed to the Captain (an echo read). `INI_EXT_PWR_ON` stayed 0 throughout: it is not what external power on the buses reads.
+- Preflight (55 s): both fire tests pressed, held and confirmed lit, the master warning clear and the ECAM back on its page afterwards; recorder ground control already On by `INI_GND_CTL`; IRS 1, 2 and 3 sent from 2 (ATT) to 1 (NAV) through BA's own route and read back on `INI_IRSn_STATE`, all three then aligning (`INI_IRSn_IS_ALIGNING` 1, 6 to 6.5 minutes left), so BA's route for NAV is now seen; altitude reporting handed to the Captain (still an echo read); the rest already right; the Captain reminders (QNH, cleared altitude, squawk, EFB, MCDU) spoken.
