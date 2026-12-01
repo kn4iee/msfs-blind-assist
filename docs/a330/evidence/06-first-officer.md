@@ -1035,7 +1035,7 @@ What changed in the code, test-first, one commit each:
 - 58031595e, recorder ground control is read back on `INI_GND_CTL`. `INI_GND_CTL` is a First Officer read (OnRequest, silent, polled by the window) and the A330's read of the switch (`IniAirbusKeys.StateReads`), so the switch left `EchoReads`. `PF_GNDCTL` is a normal read-back step: already set when `INI_GND_CTL` reads 1, done once it reads 1 after the write, failed ("Skipping") if it never does; its line ticks from it. If the switch's own input event already reads On while `INI_GND_CTL` reads Auto, the panel sends nothing and the step fails, never done from that echo. The proof gate accepts the write as measured by plan 06 (`MeasuredMapWrites`, dated); the generated map is unchanged.
 - b55250f2e, the First Officer does the APU and engine fire tests, as the Fenix's. `PF_FIRE_APU` and `PF_FIRE_ENG` keep their ids and places (one engine step: one key) and are First Officer steps, "APU Fire Test" and "Engine Fire Test", the map's names; their lines are action lines, as the Fenix's. Each presses its key through the panel's own press, held 5 s, and is done once its test reads 1 during the hold; a test that never lights fails the step and says "<name> did not light.", on a hand tick too, where nothing else would say it. The step lasts the whole hold, lit or not, so the key is released before the flow goes on, and a First Officer window closed mid-hold releases the key at once (the same release covers the T.O CONFIG test's 3 s hold). The test states are First Officer reads; the proof gate and the write-key lists accept the two keys as measured, dated. The two reminders left the procedure-order table: each step now presses its key, which places it.
 - 2d23032a2, the ADIRS became the First Officer's, as the Fenix's (`PF_IRS` writes the three selectors to Nav, `SC_ADIRS` to Off behind the ground and engines-stopped guards, each read back on `INI_IRSn_STATE`). IRS NAV by value was measured 2026-11-19 through the calculator; on 2026-12-01 the selectors were found at 2 (ATT) on the owner's cold aircraft. BA's own route for NAV is still to be seen in the owner's live run, so the six writes stay on `AwaitingProof`. e55bb43ca: a fire test cut short by closing the window says nothing (never "did not light").
-- Why 5 s, not the Fenix's 3 s: the map holds both fire test keys 5 s, and the First Officer presses through the panel's own press, which sends the release at the end of the map's hold. A shorter First Officer hold would start the next step with the key still held. 5 s also gives the read-back about five looks at the test's state, which the window polls once a second. The map is generated and stays as it is.
+- Why 5 s, not the Fenix's 3 s, at the time: the map held both fire test keys 5 s, and the First Officer presses through the panel's own press, which sends the release at the end of the map's hold. A shorter First Officer hold would start the next step with the key still held. Superseded on 2026-12-01 by 92e0022a6: the owner found 5 s too long, so the map's own hold became 3 s (below, "The fire tests shortened").
 
 Left as it was, with why:
 
@@ -1043,7 +1043,7 @@ Left as it was, with why:
 
 For Task 6's in-sim checks:
 
-- Preflight's fire tests: each sounds for 5 s, then the master warning clears and the ECAM goes back to its page before the next step.
+- Preflight's fire tests: each sounds for 3 s (5 s before 92e0022a6), then the master warning clears and the ECAM goes back to its page before the next step.
 - A First Officer window closed during a fire test: the test stops at once. The press's own release then follows at the end of the hold, a second `_Release` onto a released key: unmeasured.
 
 ### The live run (2026-12-01, 00:44 to 00:47)
@@ -1066,3 +1066,10 @@ What changed in the code, test-first, one commit each:
 - 43a4b8069, altitude reporting is read on its own input value. `A330_XPDR_ALT_RPTG` left `EchoReads`, so `PF_ALTRPTG` is a normal step as the Fenix's: already set when it reads 1, done once it reads 1 after the write, failed ("Skipping") otherwise, and its line ticks from it. A write the aircraft ignored still reads as done: the aircraft keeps no other state to tell. `(A330_XPDR_ALT_RPTG, 1)` left `AwaitingProof` for `MeasuredMapWrites`, dated. Tests: `Altitude_reporting_is_a_normal_step_read_on_its_own_switch`; the echo tests lost their wiper and altitude cases, and `A_step_with_no_read_back_says_sent_not_set` lists the one control whose own input is its state.
 
 Only the two centre tank pumps are echo reads now.
+
+### The fire tests shortened (2026-12-01)
+
+The owner found the engine and APU fire tests ran too long against the A320s and other aircraft. The Fenix holds its fire tests 3 s, as the A330's own T.O CONFIG key.
+
+- 92e0022a6, the two fire test keys hold 3 s. The hold is the map's (`holdMs` in `tools/a330-gen/curation.json`, for `AIRLINER_ENGINE_FIRE_TEST` and `AIRLINER_APU_AGENT_TEST`), so the map was regenerated: only those two holds changed. The Captain's panel button and the First Officer's step hold the same 3 s. The cargo smoke test keeps its 5 s. The read-back still looks once a second and saw each test lit about a second in during the live run, so 3 s leaves it about three looks. Test: `The_fire_tests_are_held_three_seconds_as_the_fenixs`; `AFireTestIsHeldAndReadBack` now pins 3000.
+- Not yet seen in the sim at 3 s: the next Preflight run shows it.
