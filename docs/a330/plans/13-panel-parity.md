@@ -135,7 +135,7 @@ Kept in this file only, so no other plan's push ever touches it.
   - Task 2, the pitch trim field, eab58f0ff; the review's two findings fixed in b6e0f6893 (the read-back read a once-a-second row, so "not set" took about 16 s; its "not set" note held the shared trim call-out silent 20 s more).
   - Task 3, the cockpit door read-out, 3494d9aee (reviewed: nothing to fix).
   - Task 8, the panel layout and this record, d71482c88; again after Task 6, at this record's commit.
-  - Task 6, the standby baro's steps and read-out, 43503ee5c (measured in flight the same day; not yet reviewed by a second reader). Tests on it: the generator's 107 pass; the A330 tests, 928 passed, 0 failed.
+  - Task 6, the standby baro's steps and read-out, 43503ee5c (measured in flight the same day; not yet reviewed by a second reader). Tests on it: the generator's 107 pass; the whole suite, 28,642 passed, 0 failed (same filter, from PowerShell).
 - **Waiting on the owner:**
   - Pushing: the plan's addition first and alone (88d00d975, as the index's "Adding a plan" asks), then the claim, then the rest.
   - Task 4 [sim], with the engines running (hydraulic pressure): the nose-down scale (one small negative n), then the field enabled for nose down; and one nose-up write with hydraulic pressure off.
