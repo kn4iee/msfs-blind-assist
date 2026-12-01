@@ -59,9 +59,6 @@ public static class IniAirbusChecklistDefinitions
     /// <summary>One item per engine, engine 1 first.</summary>
     private static Item[] PerEngine(Func<int, Item> item) => new[] { item(1), item(2) };
 
-    /// <summary>One item per engine in the start order.</summary>
-    private static Item[] InStartOrder(IniAirbusKeys k, Func<int, Item> item) => k.StartOrder.Select(item).ToArray();
-
     // A line that sets several switches is a group, as its flow step is: a switch it could not press is named
     // (IniAirbusActionExecutor.SetGroupAsync), never left for the revert's "Unable to complete" alone.
     private static CheckFn SetAll(IEnumerable<string> keys, int value) =>
@@ -175,15 +172,34 @@ public static class IniAirbusChecklistDefinitions
             LeaveAlone(Auto("ES_MODE", "ENGINE_START", "Engine mode selector: IGN START", k.EngineModeSelector,
                     v => Math.Abs(v - IniAirbusKeys.ModeIgnStart) < 0.5, (e, _) => e.Set(k.EngineModeSelector, IniAirbusKeys.ModeIgnStart)),
                 NotOnGround, NotOnGroundText),
-            // a master tick opens fuel only on the ground with the selector at IGN START, over an engine not
-            // already running (a toggling master pressed there would cut it); the running lines read the
-            // aircraft's own engine AVAIL
-            InStartOrder(k, n => LeaveAlone(Auto($"ES_ENG{n}", "ENGINE_START", $"Engine {n} master: ON", k.Master(n), v => v > 0.5,
+            // one engine at a time, as the flow runs: master, that engine running, then the next master (defect 13)
+            k.StartOrder.SelectMany(StartLines(k)).ToArray())
+    };
+
+    /// <summary>
+    /// One engine's two lines, master then running, in the start order. A master tick opens fuel only on the ground with
+    /// the selector at IGN START, over an engine not already running (a toggling master pressed there would cut it); and a
+    /// master after the first waits until the engine before it reads running (the aircraft's own ENGINE_n_AVAIL, N2 while
+    /// that is unread; unread counts as not running), so the two masters never open together. The running lines read the
+    /// aircraft's own engine AVAIL.
+    /// </summary>
+    private static Func<int, Item[]> StartLines(IniAirbusKeys k) => n =>
+    {
+        int at = k.StartOrder.ToList().IndexOf(n);
+        int? before = at > 0 ? k.StartOrder[at - 1] : null;
+        string text = before is { } b
+            ? $"Engine {n} master left as it is: engine {b} is not running yet, the engine mode selector is not at IGN START, the engine is running, or the aircraft is not on the ground."
+            : $"Engine {n} master left as it is: the engine mode selector is not at IGN START, the engine is running, or the aircraft is not on the ground.";
+        return new[]
+        {
+            LeaveAlone(Auto($"ES_ENG{n}", "ENGINE_START", $"Engine {n} master: ON", k.Master(n), v => v > 0.5,
                     (e, _) => e.Set(k.Master(n), 1)),
                 s => NotOnGround(s) || !s.IsPosition(k.EngineModeSelector, IniAirbusKeys.ModeIgnStart)
-                    || !(s.GetValue(S.RunningField(n)) < 0.5),
-                $"Engine {n} master left as it is: the engine mode selector is not at IGN START, the engine is running, or the aircraft is not on the ground.")),
-            InStartOrder(k, n => Auto($"ES_ENG{n}_RUN", "ENGINE_START", $"Engine {n}: running", S.RunningField(n), v => v > 0.5, null)))
+                    || !(s.GetValue(S.RunningField(n)) < 0.5)
+                    || (before is { } prior && !(s.GetValue(S.RunningField(prior)) > 0.5)),
+                text),
+            Auto($"ES_ENG{n}_RUN", "ENGINE_START", $"Engine {n}: running", S.RunningField(n), v => v > 0.5, null),
+        };
     };
 
     // -----------------------------------------------------------------------

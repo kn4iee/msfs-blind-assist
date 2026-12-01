@@ -98,6 +98,73 @@ public class IniAirbusEngineStartTests
         Assert.Equal(expected, state.GetValue("FO_ENGINE_COVERS_OFF"));
     }
 
+    // ---------------------------------------------------------------- the checklist's lines (defect 13)
+
+    [Fact]
+    public void The_engine_start_lines_interleave_master_then_running_one_engine_at_a_time()
+    {
+        var ids = IniAirbusChecklistDefinitions.Build(Keys).Single(g => g.Id == "ENGINE_START").Items.Select(i => i.Id).ToList();
+        // the A330 starts engine 2 first (IniAirbusKeys.StartOrder)
+        Assert.Equal(new[] { "ES_ECAMENG", "ES_MODE", "ES_ENG2", "ES_ENG2_RUN", "ES_ENG1", "ES_ENG1_RUN" }, ids);
+    }
+
+    private static S Reading(params (string Key, double Value)[] values)
+    {
+        var state = new S(Keys);
+        state.SetSimConnect(SeededSimConnectCache.With(values));
+        return state;
+    }
+
+    private static ChecklistItem<IniAirbusActionExecutor, S> Line(string id) =>
+        IniAirbusChecklistDefinitions.Build(Keys).Single(g => g.Id == "ENGINE_START").Items.Single(i => i.Id == id);
+
+    [Fact]
+    public void The_second_master_waits_for_the_first_engine()
+    {
+        // the first engine (engine 2) read stopped, unread, or still starting: the second master's tick is left alone
+        var held = Line("ES_ENG1");
+        foreach (double first in new[] { 0.0, double.NaN })
+        {
+            var s = Reading(("SIM_ON_GROUND", 1), (Keys.EngineModeSelector, IniAirbusKeys.ModeIgnStart),
+                (Keys.EngineAvail[0], 0.0), (Keys.EngineAvail[1], first));
+            Assert.True(held.LeaveAloneWhen!(s), $"engine 2 reads {first}");
+        }
+        Assert.Contains("engine 2", held.LeaveAloneText!, StringComparison.OrdinalIgnoreCase);
+
+        // the first engine read running: the second master's tick goes ahead
+        var running = Reading(("SIM_ON_GROUND", 1), (Keys.EngineModeSelector, IniAirbusKeys.ModeIgnStart),
+            (Keys.EngineAvail[0], 0.0), (Keys.EngineAvail[1], 1.0));
+        Assert.False(held.LeaveAloneWhen!(running));
+    }
+
+    [Fact]
+    public void The_first_master_is_not_held_by_the_second_engine()
+    {
+        var first = Line("ES_ENG2");
+        // nothing reads for engine 1: the first master still goes ahead on the ground at IGN START with its engine stopped
+        var s = Reading(("SIM_ON_GROUND", 1), (Keys.EngineModeSelector, IniAirbusKeys.ModeIgnStart),
+            (Keys.EngineAvail[1], 0.0));
+        Assert.False(first.LeaveAloneWhen!(s));
+        // and its old guards still hold: airborne, or the selector not at IGN START
+        Assert.True(first.LeaveAloneWhen!(Reading(("SIM_ON_GROUND", 0), (Keys.EngineModeSelector, IniAirbusKeys.ModeIgnStart),
+            (Keys.EngineAvail[1], 0.0))));
+        Assert.True(first.LeaveAloneWhen!(Reading(("SIM_ON_GROUND", 1), (Keys.EngineModeSelector, IniAirbusKeys.ModeNorm),
+            (Keys.EngineAvail[1], 0.0))));
+    }
+
+    [Fact]
+    public void The_second_master_keeps_its_old_guards_too()
+    {
+        var held = Line("ES_ENG1");
+        // the first engine running, but the aircraft is airborne, the selector is at NORM, or engine 1 itself is running
+        Assert.True(held.LeaveAloneWhen!(Reading(("SIM_ON_GROUND", 0), (Keys.EngineModeSelector, IniAirbusKeys.ModeIgnStart),
+            (Keys.EngineAvail[0], 0.0), (Keys.EngineAvail[1], 1.0))));
+        Assert.True(held.LeaveAloneWhen!(Reading(("SIM_ON_GROUND", 1), (Keys.EngineModeSelector, IniAirbusKeys.ModeNorm),
+            (Keys.EngineAvail[0], 0.0), (Keys.EngineAvail[1], 1.0))));
+        Assert.True(held.LeaveAloneWhen!(Reading(("SIM_ON_GROUND", 1), (Keys.EngineModeSelector, IniAirbusKeys.ModeIgnStart),
+            (Keys.EngineAvail[0], 1.0), (Keys.EngineAvail[1], 1.0))));
+    }
+
     [Fact]
     public void The_covers_are_a_registered_read_only_simulator_variable()
     {
