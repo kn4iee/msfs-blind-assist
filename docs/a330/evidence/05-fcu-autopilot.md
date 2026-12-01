@@ -2,6 +2,11 @@
 
 What it is: the facts behind plan 05's FCU words, measured in MSFS 2024 with the A330; dates per entry.
 
+Where the facts come from: the measurements of 2026-11-19 and 2026-11-20 are those the plan and `docs/ini-a330.md`
+already recorded; the simulator's version was not recorded with them. Nothing was measured in the simulator while
+plan 05's code was written (2026-12-01): each section says what is still to measure. What another aircraft says is
+read from its code in this repository, not heard in the simulator.
+
 ## Managed and selected: the sentences
 
 The A330's FCU follows the Fenix A320 (owner, 2026-11-21): the same name and the same words for the same event. The
@@ -33,6 +38,13 @@ autopilot and autothrust engaged:
 - Confirm the dashes read 1 only while the window shows dashes (for example the speed window in managed speed).
 - Snapshot the other `INI_*` variables whose names contain FCU, MANAGED, DASH or DOT before and after, and record what
   moved.
+- Managed speed has two sources today: `INI_SPEED_MANAGED` (read by `SpeedManaged()`: the speed window's hint, and
+  another plan's read-outs) and `INI_FCU_SPD_DOT` (read by the panel row, the autopilot window and the call-out). Note
+  whether the two agree after a speed push and a pull; if they do not, the one that follows the FCU's dot is right.
+- When the aircraft is powered up, note whether the FCU's dial variables jump (`INI_HEADING_DIAL`,
+  `INI_ALTITUDE_DIAL`, `INI_VVI_DIAL`): a jump there would be called out as a knob turn.
+- With the FCU panel open in the app, press a knob so that only a dot or the dashes change: the row follows at the
+  list's next refresh, not at once (it did the same before this plan; the row repaints when its own value arrives).
 
 If a reading differs from the table above, correct `A330FcuState.IsManaged` or `IsDashed` and this file.
 
@@ -62,18 +74,18 @@ For the owner to rule on. The A330 says its own value words, the same words its 
 panel rows use (`A330FcuEntry.Say`), once the knob has stopped turning. The FlyByWire A32NX's column is what
 `FcuValuePhrases` builds for the same value; the A330's speed, Mach and altitude sentences equal it (a test pins
 them). The Fenix A320 has no knob call-out of its own: its FCU value variables (`N_FCU_HEADING`, `N_FCU_SPEED`,
-`N_FCU_ALTITUDE`, `N_FCU_VS`) are plain announced variables, said in the generic "name: value" form. As the code reads,
-that value is formatted with one decimal (the generic default), except the V/S, which is signed and whole
-(`SpokenNumberFormat` "+0;-0;0"). The Fenix's own notes write "FCU ALTITUDE: 7000"; the formatter would say "7000.0".
-Not checked in the sim.
+`N_FCU_ALTITUDE`, `N_FCU_VS`) are plain announced variables, said in the generic "name: value" form. Its own code
+comment gives the altitude's sentence as "FCU ALTITUDE: 7000", and its V/S is signed and whole (`SpokenNumberFormat`
+"+0;-0;0"). How its other numbers are said (whole or with a decimal; a Mach) was not checked in the simulator, so the
+Fenix column below gives the form, not a sentence that was heard.
 
-| Knob | A330 | FlyByWire A32NX | Fenix A320 |
+| Knob | A330 | FlyByWire A32NX | Fenix A320 (the form) |
 | --- | --- | --- | --- |
-| Heading | Heading 270 | Heading 270 degrees | FCU HEADING: 270.0 |
-| Track | Track 270 | Heading 270 degrees (one source for both modes) | FCU HEADING: 270.0 |
-| Speed | Speed 250 knots | Speed 250 knots | FCU SPEED: 250.0 |
-| Mach | Mach 0.82 | Mach 0.82 | FCU SPEED: 0.8 |
-| Altitude | Altitude 5000 feet | Altitude 5000 feet | FCU ALTITUDE: 5000.0 |
+| Heading | Heading 270 | Heading 270 degrees | FCU HEADING: 270 |
+| Track | Track 270 | Heading 270 degrees (one source for both modes) | FCU HEADING: 270 |
+| Speed | Speed 250 knots | Speed 250 knots | FCU SPEED: 250 |
+| Mach | Mach 0.82 | Mach 0.82 | FCU SPEED: the Mach number |
+| Altitude | Altitude 5000 feet | Altitude 5000 feet | FCU ALTITUDE: 5000 |
 | Vertical speed | Vertical speed -700 feet per minute | Vertical speed -700 feet per minute | FCU VERTICAL SPEED: -700 |
 | Flight path angle | Flight path angle -2.5 degrees | FPA -2.5 degrees | no flight path angle variable |
 

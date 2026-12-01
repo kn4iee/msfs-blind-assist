@@ -83,16 +83,31 @@ different aircraft built on the FlyByWire A32NX.
   `INI_FCU_ALTITUDE_PULL/PUSH_COMMAND`, `INI_AP1/AP2_BUTTON`, `INI_LOCALIZER_BUTTON`,
   `INI_APPROACH_BUTTON`, `INI_FCU_HDG_VS_COMMAND` (TRK/FPA). V/S pull = SetInputEvent
   `AIRLINER_MCU_VS_PULL` 1 then 0. SPD/MACH and METRIC are input events.
+  What each window shows comes from `INI_FCU_SPD/HDG/ALT_DOT` (the managed dot) and
+  `INI_FCU_SPD/HDG/VS_DASHED` (dashes), read in one place (`A330FcuState`; measured at the gate on
+  2026-11-20, not yet after a knob press in the air). The panel rows say it ("Speed 250 knots,
+  selected", "Speed managed", "V/S dashes"), and a dot's change is called out in the Fenix's words
+  ("FCU SPEED Mode: Managed"), as are the autopilots and the autothrust ("FCU AUTOPILOT 1:
+  Activated", "FCU ATHR: Off"). A knob turned on hardware is called out once it stops
+  (`A330FcuCallouts`, in front of the app's shared FCU value announcer: two quiet once-a-second
+  samples, so two to four seconds after the last click); a value BA wrote itself is not called out.
+  The Ctrl+P window shows each button's state (`A330FcuAutopilotRows`). The app's automatic autopilot
+  engage presses AP 1 only when both autopilots read off (`A330FcuAutopilotEngage`); that press is
+  unproven in the air.
 * **Flight modes:** the mode numbers in the `INI_*` FMA L:vars, spoken with A330 words (`A330Fma`).
   Six numbers are measured on this aircraft (on the ground, listed in `A330Fma`); every other number
   in its tables is not yet seen on the A330 and needs a flight. An unknown number is spoken as
   "vertical mode N", never guessed; every change is logged raw to `fma.log` so the words can be
   checked after a flight.
-* **FCU dialogs** (Ctrl+H/S/A/V) carry every button beside that knob on the real FCU, each showing
-  its live state: heading — pull, push, LOC, HDG-V/S / TRK-FPA; speed — pull, push, SPD/MACH, A/THR;
-  altitude — pull, push, ALT, knob steps (100/1000 ft), metric, AP 1, AP 2; V/S — pull, push,
-  HDG-V/S / TRK-FPA, APPR. No EXPED (this aircraft has no such input event). Live-verified: all four
-  open with their buttons; the knob-steps button drives the aircraft and its label follows.
+* **FCU dialogs** (Ctrl+H/S/A/V) are the Fenix A320's windows (`A330FcuWindowSpec`,
+  `IniA330FcuValueWindow`): a value box, the knob's push and pull, and one key more where the window
+  has one (heading: HDG-V/S / TRK-FPA; speed: SPD/MACH; altitude: metric altitude). Enter sets the
+  value and keeps the window open. `A330FcuEntry` plans the set: heading or track 0-360 (360 is
+  written as 0), speed 100-399 knots or Mach 0.10-0.89 (a value under 1 is Mach, and the unit is
+  swapped first), altitude 100-49000 to the nearest 100, V/S -6000 to 6000 to the nearest 100, or
+  FPA -9.9 to 9.9. The write and its fresh read-back run on the UI thread, and the read-back is what
+  is said: "Heading 270", or on a miss "Heading set to 270, not 090.". No EXPED (this aircraft has
+  no such input event).
 * **ECAM pages** (`INI_ECAM_ACTIVE_PAGE`): ENG 1, HYD 2, EL/AC 3, EL/DC 4, BLEED 5, COND 6,
   PRESS 7, FUEL 8, APU 9, F/CTL 10, DOOR 11, WHEEL 12, STS 14.
 * **MCDU — from the display reader (plan 03, 2026-11-22):** the window (Shift+M) shows the page from the
@@ -227,11 +242,15 @@ different aircraft built on the FlyByWire A32NX.
   show. Live-tested 2026-11-19 through the agent's press path: all three off and back on. Once BA's
   simulator tablet removes chocks and covers for every aircraft, switch it off: the three rows then
   read as status lines (`static`, not clickable), never as buttons that do nothing.
-* **Altimeter STD** (measured 2026-11-19 on the ground, powered, captain's knob): the baro knob's
-  input event pressed BY VALUE (`AIRLINER_CPT_BARO_SET_PULL` set 1 then 0) turns `XMLVAR_Baro1_Mode`
-  0 → 3 (STD), the PUSH the same way 3 → 0 (QNH); the event's `_Push`/`_Release` action does
-  nothing. The Standard button tries the value press first, then the action and the
-  `INI_*_ALTIMETER_*_COMMAND` L:vars as fallbacks, and logs which one worked.
+* **Altimeter STD** (measured on the ground, powered: the captain's knob on 2026-11-19, the first
+  officer's on 2026-11-20): the baro knob's input event pressed BY VALUE
+  (`AIRLINER_CPT_BARO_SET_PULL` set 1 then 0) turns `XMLVAR_Baro1_Mode` 0 → 3 (STD), the PUSH the
+  same way 3 → 0 (QNH); `AIRLINER_FO_BARO_SET_PULL` and `_PUSH` do the same to `XMLVAR_Baro2_Mode`;
+  the event's `_Push`/`_Release` action does nothing. The Standard button presses each knob once, by
+  value, towards the opposite of the captain's mode, reads both modes back and names a side that did
+  not follow (`A330FcuAltimeter`); the action and the never-measured `INI_*_ALTIMETER_*_COMMAND`
+  L:vars are no longer sent. A typed QNH (Ctrl+B) is written to altimeters 1, 2 and 3 and all three
+  are read back; that 2 is the first officer's and 3 the standby's is not measured yet.
 * **Parking brake direction** (measured 2026-11-20, and on 2026-11-29 on the A330-300 on the ground by
   its proof): the definition's own control sets `AIRLINER_PARKINGBRAKE` by value, input 0 sets the brake
   and 1 releases it; `INI_PARKING_BRAKE_STATUS` and the E/WD's PARK BRK memo followed.
@@ -540,8 +559,8 @@ displays itself; the app only receives frames (`Aircraft/A330/Display/`, measure
 * MCDU OVERFLY (needs a flight plan).
 * The First Officer's engine start and shutdown flows end to end (their writes are measured on the
   ground, see First Officer above).
-* Altimeter STD in a climb or descent, and the first officer's knob (measured on the captain's, on
-  the ground).
+* Altimeter STD in a climb or descent (both knobs are measured on the ground, see Altimeter STD
+  above).
 
 ## Probe side effect left in the aircraft
 * Probing left RMP 1's NAV backup ON (`INI_RMP1_ILS_STATE`/`VOR_STATE` = 1) and it would not

@@ -121,23 +121,74 @@ As plan 01's Task 0, with this file's path and `docs(a330): claim plan 05` (`Pla
 
 ## Handoff to plan 12
 
-- **Pilot-facing:** FCU windows say managed, selected or dashed; knob call-outs with their Ctrl+M rows; the autopilot window's states. Guide: the A330's autopilot section; hotkey guide unchanged unless a key was added; changelog `improvement`.
-- **Rule proposals:** INI-16: the altimeter's Standard is pressed only by the presses measured to work (name them), per side.
-- **Frozen files:** the shared FCU announcer's registration, if Task 5 Step 1 found one is needed.
-- **For plan 11:** M7's list: AP 1, AP 2, A/THR, LOC, APPR pressed in the air and read back; Standard in the climb, on both knobs.
+- **Pilot-facing** (guide: the A330's autopilot section; no key was added, so the hotkey guide is unchanged; changelog `improvement`, inside plan 12's fragment):
+  - The value windows (Ctrl+H, S, A, V) say the value read back after a set ("Heading 270", "Speed 250 knots", "Mach 0.82", "Altitude 5000 feet", "Vertical speed -700 feet per minute"), and a miss as the Fenix says it ("Heading set to 270, not 090."). A speed typed in the other unit swaps the unit first.
+  - The FCU panel's rows say what each window shows: "Speed 250 knots, selected", "Altitude 5000 feet, managed", "Speed managed", "V/S dashes".
+  - New call-outs, each with its Ctrl+M row: "FCU SPEED Mode: Managed" (and HEADING, ALTITUDE), and a knob turned on hardware ("Heading 270", said once, two to four seconds after the knob stops; the rows are FCU speed, FCU heading, FCU altitude, FCU vertical speed).
+  - Changed words: "FCU AUTOPILOT 1: Activated" and "Off" (it said "Autopilot 1: Engaged"), likewise FCU AUTOPILOT 2 and FCU ATHR.
+  - The autopilot window (Ctrl+P) shows each button's state: AP 1, AP 2 and A/THR engaged or off; LOC and APPR armed or active; the knob rows managed or selected; the V/S rows dashes.
+  - The app's automatic autopilot engage works on the A330: it presses AP 1 once, only when both autopilots read off.
+  - Altimeter: Standard says which side did not follow; a typed QNH is read back from all three altimeters, and one that differs is named.
+- **Rule proposals** (one-line forms; plan 12 assigns the numbers after INI-16; the full text is this plan's record and `docs/a330/evidence/05-fcu-autopilot.md`):
+  - INI-16: the A330's altimeter Standard is pressed only by the presses measured to work, per side: `AIRLINER_CPT_BARO_SET_PULL`/`_PUSH` and `AIRLINER_FO_BARO_SET_PULL`/`_PUSH` by value (`A330FcuAltimeter.StandardPresses`); never the event's `_Push`/`_Release` action (measured: nothing) or an unmeasured L:var command, and never behind the calculator-path check, which it does not use.
+  - A new rule: `A330FcuState.IsManaged` and `IsDashed` are the one place the `INI_FCU_*_DOT` and `INI_FCU_*_DASHED` variables are read; a window, a row or a call-out never reads them another way.
+  - A new rule: the A330's knob call-outs pass through `A330FcuCallouts` before `AnnounceFcuValue`: a window is handed over only after `QuietSamplesToSettle` quiet samples, and every FCU write of the app's own marks the windows it moves before its send (`MarkOwnFcuWrite`, `MarkOwnFcuPress`); a V/S push or pull marks none.
+  - Mirrors for `IniA330Definition.Fcu.cs` and `Aircraft/A330/A330Fcu*.cs`: [FO-18] (the file overrides `IsAutopilotEngaged`), [A320-37] and [A320-38] (it calls `AnnounceFcuValue`); the globs of `.claude/rules/fcu-callouts.md` do not reach `Aircraft/A330/`.
+- **Frozen files:**
+  - `IniA330Definition.Handlers.cs`: `OnSimContextReset` should call base (the base starts the shared FCU announcer's settle after a flight load; today plan 05's `ResetFcuBaselines(true)` starts it in its place). `PressByValue` should return whether the press went out, so a log line and a mark of the app's own write can tell.
+  - `IniA330Definition.Hooks.cs`: `OnContinuousBatchDelivered` has no hook; plan 05 overrides it in `IniA330Definition.Fcu.cs` (it calls base). A plan that needs the end of a batch too asks for a hook first.
+  - The shared FCU announcer needed no change.
+- **For plan 10:** `A330FcuState.Describe(window, read)` is ready for the read-out hotkeys. `SpeedManaged()` still reads `INI_SPEED_MANAGED`, while the rows and the call-out read `INI_FCU_SPD_DOT`: the measurement of Task 2 Step 1 says which is right in the air.
+- **For plan 11:** M7's list: AP 1, AP 2, A/THR, LOC, APPR pressed in the air and read back; the automation's AP 1 press in the air; Standard in the climb, on both knobs; the managed dots and the dashes after each knob push and pull (Task 2 Step 1), if the owner has not measured them before.
 
 ## Execution record
 
 Kept in this file only, so no other plan's push ever touches it.
 
-- **Status:** in progress
+- **Status:** waiting on owner: every task that needs no simulator is done and reviewed (Tasks 1, 3, 4 and 5, Task 2 Steps 2 and 3, Task 6 Steps 2 and 3); the measurements in the simulator and the in-sim checks wait on the owner (below). Only the claim is pushed; the rest is pushed at the owner's word.
 - **Claimed by:** wolfman1360
 - **Worked by:** wolfman1360, with Claude (subagent-driven development: an implementer and a review a task, a whole-plan review)
 - **Started:** 2026-12-01, from 3bb416199 (the branch tip, plans 01 to 04 and 07 landed)
-- **Landed:**
-- **Tests at landing:**
-- **Tasks:**
+- **Landed:** not yet. The claim was pushed on 2026-12-01 (37a8ff710).
+- **Tests at landing:** not landed. On 2026-12-01 at bf20b383c: C# 28,750 of 28,750 (`--filter "FullyQualifiedName!~ClaudeRulesHookTests"`, run from PowerShell).
+- **Tasks:** Tasks 1, 3, 4 and 5 are done; Tasks 2 and 6 are done but for their measurements in the simulator. Each was reviewed; four of the six needed one fix round.
+  - Task 1, `A330FcuEntry`: what a typed value writes and what is said back, behind the four window specs. The write and its read-back moved onto the UI thread (they ran on a pool thread).
+  - Task 2, Steps 2 and 3, `A330FcuState` and the mode call-outs, built on the gate measurement of 2026-11-20. Step 1 waits on the owner.
+  - Task 3, the autopilot window's states (`A330FcuAutopilotRows`). One fix round: the test of "a press is not spoken again" never reached a press.
+  - Task 4, the engage members (`A330FcuAutopilotEngage`), the Fenix's words for the autopilots and the autothrust, and the minus-sign test. One fix round: the calculator-path check sat outside the tested decision. The press in the air is unproven (M7): waiting on plan 11.
+  - Task 5, the knob call-outs (`A330FcuCallouts`). One fix round: a shell write had re-encoded two comment lines of the FCU file, restored byte for byte.
+  - Task 6, Steps 2 and 3, `A330FcuAltimeter`: Standard by value on each knob with the side that did not follow named, and all three altimeters read back. One fix round: Standard was still refused when the calculator path was down, though it no longer uses it. The rest of Step 1 waits on the owner and plan 11.
 - **Waiting on the owner:**
-- **In-sim results:**
+  1. Task 2 Step 1, in flight with the autopilot and the autothrust on, each press at the owner's go-ahead: push and pull each FCU knob and record `INI_FCU_*_DOT` and `INI_FCU_*_DASHED` before and after (the list is in the evidence file). It also says which of `INI_SPEED_MANAGED` and `INI_FCU_SPD_DOT` is right for managed speed.
+  2. Task 6: whether altimeter 2 is the first officer's and altimeter 3 the standby's on this aircraft (set a QNH with Ctrl+B and compare). Standard in a climb is plan 11's.
+  3. The in-sim checks above, 1 and 2, and with them: that the autopilot window's rows read right; what the FCU's dials do when the aircraft is powered up (a jump there would be called out as a knob turn); whether a panel row follows when only a dot or the dashes change (it repaints with the list's own refresh, as before this plan).
+  4. By ear: a knob's call-out comes two to four seconds after the knob stops (the app samples once a second and waits for two quiet samples, the least that keeps a knob turned one click a second silent until it stops). Say if that is too slow.
+  5. The words where the Fenix and the A32NX differ (the evidence file lists them side by side): the knob call-out ("Heading 270"; the A32NX says "Heading 270 degrees"), and the Ctrl+M rows "FCU heading" and "FCU vertical speed", which also mute track and flight path angle without saying so.
+  6. The rulings below, to keep or reverse.
+  7. The push of everything after the claim.
+- **In-sim results:** none yet. Nothing was run in the simulator for this plan on 2026-12-01: the owner was flying. It builds on the measurements of 2026-11-19 and 2026-11-20 ("Measured on 2026-11-20", above, and `docs/ini-a330.md`); the simulator's version was not recorded with them.
 - **Changed from the plan:**
-- **Rulings made while working:**
+  - Branched from the branch tip, not the early-plan base (the rebase before a push makes them the same).
+  - Task 1: the plan's "four `Show*Dialog` bodies" had become the Fenix's windows, built from specs, so the planner sits behind the specs and their checks and words stay. Mach stays 0.10 to 0.89, as the windows enforce it (the plan wrote 0.99 and "do not widen"). `PressesFirst` is a list of input events set by value, not of strings. A unit swap the aircraft refuses stops the set.
+  - Task 2: the code came before its measurement (Step 1). The value windows keep the Fenix's titles; `Describe` feeds the FCU panel's rows and waits for plan 10's read-outs.
+  - Task 3: the A/THR row says engaged or off, never armed. The knob rows say managed or selected (the heading and altitude rows showed the flight modes before); the V/S rows say dashes or nothing.
+  - Task 4: Step 3 needed no code, only its test: Tasks 1 and 2 had already moved every FCU sentence to the invariant culture.
+  - Task 5: a settle step stands in front of the shared announcer, which alone speaks each change at the end of its batch. The app's own writes are marked by the A330 itself, not left to the shared 2.5 s echo window, which the settle can outlast. `OnContinuousBatchDelivered` is overridden in `IniA330Definition.Fcu.cs`, and the settle after a flight load is started from `ResetFcuBaselines(true)`, because the definition's `OnSimContextReset` does not call base (handoff).
+  - Task 6: the code came before the rest of its measurement (Step 1), on what was already measured: the fallbacks never shown to work are deleted. Standard no longer waits on the calculator path.
+  - Beyond the plan's file list: one shared test helper, `tests/MSFSBlindAssist.Tests/A330/A330FcuAnnounceSession.cs`. No file of another plan was changed.
+  - The commits' co-author line changes at ad1b14615: the session's model changed on 2026-12-01.
+- **Rulings made while working** (all Claude's, each the owner's to reverse):
+  - The plan names four dialog bodies that no longer exist; where does the planner go? Behind the four window specs, which keep the Fenix's checks and words.
+  - Mach up to 0.99 or 0.89? 0.89: the plan's own "do not widen" binds.
+  - What does a set say? The value read back when it landed ("Heading 270"); the Fenix's sentence on a miss ("Heading set to 270, not 090."); "... sent, the FCU did not report back" with no read-back.
+  - May Task 2's code be built before Step 1's measurement? Yes, on the gate measurement of 2026-11-20 (dot lit is managed, dashed is dashes), with the reading in one place (`A330FcuState.IsManaged`, `IsDashed`) to correct afterwards.
+  - Do the value windows' titles carry the state, as the plan says? No: the titles are the Fenix's and tests pin them. The state is in the panel rows.
+  - Does the A/THR row say "armed"? No: no variable or measured flight-mode word says it, and none is invented (spec section 4).
+  - What do the knob rows of the autopilot window say? The window's managed or selected, from the one reading in `A330FcuState`; the V/S rows "dashes" or nothing, since nothing measured says a shown V/S value means V/S is selected.
+  - May Task 6's code be built before the rest of Step 1? Yes, on the presses already measured; the two fallbacks never shown to work are deleted, as the plan says.
+  - A unit swap the aircraft refuses: write the value anyway? No: the set stops (the refusal is already said).
+  - What does a knob turned on hardware say? The A330's own value words, the same as its read-backs and rows ("Heading 270"): the plan's own example. They equal the A32NX's for speed, Mach, altitude and vertical speed; the A32NX's heading adds "degrees", and the Fenix says "FCU HEADING: 270".
+  - How does a knob still turning stay silent? Two quiet once-a-second samples before a value is said; one would speak in the middle of a turn of one click a second.
+  - Which of the app's own presses silence the knob call-out? Those something else already says: a value window's set, a speed or heading push or pull, the HDG-V/S / TRK-FPA key. A V/S push or pull and the SPD/MACH key do not: the knob call-out is their only confirmation (the A32NX's rule).
+  - Which co-author line? The session model's: Opus 5.5 up to 9da6027ab, Fable 5.2 from ad1b14615 on.
+  - A shared test helper outside the plan's test-file pattern (`A330FcuAnnounceSession.cs`)? Allowed: two test classes need it.
