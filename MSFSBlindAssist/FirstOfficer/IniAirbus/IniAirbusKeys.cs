@@ -267,9 +267,18 @@ public sealed class IniAirbusKeys
     public string Master(int n) => EngineMasters[n - 1];
 
     /// <summary>The system-display pages the First Officer selects. The number INI_ECAM_ACTIVE_PAGE reads for each is the
-    /// map's, as its key selects it (<c>IniA330Definition.FoEcamPage</c>), never a table here: the map names none for
-    /// STS, so an STS press is said "sent, not confirmed", never read back.</summary>
+    /// map's, as its key selects it (<c>IniA330Definition.FoEcamPage</c>); the map names none for STS, so its press is
+    /// read back by its measured page, <see cref="EcamStatusPage"/> (<see cref="MeasuredEcamPage"/>).</summary>
     public static readonly IReadOnlyList<string> EcamPages = new[] { "ENG", "APU", "DOOR", "STS" };
+
+    /// <summary>What INI_ECAM_ACTIVE_PAGE reads with the status page showing: 14, measured 2026-11-30 on the ground (plan 06
+    /// Task 4): AIRLINER_ECAM_STS pushed and released took it from 11 (door) to 14, the number the page row names Status.
+    /// The generated map (plan 04's) names no page for that key, and stays as it is.</summary>
+    public const int EcamStatusPage = 14;
+
+    /// <summary>The page measured for an ECAM key the generated map names no page for (STS: <see cref="EcamStatusPage"/>),
+    /// or null. Only where the map is silent: the map's own page always comes first.</summary>
+    public static int? MeasuredEcamPage(string page) => page == "STS" ? EcamStatusPage : null;
 
     private static string[] Of(params string[] s) => s.Select(x => "A330_" + x).ToArray();
 

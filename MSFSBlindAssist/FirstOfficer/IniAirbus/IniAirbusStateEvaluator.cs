@@ -75,16 +75,16 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
     public const string AutobrakeMax = "FO_AUTOBRAKE_MAX";
     /// <summary>"Dome light: BRIGHT": the dome on (CTL TOGGLE) and DOME LTS at Bright.</summary>
     public const string DomeBright = "FO_DOME_BRIGHT";
-    /// <summary>1 while the system display shows the ENG, APU or DOOR page: INI_ECAM_ACTIVE_PAGE at the number the map's key
-    /// selects, the press's own read-back (<see cref="EcamPageShowsField"/>).</summary>
-    public const string EcamEngShows = "FO_ECAM_ENG_SHOWS", EcamApuShows = "FO_ECAM_APU_SHOWS", EcamDoorShows = "FO_ECAM_DOOR_SHOWS";
+    /// <summary>1 while the system display shows the ENG, APU, DOOR or STS page: INI_ECAM_ACTIVE_PAGE at the number the map's
+    /// key selects (STS: its measured 14, 2026-11-30), the press's own read-back (<see cref="EcamPageShowsField"/>).</summary>
+    public const string EcamEngShows = "FO_ECAM_ENG_SHOWS", EcamApuShows = "FO_ECAM_APU_SHOWS", EcamDoorShows = "FO_ECAM_DOOR_SHOWS",
+        EcamStsShows = "FO_ECAM_STS_SHOWS";
 
-    /// <summary>The field that reads whether <paramref name="page"/> (ENG, APU, DOOR) shows. None for STS: the map names no
-    /// number for it.</summary>
+    /// <summary>The field that reads whether <paramref name="page"/> (ENG, APU, DOOR, STS) shows.</summary>
     public static string EcamPageShowsField(string page) => page switch
     {
-        "ENG" => EcamEngShows, "APU" => EcamApuShows, "DOOR" => EcamDoorShows,
-        _ => throw new ArgumentOutOfRangeException(nameof(page), page, "no page number the map names"),
+        "ENG" => EcamEngShows, "APU" => EcamApuShows, "DOOR" => EcamDoorShows, "STS" => EcamStsShows,
+        _ => throw new ArgumentOutOfRangeException(nameof(page), page, "no page number the map names or was measured"),
     };
 
     /// <summary>Engine <paramref name="n"/>'s running field (1-2).</summary>
@@ -303,6 +303,7 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
             case EcamEngShows: value = EcamPageShows("ENG"); return true;
             case EcamApuShows: value = EcamPageShows("APU"); return true;
             case EcamDoorShows: value = EcamPageShows("DOOR"); return true;
+            case EcamStsShows: value = EcamPageShows("STS"); return true;
             case AutobrakeMax:
             {
                 double a = GetValue(IniAirbusKeys.Autobrake);
@@ -332,11 +333,16 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
             .Where(x => x.Page != null)
             .ToDictionary(x => x.Key, x => x.Page!.Value, StringComparer.Ordinal));
 
-    /// <summary>1 while INI_ECAM_ACTIVE_PAGE reads the number the map's key for <paramref name="page"/> selects, 0 on any
-    /// other page, NaN while it is unread or the map names no number for the page.</summary>
+    /// <summary>1 while INI_ECAM_ACTIVE_PAGE reads the number the map's key for <paramref name="page"/> selects (where the
+    /// map names none, the page measured for it: <see cref="IniAirbusKeys.MeasuredEcamPage"/>), 0 on any other page, NaN
+    /// while it is unread or the page has no number.</summary>
     private double EcamPageShows(string page)
     {
-        if (!MapEcamPages.Value.TryGetValue(Keys.EcamKey(page), out int number)) return double.NaN;
+        if (!MapEcamPages.Value.TryGetValue(Keys.EcamKey(page), out int number))
+        {
+            if (IniAirbusKeys.MeasuredEcamPage(page) is not int measured) return double.NaN;
+            number = measured;
+        }
         double shows = GetValue(Keys.EcamPageRead);
         return double.IsNaN(shows) ? double.NaN : Math.Abs(shows - number) < 0.5 ? 1 : 0;
     }

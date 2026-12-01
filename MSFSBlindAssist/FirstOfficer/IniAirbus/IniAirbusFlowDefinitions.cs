@@ -300,6 +300,7 @@ public static class IniAirbusFlowDefinitions
                 s => s.IsPosition(k.AnnLights, 2)), "AS_ANN"),
             Done(Skip(SW("AS_DOME", "CTL Toggle: OFF", k.Dome, IniAirbusKeys.DomeOff),
                 s => s.IsPosition(k.Dome, IniAirbusKeys.DomeOff)), "AS_DOME"),
+            // read back at the status page's measured 14 (2026-11-30); left alone while it already shows
             Done(SW("AS_ECAMSTS", "ECAM STS", IniAirbusActionExecutor.EcamPagePrefix + "STS", 1), "AS_ECAMSTS"))
     };
 

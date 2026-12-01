@@ -229,8 +229,8 @@ public static class IniAirbusChecklistDefinitions
             Auto("AS_ANN", "AFTER_START", "Annunciator Light: DIM", k.AnnLights, v => Math.Abs(v - 2) < 0.5, (e, _) => e.Set(k.AnnLights, 2)),
             Auto("AS_DOME", "AFTER_START", "CTL Toggle: OFF", k.Dome, v => Math.Abs(v - IniAirbusKeys.DomeOff) < 0.5,
                 (e, _) => e.Set(k.Dome, IniAirbusKeys.DomeOff)),
-            // the map names no number for the status page, so its line reads nothing and its press is said sent
-            ActionManual("AS_ECAMSTS", "AFTER_START", "ECAM STS", (e, _) => e.Set(IniAirbusActionExecutor.EcamPagePrefix + "STS", 1)))
+            // the status page reads its measured 14 (2026-11-30), as the other page lines read the map's
+            EcamPage("AS_ECAMSTS", "AFTER_START", "ECAM STS", "STS"))
     };
 
     // -----------------------------------------------------------------------
@@ -554,11 +554,10 @@ public static class IniAirbusChecklistDefinitions
     };
 
     /// <summary>
-    /// An ECAM page line whose page the map names (ENG, APU, DOOR): it presses the page key, as its flow step does, and is
-    /// judged by whether the page shows (<see cref="S.EcamPageShowsField"/>), so a hand tick whose page never shows reverts
-    /// and says "Unable to complete" (FO-9), and a tick over the page already showing presses nothing (FO-12; a second
-    /// press would return the display to automatic). The status page's line (STS, no number in the map) stays an action
-    /// line.
+    /// An ECAM page line (ENG, APU, DOOR, STS): it presses the page key, as its flow step does, and is judged by whether the
+    /// page shows (<see cref="S.EcamPageShowsField"/>: the number the map's key selects, or STS's measured 14), so a hand
+    /// tick whose page never shows reverts and says "Unable to complete" (FO-9), and a tick over the page already showing
+    /// presses nothing (FO-12; a second press would return the display to automatic).
     /// </summary>
     private static Item EcamPage(string id, string groupId, string label, string page) =>
         Auto(id, groupId, label, S.EcamPageShowsField(page), v => v > 0.5,

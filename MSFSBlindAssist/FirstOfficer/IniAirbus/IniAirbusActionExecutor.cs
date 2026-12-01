@@ -32,9 +32,8 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 ///
 /// Pseudo-key: <c>ECAM_PAGE_&lt;page&gt;</c> (a system-display page; left alone when that page already
 /// shows, because a second press of a selected ECP key returns the display to automatic). A page press is read back by
-/// INI_ECAM_ACTIVE_PAGE showing the number the map's key selects (<see cref="EcamPageFor"/>); a key the map names no
-/// page for (STS) is pressed and said "sent, not confirmed", and left alone while the page reads the number the map's
-/// page row names for it (Status, 14, unproven).
+/// INI_ECAM_ACTIVE_PAGE showing the number the map's key selects (<see cref="EcamPageFor"/>), or, for STS, whose key the
+/// map names no page for, its measured page 14 (2026-11-30).
 /// </summary>
 public sealed class IniAirbusActionExecutor : IFoActionExecutor
 {
@@ -227,10 +226,8 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
                     ? (Written.NotPressed, null, 0)
                     : (Written.ToRead, _keys.EcamPageRead, number);
             }
-            // a page key the map names no page for (STS): left alone while the page row reads the position the map names
-            // for that page (Status, 14: unproven, so at worst the guard never fires), since a second press of a selected
-            // key can return the display to another page; otherwise pressed, and nothing reads which page that shows
-            if (UnprovenPageShowing(page)) return (Written.Pressed, null, 0);
+            // a page key with no page, from the map or measured: pressed, and nothing reads which page that shows (none
+            // today: every page the First Officer presses has one)
             return (await WriteCoreAsync(_keys.EcamKey(page), 1) == Written.NotPressed ? Written.NotPressed : Written.Unconfirmed, null, 0);
         }
         var written = await WriteCoreAsync(key, value);
@@ -239,18 +236,11 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     }
 
     /// <summary>The number INI_ECAM_ACTIVE_PAGE reads when <paramref name="page"/> (ENG, APU, DOOR, STS) shows: the map's,
-    /// as its key selects it (<see cref="IniA330Definition.FoEcamPage"/>), never a table of the executor's own. Null when
-    /// the map names none (STS), or with no definition.</summary>
-    internal int? EcamPageFor(string page) => _def?.FoEcamPage(_keys.EcamKey(page));
-
-    /// <summary>The system display page row's own name for a page whose key the map names no page for: STS is "Status"
-    /// (14 in the map, unproven). Only to leave that page alone while the row reads it, never to read a press back.</summary>
-    private static readonly IReadOnlyDictionary<string, string> UnprovenPageName = new Dictionary<string, string> { ["STS"] = "Status" };
-
-    /// <summary>True while INI_ECAM_ACTIVE_PAGE reads the position the map's page row names for <paramref name="page"/>.</summary>
-    private bool UnprovenPageShowing(string page) =>
-        UnprovenPageName.TryGetValue(page, out var name) && _def?.FoPositionValue(_keys.EcamPageRead, name) is double shows
-        && ReadsAt(_keys.EcamPageRead, shows);
+    /// as its key selects it (<see cref="IniA330Definition.FoEcamPage"/>), never a table of the executor's own; where the
+    /// map names none, the page measured for the key (<see cref="IniAirbusKeys.MeasuredEcamPage"/>: STS, 14, measured
+    /// 2026-11-30). Null with no definition.</summary>
+    internal int? EcamPageFor(string page) =>
+        _def == null ? null : _def.FoEcamPage(_keys.EcamKey(page)) ?? IniAirbusKeys.MeasuredEcamPage(page);
 
     /// <summary>Whether a calculator write can land now (the manager's CalcWriteCanLand); tests replace it, as no test
     /// manager has the MobiFlight module.</summary>

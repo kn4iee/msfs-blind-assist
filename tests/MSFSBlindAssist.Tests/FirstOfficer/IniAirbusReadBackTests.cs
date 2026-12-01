@@ -429,7 +429,7 @@ public class IniAirbusReadBackTests
     /// <summary>
     /// The aircraft, in a test. Each panel send the fake recorded moves its control's read the way the map says it
     /// would: a push-button's press flips it, a selector's set takes the position whose input it is, an ECAM key's
-    /// press shows its page, a calculator line takes the position its value is. It moves in the executor's cache and
+    /// press shows its page (the map's, or STS's measured 14), a calculator line takes the position its value is. It moves in the executor's cache and
     /// the panel's alike, only once the executor's read-back has waited <see cref="LagMs"/> (its waits are counted, no
     /// clock runs), and never for a key in <see cref="Stuck"/>.
     /// </summary>
@@ -472,6 +472,11 @@ public class IniAirbusReadBackTests
                         break;
                     case "press" when c?.Selects is double page:
                         Move(Keys.EcamPageRead, page);
+                        break;
+                    // an ECAM key the map names no page for shows its measured page (STS: 14, measured 2026-11-30)
+                    case "press" when c?.Key is { } ecam && ecam.StartsWith(Keys.EcamKeyPrefix, StringComparison.Ordinal)
+                                      && IniAirbusKeys.MeasuredEcamPage(ecam[Keys.EcamKeyPrefix.Length..]) is int measured:
+                        Move(Keys.EcamPageRead, measured);
                         break;
                     case "calc":
                         string rpn = sent["calc ".Length..];
@@ -1036,18 +1041,20 @@ public class IniAirbusReadBackTests
 
     // ---------------------------------------------------------------- the ECAM pages (defects 5 and 6)
 
-    /// <summary>The ECAM pages the First Officer presses whose key the map names no page for, with why. Such a press is
-    /// never read back: it is said "sent, not confirmed".</summary>
-    internal static readonly (string Page, string Reason)[] EcamPagesNotNamed =
+    /// <summary>The ECAM pages the First Officer presses whose key the generated map names no page for, with the page
+    /// measured in the simulator and the measurement. The map is plan 04's and stays as it is; the First Officer reads
+    /// such a press back by the measured page (<see cref="IniAirbusKeys.MeasuredEcamPage"/>).</summary>
+    internal static readonly (string Page, int Shows, string Measured)[] EcamPagesMeasured =
     {
-        ("STS", "the map's A330_ECAM_STS has no selects: plan 04 found no key that selects the Status page, and nothing has shown "
-            + "that STS sets INI_ECAM_ACTIVE_PAGE to 14 (the page row's unproven Status): plan 04 Task 4"),
+        ("STS", 14, "measured 2026-11-30 on the ground (plan 06 Task 4): AIRLINER_ECAM_STS took INI_ECAM_ACTIVE_PAGE from 11 "
+            + "(door) to 14, the number the page row names Status; the map's A330_ECAM_STS has no selects"),
     };
 
     /// <summary>
     /// Every ECAM page the First Officer presses is read back by the number the map's key selects (its <c>selects</c>,
     /// on the variable its <c>state</c> names, the one the system display page row reads), never by a table of the
-    /// executor's own; a key the map names no page for is read back by none, and is on <see cref="EcamPagesNotNamed"/>.
+    /// executor's own; a key the map names no page for is read back by the page measured for it, on
+    /// <see cref="EcamPagesMeasured"/>, and by none if it has none.
     /// </summary>
     [Fact]
     public async Task Every_ecam_page_the_first_officer_presses_is_one_the_map_names()
@@ -1056,7 +1063,7 @@ public class IniAirbusReadBackTests
         string pageVar = A330ControlMap.ParseReadKind(map[Keys.EcamPageRead].Read!).name;
         var exec = new IniAirbusActionExecutor(Keys);
         exec.SetDefinition(new IniA330Definition());
-        var listed = EcamPagesNotNamed.ToDictionary(p => p.Page, p => p.Reason);
+        var listed = EcamPagesMeasured.ToDictionary(p => p.Page, p => p.Shows);
         var pressed = (await AllWrites()).Select(w => w.Key)
             .Where(k => k.StartsWith(IniAirbusActionExecutor.EcamPagePrefix, StringComparison.Ordinal))
             .Select(k => k[IniAirbusActionExecutor.EcamPagePrefix.Length..]).ToHashSet();
@@ -1072,24 +1079,30 @@ public class IniAirbusReadBackTests
             if (named != null)
             {
                 if (reads != named) problems.Add($"ECAM_PAGE_{page}: the First Officer reads page {reads}, the map's {key.Key} selects {named}");
-                if (listed.ContainsKey(page)) problems.Add($"EcamPagesNotNamed lists {page}, which the map names: drop it");
+                if (listed.ContainsKey(page)) problems.Add($"EcamPagesMeasured lists {page}, which the map names: drop it");
             }
-            else
-            {
-                if (reads != null) problems.Add($"ECAM_PAGE_{page}: the First Officer reads page {reads}, which the map does not name for {key.Key}");
-                if (!listed.ContainsKey(page)) problems.Add($"ECAM_PAGE_{page}: the map names no page for {key.Key}: list it in EcamPagesNotNamed with its reason");
-            }
+            else if (!listed.TryGetValue(page, out int measured))
+                problems.Add($"ECAM_PAGE_{page}: the map names no page for {key.Key}, and none is measured: measure it, or list it with its measurement");
+            else if (reads != measured)
+                problems.Add($"ECAM_PAGE_{page}: the First Officer reads page {reads}, the measured page is {measured}");
         }
-        foreach (var (page, _) in EcamPagesNotNamed)
-            if (!pressed.Contains(page)) problems.Add($"EcamPagesNotNamed lists {page}, which the First Officer does not press: drop it");
+        foreach (var (page, shows, measuredText) in EcamPagesMeasured)
+        {
+            if (!pressed.Contains(page)) problems.Add($"EcamPagesMeasured lists {page}, which the First Officer does not press: drop it");
+            Assert.Contains("measured 2026-", measuredText, StringComparison.Ordinal);
+            Assert.Equal(shows, IniAirbusKeys.MeasuredEcamPage(page));
+        }
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+        // the measured status page is the number the page row names Status
+        Assert.Equal(IniAirbusKeys.EcamStatusPage, new IniA330Definition().FoPositionValue(Keys.EcamPageRead, "Status"));
     }
 
     /// <summary>
     /// "ECAM Door" presses DOOR, and the step is done only once the system display reads the door page (the
     /// number the map's key selects); a page that never shows fails it, once the switch window has passed. A page
     /// already showing is not pressed again (a second press returns the display to automatic). The status page, which
-    /// the map names no number for, is pressed, never read back, and said sent.
+    /// the map names no number for, is read back the same way by its measured page, 14 (2026-11-30), and said nothing
+    /// more: no "sent, not confirmed".
     /// </summary>
     [Fact]
     public async Task An_ecam_page_press_reads_its_page_back()
@@ -1122,47 +1135,60 @@ public class IniAirbusReadBackTests
         Assert.Empty(io.Sent);
 
         io = new A330PanelSetTests.FakeIo();
-        (exec, _, speech, aircraft) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), (Keys.EcamPageRead, 1));
+        (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), (Keys.EcamPageRead, 11));
         exec.CalcCanLand = _ => true;
+        aircraft.LagMs = 1000;
         Assert.True(await exec.ExecuteStepAsync(FlowStep("AFTER_START", "AS_ECAMSTS")));
+        Assert.True(aircraft.Moved && aircraft.Waited >= 1000, "the step was done before the status page showed");
         Assert.Equal(new[] { $"press {EventOf("A330_ECAM_STS")} {IniA330Definition.DefaultPushMs}" }, io.Sent);
-        Assert.Equal(new[] { $"{RowName("A330_ECAM_STS")} sent, not confirmed." }, speech.All);
-        Assert.Equal(0, aircraft.Waited);
+        Assert.Equal(IniAirbusKeys.EcamStatusPage, state.GetValue(Keys.EcamPageRead));
+        Assert.Empty(speech.All);
+
+        io = new A330PanelSetTests.FakeIo();
+        (exec, _, speech, aircraft) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), (Keys.EcamPageRead, 11));
+        exec.CalcCanLand = _ => true;
+        aircraft.Stuck.Add(Keys.EcamPageRead);
+        Assert.False(await exec.ExecuteStepAsync(FlowStep("AFTER_START", "AS_ECAMSTS")), "a status page that never showed was done");
+        Assert.Equal(new[] { $"press {EventOf("A330_ECAM_STS")} {IniA330Definition.DefaultPushMs}" }, io.Sent);
+        Assert.DoesNotContain(speech.All, l => l.Contains("sent, not confirmed", StringComparison.Ordinal));
     }
 
-    /// <summary>The ECAM page lines whose page the map names, with that page.</summary>
+    /// <summary>The page an ECAM key shows: the map's, or the one measured for a key the map names none for.</summary>
+    private static int PageShownBy(string page) =>
+        MapControls()[Keys.EcamKey(page)].Selects is double n ? (int)n : IniAirbusKeys.MeasuredEcamPage(page)!.Value;
+
+    /// <summary>The ECAM page lines, with their page.</summary>
     public static TheoryData<string, string, string> EcamPageLines() => new()
     {
         { "PREFLIGHT", "PF_ECAMDOOR", "DOOR" },
         { "BEFORE_START", "BS_ECAMAPU", "APU" },
         { "ENGINE_START", "ES_ECAMENG", "ENG" },
+        { "AFTER_START", "AS_ECAMSTS", "STS" },
         { "SHUTDOWN", "SD_ECAMDOOR", "DOOR" },
     };
 
     /// <summary>
-    /// An ECAM page line whose page the map names reads that page: INI_ECAM_ACTIVE_PAGE at the number the map's key
-    /// selects, as the press's read-back does; unread while the page read is. So a hand tick whose page never shows is
-    /// reverted by its state and said "Unable to complete" (FO-9), never left ticked in silence. The status page, which the
-    /// map names no number for, stays a plain action line: its press is said sent.
+    /// An ECAM page line reads its page: INI_ECAM_ACTIVE_PAGE at the number the map's key selects (the status page: its
+    /// measured 14), as the press's read-back does; unread while the page read is. So a hand tick whose page never shows is
+    /// reverted by its state and said "Unable to complete" (FO-9), never left ticked in silence.
     /// </summary>
     [Theory]
     [MemberData(nameof(EcamPageLines))]
     public async Task An_ecam_page_line_reads_its_page(string groupId, string id, string page)
     {
         var line = Line(groupId, id);
-        int number = (int)MapControls()[Keys.EcamKey(page)].Selects!.Value;
-        Assert.Equal(new IniA330Definition().FoEcamPage(Keys.EcamKey(page)), number);
+        int number = PageShownBy(page);
+        var exec = new IniAirbusActionExecutor(Keys);
+        exec.SetDefinition(new IniA330Definition());
+        Assert.Equal(number, exec.EcamPageFor(page));
         Assert.Equal(ChecklistItemType.AutoDetectable, line.Type);
         Assert.Equal(RevertBehavior.RevertToState, line.RevertBehavior);
         Assert.True(Done(line, Reading((Keys.EcamPageRead, number))));
-        foreach (int other in MapControls().Values.Select(c => c.Selects).OfType<double>().Select(p => (int)p).Where(p => p != number))
+        foreach (int other in MapControls().Values.Select(c => c.Selects).OfType<double>().Select(p => (int)p)
+                     .Append(IniAirbusKeys.EcamStatusPage).Where(p => p != number))
             Assert.False(Done(line, Reading((Keys.EcamPageRead, other))), $"{id} reads done on page {other}");
         Assert.True(double.IsNaN(Reading().GetValue(line.StateFieldName!)), $"{id} reads an unread page");
         Assert.Equal(new[] { (IniAirbusActionExecutor.EcamPagePrefix + page, 1) }, await ActionWrites(line));
-
-        var sts = Line("AFTER_START", "AS_ECAMSTS");
-        Assert.Equal(ChecklistItemType.Actionable, sts.Type);
-        Assert.Null(sts.StateFieldName);
     }
 
     /// <summary>
@@ -1219,14 +1245,14 @@ public class IniAirbusReadBackTests
     }
 
     /// <summary>
-    /// The status page is left alone while INI_ECAM_ACTIVE_PAGE reads 14, the number the map's system display page row
-    /// names Status (unproven: if it is wrong, the guard only never fires): a second press of a selected key can return
-    /// the display to another page. Nothing is pressed and nothing said. Any other page: STS is pressed and said sent,
-    /// as before.
+    /// The status page is left alone while INI_ECAM_ACTIVE_PAGE reads 14, its measured page (2026-11-30, the number the
+    /// page row names Status): a second press of a selected key can return the display to another page. Nothing is
+    /// pressed and nothing said. Any other page: STS is pressed and read back at 14, with nothing said.
     /// </summary>
     [Fact]
     public async Task A_status_page_already_showing_is_not_pressed_again()
     {
+        Assert.Equal(14, IniAirbusKeys.EcamStatusPage);
         Assert.Equal(14, new IniA330Definition().FoPositionValue(Keys.EcamPageRead, "Status"));
 
         var io = new A330PanelSetTests.FakeIo();
@@ -1237,11 +1263,12 @@ public class IniAirbusReadBackTests
         Assert.Empty(speech.All);
 
         io = new A330PanelSetTests.FakeIo();
-        (exec, _, speech, _) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), (Keys.EcamPageRead, 13));
+        (exec, var state, speech, _) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), (Keys.EcamPageRead, 13));
         exec.CalcCanLand = _ => true;
         Assert.True(await exec.ExecuteStepAsync(FlowStep("AFTER_START", "AS_ECAMSTS")));
         Assert.Equal(new[] { $"press {EventOf("A330_ECAM_STS")} {IniA330Definition.DefaultPushMs}" }, io.Sent);
-        Assert.Equal(new[] { $"{RowName("A330_ECAM_STS")} sent, not confirmed." }, speech.All);
+        Assert.Equal(14, state.GetValue(Keys.EcamPageRead));
+        Assert.Empty(speech.All);
     }
 
     // ---------------------------------------------------------------- the start flow's settle time (defect 7)
