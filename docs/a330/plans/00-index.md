@@ -29,6 +29,8 @@ no access; a task that needs the reader program running says so.
 - **11, the flight:** one flight, gate to gate, once 03-10 have landed. It changes no code: each gap goes
   to the plan owning the file.
 - **12, last:** integration, the pull request.
+- **13, after 04:** the panels against the Fenix A320's (added at the owner's word, 2026-12-01). It takes over
+  plan 04's files and runs beside the later plans, sharing no file with them.
 
 | # | Plan | Kind | After |
 |---|---|---|---|
@@ -44,6 +46,7 @@ no access; a task that needs the reader program running says so.
 | 10 | `10-readouts-parity.md`: the missing hotkeys and definition members, what the other Airbus aircraft say without a key (radio frequency changes first), the comma-decimal tests | later | 01; its display-fed read-outs after 08 and 09 |
 | 11 | `11-flight.md`: one flight gate to gate with the First Officer; the measurements only a flight gives | audit | 03-10 |
 | 12 | `12-integration.md`: handoffs, the release carrying the reader program, the chocks and covers press removed, rules, docs, guide, hotkey guide, changelog, the pull request, delete `docs/a330/` | last | all |
+| 13 | `13-panel-parity.md`: every Fenix A320 panel control accounted for on the A330; pitch trim as a typed field, the cockpit door's state; the owner's rulings on what plan 04 left out (thrust levers, cockpit furniture) | after 04 | 04 |
 
 ## File ownership
 
@@ -60,7 +63,7 @@ unless they start with `docs/`, `tools/`, `tests/`, `guide/`, `changelog.d/` or 
 | `Aircraft/IniA330Definition.Hooks.cs` (new), `Aircraft/IniA330Definition.Handlers.cs`, `Aircraft/A330/A330SharedKeys.cs` (new), `Aircraft/A330/A330CalloutRows.cs` (new), `Forms/IniA330/A330MonitorManagerForm.cs`, `MainForm.IniBuilds.cs` | 01, then frozen |
 | `Aircraft/A330/Display/**` (new), `Aircraft/IniA330Definition.Displays.cs` (new), `MainForm.IniBuilds.Displays.cs` (new), `Forms/IniA330/A330DisplayWindow.cs` (new) | 02, then frozen for 03, 08 and 09 to build on (a fix they need: ask 02's claimant, else handoff) |
 | `Aircraft/IniA330Definition.Mcdu.cs` (01 creates it by moving), `Aircraft/A330/Mcdu/**` (new), `Aircraft/A330/A330CalloutRows.Mcdu.cs`, `Forms/IniA330/IniA330CduForm.cs`, `CduFormProfile.cs`; to delete: `Aircraft/A330/A330CduScreenReader.cs`, `A330CduPopout.cs`, `A330CduGlyphLibrary.cs`, `A330CduFrame.cs`, `CduLayout.cs`, `Resources/a330-cdu-glyphs.bin`, `tools/a330-cdu-ocr/**` | 03 |
-| `Aircraft/IniA330Definition.cs`, `Aircraft/IniA330Definition.Panels.cs` (01 creates it by moving), `Aircraft/A330/A330ControlMap.cs`, `Resources/a330_control_map.json`, `tools/a330-gen/**` | 04 |
+| `Aircraft/IniA330Definition.cs`, `Aircraft/IniA330Definition.Panels.cs` (01 creates it by moving), `Aircraft/A330/A330ControlMap.cs`, `Resources/a330_control_map.json`, `tools/a330-gen/**`; `Aircraft/A330/A330PitchTrim.cs` (new, 13) | 04 → 13 |
 | `Aircraft/IniA330Definition.Fcu.cs` (01 creates it by moving), `Aircraft/A330/A330Fcu*.cs` (new), `Forms/IniA330/IniA330AutopilotWindow.cs` | 05 |
 | `Aircraft/IniA330Definition.FirstOfficer.cs` (01 creates it by moving), `FirstOfficer/IniAirbus/**` | 06 |
 | `Aircraft/IniA330Definition.Efb.cs` (01 creates it by moving), `Resources/coherent-a330-efb-agent.js`, `tools/a330-efb-test/**` (new) | 07 → 12 (the chocks and covers press) |
@@ -70,12 +73,12 @@ unless they start with `docs/`, `tools/`, `tests/`, `guide/`, `changelog.d/` or 
 | `docs/a330/evidence/NN-*.md`, `docs/a330/plans/NN-*.md` | plan NN: its own evidence file and plan file (its execution record included) |
 | `docs/a330/plans/00-index.md` | 01 (the "Base commits" line) and the owner ("Adding a plan"); otherwise frozen |
 | `docs/a330/spec.md` | frozen; the owner alone fills in section 5's Answer column |
-| `docs/ini-a330.md` | by section, so two plans never edit one: 02 a new "Displays"; 03 "MCDU" (its two bullets); 04 "Panel layout" and the controls bullets; 05 the FCU, FCU dialogs and Altimeter STD bullets; 06 "First Officer"; 07 the EFB and chocks bullets; 08 "ECAM pages"; 09 "Flight modes"; 12 the rest and any new section |
+| `docs/ini-a330.md` | by section, so two plans never edit one: 02 a new "Displays"; 03 "MCDU" (its two bullets); 04 → 13 "Panel layout" and the controls bullets; 05 the FCU, FCU dialogs and Altimeter STD bullets; 06 "First Officer"; 07 the EFB and chocks bullets; 08 "ECAM pages"; 09 "Flight modes"; 12 the rest and any new section |
 | `guide/**`, `HotkeyGuides/iniBuilds_A330_Hotkeys.txt`, `docs/invariants/inibuilds.md`, `.claude/rules/**`, `docs/first-officer.md`, `docs/development.md`, `docs/tooling.md`, `changelog.d/**`, `CLAUDE.md` | 12: plans hand off their lines (a rule as its proposed one-line form and full text). 01 alone adds the new path globs to `.claude/rules/inibuilds.md` (its Task 6) |
 | `MainForm*.cs` (except the two `MainForm.IniBuilds*.cs`), `Services/**`, `SimConnect/**`, `Accessibility/**`, `Settings/**`, `Forms/**` outside `Forms/IniA330/`, `Aircraft/IAircraftDefinition.cs`, `Aircraft/BaseAircraftDefinition.cs`, every other aircraft's files, `MSFSBlindAssist/MSFSBlindAssist.csproj`, `tests/MSFSBlindAssist.Tests/MSFSBlindAssist.Tests.csproj`, `MSFSBlindAssist.sln` | nobody on this branch: frozen; handoff requests to 12. The named exceptions: 01's seam calls in `MainForm.AircraftSwitch.cs` and the all-aircraft test lists; 03 removes the one `a330-cdu-glyphs.bin` line from the csproj; 06 adds the A330's rows to the cross-profile First Officer tests; 07's additive change to `ForIniA330` in `SimConnect/CoherentPmdgEfbClient.cs`; 10's `Services/DefAnnounceMuteSets.cs` line if its Task 3 needs one |
 
 **Tests** follow their code. Plan 01 moves the existing tests into `tests/MSFSBlindAssist.Tests/A330/`,
-split by owner: `IniA330DefinitionTests.cs` (frozen after 01), `A330ControlMapTests.cs` 04,
+split by owner: `IniA330DefinitionTests.cs` (frozen after 01), `A330ControlMapTests.cs` 04 → 13,
 `A330FcuTests.cs` 05, `A330FmaTests.cs` 09, `A330ReadoutTests.cs` 10, `A330CduScreenReaderTests.cs` 03
 (which deletes it). `tests/MSFSBlindAssist.Tests/FirstOfficer/IniAirbusFoTests.cs` is 06's.
 `InputEventReadRequestIdTests.cs` and `TransitionAltimetersTests.cs` are shared: frozen. A plan's new
