@@ -210,22 +210,39 @@ Done in one commit with plan 04's Task 2a (the map's fix), by whichever plan is 
 ## Handoff to plan 12
 
 - **Pilot-facing:** the First Officer's new pieces; flows in the simulator's own order. Guide: `guide/first-officer.md` and the A330's chapter; `docs/first-officer.md`'s profile list. Changelog `improvement`.
+  - Added 2026-11-30, what a pilot now hears: every switch step is read back, and a step whose switch cannot be read says "sent, not confirmed"; a switch the First Officer cannot read and that already shows the wanted position is handed to the Captain to check; a group step names the switches it could not press; the flows run in the simulator's own procedure order; the flow and action items say the panels' names (the read-back checklists keep the Airbus card's words); the Engine Start flow stops when the engine covers are on; the engine start checklist opens one master at a time; the Landing gear line says which gear is not down ("Three green" when all are); the Landing flow leaves the spoilers alone over an extended speed brake; recorder ground control, the FCU managed pushes before start and the rudder trim reset after start are new steps.
 - **Rule proposals:** as found; a measured trap (the covers before a start) proposes its line.
+  - Proposed 2026-11-30 (one line each; full text in `docs/a330/evidence/06-first-officer.md`, "Rulings and deviations"): (1) the A330 First Officer's start flow reads `A:COVER ON:1` first and stops on a definite "covers on"; an unread cover proceeds. (2) An A330 control whose read is its own input event (`IniAirbusKeys.EchoReads`) is never ticked from that read: its write says "sent, not confirmed", and an echo already at the wanted position is the Captain's to check. (3) Every A330 First Officer write is to a position the map marks proven or is on `IniAirbusReadBackTests.AwaitingProof` with its reason; a new unproven write fails the suite. (4) The A330's read-back after a write lives in `IniAirbusActionExecutor` with its own windows, never in the shared `FlowManager` verify.
 - **Frozen files:** the cross-profile tests' rows (done here by exception).
+  - Requests for shared files (2026-11-30): a `FlowStep` timeout-text hook, so the A330's 20 s gear wait names the gear not down when it times out (`IniAirbusGearConfirmation.NotUpText` and its down twin are ready); a silent dependency skip in `FlowManager`, so the Landing flow over an extended speed brake says only the leave-alone line (today one agreeing line follows); a per-aircraft way to hide "Auto-manage flaps" (`IFoProfile` or the settings panel), since the A330's is stored and ignored until Task 4 measures the flap lever; the window's Captain action box could show a Captain check too.
 - **For plan 11:** M8's list: the flows from After Takeoff to After Landing in flight.
+  - Added 2026-11-30: whether `FCPC_F_SPEED`, `FCPC_S_SPEED` and `FMGEC_GD_SPD` are live in flight (the flap schedule's speeds; the plan's `INI_*` names are absent and read 0).
+- **For plan 10:** a VFE-next read (until there is one, the flap schedule never extends on approach, even once switched on) and the CONF 3 landing read (until then a landing is taken as FULL, as FlyByWire does with an unread CONF 3).
 
 ## Execution record
 
 Kept in this file only, so no other plan's push ever touches it.
 
-- **Status:** in progress
+- **Status:** waiting on owner: every task that needs no simulator is done and reviewed (Tasks 1, 2, 3, 5 Steps 1 and 2, and Task 6's code); Task 4, Task 6's run and Task 5 Step 3 wait on the owner (below).
 - **Claimed by:** wolfman1360
 - **Worked by:** wolfman1360, with Claude (subagent-driven development: an implementer and a review a task, a whole-plan review)
-- **Started:** 2026-11-30, from 15e1478a5 (the branch tip, plans 01 to 04 and 07 landed)
+- **Started:** 2026-11-30, from 15e1478a5 (the branch tip, plans 01 to 04 and 07 landed); rebased the same day onto dcb3e91b5 (the branch with main merged).
 - **Landed:**
-- **Tests at landing:**
+- **Tests at landing:** not landed yet. On the rebased code (2026-11-30, filter `FullyQualifiedName!~ClaudeRulesHookTests`): 28,550 passed, 1 failed, `SceneryPackageCensusTests.An_addon_folder_that_cannot_be_listed_makes_the_answer_short`, which fails on the worker's machine at the base commit too (a folder-permission test); no build warning from this plan's files.
 - **Tasks:**
+  - Task 0, the claim: 0cb564105.
+  - Task 1a: done by plan 04 at 302fdad9d, with plan 04's Task 2a.
+  - Task 1, the written sweep 18eb7b6fb (15 defects); Step 2, the proof gate fadb0aa62, and defects 2, 8, 9 and 15 af477a07c to c747d3aaa; Step 3, the read-backs, f5808575a to 9129b4e88. Each reviewed: approved.
+  - Task 2, the cross-profile tests: 46423ebb0 (Electrical Power Up's on-ground guard) to ea60d4908. Reviewed: approved.
+  - Task 3: gear bd57edfb9, c3b5c1c47; spoilers and the Captain's lines dbbf5fb84, 4a545afef; the automation manager and flap schedule (off) beb251264; the parity items 7a82a0b13 to bc6b6ab6e. Each reviewed: approved.
+  - Task 5 Steps 1 and 2: the order e879af74c to c429a1d4e; the names e5b714106 to 0b31177e0. Each reviewed: approved.
+  - Task 6's code (the covers guard, one master at a time): c61db371f, fca8072fa. Reviewed: approved.
+  - The whole-plan review: ready "with fixes" (three Important: the Landing spoilers' timeout over an extended speed brake, the "sent" result silenced with flow progress off, the rulings only in the ledger); one fix wave b38573f62 to 5574a644c; its re-review: all addressed, nothing new.
 - **Waiting on the owner:**
-- **In-sim results:**
-- **Changed from the plan:**
-- **Rulings made while working:**
+  - Task 4 [sim], with the owner's go-ahead for each write: Step 1's list, plus what this plan's work added: the 77 positions on `AwaitingProof`; the masters' and start selector's settle time (5 s, provisional); the FCU managed pushes, recorder ground control and the rudder trim reset through the First Officer's route; whether the status key sets page 14; the autobrake's press; the centre tank pumps and the first officer's wiper (their reads are their own events); the flap lever and the spoiler arm and disarm, which switch on `FlapWriteMeasured` and `SpoilerArmWriteMeasured` (with the test updates the evidence file names). Step 2 follows.
+  - Task 6's run [sim] [owner present], then its Step 2; add the dome and standby compass read-backs after the batteries go off to the Securing check.
+  - Task 5 Step 3: the list "For the owner (Task 5 Step 3)" in the evidence file (odd-sounding panel names, "Engine n Master Cutoff: ON" first; the two orders kept against the simulator's; the six Captain reminders placed by the control they name; the cockpit door, which has no line).
+  - The in-sim checks 1, 2 and 4 above.
+- **In-sim results:** none yet.
+- **Changed from the plan:** Task 1a was plan 04's. Task 2 ran before Task 1's fixes, so the cross-profile tests guarded them. Task 1 Step 2: unproven writes stay the First Officer's on a listed gate, not Captain reminders. The read-back lives in the A330's executor, not the shared verify. The flap schedule's speeds are `FCPC_F_SPEED`, `FCPC_S_SPEED`, `FMGEC_GD_SPD`. "Auto-manage flaps" is stored and ignored, not hidden. The covers stop speaks the guard sentence, not "Engine covers are on". The gear naming is the gear line's live value, not the wait's timeout. The read-back checklists keep the Airbus card's words ([FOA-8]) over Task 5's names sentence. Task 5's missing steps are recorded, not added (the order file has no positions). Task 6's code was done before its run. Each with its reason: the evidence file's "Rulings and deviations (2026-11-30)".
+- **Rulings made while working:** Claude's, each the owner's to reverse, listed with reasons and costs in `docs/a330/evidence/06-first-officer.md`, "Rulings and deviations (2026-11-30)".
