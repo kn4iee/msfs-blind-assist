@@ -55,3 +55,32 @@ disconnect is said as the Fenix says it: the same variable's "Off". The sentence
 
 Before this change the A330 said "Autopilot 1: Engaged", "Autopilot 2: Engaged", "Autothrust: Engaged", and "Off" for
 each when it went dark. The Ctrl+P window's row words ("engaged", "off") are the window's own and did not change.
+
+## A knob turned on hardware: the sentences
+
+For the owner to rule on. The A330 says its own value words, the same words its value windows' read-back and its
+panel rows use (`A330FcuEntry.Say`), once the knob has stopped turning. The FlyByWire A32NX's column is what
+`FcuValuePhrases` builds for the same value; the A330's speed, Mach and altitude sentences equal it (a test pins
+them). The Fenix A320 has no knob call-out of its own: its FCU value variables (`N_FCU_HEADING`, `N_FCU_SPEED`,
+`N_FCU_ALTITUDE`, `N_FCU_VS`) are plain announced variables, said in the generic "name: value" form. As the code reads,
+that value is formatted with one decimal (the generic default), except the V/S, which is signed and whole
+(`SpokenNumberFormat` "+0;-0;0"). The Fenix's own notes write "FCU ALTITUDE: 7000"; the formatter would say "7000.0".
+Not checked in the sim.
+
+| Knob | A330 | FlyByWire A32NX | Fenix A320 |
+| --- | --- | --- | --- |
+| Heading | Heading 270 | Heading 270 degrees | FCU HEADING: 270.0 |
+| Track | Track 270 | Heading 270 degrees (one source for both modes) | FCU HEADING: 270.0 |
+| Speed | Speed 250 knots | Speed 250 knots | FCU SPEED: 250.0 |
+| Mach | Mach 0.82 | Mach 0.82 | FCU SPEED: 0.8 |
+| Altitude | Altitude 5000 feet | Altitude 5000 feet | FCU ALTITUDE: 5000.0 |
+| Vertical speed | Vertical speed -700 feet per minute | Vertical speed -700 feet per minute | FCU VERTICAL SPEED: -700 |
+| Flight path angle | Flight path angle -2.5 degrees | FPA -2.5 degrees | no flight path angle variable |
+
+When it is said: a window's value is said once it has read the same for two whole samples in a row (the app samples
+the aircraft once a second), so a knob turned one click a second is said once, at the end, with the final value. That
+is about two to four seconds after the last click. A window showing dashes says nothing. A value BA itself wrote (a
+value window's set, a speed or heading push or pull, the HDG-V/S / TRK-FPA key) is not said again: those have their
+own read-back or call-out. A V/S push or pull and the SPD/MACH key are said by the knob call-out, since nothing else
+says the value. Each knob has a Ctrl+M row: speed, heading (covering track), altitude, and vertical speed (covering
+the flight path angle).

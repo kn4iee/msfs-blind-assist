@@ -52,15 +52,74 @@ public partial class IniA330Definition
     {
         var b = AutopilotButtons.FirstOrDefault(x => x.key == key);
         if (b.key == null) return;
+        // each press marks the dials it moves before it is sent (A330FcuCallouts.MarkedBy), so the knob call-out
+        // does not say what the press's own call-out says
         if (b.pulse != null)
         {
-            if (CanCalc(sim, announcer, b.label)) Pulse(sim, b.pulse);
+            if (CanCalc(sim, announcer, b.label)) { MarkOwnFcuPress(key); Pulse(sim, b.pulse); }
         }
         else if (b.inputEvent != null)
         {
-            if (PressesWithPushAction(b.inputEvent)) { if (CanCalc(sim, announcer, b.label)) PushEvent(sim, b.inputEvent); }
-            else PressByValue(sim, b.inputEvent);
+            if (PressesWithPushAction(b.inputEvent)) { if (CanCalc(sim, announcer, b.label)) { MarkOwnFcuPress(key); PushEvent(sim, b.inputEvent); } }
+            else { MarkOwnFcuPress(key); PressByValue(sim, b.inputEvent); }
         }
+    }
+
+    // =====================================================================
+    // A knob turned on hardware is called out (A330FcuCallouts in front of the shared FCU announcer)
+    // =====================================================================
+
+    private readonly A330FcuCallouts _fcuCallouts = new();
+
+    /// <summary>The announcer the last FCU dial delivery came with; the hand-over at a sample's end speaks through it.</summary>
+    private ScreenReaderAnnouncer? _fcuCalloutAnnouncer;
+
+    /// <summary>BA is about to press <paramref name="press"/>: mark the dials it moves that another call-out already
+    /// confirms (<see cref="A330FcuCallouts.MarkedBy"/>). Called before the send, on the UI thread.</summary>
+    internal void MarkOwnFcuPress(string press) => _fcuCallouts.Mark(A330FcuCallouts.MarkedBy(press));
+
+    /// <summary>A value window is about to write <paramref name="window"/>'s dial: its own read-back says the result.</summary>
+    internal void MarkOwnFcuWrite(A330FcuWindow window) => MarkOwnFcuPress(A330FcuCallouts.WindowSet(window));
+
+    partial void ProcessFcuUpdate(string varName, double value, ScreenReaderAnnouncer announcer, ref bool handled)
+    {
+        if (!A330FcuCallouts.IsInput(varName)) return;
+        // the dials and their dashes are consumed here: the knob call-out speaks them, at a sample's end, once settled
+        _fcuCallouts.Record(varName, value);
+        _fcuCalloutAnnouncer = announcer;
+        handled = true;
+    }
+
+    /// <summary>
+    /// A continuous batch has been delivered. Batch 1 ends a sample of the sim (it arrives once a second whether or
+    /// not anything changed): the settle step hands over the windows that have stopped changing, BEFORE base releases
+    /// what the shared announcer staged, so a settled change is said in this same call. A mark of BA's own write is
+    /// recorded as the baseline, never said. Each window passes its own Ctrl+M row as <c>muted:</c> ([A320-37]: the
+    /// release is outside MainForm's mute wrap).
+    /// </summary>
+    public override void OnContinuousBatchDelivered(int batchNum)
+    {
+        if (batchNum == 1)
+        {
+            // the TRK-FPA mode is the flight displays' cache (their hook consumes its delivery first)
+            _fcuCallouts.Record(A330SharedKeys.MTrkfpa, Fv(A330SharedKeys.MTrkfpa));
+            foreach (var h in _fcuCallouts.OnSample())
+            {
+                if (h.OwnWrite) RebaselineFcuValue(h.Key, h.Phrase);
+                else if (_fcuCalloutAnnouncer is { } announcer) AnnounceFcuValue(h.Key, h.Phrase, announcer, muted: IsCalloutMuted(h.Key));
+            }
+        }
+        base.OnContinuousBatchDelivered(batchNum);
+    }
+
+    /// <summary>A connect (false) or a flight load or lost connection (true): the settle step starts over, so the values
+    /// it settles on next are handed over again (the shared announcer's baselines are kept); a flight load also starts
+    /// the shared announcer's settle, which <c>OnSimContextReset</c> does not reach on this aircraft (it does not call
+    /// base).</summary>
+    partial void ResetFcuBaselines(bool contextReset)
+    {
+        _fcuCallouts.Reset();
+        if (contextReset) BeginFcuValueSettle();
     }
 
     // ---- The app's automation (UniversalAutomationService): AP 1 is a toggle, pressed only on a definite OFF. ----
@@ -152,7 +211,7 @@ public partial class IniA330Definition
     /// <summary>The ways the aircraft might take a baro knob pull (STD) or push (QNH), tried in order
     /// until the mode reads back changed; the walk is closed-loop and logs which one worked. Measured
     /// 2026-11-19 on the ground, powered (captain's knob): the input event pressed BY VALUE works (PULL
-    /// set 1 then 0 turned XMLVAR_Baro1_Mode 0 → 3, STD; PUSH the same way 3 → 0, QNH), so it goes first.
+    /// set 1 then 0 turned XMLVAR_Baro1_Mode 0 â†’ 3, STD; PUSH the same way 3 â†’ 0, QNH), so it goes first.
     /// The event's own _Push/_Release action did nothing; it and the L:var commands stay as
     /// fallbacks.</summary>
     private IEnumerable<(string name, Action<SimConnectManager> press)> BaroPresses(bool toStd)
@@ -249,7 +308,7 @@ public partial class IniA330Definition
     }
 
     // =====================================================================
-    // FCU set windows — the dials are written directly (measured: heading 270 written, the stock
+    // FCU set windows â€” the dials are written directly (measured: heading 270 written, the stock
     // autopilot heading followed) and confirmed by a fresh read-back. What a typed value writes and
     // what is said after the read-back are A330FcuEntry's (tested apart from the forms).
     // =====================================================================
@@ -263,6 +322,8 @@ public partial class IniA330Definition
     private async Task SetAndConfirm(SimConnectManager sim, ScreenReaderAnnouncer announcer, A330FcuWindow window, A330FcuPlan plan)
     {
         if (!CanCalc(sim, announcer, "FCU")) return;
+        // the read-back below says the result: the dial's next settled value is this write's, not a knob turn
+        MarkOwnFcuWrite(window);
         try
         {
             if (plan.PressesFirst.Count > 0)
@@ -333,7 +394,7 @@ public partial class IniA330Definition
                 Press(sim, announcer, "Heading Pull", "Pull FCU heading knob", "A330_HDG_PULL"),
                 new A330FcuButton("HDG/VS TRK/FPA", "Toggle HDG/VS and TRK/FPA mode", () =>
                 {
-                    if (CanCalc(sim, announcer, "TRK-FPA")) Pulse(sim, "INI_FCU_HDG_VS_COMMAND");
+                    if (CanCalc(sim, announcer, "TRK-FPA")) { MarkOwnFcuPress(A330FcuCallouts.TrkFpaPress); Pulse(sim, "INI_FCU_HDG_VS_COMMAND"); }
                 }),
             },
             typed =>
@@ -452,6 +513,9 @@ public partial class IniA330Definition
         Silent(vars, A330SharedKeys.FcuAlt, A330FcuEntry.AltitudeDial, "FCU altitude");
         Silent(vars, A330SharedKeys.FcuVs, A330FcuEntry.VsDial, "FCU vertical speed");
         Silent(vars, A330SharedKeys.FcuFpa, A330FcuEntry.FpaDial, "FCU flight path angle");
+        // a knob turned on hardware is called out (ProcessFcuUpdate consumes the dials; A330FcuCallouts settles them):
+        // one Ctrl+M row per knob, the heading row covering the track and the V/S row the flight path angle
+        foreach (var window in A330FcuCallouts.Windows) vars[A330FcuCallouts.RowKey(window)].ExcludeFromMonitorManager = false;
         // what each window shows: dashes, and the managed dot (A330FcuState reads them; measured 2026-11-20 at the gate)
         Silent(vars, A330FcuState.SpeedDashed, "INI_FCU_SPD_DASHED", "FCU speed dashes");
         Silent(vars, A330FcuState.HeadingDashed, "INI_FCU_HDG_DASHED", "FCU heading dashes");
@@ -500,7 +564,10 @@ public partial class IniA330Definition
             case "A330_TRK_FPA":
                 // the HDG-V/S/TRK-FPA key toggles: press only when the pick differs (unknown counts as differing)
                 if ((cur is null || Math.Abs(cur.Value - value) > 0.5) && CanCalc(sim, announcer, "TRK-FPA"))
+                {
+                    MarkOwnFcuPress(A330FcuCallouts.TrkFpaPress);
                     Pulse(sim, "INI_FCU_HDG_VS_COMMAND");
+                }
                 handled = true; return;
         }
     }
