@@ -198,11 +198,12 @@ public static class IniAirbusChecklistDefinitions
         int at = k.StartOrder.ToList().IndexOf(n);
         int? before = at > 0 ? k.StartOrder[at - 1] : null;
         string text = before is { } b
-            ? $"Engine {n} Master Cutoff left as it is: engine {b} is not running yet, the Engine Start Selector is not at IGN START, the engine is running, or the aircraft is not on the ground."
-            : $"Engine {n} Master Cutoff left as it is: the Engine Start Selector is not at IGN START, the engine is running, or the aircraft is not on the ground.";
+            ? $"Engine {n} master left as it is: engine {b} is not running yet, the Engine Start Selector is not at IGN START, the engine is running, or the aircraft is not on the ground."
+            : $"Engine {n} master left as it is: the Engine Start Selector is not at IGN START, the engine is running, or the aircraft is not on the ground.";
         return new[]
         {
-            LeaveAlone(Auto($"ES_ENG{n}", "ENGINE_START", $"Engine {n} Master Cutoff: ON", k.Master(n), v => v > 0.5,
+            // the master in the Fenix's words, never the panel's "Master Cutoff" (the owner, 2026-12-01)
+            LeaveAlone(Auto($"ES_ENG{n}", "ENGINE_START", $"Engine {n} master: ON", k.Master(n), v => v > 0.5,
                     (e, _) => e.Set(k.Master(n), 1)),
                 s => NotOnGround(s) || !s.IsPosition(k.EngineModeSelector, IniAirbusKeys.ModeIgnStart)
                     || !(s.GetValue(S.RunningField(n)) < 0.5)
@@ -370,7 +371,7 @@ public static class IniAirbusChecklistDefinitions
             PerEngine(n => LeaveAlone(Auto($"SD_ENG{n}_OFF", "SHUTDOWN", $"Engine {n} master: OFF", k.Master(n), v => v < 0.5,
                     (e, _) => e.Set(k.Master(n), 0)),
                 s => NotOnGround(s) || !s.IsOn(IniAirbusKeys.ParkingBrake) || !s.IsOn(S.ApuOrExtPower),
-                $"Engine {n} Master Cutoff left on: not on the ground with the parking brake set and the APU or external power on.")),
+                $"Engine {n} master left on: not on the ground with the parking brake set and the APU or external power on.")),
             Auto("SD_ENGINES_OFF", "SHUTDOWN", "Engines: stopped", S.EnginesOff, v => v > 0.5, null),
             // in the simulator's parking order, as the flow: the transponder after the fuel pumps
             Auto("SD_SEATBELTS_OFF", "SHUTDOWN", "Seatbelt Lights: OFF", S.SeatBeltsOff, v => v > 0.5, (e, _) => e.SetSeatbeltSign(false)),

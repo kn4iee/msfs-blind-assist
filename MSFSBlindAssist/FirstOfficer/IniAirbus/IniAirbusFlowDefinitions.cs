@@ -249,9 +249,10 @@ public static class IniAirbusFlowDefinitions
             // a master that does not read ON (the executor's read-back, in the start window) stops the flow, never a
             // wait on a dead start; skipped (never pressed) over an engine already running, so a toggling master is
             // never pressed OFF
-            steps.Add(Requires(Stop(Done(Skip(SW($"ES_ENG{n}", $"Engine {n} Master Cutoff: ON", master, 1),
+            // the master in the Fenix's words, never the panel's "Master Cutoff" (the owner, 2026-12-01)
+            steps.Add(Requires(Stop(Done(Skip(SW($"ES_ENG{n}", $"Engine {n} master: ON", master, 1),
                     s => s.IsOn(master) || s.GetValue(S.RunningField(n)) > 0.5), $"ES_ENG{n}")),
-                "ES_MODE", $"Engine Start Selector not at IGN START, so Engine {n} Master Cutoff stays off."));
+                "ES_MODE", $"Engine Start Selector not at IGN START, so Engine {n} master stays off."));
             // 180 s, Stop on a timeout (nothing latched): the engine must read started — its AVAIL held
             // with N2 steady — before the next one is started
             steps.Add(Done(WaitForField($"ES_ENG{n}_WAIT", StartWaitLabel(n), S.StartedField(n), v => v > 0.5, 180,
@@ -271,14 +272,13 @@ public static class IniAirbusFlowDefinitions
     }
 
     /// <summary>
-    /// The engine-start wait's words. FlowManager speaks a wait's label as it starts, on a timeout and in
-    /// "flow stopped. Unable to complete: …", so the label itself says what a failed start leaves behind:
-    /// the master, by its panel name, stays ON (the First Officer never cuts fuel on a start it cannot judge)
-    /// and the Captain decides.
+    /// The engine-start wait's words, the Fenix's (the owner, 2026-12-01: the earlier "Engine n running. If the
+    /// start fails, ... stays ON; Captain, set it OFF ..." was confusing, spoken as the start began). FlowManager
+    /// speaks a wait's label as it starts, on a timeout and in "flow stopped. Unable to complete: …"; a failed start
+    /// still leaves the master ON, the First Officer never cutting fuel on a start it cannot judge.
     /// </summary>
     internal static string StartWaitLabel(int engine) =>
-        $"Engine {engine} running. If the start fails, Engine {engine} Master Cutoff stays ON; " +
-        $"Captain, set it OFF if the start has failed";
+        $"Engine {engine} starting — waiting for the engine to stabilize";
 
     // -----------------------------------------------------------------------
     private static Flow BuildAfterStart(IniAirbusKeys k) => new()
@@ -520,7 +520,7 @@ public static class IniAirbusFlowDefinitions
             // (SD_PARKBRAKE) and the buses powered (SD_POWER_SOURCE stops the flow otherwise)
             Masters(n => Requires(Done(Skip(SW($"SD_ENG{n}_OFF", $"Engine {n} master: OFF", k.Master(n), 0),
                     s => s.IsPosition(k.Master(n), 0)), $"SD_ENG{n}_OFF"),
-                "SD_PARKBRAKE", $"Parking brake not read set, so Engine {n} Master Cutoff stays on.")),
+                "SD_PARKBRAKE", $"Parking brake not read set, so Engine {n} master stays on.")),
             // nothing below runs until every engine reads stopped: the fuel pumps go off only then
             Done(WaitForField("SD_ENGINES_OFF", "Engines stopped", S.EnginesOff, v => v > 0.5, 120,
                 onTimeout: FlowStepFailurePolicy.Stop), "SD_ENGINES_OFF"),

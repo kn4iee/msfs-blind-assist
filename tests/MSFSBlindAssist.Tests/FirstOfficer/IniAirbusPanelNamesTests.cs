@@ -89,9 +89,10 @@ public class IniAirbusPanelNamesTests
     };
 
     // The reasons, one line each.
-    private const string CutSweepWords =
-        "FoCutGuardSweepTests finds every profile's engine cut by its label (\"engine n master: off\"): the panel's \"Engine n "
-        + "Master Cutoff: OFF\" would drop this cut from the FO-25 sweep unseen; the owner rules (Task 5 Step 3)";
+    private const string MasterWords =
+        "the engine masters in the Fenix's words, \"Engine n master\", never the panel's \"Engine n Master Cutoff\": the owner "
+        + "ruled on 2026-12-01 that the start's words were confusing (IniAirbusEngineMasterWordsTests); FoCutGuardSweepTests "
+        + "also finds every profile's engine cut by \"engine n master: off\"";
     private const string SharedRadarWords =
         "the radar and predictive windshear check in the words every Airbus profile says (A320FamilyReadbackLinkTests' "
         + "RadarLabel and WxrOnLabel): WX System has no ON; the owner rules (Task 5 Step 3)";
@@ -106,11 +107,14 @@ public class IniAirbusPanelNamesTests
     /// with why: a wording rule every Airbus profile shares, which only the owner changes.</summary>
     private static readonly Dictionary<string, string> Exempt = new(StringComparer.Ordinal)
     {
-        // "Engine n master: OFF", flow and checklist: Electrical Power Up's cold-and-dark check and Shutdown's cut
-        ["EPU_CHK_MASTER1"] = CutSweepWords,
-        ["EPU_CHK_MASTER2"] = CutSweepWords,
-        ["SD_ENG1_OFF"] = CutSweepWords,
-        ["SD_ENG2_OFF"] = CutSweepWords,
+        // "Engine n master: OFF" and "...: ON", flow and checklist: Electrical Power Up's cold-and-dark check, the engine
+        // start and Shutdown's cut
+        ["EPU_CHK_MASTER1"] = MasterWords,
+        ["EPU_CHK_MASTER2"] = MasterWords,
+        ["ES_ENG1"] = MasterWords,
+        ["ES_ENG2"] = MasterWords,
+        ["SD_ENG1_OFF"] = MasterWords,
+        ["SD_ENG2_OFF"] = MasterWords,
         // "Advise the cabin crew for takeoff (call all)", flow and checklist
         ["LU_CABIN"] = OneCabinCall,
         // "Spoilers, flaps and seat belts: set for takeoff", "Seat belts and flaps: set for landing"
@@ -429,9 +433,10 @@ public class IniAirbusPanelNamesTests
         };
         foreach (int n in new[] { 1, 2 })
         {
-            string master = NameOf(Keys.Master(n));
+            // the masters in the Fenix's words, as their labels (MasterWords); the start's wait is the Fenix's too, and
+            // names no control (IniAirbusEngineMasterWordsTests)
+            string master = $"Engine {n} master";
             lines.Add(($"flow ES_ENG{n} skip", Step("ENGINE_START", $"ES_ENG{n}").RequiresStepSkipText, new[] { mode, master }));
-            lines.Add(($"flow ES_ENG{n}_WAIT", Step("ENGINE_START", $"ES_ENG{n}_WAIT").Label, new[] { master }));
             lines.Add(($"checklist ES_ENG{n} leave-alone", Line("ENGINE_START", $"ES_ENG{n}").LeaveAloneText, new[] { master, mode }));
             lines.Add(($"flow SD_ENG{n}_OFF skip", Step("SHUTDOWN", $"SD_ENG{n}_OFF").RequiresStepSkipText, new[] { park, master }));
             lines.Add(($"checklist SD_ENG{n}_OFF leave-alone", Line("SHUTDOWN", $"SD_ENG{n}_OFF").LeaveAloneText, new[] { master, park }));

@@ -516,8 +516,7 @@ public class IniAirbusFoTests
             Assert.Equal(FlowStepFailurePolicy.Stop, wait.FailurePolicy);
             Assert.Equal(180, wait.TimeoutSeconds);
             Assert.False(wait.Condition!(double.NaN));
-            // the master by its panel name (IniAirbusPanelNamesTests)
-            Assert.Contains($"{new IniA330Definition().GetVariables()[Keys.Master(n)].DisplayName} stays ON", wait.Label);
+            // its words are the Fenix's (IniAirbusEngineMasterWordsTests)
         }
         var norm = steps.Single(s => s.Id == "ES_MODE_NORM");
         Assert.Equal((Keys.EngineModeSelector, IniAirbusKeys.ModeNorm), (norm.EventName, norm.TargetValue ?? -1));
