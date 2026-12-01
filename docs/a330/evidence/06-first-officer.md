@@ -905,15 +905,78 @@ How to read it:
 The First Officer now says the panels' names (Task 5 Step 2, above). Lines that sound odd as spoken now, each with the panel control it comes from; the map is plan 04's and stays as it is:
 
 - "TCAS Mode: AUTO" and "TCAS Mode: STANDBY": the transponder mode selector, A330_XPDR_MODE, whose row is "TCAS Mode", beside the TCAS selector's "TCAS Mode Selector: TA/RA" (A330_TCAS_MODE).
-- "Engine 2 Master Cutoff: ON", and "Engine 2 Master Cutoff stays ON" in the start wait: the engine masters, A330_ENG1_MASTER and A330_ENG2_MASTER, rows "Engine n Master Cutoff" with On and Off, so ON is the master open.
+- "Engine 2 Master Cutoff: ON", and "Engine 2 Master Cutoff stays ON" in the start wait: the engine masters, A330_ENG1_MASTER and A330_ENG2_MASTER, rows "Engine n Master Cutoff" with On and Off, so ON is the master open. The final review's warning: "Master Cutoff: ON" can be heard as "fuel cut off", the opposite of what it means, and this is a control where a misheard word matters.
 - "Mode Select: AUTO": the pressurization mode push-button, A330_PRESS_MODE.
 - "CTL Toggle: OFF", and "CTL Toggle: ON, Dome Lights: BRIGHT": the dome light switch, A330_DOME, with the dome brightness, A330_STORM_LT (row "Dome Lights").
 - "Nav Logo Lights: 1": A330_NAV_LOGO, whose positions are "2", "1" and "Off".
 - "WX System: 1": the weather radar system, A330_WX_SYS, whose positions are "1", "Off" and "2".
 - "TCAS Altitude: ON": altitude reporting, A330_XPDR_ALT_RPTG.
+- "Trim Reset": the rudder trim's reset key, A330_RUD_TRIM_RESET, row "Trim Reset". Said alone in After Start, it does not say which trim.
+- "Ground CTL: ON": recorder ground control, A330_CVR_GND_CTL, row "Ground CTL". It does not say it is the recorders'.
 
 Mismatches kept, each with its reason:
 
 - The masters: the ON lines (ES_ENGn) and the start and shutdown skip, wait and leave-alone lines say "Engine n Master Cutoff", while the OFF lines (EPU_CHK_MASTERn, SD_ENGn_OFF) keep "Engine n master: OFF". `FoCutGuardSweepTests` finds every profile's engine cut by "engine n master: off" in its label; the panel's words would drop these cuts from the FO-25 sweep unseen. A wider pattern there would let them follow.
 - The cabin calls: LU_CABIN keeps "Advise the cabin crew for takeoff (call all)", because every Airbus profile's one cabin call at line-up is found by the word "cabin" (`A320FamilyTaxiAndRunwayEntryFlowTests`); AP_CABIN says the panel's "Call All".
 - The read-back groups keep the Airbus card's words (FOA-8), so a read-back line can differ from its flow step: "Beacon: ON" after "Beacon Lights: ON", "Seat belts: ON" after "Seatbelt Lights: ON", "TCAS: TA/RA" after "TCAS Mode Selector: TA/RA", "Oxygen: OFF" after "Oxygen Crew: OFF".
+
+## Rulings and deviations (2026-11-30)
+
+The decisions Claude took while building plan 06, and where the result differs from the plan's text. Each says why, and what it costs if it is wrong. The owner may reverse any of them.
+
+### Writes and what proves them
+
+- Unproven positions stay the First Officer's. Plan 04 closed with many positions the First Officer writes still unproven in the map: the batteries, external power, the APU, five wing pumps, most lights and more. They stay First Officer writes, each listed with its reason in `AwaitingProof` (77 pairs) for Task 4 to prove, and any new write to an unproven position fails `An_fo_write_to_an_unproven_position_fails`. Why: turning them all into Captain reminders would leave the First Officer almost nothing, and the First Officer already wrote them before this plan. If wrong: a position the map names wrongly could move a switch the wrong way and still read done, as before this plan, until Task 4 runs. The owner may reverse this one in particular.
+- The ground spoilers and the flaps stay the Captain's. Both flags, `SpoilerArmWriteMeasured` and `FlapWriteMeasured`, stay false until Task 4 measures each write through the First Officer's own route and reads it back. Plan 04's measurement of the arm through the calculator is a lead only. Why: the plan's Global Constraints. If wrong: a reminder and a read-only check where the First Officer could have acted. When Task 4 turns the flap flag on, it must change `IniAirbusFoTests`' forbidden `_FLAPS` write and its `DoesNotContain(Flaps)` together, and add the flap lever and the spoiler arm to the proof gate.
+- A send ticks the line; an echo already right is the Captain's. The centre tank pumps, altitude reporting, recorder ground control and the first officer's wiper read only the last value written to them, their echo. When the echo differs from the position wanted, the First Officer sends, says "sent, not confirmed", and the flow ticks the line. When the echo already shows it, the panel would send nothing, so nothing is sent and the Captain is asked to check it, for example "Captain action required: Check Center L and R ON"; the line stays open. Nothing is ever forced. Why: if these switches toggle, a forced send would flip one that is right. If wrong: a hand tick on those lines until Task 4 or the display windows of plans 08 and 09 give a real read.
+- One centre pump's echo right and the other's not: the flow hands the whole centre step to the Captain and sends neither; a hand tick sends the one that differs and names the other for the Captain. Pinned as it is today. If wrong: the Captain checks one pump more than needed.
+- Read-back windows. The First Officer reads each write back itself, never through the shared flow's 2.6 s check: 4 s for a switch, because the batteries from cold, the slowest switch plan 04 measured, settle in 2.1 to 2.3 s; 5 s for the engine masters and the start selector, provisional until Task 4 measures them. Why: the shared check stopped starts that may only have settled late. If wrong: a failure is reported a second or two later than it could be.
+- The STS page. The map names no page number for STS, so its press is said "sent", never read back. It is still left alone while the page reads 14, the number the page row gives Status, though 14 is unproven. Why: a wrong number only means the guard never fires, while no guard could flip the page back. For Task 4: whether STS shows page 14. The ENG, APU and DOOR presses are read back by the map's own number, and their checklist lines read it too.
+- Lines whose real check is a display say "sent". The FUEL page and the ND would confirm the echo-read switches, but those windows are plans 08 and 09. If wrong: a weaker check until then.
+- A momentary key (APU START, T.O CONFIG, CALL ALL, the rudder trim reset) is the step itself, as on every Airbus profile; its result is read elsewhere (the APU's AVAIL wait, the memo).
+
+### The automatic flaps (spec D6)
+
+- The speeds are FCPC_F_SPEED, FCPC_S_SPEED and FMGEC_GD_SPD, not the plan's INI_F_SPEED, INI_S_SPEED and INI_GREENDOT_SPEED. Why: plan 04's evidence found the INI ones absent from the aircraft's list at load and reading 0, while these read 147, 173 and 209 knots on the ground, the MCDU's F, S and O. Whether they are live in flight is unmeasured: plan 11's flight. If wrong: the schedule would act on the wrong speeds, but it stays off until then.
+- No VFE next read. The schedule extends only once it reads VFE next, as the FlyByWire managers do, and nothing reads it on this aircraft yet (plan 10 finds it). So the approach never extends the flaps, even with the flag on. If wrong: no automatic extension.
+- CONF 3 is unread, so a landing is taken as FULL, as on the FlyByWire A32NX. A CONF 3 approach leaves the landing memo's flaps line for the pilot's tick.
+- "Auto-manage flaps" is stored and ignored on this aircraft, not hidden: there is no way to hide it for one aircraft without a shared change, handed to plan 12. The global settings label leaves the A330 out. If wrong: a setting that does nothing here.
+
+### What is said
+
+- Over an extended speed brake, the Landing flow says the shared "Speed brake extended, ground spoilers not armed. Left as it is.", then "Ground spoilers not checked while the speed brake is extended." The spoilers' check now builds on the reminder, so it is skipped at once instead of waiting 15 s, timing out and saying "Skipping: Ground spoilers: ARMED", which also held the gear check back. The Fenix says only the first line; a silent skip needs a shared change, because the shared flow speaks a skipped step's text and a shared test requires one. Handed to plan 12.
+- "Sent, not confirmed" is a write's result, so it is said whatever "Speak flow progress" is (FO-26), in a flow and on a hand tick alike. It and the group sentence, for example "Battery 2 not set; the others went through.", are the A330's own: the Fenix and the FlyByWire A32NX have neither.
+- A Captain check (an echo already right) is spoken in a Captain reminder's words but is not shown in the window's Captain action box, because it goes through the flow's leave-alone path. A hand tick's check names the position too.
+- The engine covers stop says "Engine Start flow stopped. Unable to complete: Engine covers: OFF", the wording every First Officer guard uses, not the plan's "Engine covers are on". Why: the plan's words need a shared stop text. The stop comes only on a definite "covers on" read; an unread cover lets the start go on, because covers only slow a start, so this is no cut guard under FO-25. If wrong: a slow start when the read is missing.
+- The gear. The 20 s gear wait's timeout says the step's own label, not which gear is not down: naming it needs a shared timeout-text hook, handed to plan 12. The Landing Checklist's gear line names it as its live value, for example "Left main gear not down", and says "Three green" when all three are down. Both are the A330's own.
+- The read-backs keep the Airbus card's words (FOA-8) over the plan's rule that an item says its control's panel name; that rule holds for the flow steps and the action and state lines. Lines that sound odd are listed for the owner above.
+- The engine mode lines say the selector's positions in the panel's own words (Crank, Norm, Ign Start): a cockpit word, said as the aircraft writes it.
+
+### Order
+
+- Two orders are kept against the simulator's procedures: engine 2 starts first, then engine 1, from the owner's A330 checklist; and external power goes off after the APU flap, because the flap needs APU or external power to close (FOA-10).
+- The second master waits for the first engine to read running (its ENGINE_n_AVAIL), not the 3 s settled reading, which fills only while the flow polls it; the flow already waits for that before the second master.
+- Six Captain reminders take their place from the control they name (`ReminderControls` in `IniAirbusProcedureOrderTests`): the APU and engine fire tests, the After Start anti-ice, the rudder trim, the T.O config result and the approach engine mode. It moved the two fire tests and the anti-ice. For the owner to veto.
+- A step the simulator's procedure has and the flow lacks is recorded by control and place, never added with a guessed position, because the order file holds controls, not positions. If wrong: fewer steps until the owner rules with the simulator's words.
+- The cockpit door stays the Captain's: no First Officer step was added. Its read is the switch, not the door, the switch's NORM is unproven, and the simulator's procedures never touch it.
+
+### Tests and scope
+
+- The A330 joined the shared read-back behaviour tests through hooks added to their shared test base class, additive and with defaults, so the other aircraft's rows are unchanged.
+- The shared First Officer files (the flow and checklist managers and the step model) are not plan 06's. A fix that needs them goes to plan 12: the silent skip, the gear timeout's words, and hiding "Auto-manage flaps" for one aircraft.
+- Plan 04 had already made the toggling buttons toggles; plan 06 only makes a group write the keys whose own read differs. A button still toggling unmarked goes to plan 12.
+
+### Known and left open
+
+- Stop during a read-back: the executor's read-back wait does not watch the flow's Stop, so a Stop can hold the next write up to 4 or 5 s.
+- The executor's refused-write flag is shared with the panels' own presses; both run on the user interface thread, so they cannot race.
+- The read-registration test does not list the speed brake read (`IniAirbusKeys.SpeedBrake`), and the definition routes the spoiler arm and the flap lever whatever the flags say: the flags alone keep the First Officer from writing them.
+
+### How the work ran
+
+- Built on the A330 branch's tip, which holds plan 04's landed work. Nothing is pushed until the owner says so.
+- Task 4 (the writes measured in the sim) and Task 6's run need the owner and the simulator; everything else was done in code first, each change test-first.
+
+### For Task 6's in-sim Securing check
+
+- The dome and standby compass steps now come after the batteries go off, and each is read back. Confirm their reads still move on a dark aircraft; if they do not, those two steps say "Skipping" there.
