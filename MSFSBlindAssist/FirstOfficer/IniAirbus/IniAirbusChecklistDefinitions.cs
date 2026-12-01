@@ -213,13 +213,14 @@ public static class IniAirbusChecklistDefinitions
             Auto("AS_MODE_NORM", "AFTER_START", "Engine mode selector: NORM", k.EngineModeSelector,
                 v => Math.Abs(v - IniAirbusKeys.ModeNorm) < 0.5, (e, _) => e.Set(k.EngineModeSelector, IniAirbusKeys.ModeNorm)),
             Auto("AS_APUBLEED_OFF", "AFTER_START", "APU bleed: OFF", k.ApuBleed, v => v < 0.5, (e, _) => e.Set(k.ApuBleed, 0)),
+            // where the simulator's after engines start sets it, as the flow
+            Reminder("AS_ANTIICE", "AFTER_START", "Set engine and wing anti-ice as required"),
             Auto("AS_APUMASTER_OFF", "AFTER_START", "APU master: OFF", k.ApuMaster, v => v < 0.5, (e, _) => e.Set(k.ApuMaster, 0)),
             // read only: the Captain arms the spoilers and sets the flaps
             Auto("AS_SPOILERS_ARM", "AFTER_START", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, v => v > 0.5, null),
             ActionManual("AS_RUDDERTRIM", "AFTER_START", "Rudder trim: RESET", (e, _) => e.Set(k.RudderTrimReset, 1)),
             Auto("AS_FLAPS", "AFTER_START", "Flaps: takeoff setting", IniAirbusKeys.Flaps, S.IsTakeoffFlaps, null),
             Auto("AS_NOSE_TAXI", "AFTER_START", "Nose light: TAXI", k.NoseLight, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.NoseLight, 1)),
-            Reminder("AS_ANTIICE", "AFTER_START", "Set engine and wing anti-ice as required"),
             Reminder("AS_PITCHTRIM", "AFTER_START", "Set pitch trim per the loadsheet"),
             Auto("AS_ANN", "AFTER_START", "Annunciator lights: DIM", k.AnnLights, v => Math.Abs(v - 2) < 0.5, (e, _) => e.Set(k.AnnLights, 2)),
             Auto("AS_DOME", "AFTER_START", "Dome light: OFF", k.Dome, v => Math.Abs(v - IniAirbusKeys.DomeOff) < 0.5,

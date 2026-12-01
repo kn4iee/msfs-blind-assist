@@ -264,13 +264,16 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildAfterStart(IniAirbusKeys k) => new()
     {
         Id = "AFTER_START", Name = "After Start",
-        Description = "Engine mode NORM, APU bleed and APU off, spoilers and flaps for the Captain, rudder trim reset, nose light taxi, lights dim, ECAM status.",
+        Description = "Engine mode NORM, APU bleed off, anti-ice for the Captain, APU off, spoilers and flaps for the Captain, rudder trim reset, nose light taxi, lights dim, ECAM status.",
         RelatedChecklistGroupIds = new[] { "AFTER_START" },
         Steps = Steps(
             Done(Skip(SW("AS_MODE_NORM", "Engine mode selector: NORM", k.EngineModeSelector, IniAirbusKeys.ModeNorm),
                 s => s.IsPosition(k.EngineModeSelector, IniAirbusKeys.ModeNorm)), "AS_MODE_NORM"),
             Done(Skip(SW("AS_APUBLEED_OFF", "APU bleed: OFF", k.ApuBleed, 0),
                 s => s.IsPosition(k.ApuBleed, 0)), "AS_APUBLEED_OFF"),
+            // the anti-ice where the simulator's after engines start sets it, between the APU bleed and the APU master
+            // (IniAirbusProcedureOrderTests)
+            Captain("AS_ANTIICE", "Set engine and wing anti-ice as required"),
             Done(Skip(SW("AS_APUMASTER_OFF", "APU master: OFF", k.ApuMaster, 0),
                 s => s.IsPosition(k.ApuMaster, 0)), "AS_APUMASTER_OFF"),
             // ground spoilers and flaps: the Captain's (stock events nothing measured here), then read back
@@ -285,7 +288,6 @@ public static class IniAirbusFlowDefinitions
                 s => S.IsTakeoffFlaps(s.GetValue(IniAirbusKeys.Flaps))), "AS_FLAPS"),
             Done(Skip(SW("AS_NOSE_TAXI", "Nose light: TAXI", k.NoseLight, 1),
                 s => s.IsPosition(k.NoseLight, 1)), "AS_NOSE_TAXI"),
-            Captain("AS_ANTIICE", "Set engine and wing anti-ice as required"),
             Captain("AS_PITCHTRIM", "Set pitch trim per the loadsheet"),
             Done(Skip(SW("AS_ANN", "Annunciator lights: DIM", k.AnnLights, 2),
                 s => s.IsPosition(k.AnnLights, 2)), "AS_ANN"),

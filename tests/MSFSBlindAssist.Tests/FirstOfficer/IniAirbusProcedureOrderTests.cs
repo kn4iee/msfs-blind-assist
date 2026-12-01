@@ -67,6 +67,8 @@ public class IniAirbusProcedureOrderTests
         // engines start; refined with after engines start, whose first item is the selector back to NORM, the flow's last
         // step (ENGINESTART names the selector once, for IGN START)
         ("ENGINE_START", new[] { "ENGINESTART", "AFTERENGSTART" }),
+        // after engines start
+        ("AFTER_START", new[] { "AFTERENGSTART" }),
         // taxi out, then before take-off down to the line (the take-off memo's signs, then T.O CONFIG)
         ("TAXI", new[] { "TAXIOUT", "BEFORETAKEOFFTOLINE" }),
         // after take-off and the climb's procedures. The flow's packs and turn-off lights are take-off's items, which
@@ -94,6 +96,7 @@ public class IniAirbusProcedureOrderTests
         // the simulator's before-start checklist, down to the line and below it
         ("BEFORE_START_CL", new[] { "BEFOREENGSTARTTOLINE", "BEFOREENGSTARTBLWLINE" }),
         ("ENGINE_START", new[] { "ENGINESTART" }),
+        ("AFTER_START", new[] { "AFTERENGSTART" }),
         // the simulator's after-start checklist
         ("AFTER_START_CL", new[] { "AFTERSTARTCHKLIST" }),
         ("TAXI", new[] { "TAXIOUT", "BEFORETAKEOFFTOLINE" }),
