@@ -28,7 +28,8 @@ using S = IniAirbusStateEvaluator;
 /// <item>The name is the control's panel name, compared ignoring case (a checklist's capitals stay).</item>
 /// <item>Where the item sets or checks one position, the position word is that position's name, ignoring case; a position
 /// name that repeats its control's name ("Flaps up" on the Flaps row) may be said without it ("Flaps: UP"). A check that
-/// holds at several positions ("Flaps: takeoff setting") names no one position, so its name alone is compared. A trailing
+/// holds at several positions, or a write whose position comes from the plan ("Flaps: takeoff setting"), names no one
+/// position, so its name alone is compared. A trailing
 /// qualifier in brackets ("ON (if available)") is not part of the position word.</item>
 /// <item>An item acting on several controls uses a collective name from <see cref="Collectives"/>, whose members are
 /// exactly its controls (a read-only item never reads a control in <see cref="IniAirbusKeys.EchoReads"/>, so those members
@@ -188,6 +189,11 @@ public class IniAirbusPanelNamesTests
             string where = $"flow {flowId}";
             switch (s.ActionType)
             {
+                // a target from the plan (After Start's take-off flaps) has no one position: its name alone is compared
+                case FlowStepActionType.SetSwitch when s.EventName != null && s.TargetValueProvider != null:
+                    yield return new Entry(where, s.Id, s.Label,
+                        new Dictionary<string, double?>(StringComparer.Ordinal) { [Control(s.EventName)] = null }, false);
+                    break;
                 case FlowStepActionType.SetSwitch when s.EventName != null:
                     yield return new Entry(where, s.Id, s.Label, Writes(new[] { (s.EventName, (double)(s.TargetValue ?? 1)) }), false);
                     break;

@@ -20,14 +20,13 @@ using S = IniAirbusStateEvaluator;
 /// (the A320FamilyLandingFlowTests shape), through the shared <see cref="AirbusGroundSpoilers"/>, and leaves an extended
 /// speed brake alone with <see cref="AirbusGroundSpoilers.LeaveAloneText"/>. The disarms after take-off and landing are the
 /// First Officer's writes too, read back, with the Fenix's step ids and links (SPOILERS_ARM_OFF set INI_SPOILERS_ARMED to 0
-/// within 2 s, the same day), and so are After Start's arm and After Landing's flaps UP (FLAPS_SET moved FLAPS HANDLE INDEX
-/// to 1 and back to 0 within 2 s). After Start's take-off flaps stay the Captain's, ticked only by a read-only check
-/// (defect 11). Pure logic and short real runs.
+/// within 2 s, the same day), and so are After Start's arm, After Start's take-off flaps from the plan and After Landing's
+/// flaps UP (FLAPS_SET moved FLAPS HANDLE INDEX to each detent, 1 to 4, and back to 0, the same day). Pure logic and short
+/// real runs.
 /// </summary>
 public class IniAirbusLandingFlowTests
 {
     private static readonly IniAirbusKeys K = IniAirbusKeys.A330;
-    private static readonly IniAirbusKeys Off = K;
 
     private const string SpeedBrake = "A330_SPDBRK";   // INI_SPOILERS_HANDLE_POSITION, 0 retracted to 1 full
     private const string Armed = IniAirbusKeys.SpoilersArmed;
@@ -368,59 +367,83 @@ public class IniAirbusLandingFlowTests
         Assert.Equal(new[] { "AT_SPOILERS_DISARM" }, unfinished.ToArray());
     }
 
-    // ------------------------------------------------------------ the Captain's lines are ticked by their read (defect 11)
+    // ------------------------------------------------------------ the take-off flaps from the plan, as the Fenix's
 
-    /// <summary>The line that stays the Captain's: After Start's take-off flaps (a plan's take-off setting can ask for
-    /// detents 2 and 3, which Task 4 did not measure).</summary>
-    public static IEnumerable<object[]> CaptainLines() => new[]
+    /// <summary>
+    /// After Start sets the take-off flaps from the SimBrief plan, as the Fenix's and the A32NX's AS_FLAPS do: a switch step
+    /// whose target is the plan's take-off flaps (1, 2 or 3, the lever's own numbering), nothing with no plan or a setting
+    /// out of range (FO-20's silent skip), read back on the lever; then the Captain reminder "Flaps: set for takeoff",
+    /// said unless the lever already reads a take-off position. Every detent was measured on 2026-11-30 (the definition's
+    /// FLAPS_SET moved FLAPS HANDLE INDEX to 1, 2, 3 and 4 and back to 0). The old read-only check is gone.
+    /// </summary>
+    [Fact]
+    public void The_takeoff_flaps_come_from_the_plan_as_the_fenixs()
     {
-        new object[] { "AFTER_START", "AFTER_START", "AS_FLAPS_CAPT", "AS_FLAPS_CHECK", "AS_FLAPS", IniAirbusKeys.Flaps, 1.0, 0.0 },
-    };
-
-    /// <summary>The Captain reminder ticks nothing; the read-only check after it ticks its line, and only when the
-    /// state reads true (the flap handle at a take-off position). An unread state is not true.</summary>
-    [Theory]
-    [MemberData(nameof(CaptainLines))]
-    public void A_captain_line_is_ticked_only_when_its_state_reads_true(
-        string flowId, string groupId, string captId, string checkId, string lineId, string field, double trueAt, double falseAt)
-    {
-        var steps = Flow(Off, flowId).Steps;
+        var steps = Flow(K, "AFTER_START").Steps;
         var ids = steps.Select(s => s.Id).ToList();
-        var capt = steps[ids.IndexOf(captId)];
-        var check = steps[ids.IndexOf(checkId)];
-        Assert.Equal(ids.IndexOf(captId) + 1, ids.IndexOf(checkId));
+        Assert.Equal(ids.IndexOf("AS_FLAPS") + 1, ids.IndexOf("AS_FLAPS_CAPT"));
+        Assert.DoesNotContain("AS_FLAPS_CHECK", ids);
+        var fenix = MSFSBlindAssist.FirstOfficer.Fenix.FenixFlowDefinitions.Build().Single(f => f.Id == "AFTER_START").Steps;
 
-        // the reminder: said, sends nothing, ticks nothing
+        var step = Step(K, "AFTER_START", "AS_FLAPS");
+        var fenixStep = fenix.Single(s => s.Id == "AS_FLAPS");
+        Assert.Equal(FlowStepActionType.SetSwitch, step.ActionType);
+        Assert.Equal(fenixStep.Label, step.Label);
+        Assert.Equal("Flaps: takeoff setting", step.Label);
+        Assert.Equal(IniAirbusKeys.Flaps, step.EventName);
+        Assert.Null(step.TargetValue);
+        Assert.Equal(FlowStepFailurePolicy.Skip, step.FailurePolicy);
+        Assert.Equal(fenixStep.LinkedChecklistItemIds, step.LinkedChecklistItemIds);
+        Assert.Equal(new[] { "AS_FLAPS" }, step.LinkedChecklistItemIds);
+        Assert.Null(step.SkipCondition);   // as the Fenix's: the plan's setting is written and read back
+        Assert.Null(fenixStep.SkipCondition);
+        foreach (var (plan, target) in new (int, int?)[] { (1, 1), (2, 2), (3, 3), (0, null), (4, null), (5, null), (-1, null) })
+        {
+            var s = new S(K);
+            s.SetTakeoffFlaps(plan);
+            Assert.Equal(target, step.TargetValueProvider!(s));
+        }
+
+        var capt = Step(K, "AFTER_START", "AS_FLAPS_CAPT");
+        var fenixCapt = fenix.Single(s => s.Id == "AS_FLAPS_CAPT");
         Assert.Equal(FlowStepActionType.CaptainReminder, capt.ActionType);
+        Assert.Equal(fenixCapt.ReminderText, capt.ReminderText);
         Assert.Empty(capt.LinkedChecklistItemIds);
-        Assert.True(capt.SkipCondition!(Reading(Off, (field, trueAt))));
-        Assert.False(capt.SkipCondition!(Reading(Off)));
+        foreach (double lever in new[] { 1.0, 2.0, 3.0 })
+            Assert.True(capt.SkipCondition!(Reading(K, (IniAirbusKeys.Flaps, lever))), $"reminded over a take-off lever at {lever}");
+        foreach (double lever in new[] { 0.0, 4.0 })
+            Assert.False(capt.SkipCondition!(Reading(K, (IniAirbusKeys.Flaps, lever))), $"no reminder over a lever at {lever}");
+        Assert.False(capt.SkipCondition!(Reading(K)), "an unread lever is not set");
 
-        // the check: read only, on the line's own field, and nothing else ticks the line
-        Assert.Equal(FlowStepActionType.WaitForCondition, check.ActionType);
-        Assert.Equal(field, check.ConditionFieldName);
-        Assert.True(check.Condition!(trueAt));
-        Assert.False(check.Condition!(falseAt));
-        Assert.False(check.Condition!(double.NaN));
-        Assert.Equal(FlowStepFailurePolicy.Skip, check.FailurePolicy);
-        Assert.True(check.SkipCondition!(Reading(Off, (field, trueAt))));
-        Assert.False(check.SkipCondition!(Reading(Off, (field, falseAt))));
-        Assert.False(check.SkipCondition!(Reading(Off)));
-        Assert.Null(check.EventName);
-        Assert.Empty(check.MultiActions);
-        Assert.Equal(new[] { lineId }, check.LinkedChecklistItemIds);
-        Assert.Equal(new[] { checkId }, IniAirbusFlowDefinitions.Build(Off).SelectMany(f => f.Steps)
-            .Where(s => s.LinkedChecklistItemIds.Contains(lineId)).Select(s => s.Id));
+        // the step's line is the only one it ticks, and nothing else ticks it
+        Assert.Equal(new[] { "AS_FLAPS" }, IniAirbusFlowDefinitions.Build(K).SelectMany(f => f.Steps)
+            .Where(s => s.LinkedChecklistItemIds.Contains("AS_FLAPS")).Select(s => s.Id));
+    }
 
-        // the line reads the same state and is no Captain reminder any more
-        var line = Line(Off, groupId, lineId);
+    /// <summary>The "Flaps: takeoff setting" line reads a take-off lever (1 to 3) and, ticked, sets the plan's flaps, as the
+    /// Fenix's does; with no plan the tick writes nothing, so it reverts with "Unable to complete" unless the pilot sets the
+    /// lever within the grace (FO-9).</summary>
+    [Fact]
+    public async Task The_takeoff_flaps_line_sets_the_plans_flaps_as_the_fenixs()
+    {
+        var line = Line(K, "AFTER_START", "AS_FLAPS");
         Assert.Equal(ChecklistItemType.AutoDetectable, line.Type);
-        Assert.Equal(field, line.StateFieldName);
-        Assert.True(line.EvaluateState(trueAt));
-        Assert.False(line.EvaluateState(falseAt));
-        Assert.False(line.EvaluateState(double.NaN));
-        Assert.Null(line.CheckAction);   // the Captain's: nothing for a tick to write
-        Assert.DoesNotContain(IniAirbusChecklistDefinitions.Build(Off).SelectMany(g => g.Items), i => i.Id == captId);
+        Assert.Equal(IniAirbusKeys.Flaps, line.StateFieldName);
+        foreach (double lever in new[] { 1.0, 2.0, 3.0 }) Assert.True(line.EvaluateState(lever));
+        foreach (double lever in new[] { 0.0, 4.0, double.NaN }) Assert.False(line.EvaluateState(lever));
+
+        foreach (var (plan, expected) in new (int, (string, int)[])[]
+                 {
+                     (2, new[] { (IniAirbusKeys.Flaps, 2) }), (3, new[] { (IniAirbusKeys.Flaps, 3) }), (0, Array.Empty<(string, int)>()),
+                 })
+        {
+            var writes = new List<(string, int)>();
+            var exec = new IniAirbusActionExecutor(K) { WriteAsked = (k, v) => writes.Add((k, v)) };
+            var s = new S(K);
+            s.SetTakeoffFlaps(plan);
+            await line.CheckAction!(exec, s);
+            Assert.Equal(expected, writes.ToArray());
+        }
     }
 
     private static async Task RunToEnd(FlowManager<IniAirbusActionExecutor, S> flowManager, FlowDefinition<S> flow)

@@ -30,15 +30,14 @@ using S = IniAirbusStateEvaluator;
 /// WHAT THE FIRST OFFICER DOES NOT DO HERE, and why (each is a Captain reminder, never a write):
 /// <list type="bullet">
 /// <item>ADIRS mode selectors: never probed. The First Officer reads them back after the reminder.</item>
-/// <item>After Start's take-off flaps: a reminder with a read-only check. Task 4 measured the flap lever at 1 and 0
-/// and the arm and disarm (2026-11-30), so the arms in After Start and Landing, the disarms after take-off and
-/// landing and After Landing's flaps up are the First Officer's; a take-off setting can need detents 2 and 3, which
-/// are not measured.</item>
 /// <item>Parking brake: its write direction is listed unverified in docs/ini-a330.md.</item>
 /// <item>Altimeter STD/QNH: the STD presses are untested (docs/ini-a330.md), so the phase monitor speaks
 /// the transition reminders instead.</item>
 /// <item>Fire tests: in the never-probed fire family.</item>
 /// </list>
+/// The ground spoilers and the flap lever are the First Officer's, as on the Fenix: plan 06's Task 4 measured the
+/// arm, the disarm and every flap detent on 2026-11-30, so After Start arms and sets the plan's take-off flaps, After
+/// Takeoff and After Landing disarm, Landing re-arms and After Landing sets the flaps up, each read back.
 /// Engine running is read from the aircraft's own ENGINE_n_AVAIL (N2 when that is unread), and every
 /// engine, fuel and battery cut is behind a read-only guard (FO-25).
 /// </summary>
@@ -269,7 +268,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildAfterStart(IniAirbusKeys k) => new()
     {
         Id = "AFTER_START", Name = "After Start",
-        Description = "Engine mode NORM, APU bleed off, anti-ice for the Captain, APU off, ground spoilers armed, rudder trim reset, flaps for the Captain, nose light taxi, pitch trim for the Captain, lights dim, ECAM status.",
+        Description = "Engine mode NORM, APU bleed off, anti-ice for the Captain, APU off, ground spoilers armed, rudder trim reset, takeoff flaps from the plan, nose light taxi, pitch trim for the Captain, lights dim, ECAM status.",
         RelatedChecklistGroupIds = new[] { "AFTER_START" },
         Steps = Steps(
             Done(Skip(SW("AS_MODE_NORM", "Engine Start Selector: NORM", k.EngineModeSelector, IniAirbusKeys.ModeNorm),
@@ -289,11 +288,15 @@ public static class IniAirbusFlowDefinitions
             // the rudder trim reset, where the Headwind A330's is: a press, the step itself; it completes the After Start
             // Checklist's "Rudder trim: NEUTRAL" too, as theirs does, so a reset not sent keeps that line out of the latch (FO-6)
             Also(Done(SW("AS_RUDDERTRIM", "Trim Reset", k.RudderTrimReset, 1), "AS_RUDDERTRIM"), "ASC_RUDDER"),
-            // the take-off flaps: the Captain's, then read back. Task 4 measured the lever at 1 and 0 (2026-11-30); a
-            // take-off setting can need detents 2 and 3, not measured yet
+            // the take-off flaps from the SimBrief plan, as the Fenix's and the A32NX's AS_FLAPS: the plan's 1, 2 or 3, read
+            // back on the lever; no plan (or a setting out of range) is FO-20's silent skip. Every detent measured 2026-11-30
+            // (the definition's calculator FLAPS_SET moved FLAPS HANDLE INDEX to each, plan 06 Task 4)
+            Done(Provider("AS_FLAPS", "Flaps: takeoff setting", IniAirbusKeys.Flaps,
+                s => { int f = s.TakeoffFlapsLeverIndex(); return f >= 1 ? f : (int?)null; }), "AS_FLAPS"),
+            // the Captain sets them unless the lever already reads a take-off position (1-3), keyed on the LEVER, never on
+            // the plan, as the Fenix's: with no plan the step above skips quietly, and a write that did not take leaves the
+            // lever where it was. Unread is not set
             Skip(Captain("AS_FLAPS_CAPT", "Flaps: set for takeoff"), s => S.IsTakeoffFlaps(s.GetValue(IniAirbusKeys.Flaps))),
-            Done(Skip(WaitForField("AS_FLAPS_CHECK", "Flaps: takeoff setting", IniAirbusKeys.Flaps, S.IsTakeoffFlaps, 20),
-                s => S.IsTakeoffFlaps(s.GetValue(IniAirbusKeys.Flaps))), "AS_FLAPS"),
             Done(Skip(SW("AS_NOSE_TAXI", "Nose Lights: TAXI", k.NoseLight, 1),
                 s => s.IsPosition(k.NoseLight, 1)), "AS_NOSE_TAXI"),
             Captain("AS_PITCHTRIM", "Set pitch trim per the loadsheet"),
@@ -581,6 +584,17 @@ public static class IniAirbusFlowDefinitions
         ActionType = FlowStepActionType.SetSwitch,
         EventName = eventName,
         TargetValue = target,
+        FailurePolicy = FlowStepFailurePolicy.Skip,
+    };
+
+    /// <summary>A switch step whose target is resolved just before it is sent (the plan's take-off flaps); a null target
+    /// is FO-20's silent skip.</summary>
+    private static Step Provider(string id, string label, string eventName, Func<S, int?> provider) => new()
+    {
+        Id = id, Label = label,
+        ActionType = FlowStepActionType.SetSwitch,
+        EventName = eventName,
+        TargetValueProvider = provider,
         FailurePolicy = FlowStepFailurePolicy.Skip,
     };
 

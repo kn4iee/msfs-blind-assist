@@ -216,6 +216,15 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
     /// <summary>Flap handle (FLAPS HANDLE INDEX, 0 Up .. 4 Full) at a takeoff position, 1-3.</summary>
     internal static bool IsTakeoffFlaps(double lever) => lever is >= 0.5 and <= 3.5;
 
+    /// <summary>The SimBrief plan's take-off flaps (1..3) as the flap lever's index (the same numbering), or -1 when no plan
+    /// is loaded or its setting is out of range: the Fenix's and the A32NX's evaluators' twin. Each index is a measured
+    /// detent (2026-11-30, plan 06 Task 4).</summary>
+    public int TakeoffFlapsLeverIndex()
+    {
+        int f = GetTakeoffFlaps();
+        return f is >= 1 and <= 3 ? f : -1;
+    }
+
     /// <summary>The flaps line of the landing memo: FULL (index 4). CONF 3 landings: the iniBuilds
     /// aircraft publish no CONF 3 selection the First Officer can read, so a CONF 3 approach leaves this
     /// line for the pilot's tick.</summary>

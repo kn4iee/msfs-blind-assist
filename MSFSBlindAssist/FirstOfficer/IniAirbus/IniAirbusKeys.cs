@@ -18,12 +18,11 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 /// Left to the Captain, so with no write key here at all: the fire handles and fire tests, gear,
 /// parking brake, and the ADIRS (never probed; the First Officer only reads them back).
 ///
-/// GROUND SPOILERS AND FLAP LEVER: the arm and the disarm (<see cref="SpoilersArmed"/>) and the flap lever at 0 and 1
+/// GROUND SPOILERS AND FLAP LEVER: the arm and the disarm (<see cref="SpoilersArmed"/>) and the flap lever
 /// (<see cref="Flaps"/>) are the First Officer's. Measured 2026-11-30 on the ground (plan 06 Task 4) through the First
 /// Officer's own route, the definition's calculator SPOILERS_ARM_ON / _OFF and FLAPS_SET: each set INI_SPOILERS_ARMED or
-/// FLAPS HANDLE INDEX within 2 s, and the executor reads the write back there. The other detents (2, 3, full) are not
-/// measured, so the take-off flaps stay the Captain's, and the flap schedule that would move them waits on its gates
-/// (<see cref="FlapWriteMeasured"/>, <see cref="FlapSpeedsMeasured"/>).
+/// FLAPS HANDLE INDEX within 2 s (the lever at every detent, 0 to 4), and the executor reads the write back there. The
+/// flap schedule waits on its gates (<see cref="FlapWriteMeasured"/>, <see cref="FlapSpeedsMeasured"/>).
 ///
 /// ENGINE MASTERS AND MODE SELECTOR (2026-10-28): the First Officer starts and shuts down the engines.
 /// Measured 2026-11-19 on the ground: the masters' input event takes the position by value (1 ON, 0 OFF
@@ -39,10 +38,10 @@ public sealed class IniAirbusKeys
     /// <summary>
     /// The automatic flap schedule's first gate (spec D6, the "Auto-manage flaps" setting): the flap lever's write
     /// measured through the First Officer's route and read back. True: measured 2026-11-30 on the ground (plan 06
-    /// Task 4), the panel's calculator FLAPS_SET moved FLAPS HANDLE INDEX to 1 at once and back to 0 within 2 s. The
-    /// schedule's second gate is <see cref="FlapSpeedsMeasured"/>; with either false the automation manager writes
-    /// nothing, whatever the setting, and the speeds are not polled. After Landing's flaps up writes the lever whatever
-    /// this says: the gate is the schedule's alone.
+    /// Task 4), the panel's calculator FLAPS_SET moved FLAPS HANDLE INDEX to 1 at once and back to 0 within 2 s, and to
+    /// 2, 3 and 4 within 2 s that evening. The schedule's second gate is <see cref="FlapSpeedsMeasured"/>; with either
+    /// false the automation manager writes nothing, whatever the setting, and the speeds are not polled. After Start's
+    /// take-off flaps and After Landing's flaps up write the lever whatever this says: the gate is the schedule's alone.
     /// </summary>
     public bool FlapWriteMeasured { get; private set; } = true;
 
@@ -236,7 +235,8 @@ public sealed class IniAirbusKeys
 
     // ---- The definition's own controls ----
     /// <summary>FLAPS HANDLE INDEX, 0 Up .. 4 Full: the First Officer writes it through the definition's calculator
-    /// FLAPS_SET and reads it back here (0 and 1 measured 2026-11-30; After Landing writes 0).</summary>
+    /// FLAPS_SET and reads it back here (every detent measured 2026-11-30; After Start writes the plan's take-off flaps,
+    /// After Landing 0).</summary>
     public const string Flaps = "A330_FLAPS";
     /// <summary>INI_SPOILERS_ARMED, 1 armed (the stock SPOILERS ARMED stays 0): the First Officer writes it through the
     /// definition's calculator SPOILERS_ARM_ON / _OFF and reads it back here (measured 2026-11-30).</summary>

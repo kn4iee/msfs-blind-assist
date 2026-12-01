@@ -7,6 +7,7 @@ using MSFSBlindAssist.FirstOfficer;
 using MSFSBlindAssist.FirstOfficer.FBWA320;
 using MSFSBlindAssist.FirstOfficer.Fenix;
 using MSFSBlindAssist.FirstOfficer.HWA330;
+using MSFSBlindAssist.FirstOfficer.IniAirbus;
 using MSFSBlindAssist.FirstOfficer.Models;
 using Xunit;
 
@@ -41,11 +42,12 @@ public class A320FamilyTakeoffFlapsNoPlanTests
         RunAfterStartFlapsWithoutPlan(new HwA330StateEvaluator(), new HwA330ActionExecutor(),
             HwA330ChecklistDefinitions.Build(), HwA330FlowDefinitions.Build());
 
-    // The iniBuilds A330-200 (IniA330Definition) has no row: it has no AS_FLAPS write with a SimBrief
-    // target. Its evaluator gets the plan's take-off flaps as the others' do, but plan 06 Task 4 measured
-    // the flap lever at 1 and 0 only (2026-11-30), and a plan's take-off setting can be 2 or 3, so its
-    // take-off flaps stay the Captain's (a reminder, AS_FLAPS_CAPT, then a read-only check,
-    // AS_FLAPS_CHECK): there is no null target to skip.
+    // The iniBuilds A330-200 (IniA330Definition), not the Headwind A330 above [INI-8]: its take-off flaps
+    // come from the plan since plan 06 Task 4 measured every flap detent (2026-11-30).
+    [Fact]
+    public Task IniA330_without_a_plan_leaves_takeoff_flaps_unticked_and_unlatched() =>
+        RunAfterStartFlapsWithoutPlan(new IniAirbusStateEvaluator(IniAirbusKeys.A330), new IniAirbusActionExecutor(IniAirbusKeys.A330),
+            IniAirbusChecklistDefinitions.Build(IniAirbusKeys.A330), IniAirbusFlowDefinitions.Build(IniAirbusKeys.A330));
 
     private static async Task RunAfterStartFlapsWithoutPlan<TExec, TState>(TState state, TExec executor,
         List<ChecklistGroup<TExec, TState>> groups, List<FlowDefinition<TState>> flows)

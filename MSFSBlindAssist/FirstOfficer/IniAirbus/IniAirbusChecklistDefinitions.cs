@@ -224,8 +224,15 @@ public static class IniAirbusChecklistDefinitions
             Auto("AS_SPOILERS_ARM", "AFTER_START", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, v => v > 0.5,
                 (e, _) => e.Set(IniAirbusKeys.SpoilersArmed, 1)),
             ActionManual("AS_RUDDERTRIM", "AFTER_START", "Trim Reset", (e, _) => e.Set(k.RudderTrimReset, 1)),
-            // read only: the Captain sets the take-off flaps (detents 2 and 3 are not measured: the flow says why)
-            Auto("AS_FLAPS", "AFTER_START", "Flaps: takeoff setting", IniAirbusKeys.Flaps, S.IsTakeoffFlaps, null),
+            // a take-off lever (1-3) ticks it; a tick sets the plan's take-off flaps, as the Fenix's line does. With no plan the
+            // tick writes nothing, so it reverts with "Unable to complete" unless the pilot sets the lever within the grace
+            // (FO-9). Every detent measured 2026-11-30
+            Auto("AS_FLAPS", "AFTER_START", "Flaps: takeoff setting", IniAirbusKeys.Flaps, S.IsTakeoffFlaps,
+                async (e, s) =>
+                {
+                    int f = s.TakeoffFlapsLeverIndex();
+                    if (f >= 1) await e.Set(IniAirbusKeys.Flaps, f);
+                }),
             Auto("AS_NOSE_TAXI", "AFTER_START", "Nose Lights: TAXI", k.NoseLight, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.NoseLight, 1)),
             Reminder("AS_PITCHTRIM", "AFTER_START", "Set pitch trim per the loadsheet"),
             Auto("AS_ANN", "AFTER_START", "Annunciator Light: DIM", k.AnnLights, v => Math.Abs(v - 2) < 0.5, (e, _) => e.Set(k.AnnLights, 2)),
