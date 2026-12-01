@@ -121,8 +121,10 @@ public static class IniAirbusFlowDefinitions
             Captain("PF_FIRE_APU", "APU fire test"),
             Done(Skip(SW("PF_XBLEED", "X-Bleed Selector: AUTO", k.CrossBleed, 1),
                 s => s.IsPosition(k.CrossBleed, 1)), "PF_XBLEED"),
-            // recorder ground control, as the Headwind A330's: its read is its own input event (EchoStep)
-            Done(EchoStep(SW("PF_GNDCTL", "Ground CTL: ON", k.CvrGndCtl, 1), null, "Ground CTL ON"), "PF_GNDCTL"),
+            // recorder ground control, as the Headwind A330's: read on its own state, INI_GND_CTL (IniAirbusKeys.StateReads,
+            // measured 2026-11-30), so already set when it reads On, and the write read back there
+            Done(Skip(SW("PF_GNDCTL", "Ground CTL: ON", k.CvrGndCtl, 1),
+                s => s.IsPosition(k.CvrGndCtl, 1)), "PF_GNDCTL"),
             // ADIRS: the Captain's (never probed), then read back
             Skip(Captain("PF_IRS_CAPT", "Set IRS 1, 2 and 3 to NAV"), s => s.GetValue(S.IrsNav) > 0.5),
             Done(Skip(WaitForField("PF_IRS_CHECK", "ADIRS: NAV", S.IrsNav, v => v > 0.5, 20),

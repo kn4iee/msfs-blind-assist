@@ -54,6 +54,8 @@ public class IniAirbusFoTests
         // the keys the synthetic fields and live values are built from
         reads.AddRange(Keys.WriteKeys().Where(k => !IsPseudoKey(k)));
         reads.AddRange(Keys.IrsModeReads);
+        // a written control's state read elsewhere (recorder ground control's INI_GND_CTL)
+        reads.AddRange(Keys.StateReads.Values);
         reads.Add(Keys.ApuAvailLamp);
         reads.Add(Keys.EcamPageRead);
         reads.Add(Keys.ExtPowerAvailLamp);

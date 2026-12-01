@@ -74,15 +74,16 @@ public class IniAirbusParityLinesTests
     /// Preflight's cockpit preparation opens with recorder ground control ON, as the Headwind A330's Preflight does
     /// and the simulator's cockpit preparation (which presses RCDR GND CTL first), after the preliminary preparation's APU
     /// fire test and crossbleed: the map's GND CTL at its On, said by its panel name, "Ground CTL: ON"
-    /// (IniAirbusPanelNamesTests). Its read is its own input event, so it is an echo
-    /// (<see cref="IniAirbusKeys.EchoReads"/>): the step hands an echo already at On to the Captain, its write is said
-    /// sent (IniAirbusReadBackTests), and the line is never ticked from the echo.
+    /// (IniAirbusPanelNamesTests). Its map read is its own input event, but the A330 reads the switch on INI_GND_CTL
+    /// (<see cref="IniAirbusKeys.StateReads"/>, measured 2026-11-30): a normal read-back step, already set over On, its
+    /// write read back there (IniAirbusReadBackTests), and its line ticked from it, never from the echo.
     /// </summary>
     [Fact]
     public void Recorder_ground_control_opens_the_cockpit_preparation_in_preflight()
     {
         Assert.Contains(GndCtl, Keys.WriteKeys());
-        Assert.Contains(GndCtl, Keys.EchoReads);
+        Assert.DoesNotContain(GndCtl, Keys.EchoReads);
+        Assert.Equal(IniAirbusKeys.GndCtlRead, Keys.ReadKeyOf(GndCtl));
         Assert.Equal(1.0, new IniA330Definition().FoPositionValue(GndCtl, "On"));
 
         var steps = Flow("PREFLIGHT").Steps;
@@ -91,16 +92,24 @@ public class IniAirbusParityLinesTests
         Assert.Equal(("PF_GNDCTL", "Ground CTL: ON", FlowStepActionType.SetSwitch, GndCtl, 1),
             (step.Id, step.Label, step.ActionType, step.EventName, step.TargetValue));
         Assert.Equal(new[] { "PF_GNDCTL" }, step.LinkedChecklistItemIds);
-        Assert.Equal("Captain action required: Check Ground CTL ON", step.LeaveAloneText);
+        Assert.Null(step.LeaveAloneWhen);
+        var on = new S(Keys);
+        on.SetSimConnect(SeededSimConnectCache.With((IniAirbusKeys.GndCtlRead, 1)));
+        var echoOn = new S(Keys);
+        echoOn.SetSimConnect(SeededSimConnectCache.With((GndCtl, 1), (IniAirbusKeys.GndCtlRead, 0)));
+        Assert.True(step.SkipCondition!(on), "a recorder reading On is not already set");
+        Assert.False(step.SkipCondition!(echoOn), "the step is already set from the switch's echo");
 
         var group = IniAirbusChecklistDefinitions.Build(Keys).Single(g => g.Id == "PREFLIGHT");
         Assert.Equal(BeforeGndCtl, group.Items.Take(BeforeGndCtl.Length).Select(i => i.Id));
         var line = group.Items[BeforeGndCtl.Length];
         Assert.Equal(("PF_GNDCTL", "Ground CTL: ON"), (line.Id, line.Label));
         Assert.Equal(GndCtl, line.StateFieldName);
-        var echoOn = new S(Keys);
-        echoOn.SetSimConnect(SeededSimConnectCache.With((GndCtl, 1)));
-        Assert.True(double.IsNaN(echoOn.GetValue(line.StateFieldName!)), "the line reads its echo as the switch");
+        Assert.Equal(1, on.GetValue(line.StateFieldName!));
+        Assert.Equal(0, echoOn.GetValue(line.StateFieldName!));
+        var echoOnly = new S(Keys);
+        echoOnly.SetSimConnect(SeededSimConnectCache.With((GndCtl, 1)));
+        Assert.True(double.IsNaN(echoOnly.GetValue(line.StateFieldName!)), "the line reads its echo as the switch");
     }
 
     // ---------------------------------------------------------------- the FCU managed pushes (Step 7b)

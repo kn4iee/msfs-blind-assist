@@ -146,9 +146,10 @@ public class IniAirbusPanelNamesTests
 
     /// <summary>True when <paramref name="field"/> reads the aircraft's state: anything that is no panel control. The system
     /// display page (a status row) is the ECAM keys' own read, the page a press shows, so a page line is checked by the key
-    /// it presses.</summary>
+    /// it presses; a control's state read elsewhere (<see cref="IniAirbusKeys.StateReads"/>: recorder ground control's
+    /// INI_GND_CTL) is that control's own read, so its line is checked by the control.</summary>
     private static bool ReadsAircraftState(string field) =>
-        ReadsOf(field).Any(k => !PanelControls.Value.Contains(k) && k != Keys.EcamPageRead);
+        ReadsOf(field).Any(k => !PanelControls.Value.Contains(k) && k != Keys.EcamPageRead && !Keys.StateReads.Values.Contains(k));
 
     /// <summary>
     /// A read-only check's controls, with the one position it checks: the position name all of them share at which alone
@@ -371,12 +372,12 @@ public class IniAirbusPanelNamesTests
             Assert.True(entries.Any(e => e.Id == id), $"the exemption {id} names no item in the test: drop it");
         }
         // the ECAM page lines, which read the system display page (a status row, no panel control), are still checked by
-        // the key each presses
+        // the key each presses; recorder ground control's line, which reads INI_GND_CTL, by the switch it sets
         foreach (var (where, id) in new[]
                  {
                      ("checklist PREFLIGHT", "PF_ECAMDOOR"), ("checklist BEFORE_START", "BS_ECAMAPU"),
                      ("checklist ENGINE_START", "ES_ECAMENG"), ("checklist SHUTDOWN", "SD_ECAMDOOR"),
-                     ("checklist AFTER_START", "AS_ECAMSTS"),
+                     ("checklist AFTER_START", "AS_ECAMSTS"), ("checklist PREFLIGHT", "PF_GNDCTL"),
                  })
             Assert.True(entries.Any(e => e.Where == where && e.Id == id), $"{where}.{id} is left out of the test");
         foreach (var (name, members) in Collectives)

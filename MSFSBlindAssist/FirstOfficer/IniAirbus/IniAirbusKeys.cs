@@ -12,8 +12,9 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 /// Every value below is in the READ domain (what the control's read-back shows), exactly as a panel
 /// combo writes it: <c>HandleUIVariableSet</c> translates it into the input the aircraft takes. The
 /// values are pinned to the generated map's positions (IniAirbusFoTests pins each one against the map's
-/// own label), and every position the First Officer writes is proven in the map or listed, with its
-/// reason, in IniAirbusReadBackTests.AwaitingProof for Task 4 to prove.
+/// own label), and every position the First Officer writes is proven in the map, measured by plan 06 where the map is
+/// silent (IniAirbusReadBackTests.MeasuredMapWrites, dated), or listed, with its reason, in
+/// IniAirbusReadBackTests.AwaitingProof for Task 4 to prove.
 ///
 /// Left to the Captain, so with no write key here at all: the fire handles and fire tests, gear,
 /// parking brake, and the ADIRS (never probed; the First Officer only reads them back).
@@ -165,17 +166,38 @@ public sealed class IniAirbusKeys
 
     // ---- Reads that cannot show a write ----
     /// <summary>
-    /// The controls the First Officer writes whose read cannot show that a write landed: the two centre tank pumps,
-    /// altitude reporting and recorder ground control read their own input event (the last value written, whether the
-    /// switch moved or not), and the first officer's wiper reads FO_WIPER_SWITCH, seen only at rest, never seen to
-    /// follow a write. A write to one is never read back: it is said "sent, not confirmed", and the evaluator reads the
-    /// control as unread, so nothing is "Already set" and no checklist line is ticked from it. None has a read elsewhere
-    /// in the app yet (the FUEL page, the ND); plan 04's Task 4 is to find one.
+    /// The controls the First Officer writes whose read cannot show that a write landed: the two centre tank pumps and
+    /// altitude reporting read their own input event (the last value written, whether the switch moved or not), and the
+    /// first officer's wiper reads FO_WIPER_SWITCH, seen only at rest, never seen to follow a write. A write to one is
+    /// never read back: it is said "sent, not confirmed", and the evaluator reads the control as unread, so nothing is
+    /// "Already set" and no checklist line is ticked from it. None has a read elsewhere in the app yet (the FUEL page,
+    /// the ND). Altitude reporting's INI_TCAS_ALT_STATE did not follow the switch on the ground with the transponder in
+    /// standby (2026-11-30); a TRANSPONDER STATE read with the transponder on is the proof still to measure.
     /// </summary>
     public required IReadOnlyList<string> EchoReads { get; init; }
 
+    // ---- Reads elsewhere ----
+    /// <summary>
+    /// The controls the First Officer writes whose state is read on another registered key, write key to read key: the
+    /// key's map read is no read of the switch (recorder ground control's is its own input event), and the aircraft keeps
+    /// the state elsewhere. The evaluator reads the control there (<see cref="IniAirbusStateEvaluator"/>), so a step is
+    /// "Already set" and a line ticks from that state, and the executor reads a write of it back there. Each is a First
+    /// Officer read, OnRequest and silent, polled by the window. Recorder ground control: INI_GND_CTL followed the switch
+    /// both ways within 2 s (measured 2026-11-30 on the ground, plan 06, the owner's run).
+    /// </summary>
+    public required IReadOnlyDictionary<string, string> StateReads { get; init; }
+
+    /// <summary>The key a write of <paramref name="key"/> is read back on: its state read (<see cref="StateReads"/>), or the
+    /// control's own row.</summary>
+    public string ReadKeyOf(string key) => StateReads.TryGetValue(key, out var read) ? read : key;
+
+    /// <summary>INI_GND_CTL, recorder ground control's own state (0 Auto, 1 On), the First Officer's read of
+    /// <see cref="CvrGndCtl"/>.</summary>
+    public const string GndCtlRead = IniA330Definition.FoGndCtlKey;
+
     // ---- Recorders ----
-    /// <summary>RCDR GND CTL (0 Auto, 1 On; its read is its own input event, so it is in <see cref="EchoReads"/>).</summary>
+    /// <summary>RCDR GND CTL (0 Auto, 1 On). Its map read is its own input event; the First Officer reads the switch on
+    /// <see cref="GndCtlRead"/> (<see cref="StateReads"/>).</summary>
     public required string CvrGndCtl { get; init; }
 
     // ---- Anti-ice ----
@@ -324,7 +346,12 @@ public sealed class IniAirbusKeys
         AnnLights = "A330_ANN_LT",
         StbyCompassLight = "A330_STBY_COMPASS_LT",
         Wipers = Of("CPT_WIPER", "FO_WIPER"),
-        EchoReads = Of("FUEL_CTR_L", "FUEL_CTR_R", "XPDR_ALT_RPTG", "FO_WIPER", "CVR_GND_CTL"),
+        EchoReads = Of("FUEL_CTR_L", "FUEL_CTR_R", "XPDR_ALT_RPTG", "FO_WIPER"),
+        StateReads = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            // measured 2026-11-30 on the ground (plan 06, the owner's run)
+            ["A330_CVR_GND_CTL"] = GndCtlRead,
+        },
         CvrGndCtl = "A330_CVR_GND_CTL",
         EngAntiIce = Of("ENG1_ANTI_ICE", "ENG2_ANTI_ICE"),
         WingAntiIce = "A330_WING_ANTI_ICE",

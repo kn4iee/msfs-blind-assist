@@ -115,7 +115,8 @@ public static class IniAirbusChecklistDefinitions
             // cockpit preparation's lines
             Reminder("PF_FIRE_APU", "PREFLIGHT", "APU fire test"),
             Auto("PF_XBLEED", "PREFLIGHT", "X-Bleed Selector: AUTO", k.CrossBleed, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.CrossBleed, 1)),
-            // the Headwind A330's line; its read is its own input event (EchoReads), so it is never ticked from that read
+            // the Headwind A330's line, ticked from the recorder's own state, INI_GND_CTL (IniAirbusKeys.StateReads, measured
+            // 2026-11-30), never from the switch's input event
             Auto("PF_GNDCTL", "PREFLIGHT", "Ground CTL: ON", k.CvrGndCtl, v => v > 0.5, (e, _) => e.Set(k.CvrGndCtl, 1)),
             // ADIRS: the Captain's selectors (never probed), read back
             Auto("PF_IRS", "PREFLIGHT", "ADIRS: NAV", S.IrsNav, v => v > 0.5, null),

@@ -23,9 +23,10 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 ///
 /// After each write the executor reads the control back itself, in its own window (<see cref="ReadBackWindowMs"/>),
 /// never the shared flow's 2.6 s verify: a step is done only once the control's read shows the position written, and
-/// fails otherwise, so the flow says "Skipping" and keeps its lines out of the latch (FO-6, FO-7). A momentary key
-/// (APU START, T.O CONFIG, CALL ALL) has no position: its press is the step. A control whose read cannot show the write
-/// (<see cref="IniAirbusKeys.EchoReads"/>: the centre tank pumps, altitude reporting, recorder ground control, the first
+/// fails otherwise, so the flow says "Skipping" and keeps its lines out of the latch (FO-6, FO-7). A control whose state
+/// the aircraft keeps elsewhere is read back there (<see cref="IniAirbusKeys.StateReads"/>: recorder ground control on
+/// INI_GND_CTL). A momentary key (APU START, T.O CONFIG, CALL ALL) has no position: its press is the step. A control whose
+/// read cannot show the write (<see cref="IniAirbusKeys.EchoReads"/>: the centre tank pumps, altitude reporting, the first
 /// officer's wiper) is never
 /// read back: its write is said "sent, not confirmed" (<see cref="SentSentence"/>), never "set"; so is a press whose result
 /// nothing reads yet (<see cref="IniAirbusKeys.PressesNotReadBack"/>: the FCU knob pushes).
@@ -231,8 +232,9 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
             return (await WriteCoreAsync(_keys.EcamKey(page), 1) == Written.NotPressed ? Written.NotPressed : Written.Unconfirmed, null, 0);
         }
         var written = await WriteCoreAsync(key, value);
-        // a switch is read back through its own row, in the read domain the First Officer writes it in
-        return (written, written == Written.ToRead ? key : null, value);
+        // a switch is read back through its own row, in the read domain the First Officer writes it in, or where the
+        // aircraft keeps its state (IniAirbusKeys.StateReads: recorder ground control on INI_GND_CTL)
+        return (written, written == Written.ToRead ? _keys.ReadKeyOf(key) : null, value);
     }
 
     /// <summary>The number INI_ECAM_ACTIVE_PAGE reads when <paramref name="page"/> (ENG, APU, DOOR, STS) shows: the map's,

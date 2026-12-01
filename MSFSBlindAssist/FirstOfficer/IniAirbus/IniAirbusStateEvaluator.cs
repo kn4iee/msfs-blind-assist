@@ -30,6 +30,8 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
             IniAirbusKeys.GearLeft, IniAirbusKeys.GearRight, IniAirbusKeys.EngineCovers,
             IniAirbusKeys.BaroMb, IniAirbusKeys.BaroMode,
         };
+        // a written control's state read elsewhere (recorder ground control's INI_GND_CTL): its steps and lines read it
+        poll.AddRange(keys.StateReads.Values);
         // the flap schedule's speeds, only once it may act (IniAirbusFOAutoManager, both its gates): no reads for a schedule
         // that is off
         if (keys.FlapWriteMeasured && keys.FlapSpeedsMeasured)
@@ -238,6 +240,13 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
         if (k.EchoReads.Contains(field))
         {
             value = double.NaN;
+            return true;
+        }
+        // a control whose map read is no read of the switch, read where the aircraft keeps its state (StateReads: recorder
+        // ground control on INI_GND_CTL, measured 2026-11-30): "Already set" and a line's tick come from that state
+        if (k.StateReads.TryGetValue(field, out var state))
+        {
+            value = GetValue(state);
             return true;
         }
         switch (field)

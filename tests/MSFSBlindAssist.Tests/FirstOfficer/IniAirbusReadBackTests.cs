@@ -101,8 +101,6 @@ public class IniAirbusReadBackTests
         // transponder and weather
         ("A330_TCAS_TRAFFIC", 1, SelectorOwnRead),
         ("A330_XPDR_ALT_RPTG", 1, OwnInputEvent),
-        // recorders (1 On)
-        ("A330_CVR_GND_CTL", 1, "read is its own input event (B:AIRLINER_GND_CTL), so its write is said sent: defect 14, a read that follows it for Task 4"),
         ("A330_WX_SYS", 0, "selector; the ND shows WX at 0 and at 2 alike, so which system 0 is stays open (Off at 1 proven 2026-11-29): plan 04 Task 4"),
         // the definition's own controls
         ("A330_SPD_PUSH", 1, FcuPush), ("A330_HDG_PUSH", 1, FcuPush), ("A330_ALT_PUSH", 1, FcuPush),
@@ -126,6 +124,43 @@ public class IniAirbusReadBackTests
         ("A330_FLAPS", 3, "measured 2026-11-30 on the ground (plan 06 Task 4, evening): FLAPS_SET 12287 moved FLAPS HANDLE INDEX to 3 within 2 s"),
         ("A330_FLAPS", 4, "measured 2026-11-30 on the ground (plan 06 Task 4, evening): FLAPS_SET 16383 moved FLAPS HANDLE INDEX to 4 within 2 s"),
     };
+
+    /// <summary>
+    /// The generated map's controls whose First Officer writes plan 06 measured in the simulator through BA's own route,
+    /// where the map (plan 04's, generated and never edited by hand: INI-2) does not prove them: each (key, value) in the
+    /// read domain, with the measurement. The gate passes these as it passes a position the map proves; every other
+    /// unproven write still fails unless AwaitingProof lists it. A momentary key has no position to prove, so the gate
+    /// passes its press anyway: it is listed here only when it is in the family the generator never probed (the fire
+    /// tests), so the write-key lists can tell a measured key from an unprobed one (IniAirbusFoTests).
+    /// </summary>
+    internal static readonly (string Key, int Value, string Measured)[] MeasuredMapWrites =
+    {
+        ("A330_CVR_GND_CTL", 1, "measured 2026-11-30 on the ground (plan 06, the owner's run): set by value through AIRLINER_GND_CTL, "
+            + "INI_GND_CTL followed the switch both ways within 2 s, and went 0 to 1 when the First Officer's Preflight step sent On"),
+    };
+
+    /// <summary>Each measured map write is a map control the First Officer writes, listed once with its dated measurement,
+    /// at a position of the map's that the map does not prove (once it does, the entry goes), or a momentary key's press.</summary>
+    [Fact]
+    public async Task The_measured_map_writes_are_map_controls_the_first_officer_writes()
+    {
+        var map = MapControls();
+        var written = (await AllWrites()).Select(w => (ControlKey(w.Key), w.Value)).ToHashSet();
+        Assert.Equal(MeasuredMapWrites.Length, MeasuredMapWrites.Select(m => (m.Key, m.Value)).Distinct().Count());
+        foreach (var (key, value, measured) in MeasuredMapWrites)
+        {
+            Assert.True(map.TryGetValue(key, out var c), $"{key} is no map control: list it in MeasuredOwnControls");
+            Assert.Contains((key, value), written);
+            Assert.Contains("measured 2026-", measured, StringComparison.Ordinal);
+            if (c!.Positions is { Count: > 0 } positions)
+            {
+                var p = positions.FirstOrDefault(p => Math.Abs(p.Value - value) < 0.01);
+                Assert.True(p != null, $"{key}={value} is no position of the map's");
+                Assert.False(p!.Proven, $"the map proves {key}={value} now: drop it from MeasuredMapWrites");
+            }
+            else Assert.True(c.Mode == "push", $"{key} has no positions and is no momentary key");
+        }
+    }
 
     /// <summary>The measured own-control writes are the definition's own registered controls, each listed once with its
     /// measurement: never a map control (the map's own proof governs those), so a listed pair can never pass a map write.</summary>
@@ -260,6 +295,7 @@ public class IniAirbusReadBackTests
         Assert.Equal(new[] { 1, 2, 3 }, writes.Where(w => w.Source == "flow AFTER_START.AS_FLAPS").Select(w => w.Value).Order().ToArray());
 
         var measured = MeasuredOwnControls.Select(m => (m.Key, m.Value)).ToHashSet();
+        var measuredMap = MeasuredMapWrites.Select(m => (m.Key, m.Value)).ToHashSet();
         var problems = new List<string>();
         var unproven = new HashSet<(string, int)>();
         foreach (var w in writes)
@@ -278,7 +314,8 @@ public class IniAirbusReadBackTests
             if (c.Positions is not { Count: > 0 }) continue;
             var p = c.Positions.FirstOrDefault(p => Math.Abs(p.Value - w.Value) < 0.01);
             if (p == null) { problems.Add($"{w.Source}: {key}={w.Value} is no position of the map's"); continue; }
-            if (p.Proven) continue;
+            // proven by the map, or measured by plan 06 where the map is silent (MeasuredMapWrites)
+            if (p.Proven || measuredMap.Contains((key, w.Value))) continue;
             unproven.Add((key, w.Value));
             if (!listed.ContainsKey((key, w.Value)))
                 problems.Add($"{w.Source}: {key}={w.Value} (\"{p.Label}\") is unproven: get it proven, or list it in AwaitingProof with its reason");
@@ -510,8 +547,11 @@ public class IniAirbusReadBackTests
 
         private double? Read(string key) => SeededSimConnectCache.Cache(sc).TryGetValue(key, out var v) ? v : null;
 
+        /// <summary>Moves a control's read, and its state read elsewhere with it (<see cref="IniAirbusKeys.StateReads"/>:
+        /// recorder ground control's INI_GND_CTL reads the position, measured 2026-11-30), each unless stuck.</summary>
         private void Move(string key, double value)
         {
+            if (Keys.StateReads.TryGetValue(key, out var state)) Move(state, value);
             if (Stuck.Contains(key)) return;
             SeededSimConnectCache.Cache(sc)[key] = value;
             io.Cache[key] = value;
@@ -663,7 +703,9 @@ public class IniAirbusReadBackTests
     /// <summary>
     /// A write nothing can read back is said "sent, not confirmed", never "set", and is never read back. Every control
     /// the First Officer writes whose map read is its own input event is in <see cref="IniAirbusKeys.EchoReads"/> (with
-    /// the first officer's wiper, whose read was never seen to follow a write), and each listed one is written by the
+    /// the first officer's wiper, whose read was never seen to follow a write), unless the aircraft keeps its state on a
+    /// key the First Officer reads (<see cref="IniAirbusKeys.StateReads"/>: recorder ground control's INI_GND_CTL, measured
+    /// 2026-11-30), and each listed one is written by the
     /// First Officer. The evaluator reads each as unread whatever its cache holds, and a write of each, over a read that
     /// differs, is sent and said so, with no wait on its read.
     /// </summary>
@@ -672,9 +714,11 @@ public class IniAirbusReadBackTests
     {
         var map = MapControls();
         var written = (await AllWrites()).Select(w => ControlKey(w.Key)).ToHashSet();
+        // ...unless its state is read elsewhere (StateReads: recorder ground control's INI_GND_CTL, measured 2026-11-30)
         foreach (var key in written.Where(k => map.TryGetValue(k, out var c) && c.Read is { Length: > 0 } r
                      && A330ControlMap.ParseReadKind(r).kind == A330ControlMap.ReadKind.InputEvent))
-            Assert.Contains(key, Keys.EchoReads);
+            Assert.True(Keys.EchoReads.Contains(key) || Keys.StateReads.ContainsKey(key), $"{key} reads its own input event, and nothing else");
+        Assert.DoesNotContain(Keys.StateReads.Keys, Keys.EchoReads.Contains);
         Assert.All(Keys.EchoReads, key => Assert.Contains(key, written));
 
         foreach (var key in Keys.EchoReads)
@@ -934,7 +978,6 @@ public class IniAirbusReadBackTests
         foreach (var (group, id, key, echo) in new[]
                  {
                      ("PREFLIGHT", "PF_ALTRPTG", "A330_XPDR_ALT_RPTG", 1.0),
-                     ("PREFLIGHT", "PF_GNDCTL", "A330_CVR_GND_CTL", 1.0),
                  })
         {
             var io = new A330PanelSetTests.FakeIo();
@@ -960,30 +1003,97 @@ public class IniAirbusReadBackTests
         Assert.Equal("TCAS Altitude", IniAirbusActionExecutor.CheckedWhat(new[] { ("TCAS Altitude", (string?)null) }));
     }
 
+    // ---------------------------------------------------------------- recorder ground control (measured 2026-11-30)
+
+    private const string GndCtl = "A330_CVR_GND_CTL";
+
     /// <summary>
-    /// Recorder ground control (defect 14) reads its own input event, as the centre pumps do. Over an echo of Auto the
-    /// Preflight step presses GND CTL to On once, says it "sent, not confirmed", and the flow's send ticks its line; over
-    /// an echo of On nothing is sent and the Captain is asked to check it, the line left unticked and out of the latch.
+    /// Recorder ground control is read back on its own state, INI_GND_CTL, which followed the switch both ways within 2 s
+    /// (measured 2026-11-30, the owner's run): no longer an echo read (defect 14), it is the First Officer's read for the
+    /// control (<see cref="IniAirbusKeys.StateReads"/>), registered OnRequest and silent, as the First Officer's other
+    /// reads. Over Auto the Preflight step presses GND CTL to On once and is done once INI_GND_CTL reads On, here a second
+    /// later: nothing "sent, not confirmed", no "Skipping", and its line ticks from INI_GND_CTL. A switch whose state never
+    /// moves fails the step once the switch window has passed ("Skipping", the line out of the latch); so does a write the
+    /// panel never sends because the switch's own input event already reads On, never done from that echo.
     /// </summary>
     [Fact]
-    public async Task Recorder_ground_control_is_sent_and_left_to_the_captain_over_its_echo()
+    public async Task Recorder_ground_control_is_read_back_on_its_own_state()
     {
-        const string gnd = "A330_CVR_GND_CTL";
+        var def = new IniA330Definition();
+        Assert.DoesNotContain(GndCtl, Keys.EchoReads);
+        Assert.Equal(IniAirbusKeys.GndCtlRead, Keys.ReadKeyOf(GndCtl));
+        var read = def.GetVariables()[IniAirbusKeys.GndCtlRead];
+        Assert.Equal(("INI_GND_CTL", MSFSBlindAssist.SimConnect.UpdateFrequency.OnRequest, false),
+            (read.Name, read.UpdateFrequency, read.IsAnnounced));
+        Assert.Contains(IniAirbusKeys.GndCtlRead, new S(Keys).OnRequestPollFields);
+        Assert.Null(def.FoWriteRoute(IniAirbusKeys.GndCtlRead));   // read only
+        var line = Line("PREFLIGHT", "PF_GNDCTL");
+        Assert.Equal(1, Reading((IniAirbusKeys.GndCtlRead, 1)).GetValue(line.StateFieldName!));
+        Assert.True(double.IsNaN(Reading((GndCtl, 1)).GetValue(line.StateFieldName!)), "the line reads the switch's echo");
+
+        // the write lands: INI_GND_CTL reads On a second later
         var io = new A330PanelSetTests.FakeIo();
-        var (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(gnd) }, (gnd, 0));
+        var (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(GndCtl) },
+            (GndCtl, 0), (IniAirbusKeys.GndCtlRead, 0));
+        aircraft.LagMs = 1000;
         var (flow, checklist) = await RunSteps(exec, state, speech, "PREFLIGHT", "PF_GNDCTL");
-        Assert.Equal(new[] { $"set {EventOf(gnd)} 1" }, io.Sent);
-        Assert.Contains($"{RowName(gnd)} sent, not confirmed.", speech.All);
-        Assert.DoesNotContain(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal));
-        Assert.Equal(0, aircraft.Waited);   // never read back
-        Assert.True(checklist.FindItem("PREFLIGHT", "PF_GNDCTL")!.IsChecked, "the flow's send did not tick the line");
+        Assert.Equal(new[] { $"set {EventOf(GndCtl)} 1" }, io.Sent);
+        Assert.True(aircraft.Waited >= 1000, "the step was done before INI_GND_CTL read On");
+        Assert.Equal(1, state.GetValue(IniAirbusKeys.GndCtlRead));
+        Assert.DoesNotContain(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal) || l.Contains(" sent, ", StringComparison.Ordinal));
+        Assert.True(checklist.FindItem("PREFLIGHT", "PF_GNDCTL")!.IsChecked, "the read-back did not tick the line");
         Assert.DoesNotContain("PF_GNDCTL", flow.UnfinishedChecklistItemIds);
 
+        // INI_GND_CTL never moves: failed once the switch window has passed, the line out of the latch
         io = new A330PanelSetTests.FakeIo();
-        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(gnd) }, (gnd, 1));
+        (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(GndCtl) },
+            (GndCtl, 0), (IniAirbusKeys.GndCtlRead, 0));
+        aircraft.Stuck.Add(IniAirbusKeys.GndCtlRead);
         (flow, checklist) = await RunSteps(exec, state, speech, "PREFLIGHT", "PF_GNDCTL");
+        Assert.Equal(new[] { $"set {EventOf(GndCtl)} 1" }, io.Sent);
+        Assert.Contains("Skipping: Ground CTL: ON", speech.All);
+        Assert.Contains("PF_GNDCTL", flow.UnfinishedChecklistItemIds);
+        Assert.False(checklist.FindItem("PREFLIGHT", "PF_GNDCTL")!.IsChecked);
+        Assert.InRange(aircraft.Waited, IniAirbusActionExecutor.SwitchReadBackMs,
+            IniAirbusActionExecutor.SwitchReadBackMs + IniAirbusActionExecutor.ReadBackPollMs);
+
+        // its echo already On over a state of Auto: the panel sends nothing, and the step fails, never done from the echo
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(GndCtl) },
+            (GndCtl, 1), (IniAirbusKeys.GndCtlRead, 0));
+        (flow, _) = await RunSteps(exec, state, speech, "PREFLIGHT", "PF_GNDCTL");
         Assert.Empty(io.Sent);
-        AssertCaptainChecks(speech, flow, checklist, "PREFLIGHT", "PF_GNDCTL", $"{RowName(gnd)} ON");
+        Assert.Contains("Skipping: Ground CTL: ON", speech.All);
+        Assert.DoesNotContain(speech.All, l => l.StartsWith("Captain action required", StringComparison.Ordinal));
+        Assert.Contains("PF_GNDCTL", flow.UnfinishedChecklistItemIds);
+    }
+
+    /// <summary>
+    /// A recorder already On (INI_GND_CTL reads 1 before the step) is already set: nothing is sent, whatever its echo reads,
+    /// and the line is done from its state. A hand tick then presses nothing (FO-12).
+    /// </summary>
+    [Fact]
+    public async Task An_already_on_recorder_is_already_set()
+    {
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(GndCtl) },
+            (GndCtl, 0), (IniAirbusKeys.GndCtlRead, 1));
+        var (flow, _) = await RunSteps(exec, state, speech, "PREFLIGHT", "PF_GNDCTL");
+        Assert.Empty(io.Sent);
+        Assert.Contains("Already set: Ground CTL: ON", speech.All);
+        Assert.DoesNotContain(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal)
+            || l.StartsWith("Captain action required", StringComparison.Ordinal));
+        Assert.DoesNotContain("PF_GNDCTL", flow.UnfinishedChecklistItemIds);
+        Assert.True(Done(Line("PREFLIGHT", "PF_GNDCTL"), state));
+        Assert.Equal(0, aircraft.Waited);
+
+        // a hand tick over a recorder already On presses nothing (FO-12)
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, _, _) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(GndCtl) }, (GndCtl, 0), (IniAirbusKeys.GndCtlRead, 1));
+        var hand = new ChecklistManager<IniAirbusActionExecutor, S>(state, exec, IniAirbusChecklistDefinitions.Build(Keys));
+        Assert.True(hand.ToggleItem("PREFLIGHT", "PF_GNDCTL"));
+        Assert.False(hand.FindItem("PREFLIGHT", "PF_GNDCTL")!.AwaitingActionConfirmation, "a tick over a recorder already On ran its action");
+        Assert.Empty(io.Sent);
     }
 
     /// <summary>

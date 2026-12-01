@@ -12,6 +12,9 @@ public partial class IniA330Definition
         FoApuFlapKey = "A330_FO_APU_FLAP", FoGearLeftKey = "A330_FO_GEAR_LEFT", FoGearRightKey = "A330_FO_GEAR_RIGHT",
         FoEngineCoversKey = "A330_FO_ENGINE_COVERS";
 
+    /// <summary>Recorder ground control's own state (FirstOfficer/IniAirbus: the read of A330_CVR_GND_CTL).</summary>
+    internal const string FoGndCtlKey = "A330_FO_GND_CTL";
+
     /// <summary>The flap schedule's speeds (FirstOfficer/IniAirbus/IniAirbusFlapSchedule).</summary>
     internal const string FoFSpeedKey = "A330_FO_F_SPEED", FoSSpeedKey = "A330_FO_S_SPEED", FoGreenDotKey = "A330_FO_GREEN_DOT";
 
@@ -26,6 +29,11 @@ public partial class IniA330Definition
         // (coherent-a330-efb-agent.js, A.EQUIP_STATE: 0 chocks, 1 engine covers, 2 pitot covers; INI-9). Stock, never an
         // L:var (VAR-2). An engine start with them on holds N2 at 0 for a minute (measured), so the start flow reads them first.
         (FoEngineCoversKey, "COVER ON:1", "Engine covers", "bool", SimVarType.SimVar),
+        // Recorder ground control's own state (0 Auto, 1 On), the First Officer's read of A330_CVR_GND_CTL, whose map read
+        // is only its input event, the last value written. Measured 2026-11-30 on the ground (plan 06, the owner's run): set
+        // by value through AIRLINER_GND_CTL, INI_GND_CTL followed the switch both ways within 2 s with nothing else changing,
+        // and went 0 to 1 when the First Officer's Preflight step sent On.
+        (FoGndCtlKey, "INI_GND_CTL", "Recorder ground control", "number", SimVarType.LVar),
         // The aircraft's own F, S and green dot speeds (plan 04's evidence, 2026-11-28): INI_F_SPEED, INI_S_SPEED and
         // INI_GREENDOT_SPEED, which the read-outs use, are not in the aircraft's list at load and read 0, while these
         // read 147, 173 and 209 kt on the ground, the MCDU PERF TAKE OFF page's F, S and O. Whether they are the speed
@@ -130,8 +138,8 @@ public partial class IniA330Definition
         // Each name is in the aircraft's own panel-state files (data/panelstates/*.ini in the streamed
         // package) with values that follow the state they name: ENGINE_n_AVAIL 0 cold and
         // dark, 1 ready for take-off (the E/WD's green AVAIL); INI_APU_FLAP_PERCENT 0 cold and dark, 1 with
-        // the APU running or still spinning down. The speeds are plan 04's evidence (above). Read only — the
-        // First Officer never writes them.
+        // the APU running or still spinning down. The speeds are plan 04's evidence (above), INI_GND_CTL plan 06's
+        // measurement (above). Read only — the First Officer never writes them.
         foreach (var (key, name, display, units, type) in FoReadVars)
             if (!vars.ContainsKey(key)) OnRequestVar(vars, key, name, display, units, type);
     }
