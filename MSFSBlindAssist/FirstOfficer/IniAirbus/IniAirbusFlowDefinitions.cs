@@ -11,10 +11,13 @@ using S = IniAirbusStateEvaluator;
 /// iniBuilds A330-200 (MSFS 2024) First Officer flows — the Airbus phases of the other Airbus profiles
 /// (FBWA320/HWA330: Electrical Power Up through Securing), built from <see cref="IniAirbusKeys"/>.
 ///
-/// SOURCES. Order: the Airbus normal procedures as the A320-family / Headwind A330 flows already carry
-/// them (FOA-8/FOA-10/FOA-11, docs/invariants/first-officer-airbus.md), with the owner's iniBuilds-era
-/// A330 checklist (Checklists/FBW_A330_Checklist.txt: "Eng2 master on, Eng1 master on") for the start
-/// order: engine 2 first, then engine 1.
+/// SOURCES. Order: the simulator's own procedures for each phase (plan 04's order file, copied to
+/// tests/MSFSBlindAssist.Tests/A330/Fixtures/p06_procedure_order.json; IniAirbusProcedureOrderTests pins
+/// each flow and checklist against it). Two orders are kept against them: engine 2 starts first, then
+/// engine 1 (<see cref="IniAirbusKeys.StartOrder"/>, the owner's A330 checklist), and external power goes
+/// off after the APU flap (FOA-10). A step the simulator's procedures lack is kept where the other Airbus
+/// profiles have it and the aircraft has the control (FOA-8/FOA-10/FOA-11,
+/// docs/invariants/first-officer-airbus.md).
 ///
 /// ENGINE START AND SHUTDOWN are the First Officer's (2026-10-28, owner): start selector IGN START (read
 /// back, Stop), then each master ON (read back, Stop) and a wait for that engine to read STARTED — its
@@ -264,7 +267,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildAfterStart(IniAirbusKeys k) => new()
     {
         Id = "AFTER_START", Name = "After Start",
-        Description = "Engine mode NORM, APU bleed off, anti-ice for the Captain, APU off, spoilers and flaps for the Captain, rudder trim reset, nose light taxi, lights dim, ECAM status.",
+        Description = "Engine mode NORM, APU bleed off, anti-ice for the Captain, APU off, ground spoilers for the Captain, rudder trim reset, flaps for the Captain, nose light taxi, pitch trim for the Captain, lights dim, ECAM status.",
         RelatedChecklistGroupIds = new[] { "AFTER_START" },
         Steps = Steps(
             Done(Skip(SW("AS_MODE_NORM", "Engine Start Selector: NORM", k.EngineModeSelector, IniAirbusKeys.ModeNorm),
@@ -555,7 +558,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildSecure(IniAirbusKeys k) => new()
     {
         Id = "SECURE", Name = "Securing",
-        Description = "Oxygen, ADIRS for the Captain, APU off, wait for the APU flap, external power off, emergency lights, signs, batteries off.",
+        Description = "Oxygen, ADIRS for the Captain, APU off, wait for the APU flap, external power off, emergency lights, signs, batteries off, then the dome and standby compass lights off.",
         RelatedChecklistGroupIds = new[] { "SECURE", "SECURING_CL" },
         Steps = Steps(
             OnGroundGuard("SC_ON_GROUND"),

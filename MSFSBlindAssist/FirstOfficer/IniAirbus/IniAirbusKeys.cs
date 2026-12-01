@@ -11,8 +11,9 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 ///
 /// Every value below is in the READ domain (what the control's read-back shows), exactly as a panel
 /// combo writes it: <c>HandleUIVariableSet</c> translates it into the input the aircraft takes. The
-/// values are the generated map's measured positions (live differential probe, 2026-10-16:
-/// tools/a330-gen), and IniAirbusFoTests pins each one against the map's own label.
+/// values are pinned to the generated map's positions (IniAirbusFoTests pins each one against the map's
+/// own label), and every position the First Officer writes is proven in the map or listed, with its
+/// reason, in IniAirbusReadBackTests.AwaitingProof for Task 4 to prove.
 ///
 /// Left to the Captain, so with no write key here at all: the fire handles and fire tests, gear,
 /// parking brake, flaps and ground spoilers (the definition drives the last two with stock FLAPS_SET /
