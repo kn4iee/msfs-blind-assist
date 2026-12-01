@@ -57,8 +57,8 @@ The Fenix's Flight Controls panel has "Pitch Trim", a typed field in degrees (`F
 
 **Files:** Create `Aircraft/A330/A330PitchTrim.cs`; modify `Aircraft/IniA330Definition.Panels.cs`, `tools/a330-gen/curation.json` (the event's `left_out` reason); test `tests/MSFSBlindAssist.Tests/A330/A330PanelPitchTrimTests.cs`; by a named exception, plan 01's `tests/MSFSBlindAssist.Tests/A330/IniA330DefinitionTests.cs` (its typed-field list gains the pitch trim key).
 
-- [ ] **Steps 1-5, the scale (pure):** `A330PitchTrim.TryToInput(degrees, out input, out error)`: the typed degrees rounded to the tenth the MCDU shows, nose up positive; input = round(tenths / 14 × 16384), at most 16383; NaN refused ("Invalid number format"); above 14 refused with the range; below 0 refused until Task 4 ("Pitch trim down not available yet"). `Describe` says "up 4.4" / "down 0.8", the Fenix's words. Tests: `Four_point_four_up_is_the_measured_5149`, `A_tenth_is_the_smallest_step`, `Nose_down_is_refused_until_measured`, `Above_fourteen_is_out_of_range`, `NaN_is_an_invalid_number`, `Describe_says_what_the_Fenix_says` (pinned against `FenixA320ElevatorTrim.Describe`).
-- [ ] **Steps 1-5, the field:** "Pitch Trim" (`A330_PITCH_TRIM_SET`, "_SET" makes MainForm render a typed field) first in Pedestal, Flight Controls, as the Fenix places it beside its rudder trim; its help text says degrees nose up and Enter. A typed value: refused aloud when out of range; refused aloud when the calculator path is down; else the shared trim call-out is told (`NoteElevatorTrimAnnounced`), one calculator line `<input> (>B:AIRLINER_ELEVATORTRIM_Set)` is sent, and the trim is read back (`ELEVATOR TRIM POSITION`, polled until it reaches the target or 4 s pass): "Pitch trim set to up 4.4" (the Fenix's sentence) when it arrives; "Pitch trim not set: it reads up 0.0" when it does not; "Pitch trim not confirmed." when it cannot be read. A newer entry cancels an older one's read-back. Tests: `A_typed_trim_writes_one_calculator_line`, `The_trim_is_said_once_it_reads_back`, `A_trim_the_aircraft_did_not_follow_says_where_it_is`, `A_refused_value_writes_nothing`, `The_shared_trim_callout_is_told_before_the_write`, `A_newer_entry_cancels_the_older_read_back`, `The_line_is_invariant_under_sv_SE`, `The_field_is_first_in_flight_controls`. The left-out reason of `AIRLINER_ELEVATORTRIM` says what drives it now. Commit `feat(a330): pitch trim, a typed field in Flight Controls`.
+- [x] **Steps 1-5, the scale (pure):** `A330PitchTrim.TryToInput(degrees, out input, out error)`: the typed degrees rounded to the tenth the MCDU shows, nose up positive; input = round(tenths / 14 × 16384), at most 16383; NaN refused ("Invalid number format"); above 14 refused with the range; below 0 refused until Task 4 ("Pitch trim down not available yet"). `Describe` says "up 4.4" / "down 0.8", the Fenix's words. Tests: `Four_point_four_up_is_the_measured_5149`, `A_tenth_is_the_smallest_step`, `Nose_down_is_refused_until_measured`, `Above_fourteen_is_out_of_range`, `NaN_is_an_invalid_number`, `Describe_says_what_the_Fenix_says` (pinned against `FenixA320ElevatorTrim.Describe`).
+- [x] **Steps 1-5, the field:** "Pitch Trim" (`A330_PITCH_TRIM_SET`, "_SET" makes MainForm render a typed field) first in Pedestal, Flight Controls, as the Fenix places it beside its rudder trim; its help text says degrees nose up and Enter. A typed value: refused aloud when out of range; refused aloud when the calculator path is down; else the shared trim call-out is told (`NoteElevatorTrimAnnounced`), one calculator line `<input> (>B:AIRLINER_ELEVATORTRIM_Set)` is sent, and the trim is read back (the field's own on-request row of `ELEVATOR TRIM POSITION`, answered within a frame, every 250 ms, until it reaches the target, stands still for 2 s, or the shared call-out's 20 s wait for a typed trim is over): "Pitch trim set to up 4.4" (the Fenix's sentence) when it arrives; "Pitch trim not set: it reads up 0.0" when it does not, the call-out then told that trim with no wait after it, so a later move is said; "Pitch trim not confirmed." when it cannot be read. A newer entry cancels an older one's read-back. Tests: `A_typed_trim_writes_one_calculator_line`, `The_trim_is_said_once_it_reads_back`, `A_trim_the_aircraft_did_not_follow_says_where_it_is`, `A_refused_value_writes_nothing`, `The_shared_trim_callout_is_told_before_the_write`, `A_newer_entry_cancels_the_older_read_back`, `The_line_is_invariant_under_sv_SE`, `The_field_is_first_in_flight_controls`. The left-out reason of `AIRLINER_ELEVATORTRIM` says what drives it now. Commit `feat(a330): pitch trim, a typed field in Flight Controls`.
 
 ### Task 3: The cockpit door's state, a read-out (no sim)
 
@@ -66,7 +66,7 @@ The Fenix's Cockpit Door panel says the door "Closed" or "Open"; the A330's has 
 
 **Files:** `tools/a330-gen/curation.json`, `tools/a330-gen/keys.txt`, `Resources/a330_control_map.json` (regenerated), `tools/a330-gen/test_generate_a330_map.py`; test `tests/MSFSBlindAssist.Tests/A330/A330PanelDoorTests.cs`.
 
-- [ ] **Steps 1-5:** a status read-out `A330_CKPT_DOOR_OPEN` in Overhead, Cockpit Door, "Cockpit Door: Closed" / "Open" (the Fenix's words; the aircraft has no string for a read-out, so the label and positions are overrides with that reason), read `INI_COCKPIT_DOOR_OPEN`, proven by the 2026-11-29 measurement, tier 2, last in the panel's `control_order`; said when the door moves, with its Ctrl+M row. Tests: Python `test_the_cockpit_door_read_out_is_in_the_map`; C# `The_door_read_out_shows_in_the_cockpit_door_panel`, `The_door_read_out_says_closed_and_open`, `The_door_read_out_has_a_ctrl_m_row`. Commit `feat(a330): the cockpit door's state in its panel`.
+- [x] **Steps 1-5:** a status read-out `A330_CKPT_DOOR_OPEN` in Overhead, Cockpit Door, "Cockpit Door: Closed" / "Open" (the Fenix's words; the aircraft has no string for a read-out, so the label and positions are overrides with that reason), read `INI_COCKPIT_DOOR_OPEN`, proven by the 2026-11-29 measurement, tier 2, last in the panel's `control_order`; said when the door moves, with its Ctrl+M row. Tests: Python `test_the_cockpit_door_read_out_is_in_the_map`; C# `The_door_read_out_shows_in_the_cockpit_door_panel`, `The_door_read_out_says_closed_and_open`, `The_door_read_out_has_a_ctrl_m_row`. Commit `feat(a330): the cockpit door's state in its panel`.
 
 ### Task 4 [sim]: Pitch trim, nose down and the in-sim check
 
@@ -92,11 +92,11 @@ Each is plan 04's ruling, the owner's to keep or reverse. For each "offer it": a
 
 ### Task 8: The panel layout and the handoff
 
-- [ ] `docs/ini-a330.md` "Panel layout": the pitch trim field and the door read-out, the left-out line for the pitch trim wheel corrected, the counts. The handoff below filled in.
+- [x] `docs/ini-a330.md` "Panel layout": the pitch trim field and the door read-out, the left-out line for the pitch trim wheel corrected, the counts. The handoff below filled in. (Again after Tasks 4 to 7, for what they change.)
 
 ## For other plans (gaps in their files, not changed here)
 
-- **Plan 05 (FCU, autopilot, altimeter):** the Fenix's EFIS panels have the baro STD (pull) and QNH (push) keys and the baro setting's steps; the A330's EFIS panels have only the baro unit, and the STD and QNH presses and the setting are reachable only in the altimeter window (Ctrl+B). Whether the EFIS panels should offer the Standard press and a typed baro setting is plan 05's (its files hold the presses, `BaroPresses`, and the window). The FCU's knob steps (the Fenix's "FCU Speed Inc" and the like) are a typed value on the A330, by design (the value windows).
+- **Plan 05 (FCU, autopilot, altimeter; claimed in another session on 2026-12-01, so this plan touches none of its files):** the Fenix's EFIS panels have the baro STD (pull) and QNH (push) keys and the baro setting's steps; the A330's EFIS panels have only the baro unit, and the STD and QNH presses and the setting are reachable only in the altimeter window (Ctrl+B). Whether the EFIS panels should offer the Standard press and a typed baro setting is plan 05's (its files hold the presses, `BaroPresses`, and the window). The FCU's knob steps (the Fenix's "FCU Speed Inc" and the like) are a typed value on the A330, by design (the value windows).
 - **Plan 06 (First Officer, claimed):** the pitch trim field's key is `A330_PITCH_TRIM_SET` (Task 2), should the First Officer set the take-off trim from the MCDU's THS one day; it writes the trim through the definition's handler, which refuses nose down until Task 4.
 - **Plan 09 (ISIS):** if Task 6 offers the standby baro knob, the ISIS window's keys gain it.
 - **Plans 08 and 10:** no gap found in their scope by this audit.
@@ -108,22 +108,36 @@ Each is plan 04's ruling, the owner's to keep or reverse. For each "offer it": a
 
 ## Handoff to plan 12
 
-- **Pilot-facing:** Flight Controls gains a typed Pitch Trim field (nose up, in degrees, as the MCDU writes it; nose down once Task 4 measures it); Cockpit Door gains the door's state, Closed or Open, said when it moves. Guide (CORE-19): the A330 panels chapter (the pitch trim field, the door read-out). Changelog: `feature`.
-- **Rule proposals:** none yet.
-- **Frozen files:** plan 01's `tests/MSFSBlindAssist.Tests/A330/IniA330DefinitionTests.cs`: `Only_the_COM_and_squawk_fields_render_as_a_text_entry` became `Only_the_COM_squawk_and_pitch_trim_fields_render_as_a_text_entry` (the list gains `A330_PITCH_TRIM_SET`), a named exception as plan 04's was.
+- **Pilot-facing:** Flight Controls gains a typed Pitch Trim field, first in the panel (nose up, in degrees, as the MCDU writes the THS; "Pitch trim set to up 4.4" once the trim reads it, "Pitch trim not set: it reads up 0.0" when it did not move there; nose down once Task 4 measures it); Cockpit Door gains the door's state, "Cockpit Door: Closed" or "Open", said when the door moves, with its Ctrl+M row. Guide (CORE-19): needed, the A330 panels chapter (`guide/airbus-aircraft.md`: the pitch trim field and what it says, the door read-out). Changelog: `feature`.
+- **Rule proposal:** an INI rule for the pitch trim: "The A330's pitch trim is set only by `A330PitchTrim.SetLine` through the calculator (`(>B:AIRLINER_ELEVATORTRIM_Set)`, n the nose-up share of 16384 of the 14 degree up limit), never the stock trim events, which it ignores; its read-back reads the field's own on-request row, never a once-a-second subscription, and nose down stays refused until its scale is measured." Full text: this plan's evidence file, 2026-12-01.
+- **Frozen files (named exceptions, each a test list widened by one key):**
+  - plan 01's `tests/MSFSBlindAssist.Tests/A330/IniA330DefinitionTests.cs`: `Only_the_COM_and_squawk_fields_render_as_a_text_entry` became `Only_the_COM_squawk_and_pitch_trim_fields_render_as_a_text_entry` (the list gains `A330_PITCH_TRIM_SET`), as plan 04's exception there was.
+  - the Fenix's `tests/MSFSBlindAssist.Tests/FenixA320ElevatorTrimTests.cs`: the all-aircraft test `A_typed_field_says_that_enter_sets_it_on_every_aircraft` allowed only the Fenix's pitch trim a help text of its own; it now allows the A330's too (still: it must say "Press Enter to set"). No Fenix code changed.
+- **For plan 12's sections of `docs/ini-a330.md`:** the top's "548 controls" and "Unverified"'s "715 of the map's 766 positions" are now 549 controls and 768 positions (715 still unproven); "Panel layout" says so.
+- **A base-class request, not needed now:** the read-back ends the shared trim call-out's wait with the public `ProcessSimVarUpdate` (`TrimSaidHere`, `IniA330Definition.Panels.cs`). A protected `BaseAircraftDefinition` helper that sets the last-announced trim with no wait would say it more plainly; `BaseAircraftDefinition.cs` is frozen on this branch, so it is left as is.
 
 ## Execution record
 
 Kept in this file only, so no other plan's push ever touches it.
 
-- **Status:** in progress (claimed locally; counts once pushed)
-- **Claimed by:** wolfman1360
-- **Worked by:** wolfman1360, with Claude
+- **Status:** waiting on owner: every task that needs no simulator is done and reviewed (Tasks 1, 2, 3, 8); Tasks 4, 6 and 7 need the simulator and Task 5 the owner's rulings ("Waiting on the owner"). Nothing is pushed: the owner was flying the A330 when this ran, and pushes wait on the owner's word.
+- **Claimed by:** wolfman1360 (local until pushed)
+- **Worked by:** wolfman1360, with Claude (test-first; one independent review of the code commits)
 - **Started:** 2026-12-01, from 3bb416199 (the branch tip; plan 04 landed)
 - **Landed:**
-- **Tests at landing:**
+- **Tests at landing:** on b6e0f6893, from PowerShell: 28,635 passed, 0 failed (filter `FullyQualifiedName!~ClaudeRulesHookTests`); the generator's 106 Python tests pass (104 at the start).
 - **Tasks:**
+  - Plan added 88d00d975; claim 8a8c4d764; Task 1, the audit and the 2026-12-01 measurements, 85ce75f1f.
+  - Task 2, the pitch trim field, eab58f0ff; the review's two findings fixed in b6e0f6893 (the read-back read a once-a-second row, so "not set" took about 16 s; its "not set" note held the shared trim call-out silent 20 s more).
+  - Task 3, the cockpit door read-out, 3494d9aee (reviewed: nothing to fix).
+  - Task 8, the panel layout and this record, at this record's commit.
 - **Waiting on the owner:**
-- **In-sim results:**
-- **Changed from the plan:**
-- **Rulings made while working:**
+  - Pushing: the plan's addition first and alone (88d00d975, as the index's "Adding a plan" asks), then the claim, then the rest.
+  - Task 4 [sim], with the engines running (hydraulic pressure): the nose-down scale (one small negative n), then the field enabled for nose down; and one nose-up write with hydraulic pressure off.
+  - Task 5 [owner]: the thrust levers, the cockpit furniture, the engine mode selector's panel: keep plan 04's rulings or offer them (each "offer" is then a [sim] measurement).
+  - Task 6 [sim]: the standby baro knob measured again with the standby instrument powered.
+  - Task 7 [sim, reads only]: the clock's time variables, found by name and read while the chrono runs.
+  - The plan's in-sim checks 1 and 2.
+- **In-sim results:** none by this plan yet. The 2026-12-01 pitch trim measurements it builds on are the owner's session's (evidence file).
+- **Changed from the plan:** the pitch trim's read-back reads the field's own on-request row and ends on arrival, on a trim standing still for 2 s, or after the call-out's 20 s wait (the plan said "polled until it reaches the target or 4 s pass": a read of the streaming row waits a second each, the review found); the field's help text needed the all-aircraft help-text test widened (a second named exception, Handoff).
+- **Rulings made while working** (Claude's; the owner may reverse any): the worktree moved onto the branch tip before any commit (it had been cut from `main`); the pitch trim written by the measured calculator line, not `SetInputEvent` (the input-event route for this event is unmeasured); nose down refused aloud rather than written on an unmeasured scale; the field first in Flight Controls (the definition's own rows come first in a panel, as the COM and squawk fields do); the "Stabilizer trim" read-out left where it is (Flaps and Speedbrake); the door read-out's Closed and Open marked proven by plan 04's 2026-11-29 measurement of the lock; the gaps that are plan 04's rulings (thrust levers, furniture) and the engine mode selector's panel put to the owner, not changed.
