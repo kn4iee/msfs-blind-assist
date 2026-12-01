@@ -974,9 +974,26 @@ The decisions Claude took while building plan 06, and where the result differs f
 
 ### How the work ran
 
-- Built on the A330 branch's tip, which holds plan 04's landed work. Nothing is pushed until the owner says so.
+- Built on the A330 branch's tip, which holds plan 04's landed work. Pushed to the shared branch at the owner's word on 2026-11-30.
 - Task 4 (the writes measured in the sim) and Task 6's run need the owner and the simulator; everything else was done in code first, each change test-first.
 
 ### For Task 6's in-sim Securing check
 
 - The dome and standby compass steps now come after the batteries go off, and each is read back. Confirm their reads still move on a dark aircraft; if they do not, those two steps say "Skipping" there.
+
+## Measured on 2026-11-30 (Task 4, on the ground)
+
+MSFS 2024 1.9.24.0, A330-200 VIP (GE), parked, parking brake set, engines off, APU running, external power off, engine covers on, hydraulic pressure 0. MSFSBA was closed. The owner gave the go-ahead for four writes: the ground spoilers armed then disarmed, the flap lever to 1 then 0, the status key then the door key, the FCU speed knob pushed then pulled. Claude made each write and put each back.
+
+### Method
+
+- Each write was sent as BA's own route sends it: the calculator line the definition's `Write` builds, a sequence number times 0 and then the line itself (`n 0 * (>K:SPOILERS_ARM_ON)`), through the simulator-link MCP's calculator path. For these controls BA's route is that calculator line, so the measurement is of the First Officer's own write.
+- Each L:var was read from a dump of every L:var (FSUIPC's WAPI, as on 2026-11-28), about 2 s after the write, and diffed against the dump before. The MCP's calculator reads of the aircraft's L:vars are not trusted (plan 04's read trap). The flap lever was read from the simulator's own `FLAPS HANDLE INDEX`.
+
+### What each write did
+
+- Ground spoilers, through BA's route: the arm set `INI_SPOILERS_ARMED` to 1 and `INI_SPDBRK_POS` to 0 within 2 s; the disarm set them back to 0 and 1 within 2 s. The speed brake lever (`INI_SPOILERS_HANDLE_POSITION`) stayed 0 throughout, and the simulator's own `SPOILERS ARMED` stayed 0.
+- A trap, found on the way: a disarm sent with nothing before it on the calculator's stack (`(>K:SPOILERS_ARM_OFF)` alone) did not disarm, and neither did `0 (>K:SPOILERS_ARM_SET)`, `(>K:SPOILERS_ARM_TOGGLE)`, `0 (>K:SPOILERS_SET)` or `(>K:SPOILERS_OFF)`. The same disarm with a 0 before it (`0 (>K:SPOILERS_ARM_OFF)`) did, at once. BA's `Write` always puts a 0 there, so BA's disarm works; a calculator line written by hand for this aircraft's disarm needs the 0. The bare arm (`(>K:SPOILERS_ARM_ON)`) did arm.
+- Flap lever, through BA's route (`n 0 * 4096 (>K:FLAPS_SET)`): `FLAPS HANDLE INDEX` read 1 (handle 25 percent) at once and after 2 s; `0` put it back to 0 within 2 s. The flap surfaces stayed at 0 percent, as they must with no hydraulic pressure: this measures the lever, which is what the First Officer writes and reads.
+- Status key (`AIRLINER_ECAM_STS` pushed and released): `INI_ECAM_ACTIVE_PAGE` went from 11 (door) to 14, so the status page is 14, now measured. `ECAM_CURRENT_STATUS` went 0 to 1. A door key press brought the page back to 11 with `ECAM_CURRENT_STATUS` still 1; a second door press returned the display to automatic (page 11, `ECAM_CURRENT_STATUS` 0). Only `INI_ECAM_PREVIOUS_PAGE` was left different (1 before, 14 after), a history value.
+- FCU speed knob push (`n 0 * 1 (>L:INI_FCU_MANAGED_SPEED_BUTTON)`, BA's press): nothing moved. `INI_SPEED_MANAGED`, `INI_FCU_SPD_DOT`, `INI_FCU_SPD_DASHED`, `INI_managed_speed` and the press flag itself read 0 before and after; `INI_V2` read 0 (no take-off speeds entered). On the ground before the take-off data is in, a managed-speed push has nothing to manage, so the First Officer's push stays "sent". The pull was not sent: nothing had changed to put back.
