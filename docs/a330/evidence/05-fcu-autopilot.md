@@ -35,3 +35,23 @@ autopilot and autothrust engaged:
   moved.
 
 If a reading differs from the table above, correct `A330FcuState.IsManaged` or `IsDashed` and this file.
+
+## Autopilot and autothrust: the sentences
+
+The A330's autopilot and autothrust announcements take the Fenix A320's name and words for the same event (the FCU
+follows the Fenix, owner, 2026-11-21). The keys stay as they were (`A330_AP1_ON`, `A330_AP2_ON`, `A330_ATHR_ON`). A
+disconnect is said as the Fenix says it: the same variable's "Off". The sentence is the generic announcement form,
+"name: words". The FlyByWire A32NX's column is what its definition registers (`A32NX_AUTOPILOT_1_ACTIVE`,
+`A32NX_AUTOPILOT_2_ACTIVE`, `A32NX_AUTOTHRUST_STATUS`), name and words as the code spells them.
+
+| Event | A330 | Fenix A320 | FlyByWire A32NX |
+| --- | --- | --- | --- |
+| Autopilot 1 on | FCU AUTOPILOT 1: Activated | FCU AUTOPILOT 1: Activated | name "Autopilot 1", words "Autopilot 1 on" |
+| Autopilot 1 off | FCU AUTOPILOT 1: Off | FCU AUTOPILOT 1: Off | name "Autopilot 1", words "Autopilot 1 off" |
+| Autopilot 2 on | FCU AUTOPILOT 2: Activated | FCU AUTOPILOT 2: Activated | name "Autopilot 2", words "Autopilot 2 on" |
+| Autopilot 2 off | FCU AUTOPILOT 2: Off | FCU AUTOPILOT 2: Off | name "Autopilot 2", words "Autopilot 2 off" |
+| Autothrust on | FCU ATHR: Activated | FCU ATHR: Activated | name "Autothrust", words "Active" (0 Disengaged, 1 Armed, 2 Active) |
+| Autothrust off | FCU ATHR: Off | FCU ATHR: Off | name "Autothrust", words "Disengaged" |
+
+Before this change the A330 said "Autopilot 1: Engaged", "Autopilot 2: Engaged", "Autothrust: Engaged", and "Off" for
+each when it went dark. The Ctrl+P window's row words ("engaged", "off") are the window's own and did not change.

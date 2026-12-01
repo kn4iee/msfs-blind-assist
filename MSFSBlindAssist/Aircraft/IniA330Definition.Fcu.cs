@@ -432,7 +432,7 @@ public partial class IniA330Definition
 
     partial void AddFcuVariables(Dictionary<string, SimVarDefinition> vars)
     {
-        var engaged = new Dictionary<double, string> { [0] = "Off", [1] = "Engaged" };
+        var activated = new Dictionary<double, string> { [0] = "Off", [1] = "Activated" };
 
         // ---------------- Autopilot (FCU) ----------------
         foreach (var (key, label, _, _) in AutopilotButtons) Button(vars, key, label);
@@ -441,9 +441,10 @@ public partial class IniA330Definition
         // ALT knob step (measured: input 0 reads 1 and the knob steps 100 feet)
         Watched(vars, "A330_ALT_STEP", "INI_ALTITUDE_STATE", "Altitude knob steps", new() { [1] = "100 feet", [0] = "1000 feet" });
         Watched(vars, "A330_METRIC", "INI_FCU_METRIC_STATE", "Metric altitude", new() { [0] = "Off", [1] = "On" });
-        Watched(vars, "A330_AP1_ON", "INI_AP1_ON", "Autopilot 1", engaged);
-        Watched(vars, "A330_AP2_ON", "INI_AP2_ON", "Autopilot 2", engaged);
-        Watched(vars, "A330_ATHR_ON", "INI_AT_ON", "Autothrust", engaged);
+        // the Fenix A320's own name and words for the same lights (I_FCU_AP1, I_FCU_AP2, I_FCU_ATHR; owner, 2026-11-21)
+        Watched(vars, "A330_AP1_ON", "INI_AP1_ON", "FCU AUTOPILOT 1", activated);
+        Watched(vars, "A330_AP2_ON", "INI_AP2_ON", "FCU AUTOPILOT 2", activated);
+        Watched(vars, "A330_ATHR_ON", "INI_AT_ON", "FCU ATHR", activated);
         // the dials the value windows write (A330FcuEntry) and read back through these keys
         Silent(vars, A330SharedKeys.FcuSpd, A330FcuEntry.SpeedDial, "FCU speed");
         Silent(vars, A330SharedKeys.FcuHdg, A330FcuEntry.HeadingDial, "FCU heading");
