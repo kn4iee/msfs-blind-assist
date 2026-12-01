@@ -84,3 +84,45 @@ value window's set, a speed or heading push or pull, the HDG-V/S / TRK-FPA key) 
 own read-back or call-out. A V/S push or pull and the SPD/MACH key are said by the knob call-out, since nothing else
 says the value. Each knob has a Ctrl+M row: speed, heading (covering track), altitude, and vertical speed (covering
 the flight path angle).
+
+## The altimeter: Standard and the QNH read-back
+
+### What was measured
+
+- 2026-11-19, on the ground, powered, the captain's knob: the input event `AIRLINER_CPT_BARO_SET_PULL` pressed by value
+  (set 1, then 0) turned `XMLVAR_Baro1_Mode` from 0 to 3 (Standard); `AIRLINER_CPT_BARO_SET_PUSH` the same way turned it
+  from 3 to 0 (QNH).
+- 2026-11-19: the same event's own `_Push`/`_Release` action did nothing.
+- 2026-11-20, the first officer's knob: `AIRLINER_FO_BARO_SET_PULL` and `_PUSH` pressed by value turned
+  `XMLVAR_Baro2_Mode` to 3 and to 0.
+- The third altimeter has `XMLVAR_Baro3_Mode`.
+- The `INI_CPT_ALTIMETER_*_COMMAND` and `INI_FO_ALTIMETER_*_COMMAND` L:var presses were never measured.
+
+### Which presses were kept
+
+The Standard button presses each knob once, by value, towards one target: the captain's mode at the start decides it
+(Standard now: both pushed for QNH; otherwise both pulled for Standard). Kept: `AIRLINER_CPT_BARO_SET_PULL` / `_PUSH`
+and `AIRLINER_FO_BARO_SET_PULL` / `_PUSH`, each by value, the only presses measured to work.
+
+Deleted: the event's own `_Push`/`_Release` action (measured to do nothing) and the `INI_*_ALTIMETER_STD_COMMAND` and
+`INI_*_ALTIMETER_PULL_COMMAND` L:var pulses (never measured). Both were fallbacks tried one after another until the mode
+changed; a press that was never shown to work is not sent.
+
+After the presses, both sides' modes are read back (`XMLVAR_Baro1_Mode`, `XMLVAR_Baro2_Mode`; 2 or more is Standard)
+and a side that did not change, or did not report, is named:
+
+| Read back | Said |
+| --- | --- |
+| Both followed, to Standard | Altimeter standard |
+| Both followed, to QNH | Altimeter 1013 hectopascals, 29.92 inches |
+| The first officer's did not change | Altimeter standard. First officer's altimeter did not change. |
+| The captain's did not change (to QNH) | Altimeter 1020 hectopascals, 30.12 inches. Captain's altimeter did not change. (the first officer's own setting) |
+| Neither changed | Altimeter did not change. Altimeter 1013 hectopascals, 29.92 inches |
+| The first officer's did not report | Altimeter standard. First officer's altimeter did not report back. |
+| Neither reported | Altimeter did not report back |
+
+### Still to measure
+
+- Standard in a climb, on both knobs, passing the transition altitude (plan 11 flies it).
+- That each deleted fallback is no longer needed: the by-value presses alone set Standard and QNH on both sides in
+  flight, so nothing else has to be sent.

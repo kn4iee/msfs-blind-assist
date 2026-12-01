@@ -1,0 +1,105 @@
+using MSFSBlindAssist.Aircraft.A330;
+
+namespace MSFSBlindAssist.Tests;
+
+/// <summary>The A330 altimeter's Standard press (the Ctrl+B window's Standard button) and what is said after it.</summary>
+public class A330FcuAltimeterTests
+{
+    /// <summary>A pretend aircraft: records each press by value and moves the mode of the sides that follow.</summary>
+    private sealed class FakeAltimeters
+    {
+        public readonly List<string> Presses = new();
+        public double CaptainMode;
+        public double FirstOfficerMode;
+        public bool CaptainFollows = true;
+        public bool FirstOfficerFollows = true;
+
+        public void PressByValue(string inputEvent)
+        {
+            Presses.Add(inputEvent);
+            // measured: PULL turns the mode 0 to 3 (Standard), PUSH 3 to 0 (QNH)
+            double to = inputEvent.EndsWith("_PULL", StringComparison.Ordinal) ? 3 : 0;
+            if (inputEvent.StartsWith("AIRLINER_CPT_", StringComparison.Ordinal) && CaptainFollows) CaptainMode = to;
+            if (inputEvent.StartsWith("AIRLINER_FO_", StringComparison.Ordinal) && FirstOfficerFollows) FirstOfficerMode = to;
+        }
+    }
+
+    [Fact]
+    public void Standard_presses_only_measured_presses()
+    {
+        // to Standard: each knob pulled by value (captain 2026-11-19, first officer 2026-11-20)
+        var toStd = new FakeAltimeters();
+        A330FcuAltimeter.PressStandard(toStd: true, toStd.PressByValue);
+        Assert.Equal(new[] { "AIRLINER_CPT_BARO_SET_PULL", "AIRLINER_FO_BARO_SET_PULL" }, toStd.Presses);
+        Assert.Equal(3, toStd.CaptainMode);
+        Assert.Equal(3, toStd.FirstOfficerMode);
+
+        // to QNH: each knob pushed by value
+        var toQnh = new FakeAltimeters { CaptainMode = 3, FirstOfficerMode = 3 };
+        A330FcuAltimeter.PressStandard(toStd: false, toQnh.PressByValue);
+        Assert.Equal(new[] { "AIRLINER_CPT_BARO_SET_PUSH", "AIRLINER_FO_BARO_SET_PUSH" }, toQnh.Presses);
+        Assert.Equal(0, toQnh.CaptainMode);
+        Assert.Equal(0, toQnh.FirstOfficerMode);
+
+        // the presses never measured to work are gone from the definition: the event's own _Push/_Release action
+        // and the INI_*_ALTIMETER_*_COMMAND L:vars; the definition names no altimeter press of its own
+        string src = File.ReadAllText(Path.Combine(ClaudeContextBudgetTests.RepoRoot(),
+            "MSFSBlindAssist", "Aircraft", "IniA330Definition.Fcu.cs"));
+        Assert.DoesNotContain("ALTIMETER_", src);
+        Assert.DoesNotContain("BARO_SET", src);
+        Assert.DoesNotContain("AltimeterCommandPresses", src);
+        Assert.DoesNotContain("BaroPresses", src);
+    }
+
+    [Fact]
+    public void A_side_that_does_not_follow_is_named()
+    {
+        static string Toggle(FakeAltimeters fake, double? captainMb = 1013.2, double? foMb = 1013.2, bool foReports = true, bool captainReports = true)
+        {
+            bool toStd = !A330FcuAltimeter.IsStd(fake.CaptainMode);
+            A330FcuAltimeter.PressStandard(toStd, fake.PressByValue);
+            return A330FcuAltimeter.StandardVerdict(toStd,
+                captainReports ? fake.CaptainMode : null, foReports ? fake.FirstOfficerMode : null, captainMb, foMb);
+        }
+
+        // both followed: today's sentence
+        Assert.Equal("Altimeter standard", Toggle(new FakeAltimeters()));
+        Assert.Equal("Altimeter 1013 hectopascals, 29.92 inches", Toggle(new FakeAltimeters { CaptainMode = 3, FirstOfficerMode = 3 }));
+
+        // one side did not follow: the side that did, then the other, named
+        Assert.Equal("Altimeter standard. First officer's altimeter did not change.",
+            Toggle(new FakeAltimeters { FirstOfficerFollows = false }));
+        Assert.Equal("Altimeter standard. Captain's altimeter did not change.",
+            Toggle(new FakeAltimeters { CaptainFollows = false }));
+        // to QNH, the first officer's side alone followed: its own setting is said
+        Assert.Equal("Altimeter 1020 hectopascals, 30.12 inches. Captain's altimeter did not change.",
+            Toggle(new FakeAltimeters { CaptainMode = 3, FirstOfficerMode = 3, CaptainFollows = false }, foMb: 1020));
+
+        // neither followed: today's form
+        Assert.Equal("Altimeter did not change. Altimeter 1013 hectopascals, 29.92 inches",
+            Toggle(new FakeAltimeters { CaptainFollows = false, FirstOfficerFollows = false }));
+        Assert.Equal("Altimeter did not change. Altimeter standard",
+            Toggle(new FakeAltimeters { CaptainMode = 3, FirstOfficerMode = 3, CaptainFollows = false, FirstOfficerFollows = false }));
+
+        // a side that does not report back is named the same way
+        Assert.Equal("Altimeter standard. First officer's altimeter did not report back.",
+            Toggle(new FakeAltimeters(), foReports: false));
+        Assert.Equal("Altimeter standard. Captain's altimeter did not report back.",
+            Toggle(new FakeAltimeters(), captainReports: false));
+        Assert.Equal("Altimeter did not change. Altimeter 1013 hectopascals, 29.92 inches. First officer's altimeter did not report back.",
+            Toggle(new FakeAltimeters { CaptainFollows = false }, foReports: false));
+        Assert.Equal("Altimeter did not report back",
+            Toggle(new FakeAltimeters(), foReports: false, captainReports: false));
+    }
+
+    [Theory]
+    [InlineData("de-DE")]
+    [InlineData("sv-SE")]
+    public void The_Standard_verdict_reads_the_same_on_a_comma_decimal_PC(string culture) =>
+        _ = TestCulture.Run(culture, () =>
+        {
+            Assert.Equal("Altimeter 1013 hectopascals, 29.92 inches. First officer's altimeter did not change.",
+                A330FcuAltimeter.StandardVerdict(toStd: false, captainMode: 0, firstOfficerMode: 3, captainMb: 1013.2, firstOfficerMb: 1013.2));
+            return 0;
+        });
+}

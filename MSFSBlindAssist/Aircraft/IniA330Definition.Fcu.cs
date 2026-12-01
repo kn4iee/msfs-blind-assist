@@ -211,64 +211,48 @@ public partial class IniA330Definition
         });
     }
 
-    /// <summary>The ways the aircraft might take a baro knob pull (STD) or push (QNH), tried in order
-    /// until the mode reads back changed; the walk is closed-loop and logs which one worked. Measured
-    /// 2026-11-19 on the ground, powered (captain's knob): the input event pressed BY VALUE works (PULL
-    /// set 1 then 0 turned XMLVAR_Baro1_Mode 0 → 3, STD; PUSH the same way 3 → 0, QNH), so it goes first.
-    /// The event's own _Push/_Release action did nothing; it and the L:var commands stay as
-    /// fallbacks.</summary>
-    private IEnumerable<(string name, Action<SimConnectManager> press)> BaroPresses(bool toStd)
-    {
-        string knob = toStd ? "PULL" : "PUSH";
-        yield return ($"input {knob} value", s => { PressByValue(s, $"AIRLINER_CPT_BARO_SET_{knob}"); PressByValue(s, $"AIRLINER_FO_BARO_SET_{knob}"); });
-        yield return ($"input {knob} action", s => { PushEvent(s, $"AIRLINER_CPT_BARO_SET_{knob}"); PushEvent(s, $"AIRLINER_FO_BARO_SET_{knob}"); });
-        foreach (var p in AltimeterCommandPresses(toStd)) yield return p;
-    }
-
-    /// <summary>iniBuilds' altimeter command L:vars, a fallback (not measured). Which flag does which is
-    /// not proven, so both are offered, the likely one first.</summary>
-    private IEnumerable<(string name, Action<SimConnectManager> press)> AltimeterCommandPresses(bool toStd)
-    {
-        foreach (var flag in toStd ? new[] { "STD", "PULL" } : new[] { "PULL", "STD" })
-            yield return ($"L:var {flag}", s => { Pulse(s, $"INI_CPT_ALTIMETER_{flag}_COMMAND"); Pulse(s, $"INI_FO_ALTIMETER_{flag}_COMMAND"); });
-    }
-
-    private void ToggleStandard(SimConnectManager sim, ScreenReaderAnnouncer announcer)
+    /// <summary>
+    /// The Standard button: both knobs pressed towards one target (the captain's mode at the start: Standard now goes
+    /// to QNH, anything else to Standard), each by the press measured to work (<see cref="A330FcuAltimeter.PressStandard"/>),
+    /// then both sides' modes read back and the verdict said (<see cref="A330FcuAltimeter.StandardVerdict"/>). Started
+    /// from the button's click on the UI thread and awaited there, never on a pool thread: the presses, the wait and the
+    /// read-back requests go out from the UI thread ([SIM-20]), and the verdict is spoken from it.
+    /// </summary>
+    private async Task ToggleStandard(SimConnectManager sim, ScreenReaderAnnouncer announcer)
     {
         if (!CanCalc(sim, announcer, "Altimeter standard")) return;
-        var ui = SynchronizationContext.Current;
         string log = ShortName.ToLowerInvariant();
-        _ = Task.Run(async () =>
+        try
         {
             double? start = await ReadBaroModeAsync(sim);
             if (start is null)
             {
-                ui?.Post(_ => announcer.AnnounceImmediate("Altimeter did not report back"), null);
+                announcer.AnnounceImmediate("Altimeter did not report back");
                 return;
             }
-            bool wasStd = IsStdMode(start);
-            double? mode = start;
-            foreach (var (name, press) in BaroPresses(!wasStd))
-            {
-                // the presses touch the input-event hashes and the SimConnect handle: send from the UI thread
-                if (ui != null) ui.Post(_ => press(sim), null); else press(sim);
-                await Task.Delay(700);
-                mode = await ReadBaroModeAsync(sim);
-                Log.Info(log, $"altimeter {(wasStd ? "QNH" : "STD")} via {name}: mode {start} -> {mode?.ToString(CultureInfo.InvariantCulture) ?? "none"}");
-                if (mode is null || IsStdMode(mode) != wasStd) break;
-            }
-            double? mb = await sim.ReadFreshAsync("A330_BARO_FRESH", 1000);
-            string msg = mode is null ? "Altimeter did not report back"
-                : IsStdMode(mode) == wasStd ? $"Altimeter did not change. {DescribeAltimeter(mb, mode)}"
-                : DescribeAltimeter(mb, mode);
-            if (ui != null) ui.Post(_ => announcer.AnnounceImmediate(msg), null);
-        });
+            bool toStd = !A330FcuAltimeter.IsStd(start);
+            var sent = new List<string>();
+            A330FcuAltimeter.PressStandard(toStd, inputEvent => { sent.Add(inputEvent); PressByValue(sim, inputEvent); });
+            await Task.Delay(A330FcuAltimeter.ReadBackDelayMs);
+            double? captain = await ReadBaroModeAsync(sim);
+            double? firstOfficer = await sim.ReadFreshAsync(A330FcuAltimeter.FirstOfficerModeKey, 1000);
+            Log.Info(log, $"altimeter {(toStd ? "STD" : "QNH")} via {string.Join(", ", sent)} by value: captain mode "
+                + $"{start.Value.ToString(CultureInfo.InvariantCulture)} -> {captain?.ToString(CultureInfo.InvariantCulture) ?? "none"}, "
+                + $"first officer mode {firstOfficer?.ToString(CultureInfo.InvariantCulture) ?? "none"}");
+            double? captainMb = await sim.ReadFreshAsync(A330FcuAltimeter.CaptainMbKey, 1000);
+            double? firstOfficerMb = await sim.ReadFreshAsync(A330FcuAltimeter.FirstOfficerMbKey, 1000);
+            announcer.AnnounceImmediate(A330FcuAltimeter.StandardVerdict(toStd, captain, firstOfficer, captainMb, firstOfficerMb));
+        }
+        catch (Exception ex)
+        {
+            Log.Error(log, $"altimeter standard failed: {ex.GetType().Name}: {ex.Message}", ex);
+        }
     }
 
     internal List<ToggleButtonDef> BaroToggles(SimConnectManager sim, ScreenReaderAnnouncer announcer) => new()
     {
         new("Standard",() => IsStdMode(sim.GetCachedVariableValue("A330_BARO_MODE_FRESH")) ? "STD" : "QNH",
-            () => ToggleStandard(sim, announcer))
+            () => { _ = ToggleStandard(sim, announcer); })
         {
             // ToggleStandard speaks its own closed-loop verdict (and a refusal): the dialog's 1.2 s
             // "<label> <state>" would repeat it and cut the real one off
@@ -485,15 +469,9 @@ public partial class IniA330Definition
 
     /// <summary>The cockpit's baro mode (XMLVAR_Baro1_Mode): 2 or more is STD. Measured: 3 in STD (2026-10-17
     /// at FL220, and 2026-11-19 after a knob pull on the ground), 0 in QNH.</summary>
-    internal static bool IsStdMode(double? mode) => mode is double m && m >= 1.5;
+    internal static bool IsStdMode(double? mode) => A330FcuAltimeter.IsStd(mode);
 
-    internal static string DescribeAltimeter(double? millibars, double? mode)
-    {
-        if (IsStdMode(mode)) return "Altimeter standard";
-        if (millibars is not double mb || mb <= 0) return "Altimeter not available";
-        return $"Altimeter {mb.ToString("0", CultureInfo.InvariantCulture)} hectopascals, "
-             + $"{(mb / 33.8639).ToString("0.00", CultureInfo.InvariantCulture)} inches";
-    }
+    internal static string DescribeAltimeter(double? millibars, double? mode) => A330FcuAltimeter.Describe(millibars, mode);
 
     partial void AddFcuVariables(Dictionary<string, SimVarDefinition> vars)
     {
@@ -541,6 +519,10 @@ public partial class IniA330Definition
         // The cockpit's own baro mode (2/3 = STD). Measured live 2026-10-17 on the
         // A330 at FL220 in STD: this read 3 while KOHLSMAN SETTING STD:1 read 0, so STD comes from here.
         OnRequestVar(vars, "A330_BARO_MODE_FRESH", "XMLVAR_Baro1_Mode", "Captain altimeter mode");
+        // the first officer's side, read back after the Standard press (XMLVAR_Baro2_Mode measured 3 / 0 after its
+        // knob's pull / push, 2026-11-20); its setting is said when that side alone went back to QNH
+        OnRequestVar(vars, A330FcuAltimeter.FirstOfficerModeKey, "XMLVAR_Baro2_Mode", "First officer altimeter mode");
+        OnRequestVar(vars, A330FcuAltimeter.FirstOfficerMbKey, "KOHLSMAN SETTING MB:2", "First officer altimeter setting", "millibars", SimVarType.SimVar);
     }
 
     partial void HandleFcuSet(string varKey, double value, SimVarDefinition varDef, SimConnectManager sim, ScreenReaderAnnouncer announcer, ref bool handled)
