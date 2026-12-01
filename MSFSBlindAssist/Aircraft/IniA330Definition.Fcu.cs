@@ -81,6 +81,9 @@ public partial class IniA330Definition
     /// <summary>A value window is about to write <paramref name="window"/>'s dial: its own read-back says the result.</summary>
     internal void MarkOwnFcuWrite(A330FcuWindow window) => MarkOwnFcuPress(A330FcuCallouts.WindowSet(window));
 
+    /// <summary>A value window's write was refused before its dial write was sent: the mark goes with it.</summary>
+    internal void UnmarkOwnFcuWrite(A330FcuWindow window) => _fcuCallouts.Unmark(A330FcuCallouts.MarkedBy(A330FcuCallouts.WindowSet(window)));
+
     partial void ProcessFcuUpdate(string varName, double value, ScreenReaderAnnouncer announcer, ref bool handled)
     {
         if (!A330FcuCallouts.IsInput(varName)) return;
@@ -211,7 +214,7 @@ public partial class IniA330Definition
     /// <summary>The ways the aircraft might take a baro knob pull (STD) or push (QNH), tried in order
     /// until the mode reads back changed; the walk is closed-loop and logs which one worked. Measured
     /// 2026-11-19 on the ground, powered (captain's knob): the input event pressed BY VALUE works (PULL
-    /// set 1 then 0 turned XMLVAR_Baro1_Mode 0 â†’ 3, STD; PUSH the same way 3 â†’ 0, QNH), so it goes first.
+    /// set 1 then 0 turned XMLVAR_Baro1_Mode 0 → 3, STD; PUSH the same way 3 → 0, QNH), so it goes first.
     /// The event's own _Push/_Release action did nothing; it and the L:var commands stay as
     /// fallbacks.</summary>
     private IEnumerable<(string name, Action<SimConnectManager> press)> BaroPresses(bool toStd)
@@ -308,7 +311,7 @@ public partial class IniA330Definition
     }
 
     // =====================================================================
-    // FCU set windows â€” the dials are written directly (measured: heading 270 written, the stock
+    // FCU set windows — the dials are written directly (measured: heading 270 written, the stock
     // autopilot heading followed) and confirmed by a fresh read-back. What a typed value writes and
     // what is said after the read-back are A330FcuEntry's (tested apart from the forms).
     // =====================================================================
@@ -328,9 +331,10 @@ public partial class IniA330Definition
         {
             if (plan.PressesFirst.Count > 0)
             {
-                // a refused swap says so itself; the value is not written in the other unit
+                // a refused swap says so itself; the value is not written in the other unit, and no read-back follows,
+                // so the mark goes: the dial's next settled value is a knob turn again
                 foreach (var press in plan.PressesFirst)
-                    if (!SetInputEvent(sim, announcer, press.What, press.InputEvent, press.Value)) return;
+                    if (!SetInputEvent(sim, announcer, press.What, press.InputEvent, press.Value)) { UnmarkOwnFcuWrite(window); return; }
                 await Task.Delay(A330FcuEntry.AfterPressesMs);
             }
             Write(sim, A330FcuEntry.Rpn(plan));

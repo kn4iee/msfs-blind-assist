@@ -102,6 +102,13 @@ internal sealed class A330FcuCallouts
         foreach (var window in windows) _state[window].MarkLeft = MarkHoldSamples;
     }
 
+    /// <summary>The write a mark was set for was refused before anything was sent: the next settled phrase of each
+    /// window is a knob turn again.</summary>
+    public void Unmark(IEnumerable<A330FcuWindow> windows)
+    {
+        foreach (var window in windows) _state[window].MarkLeft = 0;
+    }
+
     /// <summary>A flight load or a reconnect: forget what was seen and settled (and every mark); the values are kept,
     /// since a value that did not change is not delivered again.</summary>
     public void Reset()

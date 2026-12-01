@@ -97,6 +97,29 @@ public class A330FcuCalloutsTests : A330FcuAnnounceTestBase
     }
 
     [Fact]
+    public void A_refused_write_leaves_no_mark()
+    {
+        var step = Step(HeadingShown.Concat(new[] { (A330SharedKeys.FcuSpd, 250.0), (A330FcuState.SpeedDashed, 0.0) }).ToArray());
+        Samples(step, 3);
+        // the speed window's set marked its window, then its unit swap was refused before anything was sent
+        step.Mark(A330FcuCallouts.MarkedBy(A330FcuCallouts.WindowSet(A330FcuWindow.Speed)));
+        step.Unmark(A330FcuCallouts.MarkedBy(A330FcuCallouts.WindowSet(A330FcuWindow.Speed)));
+        step.Record(A330SharedKeys.FcuSpd, 260);
+        var turn = Assert.Single(Samples(step, 3));
+        Assert.Equal("Speed 260 knots", turn.Phrase);
+        Assert.False(turn.OwnWrite);   // the next hardware turn is a knob turn
+
+        // clearing one window's mark leaves another window's alone
+        step.Mark(new[] { A330FcuWindow.Heading, A330FcuWindow.Speed });
+        step.Unmark(new[] { A330FcuWindow.Speed });
+        step.Record(A330SharedKeys.FcuHdg, 90);
+        step.Record(A330SharedKeys.FcuSpd, 270);
+        var both = Samples(step, 3);
+        Assert.True(both.Single(h => h.Window == A330FcuWindow.Heading).OwnWrite);
+        Assert.False(both.Single(h => h.Window == A330FcuWindow.Speed).OwnWrite);
+    }
+
+    [Fact]
     public void The_step_reads_the_value_in_its_mode_and_nothing_while_dashed()
     {
         var read = new Dictionary<string, double>();
@@ -267,6 +290,8 @@ public class A330FcuCalloutsTests : A330FcuAnnounceTestBase
             "MSFSBlindAssist", "Aircraft", "IniA330Definition.Fcu.cs"));
         AssertBefore(source, "private async Task SetAndConfirm(", "MarkOwnFcuWrite(window)", "Write(sim, A330FcuEntry.Rpn(plan))");
         AssertBefore(source, "private async Task SetAndConfirm(", "MarkOwnFcuWrite(window)", "SetInputEvent(sim, announcer, press.What");
+        // a refused unit swap, before the dial write is sent, takes the mark back
+        Assert.Contains("if (!SetInputEvent(sim, announcer, press.What, press.InputEvent, press.Value)) { UnmarkOwnFcuWrite(window); return; }", source);
         AssertBefore(source, "private void PressAutopilot(", "MarkOwnFcuPress(key)", "Pulse(sim, b.pulse)");
         AssertBefore(source, "private void PressAutopilot(", "MarkOwnFcuPress(key)", "PushEvent(sim, b.inputEvent)");
         AssertBefore(source, "private void PressAutopilot(", "MarkOwnFcuPress(key)", "PressByValue(sim, b.inputEvent)");
