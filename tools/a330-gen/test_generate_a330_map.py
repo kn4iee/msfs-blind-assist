@@ -152,12 +152,23 @@ class CatalogueTests(unittest.TestCase):
                          ("AIRLINER_COM3_COMM_MHZ", "VHF 3 is the data radio"), ("AIRLINER_COM3_COMM_KHZ", "VHF 3 is the data radio"),
                          ("AIRLINER_CPT_BARO_SET", "the altimeter window sets the pressure by value"),
                          ("AIRLINER_FO_BARO_SET", "the altimeter window sets the pressure by value"),
-                         ("AIRLINER_ISIS_BARO_OUTER", "moved nothing measurable"), ("AIRLINER_ELEVATORTRIM", "moved nothing measurable"),
+                         ("AIRLINER_ISIS_BARO_OUTER", "moved nothing measurable"),
                          ("AIRLINER_COCKPITDOOR", "INI_COCKPITDOOR"), ("AIRLINER_CPT_OXY_COVER", "stowage door"),
                          ("AIRLINER_FO_OXY_COVER", "stowage door"), ("AIRLINER_CMC1", "not written"), ("AIRLINER_CMC1_COVER", "not written"),
                          ("DOOR_LOCK_BACK", "door locks"), ("DOOR_LOCK_BULK", "door locks"), ("DOOR_LOCK_FRONT", "door locks"),
                          ("DOOR_LOCK_LEFT", "door locks"), ("DOOR_LOCK_RIGHT", "door locks")):
             self.assertIn(says, left[ev], ev)
+
+    def test_the_pitch_trim_input_is_set_by_the_definitions_typed_field(self):
+        # plan 13 (2026-12-01, both engines running): a set of the input through the calculator moves the stabiliser,
+        # so the event is no longer "moved nothing": the definition's typed Pitch Trim field in Flight Controls drives it
+        # (IniA330Definition.Panels.cs), and it stays out of the map as the other events the definition drives do
+        curation = load_generator().load_curation()
+        why = curation["left_out"]["AIRLINER_ELEVATORTRIM"]
+        self.assertIn("Pitch Trim field", why)
+        self.assertIn("2026-12-01", why)
+        self.assertNotIn("moved nothing", why)
+        self.assertNotIn("AIRLINER_ELEVATORTRIM", {c.get("event", ev) for ev, c in curation["controls"].items()})
 
     def test_the_rudder_trim_is_nudged_and_read_as_the_a32nx_does(self):
         # the whole-plan review (2026-11-29): the knob is spring-loaded, so a selector that stays where it is put would

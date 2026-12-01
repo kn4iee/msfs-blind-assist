@@ -31,6 +31,8 @@ public partial class IniA330Definition
         ("Pedestal", "Captain Radio Panel", "COM_STANDBY_FREQUENCY_SET:1"), ("Pedestal", "Captain Radio Panel", "COM_ACTIVE_FREQUENCY_SET:1"),
         ("Pedestal", "First Officer Radio Panel", "COM_STANDBY_FREQUENCY_SET:2"), ("Pedestal", "First Officer Radio Panel", "COM_ACTIVE_FREQUENCY_SET:2"),
         ("Pedestal", "Transponder and TCAS", "TRANSPONDER_CODE_SET"),
+        // the pitch trim, typed in degrees as the Fenix's Flight Controls panel has it beside its rudder trim (plan 13)
+        ("Pedestal", "Flight Controls", A330PitchTrim.SetKey),
     };
 
     internal static readonly (string panel, string key)[] OwnPlacedDisplays =
@@ -169,6 +171,16 @@ public partial class IniA330Definition
             Name = "XPNDR_SET", DisplayName = "Squawk", Type = SimVarType.Event, UpdateFrequency = UpdateFrequency.OnRequest,
         });
         Silent(vars, "A330_XPDR_CODE", "TRANSPONDER CODE:1", "Squawk code", "BCO16", SimVarType.SimVar);
+
+        // ---------------- Pitch trim (a typed field, set by HandlePanelSet, read back from ELEVATOR TRIM POSITION) ----------------
+        Add(vars, A330PitchTrim.SetKey, new SimVarDefinition
+        {
+            Name = "ELEVATOR TRIM POSITION", DisplayName = "Pitch Trim", Type = SimVarType.SimVar, Units = "degrees",
+            UpdateFrequency = UpdateFrequency.OnRequest,
+            // letters are refused as NaN, never written as 0 (a real trim)
+            UnparseableTextAsNaN = true,
+            EntryHelpText = "Degrees nose up, as the MCDU writes the THS: 4.4 for up 4.4. Range up 0 to up 14; nose down is not available yet. Press Enter to set.",
+        });
         Silent(vars, A330SharedKeys.FlapAngle, "TRAILING EDGE FLAPS LEFT ANGLE", "Flap angle", "degrees", SimVarType.SimVar);
         Silent(vars, A330SharedKeys.SlatAngle, "LEADING EDGE FLAPS LEFT ANGLE", "Slat angle", "degrees", SimVarType.SimVar);
         Silent(vars, "A330_GEAR_POS", "GEAR CENTER POSITION", "Nose gear", "percent", SimVarType.SimVar);
@@ -547,6 +559,70 @@ public partial class IniA330Definition
     internal const int ComSettleTries = 12;
     internal const int ComSettlePollMs = 150;
 
+    /// <summary>How many fresh reads, <see cref="PitchTrimPollMs"/> apart, a typed pitch trim gets to show in
+    /// <c>ELEVATOR TRIM POSITION</c> before the field says where the trim is instead: 4 s. The trim moved at once when
+    /// it was measured (2026-12-01); the wait leaves room for a slower stabiliser.</summary>
+    internal const int PitchTrimSettleTries = 16;
+    internal const int PitchTrimPollMs = 250;
+
+    /// <summary>The newest typed pitch trim: a newer one cancels an older one's read-back.</summary>
+    private int _pitchTrimGeneration;
+
+    /// <summary>"Pitch Trim": refused aloud when the value is out of range or the calculator path is down; else the shared
+    /// trim call-out is told first (the trim may arrive before the read-back), one calculator line is sent, and the trim
+    /// is read back. A typed number is always confirmed ([CORE-7]), from the read-back, never from the write alone.</summary>
+    private void SetPitchTrim(double degrees, SimVarDefinition varDef, A330PanelIo io, ScreenReaderAnnouncer announcer)
+    {
+        if (!A330PitchTrim.TryToInput(degrees, out double input, out string? error))
+        {
+            announcer.AnnounceImmediate(error!);
+            _writeRefused = true;
+            return;
+        }
+        if (!io.CanCalc())
+        {
+            announcer.AnnounceImmediate($"{varDef.DisplayName} unavailable: the MobiFlight module is not responding.");
+            _writeRefused = true;
+            return;
+        }
+        double target = A330PitchTrim.Tenths(degrees);
+        int generation = ++_pitchTrimGeneration;
+        NoteElevatorTrimAnnounced(target);
+        io.Calc(A330PitchTrim.SetLine(input));
+        _ = ConfirmPitchTrimAsync(target, io, announcer, generation);
+    }
+
+    private async Task ConfirmPitchTrimAsync(double target, A330PanelIo io, ScreenReaderAnnouncer announcer, int generation)
+    {
+        try
+        {
+            double? read = null;
+            for (int i = 0; i < PitchTrimSettleTries; i++)
+            {
+                await io.Delay(PitchTrimPollMs);
+                if (_pitchTrimGeneration != generation) return;
+                read = await io.ReadFresh(A330SharedKeys.Trim, CancellationToken.None);
+                if (_pitchTrimGeneration != generation) return;
+                if (read is double r && A330PitchTrim.Reached(r, target))
+                {
+                    announcer.Announce($"Pitch trim set to {A330PitchTrim.Describe(target)}");   // the Fenix's sentence
+                    return;
+                }
+            }
+            if (read is double got && double.IsFinite(got))
+            {
+                NoteElevatorTrimAnnounced(got);   // said here: the shared call-out does not say it again
+                announcer.AnnounceImmediate($"Pitch trim not set: it reads {A330PitchTrim.Describe(got)}");
+            }
+            else
+                announcer.AnnounceImmediate("Pitch trim not confirmed.");
+        }
+        catch (Exception ex)
+        {
+            Log.Error("A330", $"Pitch trim read-back failed: {ex.Message}");
+        }
+    }
+
     /// <summary>The newest active-frequency entry per radio (1, 2): a newer one cancels an older one still settling.</summary>
     private readonly int[] _comGeneration = new int[3];
 
@@ -647,6 +723,9 @@ public partial class IniA330Definition
             case "COM_ACTIVE_FREQUENCY_SET:1":
             case "COM_ACTIVE_FREQUENCY_SET:2":
                 SetActiveFrequency(varKey.EndsWith(":2", StringComparison.Ordinal) ? 2 : 1, value, varDef, io, announcer);
+                handled = true; return;
+            case A330PitchTrim.SetKey:
+                SetPitchTrim(value, varDef, io, announcer);
                 handled = true; return;
             case A330SharedKeys.Flaps:
                 if (Can(sim, announcer, "Flaps"))

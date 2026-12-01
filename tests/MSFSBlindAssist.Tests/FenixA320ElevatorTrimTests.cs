@@ -143,14 +143,15 @@ public sealed class FenixA320ElevatorTrimTests : IDisposable
     {
         // The panel's typed field reads EntryHelpText, or the default "Type a value and press Enter to set", never
         // HelpText (the MD-11's says "press Set", for a button removed on 2026-10-18). Whatever a field says instead
-        // must still say that Enter applies it, and the only field that says something else is the Fenix pitch trim.
+        // must still say that Enter applies it, and the only fields that say something else are the pitch trims in degrees:
+        // the Fenix's, and the iniBuilds A330's, modelled on it (A330 plan 13, 2026-12-01).
         foreach ((string key, SimVarDefinition variable) in def.GetVariables())
         {
             if (variable.EntryHelpText is not { } help) continue;
 
             Assert.Contains("_SET", key);
             Assert.Contains("Press Enter to set", help);
-            Assert.Equal(FenixA320ElevatorTrim.SetKey, key);
+            Assert.Contains(key, new[] { FenixA320ElevatorTrim.SetKey, Aircraft.A330.A330PitchTrim.SetKey });
         }
     }
 

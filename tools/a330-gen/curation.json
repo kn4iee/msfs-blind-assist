@@ -15618,7 +15618,7 @@
   "AIRLINER_CPT_BARO_SET": "the altimeter knob's turn: the altimeter window sets the pressure by value",
   "AIRLINER_FO_BARO_SET": "the altimeter knob's turn: the altimeter window sets the pressure by value",
   "AIRLINER_ISIS_BARO_OUTER": "the standby baro's turn: moved nothing measurable (2026-11-28)",
-  "AIRLINER_ELEVATORTRIM": "the pitch trim wheel: moved nothing measurable (2026-11-28)",
+  "AIRLINER_ELEVATORTRIM": "the pitch trim wheel: the Flight Controls panel's typed Pitch Trim field sets it through B:AIRLINER_ELEVATORTRIM_Set (IniA330Definition.Panels.cs, A330PitchTrim): measured 2026-12-01 with both engines running, 5149 gave 4.4 degrees nose up at once",
   "AIRLINER_COCKPITDOOR": "moves only INI_COCKPITDOOR, whose effect is not known; the door's open state did not follow it",
   "AIRLINER_CPT_OXY_COVER": "an oxygen mask's stowage door: moves only its own variable",
   "AIRLINER_FO_OXY_COVER": "an oxygen mask's stowage door: moves only its own variable",
