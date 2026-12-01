@@ -277,10 +277,11 @@ back from `ELEVATOR TRIM POSITION` (the MCDU's THS) and said as the Fenix says i
 4.4"), or where the trim is when it did not get there. Nose down is refused aloud until its scale is
 measured. Everything else comes from the map.
 
-**Controls.** Of the 553 controls, 307 are selectors, 148 are buttons, 74 are continuous controls and 24
+**Controls.** Of the 553 controls, 311 are selectors, 144 are buttons, 74 are continuous controls and 24
 are status read-outs (the cockpit door's state among them: "Cockpit Door: Closed" or "Open", from
-`INI_COCKPIT_DOOR_OPEN`, as the Fenix's Cockpit Door panel says it; plan 13). By write mode: 280 set a position by value, 143 are momentary keys, 122 are
-toggles (120 of them push-buttons the aircraft toggles, pressed by one input-event set) and five write
+`INI_COCKPIT_DOOR_OPEN`, as the Fenix's Cockpit Door panel says it; plan 13). By write mode: 283 set a position by value, 139 are momentary keys, 126 are
+toggles (124 of them push-buttons the aircraft toggles, pressed by one input-event set; since 2026-12-01
+ISIS LS, ISIS Bugs and both PFD/ND transfer keys among them, which did nothing as push keys) and five write
 their own calculator line (the APU START line; the rudder trim's two nudges, the simulator's own
 `RUDDER_TRIM_LEFT` and `RUDDER_TRIM_RIGHT`; and the standby baro's two steps, below). Every control's id
 is its input event, as the simulator names it. A read-out with no event, the two nudges and the two
@@ -372,7 +373,7 @@ left out above).
 **`unproven.txt`.** `tools/a330-gen/unproven.txt` lists every position (key, value, label) not yet proven
 by an indication the control does not write itself (an E/WD memo, a lower ECAM page, a lamp, or a
 simulator variable the aircraft drives). A control's own read proves nothing here: it reads back what was
-written. The map has 770 positions; 55 are proven and 715 are listed. Proven so far, by control:
+written. The map has 778 positions; 55 are proven and 723 are listed. Proven so far, by control:
 
 * Predictive windshear (2026-11-22, in flight: the E/WD memo PRED W/S OFF).
 * 2026-11-28: north reference (the RMI heading), the standby baro (standard pressure at STD) and five

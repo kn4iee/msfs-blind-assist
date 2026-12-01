@@ -43,6 +43,27 @@ MSFS 2024 1.9.24.0, A330-200 (RR), in cruise at 40,000 ft indicated, both engine
 - Not tried: Reset while the chronometer runs, and the aircraft's `INI_CHR_START_COMMAND` and `INI_CHR_RESET_COMMAND` flags (not needed: the keys' own events work).
 - So both keys carry `press` 1; Chronometer reads back the new read-out "Chronometer State" (`INI_CHRONO_RUNNING`: Stopped, Running; unproven, since the clock's own display was not seen), and Reset says "pressed".
 
+**Twelve keys never proven (writes, at the owner's word "Yes, the harmless ones", 16:19 to 16:26; left as found).** Of the 72 push keys with no state (Task 7b), plan 04's 2026-11-29 survey had already measured the ISIS brightness keys, the rain repellents and the first officer's and third panel's PA keys (they work by `_Push` and `_Release`), and the printer's keys, the tiller disconnects, the temperature preselect and the first officer's ATC message key (nothing moves either way). The twelve left among the harmless ones, each read from a snapshot of every L:var before and after:
+
+| Key | `_Push` and `_Release` | One set of 1 | Verdict |
+|---|---|---|---|
+| ISIS LS | nothing, held and after release | `INI_ISIS_LS_ACTIVE` 0 to 1; a second set back | dead as built; a toggle |
+| ISIS Bugs | nothing, held and quick | `INI_ISIS_PAGE` 0 to 1; a second set back | dead as built; a toggle |
+| Captain PFD/ND | nothing | `INI_CPT_PFD_ND_TFR` 0 to 1; a second set back | dead as built; a toggle |
+| First officer PFD/ND | nothing | `INI_FO_PFD_ND_TFR` 0 to 1; a second set back | dead as built; a toggle |
+| ECAM STS | the page logic answered (`INI_ECAM_PREVIOUS_PAGE` 1 to 14, status normal) | not tried | works as built |
+| ECAM RCL | `PUSH_ECAM_RCL` 1 while held | not tried | works as built |
+| DFDR event | `DFDR_EVENT_BUTTON` 1 while held | not tried | works as built |
+| Captain PA | `INI_PA_CPT` 1 while held | not tried | works as built |
+| ECAM CLR | nothing (`PUSH_ECAM_CLR` stayed 0 while held) | nothing | not judged: nothing was there to clear |
+| ECAM CLR (the second key) | nothing while held | not tried | not judged, as the first |
+| Captain ATC message | nothing | nothing | not judged: no message was pending |
+| ISIS Reset | nothing | `INI_ISIS_RST_COMMAND` 0 to 1, and it stayed | not fixed: see below |
+
+- ISIS Reset: after the set, the command flag stayed 1 for a minute in level cruise. A set of 0, the key's `_Release` and a second set of 1 did not clear it, so the aircraft was not consuming it. It was put back by writing the flag to 0. What the key needs (a hold, the ground, an alignment state) is not known; its press is left as it is.
+- Put back: every toggle by its second set; the held keys released; the events set for a test set back to 0. The last snapshot differs from the first only in the ECAM's own `INI_ECAM_PREVIOUS_PAGE` (14, from the STS press) and in the owner's sidestick noise. The captain's transmit channel stayed VHF 1 throughout.
+- So the four dead keys become Off / On rows that read their own state and are pressed by one set (the radio panels' toggle keys' kind). Left for the ground or never, untested: the other keys Task 7b lists.
+
 **The standby baro knob (writes, all put back).** Plan 04's "moved nothing measurable" compared L:var snapshots; the standby altimeter's setting is the stock `KOHLSMAN SETTING MB:3`, which no L:var snapshot holds. Read there, in order:
 
 | Step | Write | Setting after, hPa |
