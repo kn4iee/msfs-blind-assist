@@ -170,6 +170,22 @@ class CatalogueTests(unittest.TestCase):
         self.assertNotIn("moved nothing", why)
         self.assertNotIn("AIRLINER_ELEVATORTRIM", {c.get("event", ev) for ev, c in curation["controls"].items()})
 
+    def test_the_cockpit_door_read_out_is_in_the_map(self):
+        # plan 13 (2026-12-01): the Fenix's Cockpit Door panel says the door Closed or Open; the A330's lock switch opens
+        # and closes it, and INI_COCKPIT_DOOR_OPEN follows the door (plan 04, measured 2026-11-29: 0 to 1 at the lock's
+        # Unlock, 1 to 0 at its Lock). A read-out with the Fenix's words, last in the panel, its key added to keys.txt
+        gen = load_generator()
+        curation = gen.load_curation()
+        by = {c["key"]: c for c in gen.build_controls(curation)}
+        door = by["A330_CKPT_DOOR_OPEN"]
+        self.assertEqual(("status", "Overhead", "Cockpit Door", "INI_COCKPIT_DOOR_OPEN", "Cockpit Door"),
+                         (door["kind"], door["section"], door["panel"], door["read"], door["label"]))
+        self.assertEqual([(0, "Closed", True), (1, "Open", True)],
+                         [(p["value"], p["label"], p["proven"]) for p in door["positions"]])
+        self.assertIsNone(door.get("event"))   # a read-out: nothing is written
+        self.assertEqual("A330_CKPT_DOOR_OPEN", curation["control_order"]["Overhead"]["Cockpit Door"][-1])
+        self.assertIn("A330_CKPT_DOOR_OPEN", gen.load_keys())
+
     def test_the_rudder_trim_is_nudged_and_read_as_the_a32nx_does(self):
         # the whole-plan review (2026-11-29): the knob is spring-loaded, so a selector that stays where it is put would
         # keep trimming the rudder with nothing to hear; its key is retired with its reason, never silently dropped. That
@@ -1348,8 +1364,9 @@ class ClaudeRulingTests(unittest.TestCase):
                     self.assertFalse(w[:1].islower(), (e["key"], text))
             checked += 1
         # 17, and (Task 5) the third radio panel's selected radio and transmit read-outs, the emergency call cover and the
-        # ISIS brightness read-out; and (2026-11-29, evening) the rudder trim read-out and its two nudges
-        self.assertEqual(24, checked)
+        # ISIS brightness read-out; and (2026-11-29, evening) the rudder trim read-out and its two nudges; and (plan 13)
+        # the cockpit door read-out
+        self.assertEqual(25, checked)
 
     def test_a_label_stays_within_the_apps_width(self):
         gen = load_generator()

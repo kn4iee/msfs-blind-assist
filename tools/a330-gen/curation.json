@@ -292,7 +292,8 @@
    "Cockpit Door": [
     "A330_CKPT_DOOR_LOCK",
     "A330_CKPT_DOOR_VIDEO",
-    "A330_ECAM_VIDEO"
+    "A330_ECAM_VIDEO",
+    "A330_CKPT_DOOR_OPEN"
    ],
    "Evacuation": [
     "A330_EVAC_CAPT_PURS",
@@ -11912,6 +11913,35 @@
    "read": "RUDDER_TRIM_ACTUAL_ANGLE",
    "notes": "the trim angle in degrees, negative nose left: it follows the knob, the nudges and the reset key (measured 2026-11-29 with the hydraulics on; with them off the trim does not run)"
   },
+  "A330_CKPT_DOOR_OPEN": {
+   "key": "A330_CKPT_DOOR_OPEN",
+   "section": "Overhead",
+   "panel": "Cockpit Door",
+   "tier": 2,
+   "kind": "status",
+   "mode": "set",
+   "read": "INI_COCKPIT_DOOR_OPEN",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": true
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": true
+    }
+   ],
+   "proof": {
+    "kind": "measured",
+    "text": "INI_COCKPIT_DOOR_OPEN went 0 to 1 when the door lock switch's Unlock opened the door and 1 to 0 when its Lock closed it; Norm left it as it was",
+    "measured": "2026-11-29"
+   },
+   "notes": "the cockpit door's state, as the Fenix's Cockpit Door panel says it (plan 13, 2026-12-01)"
+  },
   "A330_RUD_TRIM_LEFT": {
    "key": "A330_RUD_TRIM_LEFT",
    "section": "Pedestal",
@@ -12726,6 +12756,11 @@
    "label": "Rudder Trim",
    "aircraft_says": null,
    "why": "the aircraft has no string for it: a read-out, not one of the aircraft's controls; in Title Case"
+  },
+  "A330_CKPT_DOOR_OPEN": {
+   "label": "Cockpit Door",
+   "aircraft_says": null,
+   "why": "the aircraft has no string for it: a read-out, not one of the aircraft's controls; the Fenix's row name, in Title Case"
   },
   "A330_RUD_TRIM_LEFT": {
    "label": "Rudder Trim Left",
@@ -13738,6 +13773,18 @@
     "label": "On",
     "aircraft_says": "PRESS",
     "why": "the aircraft's string names the action; today's state word kept"
+   }
+  },
+  "A330_CKPT_DOOR_OPEN": {
+   "0": {
+    "label": "Closed",
+    "aircraft_says": null,
+    "why": "the aircraft has no string for it: a read-out's position; the Fenix's word for its cockpit door, in Title Case"
+   },
+   "1": {
+    "label": "Open",
+    "aircraft_says": null,
+    "why": "the aircraft has no string for it: a read-out's position; the Fenix's word for its cockpit door, in Title Case"
    }
   },
   "A330_MASTER_WARN_LT": {
