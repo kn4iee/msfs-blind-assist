@@ -665,7 +665,7 @@ public class IniAirbusReadBackTests
 
     /// <summary>
     /// The centre tank pumps read their own input event (defect 1): a freshly loaded aircraft reads 0, "On", whatever
-    /// the pumps show. Over an echo of Off, "Fuel pumps: ALL ON" is never "Already set" from it: the wing pumps that
+    /// the pumps show. Over an echo of Off, "Fuel pumps: ON" is never "Already set" from it: the wing pumps that
     /// already read On are left alone, the centre pumps are sent and said so, and that send ticks the line. The three
     /// lines that read the pumps (Before Start, Shutdown, Parking) are never ticked from the echo: unread while the wing
     /// pumps are right, not done as soon as one is wrong. An echo already at the position is the Captain's to check
@@ -687,7 +687,7 @@ public class IniAirbusReadBackTests
         Assert.Equal(new[] { $"set {EventOf(left)} 0", $"set {EventOf(right)} 0" }, io.Sent);
         Assert.Contains($"{centres} sent, not confirmed.", speech.All);
         Assert.DoesNotContain(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal));
-        Assert.DoesNotContain(speech.All, l => l.Contains("Fuel pumps: ALL ON", StringComparison.Ordinal));   // never "Already set" for all
+        Assert.DoesNotContain(speech.All, l => l.Contains(Line("BEFORE_START", "BS_FUELPUMPS").Label, StringComparison.Ordinal));   // never "Already set" for all
         Assert.True(checklist.FindItem("BEFORE_START", "BS_FUELPUMPS")!.IsChecked, "the flow's send did not tick the line");
         Assert.DoesNotContain("BS_FUELPUMPS", flow.UnfinishedChecklistItemIds);
 
@@ -713,7 +713,7 @@ public class IniAirbusReadBackTests
     /// latch, as a skipped step's does. In a group the readable switches keep their write and read-back; only the
     /// echo-read ones go to the Captain. Cases: the centre pumps on a fresh load (their echo reads On) while the wing
     /// pumps read Off; the first officer's wiper OFF on a cold start (it reads Off at rest); altitude reporting over an
-    /// echo of On; the centre pumps OFF at Shutdown over an echo of Off; and a hand tick of "Fuel pumps: ALL ON", where
+    /// echo of On; the centre pumps OFF at Shutdown over an echo of Off; and a hand tick of "Fuel pumps: ON", where
     /// the First Officer names the pumps for the Captain to check.
     /// </summary>
     [Fact]

@@ -70,9 +70,12 @@ public class IniAirbusPanelNamesTests
         ("Hot air", new[] { "A330_HOT_AIR1", "A330_HOT_AIR2" }),
         ("Batteries", new[] { "A330_BAT1", "A330_BAT2", "A330_APU_BAT" }),
         ("External A and B", new[] { "A330_EXT_A", "A330_EXT_B" }),
+        // every pump of the Fuel panel: the checklist lines
+        ("Fuel pumps", Keys.FuelPumps.Select(p => p.Key).ToArray()),
         // Fuel Pump Engine 1 L 1 to Fuel Pump Engine 2 R Standby: the flows' readable pumps, written before the centre pair
         ("Fuel pumps engine 1 and 2", Keys.FuelPumps.Select(p => p.Key).Where(k => !Keys.EchoReads.Contains(k)).ToArray()),
         ("Center L and R", new[] { "A330_FUEL_CTR_L", "A330_FUEL_CTR_R" }),
+        ("Captain and First Officer Wiper Selector", new[] { "A330_CPT_WIPER", "A330_FO_WIPER" }),
         ("Captain and First Officer FD", new[] { "A330_CPT_FD", "A330_FO_FD" }),
         ("Captain and First Officer LS", new[] { "A330_CPT_LS", "A330_FO_LS" }),
         // Engine 1 Ice, Engine 2 Ice and Wing Ice
@@ -84,6 +87,8 @@ public class IniAirbusPanelNamesTests
     private const string CutSweepWords =
         "FoCutGuardSweepTests finds every profile's engine cut by its label (\"engine n master: off\"): the panel's \"Engine n "
         + "Master Cutoff: OFF\" would drop this cut from the FO-25 sweep unseen; the owner rules (Task 5 Step 3)";
+    private const string SharedMemoWords =
+        "an ECAM memo line in the words every Airbus profile says (A320FamilyLabelWordingTests, FOA-8); the owner rules (Task 5 Step 3)";
     private const string SharedRadarWords =
         "the radar and predictive windshear check in the words every Airbus profile says (A320FamilyReadbackLinkTests' "
         + "RadarLabel and WxrOnLabel): WX System has no ON; the owner rules (Task 5 Step 3)";
@@ -105,12 +110,20 @@ public class IniAirbusPanelNamesTests
         ["SD_ENG2_OFF"] = CutSweepWords,
         // "Advise the cabin crew for takeoff (call all)", flow and checklist
         ["LU_CABIN"] = OneCabinCall,
+        // the take-off and landing memo lines: "Seat belts: ON", "Spoilers: ARMED", "Flaps: SET"
+        ["TXC_MEMO_SIGNS"] = SharedMemoWords,
+        ["TXC_MEMO_SPLRS"] = SharedMemoWords,
+        ["LDC_MEMO_SIGNS"] = SharedMemoWords,
+        ["LDC_MEMO_SPLRS"] = SharedMemoWords,
+        ["LDC_MEMO_FLAPS"] = SharedMemoWords,
         // "Spoilers, flaps and seat belts: set for takeoff", "Seat belts and flaps: set for landing"
         ["TX_MEMO_CHECK"] = SharedMemoCheckWords,
         ["LD_MEMO_CHECK"] = SharedMemoCheckWords,
-        // "Radar and predictive windshear: ON and AUTO" and "...: OFF", the flows' checks
+        // "Radar and predictive windshear: ON and AUTO" and "...: OFF", the flows' checks and the read-back lines
         ["TX_WXR_PWS_CHECK"] = SharedRadarWords,
+        ["TXC_WXR"] = SharedRadarWords,
         ["AL_WXR_PWS_CHECK"] = SharedRadarWords,
+        ["ALC_WXR"] = SharedRadarWords,
     };
 
     // ---------------------------------------------------------------- an item's controls
@@ -308,6 +321,7 @@ public class IniAirbusPanelNamesTests
     {
         var data = new TheoryData<string, string>();
         foreach (var f in IniAirbusFlowDefinitions.Build(Keys)) data.Add("flow", f.Id);
+        foreach (var g in IniAirbusChecklistDefinitions.Build(Keys)) data.Add("checklist", g.Id);
         return data;
     }
 

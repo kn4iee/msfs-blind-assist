@@ -96,8 +96,7 @@ public class IniAirbusParityLinesTests
         var group = IniAirbusChecklistDefinitions.Build(Keys).Single(g => g.Id == "PREFLIGHT");
         Assert.Equal(BeforeGndCtl, group.Items.Take(BeforeGndCtl.Length).Select(i => i.Id));
         var line = group.Items[BeforeGndCtl.Length];
-        var headwind = HwA330ChecklistDefinitions.Build().Single(g => g.Id == "PREFLIGHT").Items.Single(i => i.Id == "PF_GNDCTL");
-        Assert.Equal(("PF_GNDCTL", headwind.Label), (line.Id, line.Label));
+        Assert.Equal(("PF_GNDCTL", "Ground CTL: ON"), (line.Id, line.Label));
         Assert.Equal(GndCtl, line.StateFieldName);
         var echoOn = new S(Keys);
         echoOn.SetSimConnect(SeededSimConnectCache.With((GndCtl, 1)));
@@ -141,7 +140,7 @@ public class IniAirbusParityLinesTests
             var step = steps.Single(s => s.Id == id);
             var line = lines.Single(i => i.Id == id);
             Assert.Equal(key == null ? headwindSteps.Single(s => s.Id == id).Label : def.GetVariables()[key].DisplayName, step.Label);
-            Assert.Equal(headwindLines.Single(i => i.Id == id).Label, line.Label);
+            Assert.Equal(key == null ? headwindLines.Single(i => i.Id == id).Label : def.GetVariables()[key].DisplayName, line.Label);
             if (key == null)
             {
                 Assert.Equal(FlowStepActionType.CaptainReminder, step.ActionType);
@@ -176,7 +175,6 @@ public class IniAirbusParityLinesTests
     [Fact]
     public async Task The_rudder_trim_is_reset_after_start_as_the_headwind_a330()
     {
-        var headwindLine = HwA330ChecklistDefinitions.Build().Single(g => g.Id == "AFTER_START").Items.Single(i => i.Id == "AS_RUDDERTRIM");
         string panelName = new IniA330Definition().GetVariables()[TrimReset].DisplayName;
         Assert.Equal("Trim Reset", panelName);
         var steps = Flow("AFTER_START").Steps;
@@ -188,7 +186,7 @@ public class IniAirbusParityLinesTests
         Assert.Equal(new[] { "AS_RUDDERTRIM", "ASC_RUDDER" }, step.LinkedChecklistItemIds);
 
         var line = Line("AFTER_START", "AS_RUDDERTRIM");
-        Assert.Equal((headwindLine.Label, ChecklistItemType.Actionable), (line.Label, line.Type));
+        Assert.Equal((panelName, ChecklistItemType.Actionable), (line.Label, line.Type));
         var asked = new System.Collections.Generic.List<(string, int)>();
         await line.CheckAction!(new IniAirbusActionExecutor(Keys) { WriteAsked = (k, v) => asked.Add((k, v)) }, new S(Keys));
         Assert.Equal(new[] { (TrimReset, 1) }, asked);
