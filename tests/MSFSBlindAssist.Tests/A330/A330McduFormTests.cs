@@ -280,9 +280,12 @@ public sealed class A330McduFormTests : IDisposable
             Assert.Equal(page, Items(w));
         }
 
-        // No complete frame for three refreshes: the display reader gives none, and the window shows its status row.
+        // No complete frame for three refreshes: the display reader gives none. The page shown stays for 3 s after the
+        // last page read (A_gap_in_the_frames_keeps_the_page_shown_and_says_nothing), then the window shows its status row.
         rig.Displays.Forget(A330Gauge.McduCaptain);
         Tick(rig, w);
+        Assert.Equal(page, Items(w));
+        Tick(rig, w, 3000);
         Assert.Equal(new[] { "Reading the captain's MCDU" }, Items(w));
         Assert.Equal("Reading the captain's MCDU", Status(w).Text);
 
@@ -305,6 +308,127 @@ public sealed class A330McduFormTests : IDisposable
         Assert.Equal(new[] { "The display reader cannot read the captain's MCDU" }, Items(w));
         Assert.Equal("The display reader cannot read the captain's MCDU", Status(w).Text);   // the reason stays in the box
         Assert.Equal(new[] { "MCDU disconnected" }, rig.Speech.All);
+    }
+
+    [Fact]
+    public void A_gap_in_the_frames_keeps_the_page_shown_and_says_nothing()
+    {
+        // Measured 2026-12-01: a reader kept waiting (a busy computer, a search) gives no frame for more than three
+        // refreshes. The list's row then flipped to "Reading the captain's MCDU" and back to the page at once, and a
+        // screen reader said each flip. Now the page stays for 3 s after the last page read, as it does for a frame the
+        // reader has not sorted yet.
+        using var rig = new Rig(A330ReplayDisplays.FromFixtures("p03_init.json"));
+        var w = rig.Window();
+        Open(rig, w);
+        var page = Items(w);
+        List(w).SelectedIndex = 6;
+
+        rig.Displays.Forget(A330Gauge.McduCaptain);
+        for (int i = 0; i < 11; i++)
+        {
+            Tick(rig, w);
+            Assert.Equal(page, Items(w));
+            Assert.Equal(6, List(w).SelectedIndex);
+            Assert.Equal("MCDU: Connected", Status(w).Text);
+        }
+        rig.Displays.Show(Init());
+        Tick(rig, w);
+        Assert.Equal(page, Items(w));
+        Assert.Equal(6, List(w).SelectedIndex);
+        Assert.Empty(rig.Speech.All);
+
+        // A display that went off says so at once: that is a reading, not a gap.
+        rig.Displays.Forget(A330Gauge.McduCaptain);
+        rig.Displays.Show(new A330Frame(A330Gauge.McduCaptain, [], Complete: false, Missing: 0, ReadTicks: rig.Clock + 250, Drawn: false));
+        Tick(rig, w);
+        Assert.Equal(new[] { "Captain's MCDU is off" }, Items(w));
+
+        // So does a reader that is no longer running.
+        rig.Displays.Show(Init());
+        Tick(rig, w);
+        Assert.Equal(page, Items(w));
+        rig.Displays.Forget(A330Gauge.McduCaptain);
+        rig.Displays.SetState(A330ReaderState.Starting);
+        Tick(rig, w);
+        Assert.Equal(new[] { "A330 displays starting" }, Items(w));
+    }
+
+    [Fact]
+    public void A_frame_as_read_with_the_texts_of_the_page_shown_is_that_page()
+    {
+        // Measured 2026-12-01: where the reader could not sort a frame again (a slower computer, a faster simulator), a
+        // page left alone gave way to "Reading the captain's MCDU" 3 s later and came back at the next sorted frame, again
+        // and again, each flip said by a screen reader. A frame as read that holds the very texts of the page shown
+        // (which has its hidden rows left out) has no hidden row in it: it is the page shown, for as long as it comes.
+        using var rig = new Rig(A330ReplayDisplays.FromFixtures("p03_init.json"));
+        var w = rig.Window();
+        Open(rig, w);
+        var page = Items(w);
+        List(w).SelectedIndex = 6;
+
+        var asRead = Init() with { HiddenRowsLeftOut = false, Texts = Init().Texts.Select(t => t with { Colour = null }).ToList() };
+        rig.Displays.Show(asRead);
+        for (int s = 0; s < 120; s++)
+        {
+            Tick(rig, w, 1000);
+            Assert.Equal(page, Items(w));
+            Assert.Equal(6, List(w).SelectedIndex);
+            Assert.Equal("MCDU: Connected", Status(w).Text);
+        }
+        Assert.Empty(rig.Speech.All);
+
+        // A frame as read with another text is another page, or this one changed: not shown until the reader sorts it,
+        // and after 3 s the status row, as before.
+        rig.Displays.Show(WithText(asRead, 15, "30"));
+        for (int i = 0; i < 11; i++)
+        {
+            Tick(rig, w);
+            Assert.Equal(page, Items(w));
+        }
+        Tick(rig, w);
+        Assert.Equal(new[] { "Reading the captain's MCDU" }, Items(w));
+        Assert.Empty(rig.Speech.All);
+    }
+
+    [Fact]
+    public void An_MCDU_that_draws_a_dark_screen_is_off_not_being_read()
+    {
+        // Measured 2026-12-01: with the aircraft unpowered after it had been on, the MCDU still draws, with no text: the
+        // reader gives a complete frame of no texts, which has nothing to sort. The window said "Reading the captain's
+        // MCDU" for as long as the screen stayed dark. A screen with nothing on it is off.
+        var dark = new A330Frame(A330Gauge.McduCaptain, [], Complete: true, Missing: 0, ReadTicks: 0);
+        using var rig = new Rig(A330ReplayDisplays.FromFixtures("p03_init.json"));
+        var w = rig.Window();
+        Open(rig, w);
+        var page = Items(w);
+
+        // The power goes: the page stays its 3 s (one dark frame between two pages is no reading), then the row says off.
+        rig.Displays.Show(dark);
+        for (int i = 0; i < 11; i++)
+        {
+            Tick(rig, w);
+            Assert.Equal(page, Items(w));
+        }
+        Tick(rig, w);
+        Assert.Equal(new[] { "Captain's MCDU is off" }, Items(w));
+        Assert.Equal("Captain's MCDU is off", Status(w).Text);
+        for (int s = 0; s < 60; s++) Tick(rig, w, 1000);
+        Assert.Equal(new[] { "Captain's MCDU is off" }, Items(w));
+        Assert.Empty(rig.Speech.All);
+
+        // Powered again: the page, and nothing said of the connection (it was never lost).
+        rig.Displays.Show(Init());
+        Tick(rig, w);
+        Assert.Equal(page, Items(w));
+        Assert.Empty(rig.Speech.All);
+
+        // Opened on a dark screen: off at once.
+        using var cold = new Rig();
+        cold.Displays.Show(dark with { Gauge = A330Gauge.McduFirstOfficer });
+        var fo = cold.Window(firstOfficer: true);
+        fo.Show();
+        Assert.Equal(new[] { "First officer's MCDU is off" }, Items(fo));
+        Assert.Empty(cold.Speech.All);
     }
 
     [Fact]

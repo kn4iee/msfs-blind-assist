@@ -24,11 +24,13 @@ namespace MSFSBlindAssist.Forms.IniA330;
 /// row. Only a frame that leaves hidden rows out (spec M15) and has every text on the grid is a page. The reader sends
 /// each new frame once as read and then, moments later, with its hidden rows left out, and now and then a frame with a
 /// text off the grid; meanwhile, for up to <see cref="HoldPageMs"/> after the last page read, the page shown stays as
-/// it is and nothing is said of it, as the Fenix window keeps its last screen. With
-/// no complete frame (the client gives none once the newest is three refreshes old), a frame off the MCDU's grid, or no
-/// page within that time, the list is one status row instead, in the display windows' own words
+/// it is and nothing is said of it, as the Fenix window keeps its last screen. It stays as long through a gap in the
+/// frames (the client gives none once the newest is three refreshes old), while the reader runs and the display has
+/// not gone off; and it stays for as long as the frames as read hold the very texts of the page shown, which is then
+/// that page (a frame that draws no text more than a page with its hidden rows left out has no hidden row in it). With
+/// no page shown, or none within that time, the list is one status row instead, in the display windows' own words
 /// (<see cref="A330McduStatus"/>: "Reading the captain's MCDU" for any complete frame that does not leave hidden rows
-/// out). The status box above the list ("Connection status", as the Fenix and FlyByWire windows name theirs) says the
+/// out, and "Captain's MCDU is off" for one with no text on it, a dark screen). The status box above the list ("Connection status", as the Fenix and FlyByWire windows name theirs) says the
 /// same, or over a page "MCDU: Connected". It never shows half a page.</para>
 /// <para>What it says: what the Fenix and FlyByWire MCDU windows say, in their words, and nothing more (owner,
 /// 2026-11-23; [CORE-7]: once, only what the screen reader cannot say, through the non-interrupting announce). While
@@ -72,9 +74,10 @@ namespace MSFSBlindAssist.Forms.IniA330;
 /// not sent, as each later press that way is not until a page differs. A press the other way does not wait for the
 /// slew before it: it is judged on the page as it is, so a slew back from a list's end goes; sent, it undoes the slew
 /// before it, which no press then waits for; refused, that slew is still awaited. Any change of the page's texts
-/// counts as a new page, a new scratchpad message included. With no frame (the frames stopping during a wait
-/// included), no page shown, or a page whose frame has no such list (or does not say), the slew keys go as they always
-/// have. The Slew up and Slew down buttons are the same keys.</para>
+/// counts as a new page, a new scratchpad message included. With the frames stopping during a wait, the press waits
+/// no longer and is judged on the page shown while that page stays. With no page shown, or a page whose frame has no
+/// such list (or does not say), the slew keys go as they always have. The Slew up and Slew down buttons are the same
+/// keys.</para>
 /// <para>Sides, as the Fenix window: a Left/Right selector after the status box, and Ctrl+Shift+L / Ctrl+Shift+R. A
 /// switch lets the old side's display go, wants the new one, switches the key prefix, starts the title and scratchpad
 /// read-backs afresh and, off the selector, says "Left MCDU" or "Right MCDU"; then, as the Fenix window does, the new
@@ -381,15 +384,46 @@ public sealed class IniA330CduForm : Form
         if (frame is { Complete: true })
         {
             if (!frame.HiddenRowsLeftOut) _status.Restart(now);
+            // An as-read frame with the very texts of the page shown is that page: the page shown has its hidden rows
+            // left out, so a frame that draws no text more has no hidden row in it. Where the reader cannot sort the
+            // frame again for a while (measured 2026-12-01), the page stays for as long as such frames come.
+            if (!frame.HiddenRowsLeftOut && _shownFrame is { } shown && SameTextsWhateverTheirColours(shown.Texts, frame.Texts))
+            {
+                _pageReadAt = now;
+                return;
+            }
             if (_shownPage is not null && now - _pageReadAt < HoldPageMs) return;
         }
+        // No complete frame at all (the reader gave none for three refreshes: a search, a busy computer). The page shown
+        // stays as long, while the reader runs and the display has not gone off: a gap is not a reading.
+        else if (_shownPage is not null && now - _pageReadAt < HoldPageMs && _displays.State == A330ReaderState.Running
+                 && !(_displays.Newest(gauge) is { Drawn: false } off && now - off.ReadTicks <= 3L * RefreshMs))
+            return;
         string row;
         string? reason = null;
-        if (frame is { Complete: true, HiddenRowsLeftOut: false }) row = A330McduStatus.ReadingRow(gauge);
+        // A complete frame with no text on it is a dark screen (an MCDU without power still draws, measured 2026-12-01):
+        // off, not a page the reader has yet to sort.
+        if (frame is { Complete: true, HiddenRowsLeftOut: false })
+            row = frame.Texts.Count == 0 ? A330McduStatus.OffRow(gauge) : A330McduStatus.ReadingRow(gauge);
         else (row, reason) = _status.Row(_displays.State, _displays.StatusText, _displays.Newest(gauge), gauge, now);
         SetStatus(row);
         ShowStatusRow(row);
         Speak(_availability.Next(reason, pageShown: false));
+    }
+
+    /// <summary>True when two frames draw the same texts at the same places in the same fonts, whatever their colours
+    /// (a frame as read carries none).</summary>
+    private static bool SameTextsWhateverTheirColours(IReadOnlyList<A330Text> a, IReadOnlyList<A330Text> b)
+    {
+        if (a.Count != b.Count) return false;
+        for (int i = 0; i < a.Count; i++)
+        {
+            var x = a[i];
+            var y = b[i];
+            if (x.Order != y.Order || x.Text != y.Text || x.X != y.X || x.Baseline != y.Baseline || x.Font != y.Font
+                || x.Size != y.Size || !x.CharX.SequenceEqual(y.CharX)) return false;
+        }
+        return true;
     }
 
     /// <summary>True for a frame the window shows as a page: complete, on the MCDU's grid, its hidden rows left out.</summary>

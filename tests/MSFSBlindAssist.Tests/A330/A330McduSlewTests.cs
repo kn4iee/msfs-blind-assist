@@ -388,13 +388,15 @@ public sealed class A330McduSlewTests
         rig.RunHeld(200);
         Assert.Single(rig.Sent);
 
-        // No frame any more: the window shows its status row, and the key goes as it always has, with nothing said.
+        // No frame any more: a gap, through which the page shown stays (A330McduFormTests,
+        // A_gap_in_the_frames_keeps_the_page_shown_and_says_nothing). The press waits for nothing more: it is judged on
+        // that page, which has rows below, and goes, with nothing said.
         rig.Displays.Forget(A330Gauge.McduCaptain);
         rig.RunHeld(25);
         Assert.Equal(new[] { "INI_MCDU1_UARROW", "INI_MCDU1_UARROW" }, rig.Sent);
         Assert.Empty(rig.Held);
-        Assert.Equal(new[] { "Reading the captain's MCDU" },
-            w.Controls.Find("Screen", true).OfType<ListBox>().Single().Items.Cast<string>());
+        Assert.StartsWith("Title: DEPARTURES",
+            w.Controls.Find("Screen", true).OfType<ListBox>().Single().Items.Cast<string>().First());
         Assert.Empty(rig.Speech.All);
     }
 

@@ -46,7 +46,7 @@ internal sealed class A330McduStatus
         if (newest is { Drawn: false } off && nowMs - off.ReadTicks <= 3L * _refreshMs)
         {
             _countFrom = nowMs;
-            return new A330McduStatusRow(Capitalised(name) + " is off", null);
+            return new A330McduStatusRow(OffRow(gauge), null);
         }
 
         _countFrom ??= nowMs;
@@ -58,6 +58,10 @@ internal sealed class A330McduStatus
 
     /// <summary>"Reading the &lt;display&gt;": the reader is at work and the window has no page to show yet.</summary>
     public static string ReadingRow(A330Gauge gauge) => "Reading the " + A330GaugeNames.Name(gauge);
+
+    /// <summary>"&lt;Display&gt; is off": the display draws nothing, or draws a screen with no text on it (an MCDU
+    /// without power after it had been on still draws, dark: measured 2026-12-01).</summary>
+    public static string OffRow(A330Gauge gauge) => Capitalised(A330GaugeNames.Name(gauge)) + " is off";
 
     /// <summary>The status row over a page, the Fenix and FlyByWire windows' words.</summary>
     public const string PageRow = "MCDU: Connected";
