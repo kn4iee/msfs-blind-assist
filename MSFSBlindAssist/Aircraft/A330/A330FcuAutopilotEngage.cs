@@ -23,6 +23,9 @@ internal static class A330FcuAutopilotEngage
         return false;
     }
 
-    /// <summary>The button key to press, or null when nothing is pressed: only a definite OFF presses AP 1.</summary>
-    public static string? PressFor(Func<string, double?> read) => IsEngaged(read) == false ? Ap1Key : null;
+    /// <summary>The button key to press, or null when nothing is pressed: only a definite OFF presses AP 1, and only
+    /// when the calculator path can land the press (<c>SimConnectManager.CalcWriteCanLand</c>); otherwise nothing is
+    /// pressed and nothing is queued for later (the service retries).</summary>
+    public static string? PressFor(Func<string, double?> read, bool canLand)
+        => canLand && IsEngaged(read) == false ? Ap1Key : null;
 }

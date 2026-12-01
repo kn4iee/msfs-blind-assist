@@ -70,8 +70,8 @@ public partial class IniA330Definition
     /// never queued for later. Called from the UI thread ([SIM-20]).</summary>
     public override void EngageAutopilot(SimConnectManager simConnect)
     {
-        string? key = A330FcuAutopilotEngage.PressFor(simConnect.GetCachedVariableValue);
-        if (key == null || !simConnect.CalcWriteCanLand) return;
+        string? key = A330FcuAutopilotEngage.PressFor(simConnect.GetCachedVariableValue, simConnect.CalcWriteCanLand);
+        if (key == null) return;
         string? pulse = AutopilotButtons.FirstOrDefault(b => b.key == key).pulse;
         if (pulse != null) Pulse(simConnect, pulse);
     }

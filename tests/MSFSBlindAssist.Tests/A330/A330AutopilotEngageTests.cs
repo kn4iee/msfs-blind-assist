@@ -20,9 +20,17 @@ public class A330AutopilotEngageTests
     public void Engage_presses_AP1_once_when_it_is_off()
     {
         // the one state that presses, and what it presses is the AP 1 button's own press flag
-        string? key = A330FcuAutopilotEngage.PressFor(Read(0, 0));
+        string? key = A330FcuAutopilotEngage.PressFor(Read(0, 0), canLand: true);
         Assert.Equal("A330_AP1", key);
         Assert.Equal("INI_AP1_BUTTON", IniA330Definition.AutopilotButtons.Single(b => b.key == key).pulse);
+    }
+
+    [Fact]
+    public void Engage_does_not_press_when_the_calculator_path_cannot_land()
+    {
+        // both lights off, so the press is otherwise due: with no path to land it, nothing is pressed (and never queued)
+        Assert.Null(A330FcuAutopilotEngage.PressFor(Read(0, 0), canLand: false));
+        Assert.Equal("A330_AP1", A330FcuAutopilotEngage.PressFor(Read(0, 0), canLand: true));
     }
 
     [Theory]
@@ -33,9 +41,7 @@ public class A330AutopilotEngageTests
     [InlineData(1.0, 1.0)]
     public void Engage_does_nothing_when_an_autopilot_is_on(double? ap1, double? ap2)
     {
-        Assert.Null(A330FcuAutopilotEngage.PressFor(Read(ap1, ap2)));
-        // the definition's own call presses nothing and does not throw (never connected: nothing could be sent)
-        new IniA330Definition().EngageAutopilot(SeededSimConnectCache.With(("A330_AP1_ON", ap1 ?? double.NaN), ("A330_AP2_ON", ap2 ?? double.NaN)));
+        Assert.Null(A330FcuAutopilotEngage.PressFor(Read(ap1, ap2), canLand: true));
     }
 
     [Theory]
@@ -45,7 +51,7 @@ public class A330AutopilotEngageTests
     [InlineData(double.NaN, 0.0)]
     [InlineData(0.0, double.NaN)]
     public void Engage_never_presses_on_an_unread_state(double? ap1, double? ap2)
-        => Assert.Null(A330FcuAutopilotEngage.PressFor(Read(ap1, ap2)));
+        => Assert.Null(A330FcuAutopilotEngage.PressFor(Read(ap1, ap2), canLand: true));
 
     [Fact]
     public void IsAutopilotEngaged_reads_AP1_or_AP2()

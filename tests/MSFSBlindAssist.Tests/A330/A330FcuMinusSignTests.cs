@@ -73,6 +73,7 @@ public class A330FcuMinusSignTests
             def.GetVariables();
             def.OnDisplayPanelShown("test", SeededSimConnectCache.With((A330SharedKeys.MTrkfpa, 1), (A330SharedKeys.FcuFpa, -2.5)));
             Assert.True(def.TryGetDisplayOverride(A330SharedKeys.FcuVs, 0, out var row));
+            Assert.Equal("Flight path angle -2.5 degrees", row);
             Assert.DoesNotContain('−', row);
             return 0;
         });
