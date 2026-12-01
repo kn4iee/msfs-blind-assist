@@ -236,7 +236,7 @@ different aircraft built on the FlyByWire A32NX.
 
 Where the panels come from: `tools/a330-gen/curation.json` is read by the generator
 (`tools/a330-gen/generate_a330_map.py`), which writes `MSFSBlindAssist/Resources/a330_control_map.json`
-(552 controls in 50 panels). Never hand-edit the map ([INI-2]). The curation file holds every control's
+(553 controls in 50 panels). Never hand-edit the map ([INI-2]). The curation file holds every control's
 kind, panel, tier, guard, state read and proof, the panel order, each panel's control order, the naming
 tables and overrides, and what is left out and why. `tools/a330-gen/README.md` describes every field and
 every check. The generator has three data inputs, all in the repository:
@@ -277,14 +277,14 @@ back from `ELEVATOR TRIM POSITION` (the MCDU's THS) and said as the Fenix says i
 4.4"), or where the trim is when it did not get there. Nose down is refused aloud until its scale is
 measured. Everything else comes from the map.
 
-**Controls.** Of the 552 controls, 307 are selectors, 148 are buttons, 74 are continuous controls and 23
+**Controls.** Of the 553 controls, 307 are selectors, 148 are buttons, 74 are continuous controls and 24
 are status read-outs (the cockpit door's state among them: "Cockpit Door: Closed" or "Open", from
 `INI_COCKPIT_DOOR_OPEN`, as the Fenix's Cockpit Door panel says it; plan 13). By write mode: 280 set a position by value, 143 are momentary keys, 122 are
 toggles (120 of them push-buttons the aircraft toggles, pressed by one input-event set) and five write
 their own calculator line (the APU START line; the rudder trim's two nudges, the simulator's own
 `RUDDER_TRIM_LEFT` and `RUDDER_TRIM_RIGHT`; and the standby baro's two steps, below). Every control's id
 is its input event, as the simulator names it. A read-out with no event, the two nudges and the two
-steps use their own keys. Keys are listed in `tools/a330-gen/keys.txt` (553: every control's, and one
+steps use their own keys. Keys are listed in `tools/a330-gen/keys.txt` (554: every control's, and one
 retired, below).
 
 **The standby baro** (plan 13, measured 2026-12-01 in flight). Standby Instrument offers "ISIS Baro Inc"
@@ -346,9 +346,12 @@ never by its label. A cover is silent and not in the Ctrl+M list. What the measu
   Gear). They move only while it is open, so a pilot opens the outer guard first.
 
 **A key's press.** A push key with `press` is pressed by one input-event set (the radio and audio keys,
-master warning and caution, the chronos, AM); others by `_Push` / `_Release`. A key with a `state` reads
+master warning and caution, the chronos, AM, and since 2026-12-01 the clock's Chronometer and Reset keys,
+whose `_Push` and `_Release` did nothing); others by `_Push` / `_Release`. A key with a `state` reads
 it back once after its press: the selected radio, the transmit channel ("VHF 2", "Cabin", "None"), the
-chrono ("Running", "Stopped", "Reset"), AM, the ECAM page. The first officer's master keys share the
+chrono ("Running", "Stopped", "Reset"), AM, the ECAM page, and the clock's chronometer ("Running",
+"Stopped", from the read-out "Chronometer State", `INI_CHRONO_RUNNING`; the aircraft publishes no clock
+time, only whether its timers run). The first officer's master keys share the
 captain's state variables, so they carry none and say "pressed". A key of a family (keys sharing one
 state) carries `selects`, the value its press gives that state, and the app reads it instead of the
 key's label. The radio panels' VOR, LS, ADF, BFO and NAV keys are toggles, each with its own state, so
@@ -360,7 +363,7 @@ simulator's own audio is not known (its COM volume did not follow, 2026-11-28). 
 pairs of keys read one variable (both EFB power keys, both EFB brightness rockers, both autoland keys):
 the first is the variable's row and the second a silent copy.
 
-**`keys.txt`.** `tools/a330-gen/keys.txt` is the committed list of every key the map has ever had (553).
+**`keys.txt`.** `tools/a330-gen/keys.txt` is the committed list of every key the map has ever had (554).
 A key never changes or disappears: Ctrl+M settings, the First Officer (`IniAirbusKeys`), the FCU plan and
 the display windows hold them. A test fails when a regenerated map lacks one. A control that must go is
 listed in `retired_keys` with its commit and reason (one so far: `A330_RUD_TRIM`, the rudder trim knob,
@@ -369,7 +372,7 @@ left out above).
 **`unproven.txt`.** `tools/a330-gen/unproven.txt` lists every position (key, value, label) not yet proven
 by an indication the control does not write itself (an E/WD memo, a lower ECAM page, a lamp, or a
 simulator variable the aircraft drives). A control's own read proves nothing here: it reads back what was
-written. The map has 768 positions; 55 are proven and 713 are listed. Proven so far, by control:
+written. The map has 770 positions; 55 are proven and 715 are listed. Proven so far, by control:
 
 * Predictive windshear (2026-11-22, in flight: the E/WD memo PRED W/S OFF).
 * 2026-11-28: north reference (the RMI heading), the standby baro (standard pressure at STD) and five
@@ -413,7 +416,7 @@ own text, written the way the Fenix A320's rows write theirs. A control's label 
 
 * Tier 1 (140 controls), what a procedure of the simulator's own moves, in the order the procedures first
   use them. A switch's left and right (or 1 and 2) sit together.
-* Tier 2 (253), what is set once or as needed: tests, display options and read-outs.
+* Tier 2 (254), what is set once or as needed: tests, display options and read-outs.
 * Tier 3 (156), non-normal, emergency and maintenance controls.
 
 A guard sits just before its switch, in its switch's tier. One exception, the ruling of 2026-11-29 (the
