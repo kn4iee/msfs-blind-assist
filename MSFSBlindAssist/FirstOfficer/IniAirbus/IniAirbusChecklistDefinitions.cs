@@ -95,7 +95,7 @@ public static class IniAirbusChecklistDefinitions
             LeaveAlone(Auto("EPU_EXTPWR", "ELEC_POWER_UP", "External A: ON (if available)", S.ExtPowerOn, v => v > 0.5,
                     (e, _) => e.Set(k.ExtPower[0], 1)),
                 s => s.GetValue(S.ExtPowerAvailable) is var a && !double.IsNaN(a) && a < 0.5,
-                "No external power available. External power left off."),
+                "No external power available. External A left off."),
             Auto("EPU_ANN", "ELEC_POWER_UP", "Annunciator Light: BRIGHT", k.AnnLights,
                 v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.AnnLights, 1)),
             Auto("EPU_DOME", "ELEC_POWER_UP", IniAirbusFlowDefinitions.DomeBrightLabel, S.DomeBright, v => v > 0.5, SetDomeBright(k)),
@@ -129,7 +129,7 @@ public static class IniAirbusChecklistDefinitions
             Auto("PF_HOTAIR", "PREFLIGHT", "Hot air: ON", S.HotAirOn, v => v > 0.5, SetAll(k.HotAir, 1)),
             Auto("PF_PRESSMODE", "PREFLIGHT", "Mode Select: AUTO", k.PressMode,
                 v => Math.Abs(v - IniAirbusKeys.PressAuto) < 0.5, (e, _) => e.Set(k.PressMode, IniAirbusKeys.PressAuto)),
-            Reminder("PF_FIRE_ENG", "PREFLIGHT", "Engine 1 and 2 fire tests"),
+            Reminder("PF_FIRE_ENG", "PREFLIGHT", "Engine Fire Test"),
             Auto("PF_ALTRPTG", "PREFLIGHT", "TCAS Altitude: ON", k.AltReporting, v => v > 0.5, (e, _) => e.Set(k.AltReporting, 1)),
             Auto("PF_TCASTRAFFIC", "PREFLIGHT", "Traffic Selector: ALL", k.TcasTraffic, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.TcasTraffic, 1)),
             Auto("PF_FDS", "PREFLIGHT", "Captain and First Officer FD: ON", S.FdsOn, v => v > 0.5, SetAll(new[] { k.CaptFd, k.FoFd }, 1)),
@@ -155,7 +155,7 @@ public static class IniAirbusChecklistDefinitions
             LeaveAlone(Auto("BS_EXTPWR_OFF", "BEFORE_START", "External A and B: OFF", S.ExtPowerOff, v => v > 0.5,
                     SetAll(k.ExtPower, 0)),
                 s => !IniAirbusActionExecutor.IsApuAvailable(s.GetValue(k.ApuAvailLamp)),
-                "External power left on: the APU is not available."),
+                "External A and B left on: the APU is not available."),
             Auto("BS_SEATBELTS", "BEFORE_START", "Seatbelt Lights: ON", S.SeatBeltsOn, v => v > 0.5, (e, _) => e.SetSeatbeltSign(true)),
             Auto("BS_BEACON", "BEFORE_START", "Beacon Lights: ON", k.Beacon, v => v > 0.5, (e, _) => e.Set(k.Beacon, 1)),
             // the Headwind A330's FCU lines: each push is said sent, nothing reads it back yet
@@ -195,8 +195,8 @@ public static class IniAirbusChecklistDefinitions
         int at = k.StartOrder.ToList().IndexOf(n);
         int? before = at > 0 ? k.StartOrder[at - 1] : null;
         string text = before is { } b
-            ? $"Engine {n} master left as it is: engine {b} is not running yet, the engine mode selector is not at IGN START, the engine is running, or the aircraft is not on the ground."
-            : $"Engine {n} master left as it is: the engine mode selector is not at IGN START, the engine is running, or the aircraft is not on the ground.";
+            ? $"Engine {n} Master Cutoff left as it is: engine {b} is not running yet, the Engine Start Selector is not at IGN START, the engine is running, or the aircraft is not on the ground."
+            : $"Engine {n} Master Cutoff left as it is: the Engine Start Selector is not at IGN START, the engine is running, or the aircraft is not on the ground.";
         return new[]
         {
             LeaveAlone(Auto($"ES_ENG{n}", "ENGINE_START", $"Engine {n} Master Cutoff: ON", k.Master(n), v => v > 0.5,
@@ -297,7 +297,7 @@ public static class IniAirbusChecklistDefinitions
             ActionManual("AP_CABIN", "APPROACH", "Call All", (e, _) => e.Set(k.CabinCallAll, 1)),
             Reminder("AP_BARO", "APPROACH", "Set the altimeters to the local QNH when cleared"),
             Reminder("AP_MINIMUMS", "APPROACH", "Check minimums set on the MCDU approach page"),
-            Reminder("AP_ENGMODE", "APPROACH", "Set engine mode selector as required"))
+            Reminder("AP_ENGMODE", "APPROACH", "Set Engine Start Selector as required"))
     };
 
     // -----------------------------------------------------------------------
@@ -348,7 +348,7 @@ public static class IniAirbusChecklistDefinitions
             PerEngine(n => LeaveAlone(Auto($"SD_ENG{n}_OFF", "SHUTDOWN", $"Engine {n} master: OFF", k.Master(n), v => v < 0.5,
                     (e, _) => e.Set(k.Master(n), 0)),
                 s => NotOnGround(s) || !s.IsOn(IniAirbusKeys.ParkingBrake) || !s.IsOn(S.ApuOrExtPower),
-                $"Engine {n} master left on: not on the ground with the parking brake set and the APU or external power on.")),
+                $"Engine {n} Master Cutoff left on: not on the ground with the parking brake set and the APU or external power on.")),
             Auto("SD_ENGINES_OFF", "SHUTDOWN", "Engines: stopped", S.EnginesOff, v => v > 0.5, null),
             // in the simulator's parking order, as the flow: the transponder after the fuel pumps
             Auto("SD_SEATBELTS_OFF", "SHUTDOWN", "Seatbelt Lights: OFF", S.SeatBeltsOff, v => v > 0.5, (e, _) => e.SetSeatbeltSign(false)),

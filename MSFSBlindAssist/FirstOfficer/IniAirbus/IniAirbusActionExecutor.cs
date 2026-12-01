@@ -376,7 +376,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
 
     /// <summary>What is said when such a switch's read already shows the position wanted, so the panel would send nothing
     /// and nothing shows where the switch is: the Captain checks it, in the words FlowManager says a Captain reminder in
-    /// ("Captain action required: Check the centre tank pumps ON"). A flow step says it as its leave-alone text; a hand
+    /// ("Captain action required: Check Center L and R ON"). A flow step says it as its leave-alone text; a hand
     /// tick names the rows ("Captain action required: Check Center L and Center R"). Always said. Words only.</summary>
     internal static string CaptainCheckSentence(string what) => $"Captain action required: Check {what}";
 

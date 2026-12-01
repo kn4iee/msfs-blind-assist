@@ -367,6 +367,68 @@ public class IniAirbusPanelNamesTests
     }
 
     /// <summary>
+    /// The other lines spoken for a step or item that name a control name it by its panel name too: a leave-alone text, a
+    /// skip text (a step whose earlier step did not complete), a wait's label and a Captain reminder's. Prose, so each must
+    /// contain the name (ignoring case) rather than equal it. Not here: lines that name no panel control (the APU's AVAIL
+    /// light, the APU flap, the engines, the ground, the gear legs), reminders naming several controls ("Set IRS 1, 2 and 3
+    /// to NAV", "Set engine and wing anti-ice as required"), and the texts a cross-profile test pins: "APU flap to close"
+    /// (AirbusSecuringPowerOffTests) and the speed brake leave-alone (AirbusGroundSpoilers.LeaveAloneText, FOA-11).
+    /// </summary>
+    [Fact]
+    public void Leave_alone_skip_wait_and_reminder_lines_name_the_panels_controls()
+    {
+        var flows = IniAirbusFlowDefinitions.Build(Keys);
+        var groups = IniAirbusChecklistDefinitions.Build(Keys);
+        FlowStep<S> Step(string flow, string id) => flows.Single(f => f.Id == flow).Steps.Single(s => s.Id == id);
+        ChecklistItem<IniAirbusActionExecutor, S> Line(string group, string id) =>
+            groups.Single(g => g.Id == group).Items.Single(i => i.Id == id);
+        string mode = NameOf(Keys.EngineModeSelector), park = NameOf(IniAirbusKeys.ParkingBrake);
+        string autobrake = NameOf(IniAirbusKeys.Autobrake), spoilers = NameOf(IniAirbusKeys.SpoilersArmed);
+        string flaps = NameOf(IniAirbusKeys.Flaps), extA = NameOf(Keys.ExtPower[0]);
+
+        var lines = new List<(string Where, string? Text, string[] Names)>
+        {
+            ("flow EPU_EXTPWR leave-alone", Step("ELECTRICAL_POWER_UP", "EPU_EXTPWR").LeaveAloneText, new[] { extA }),
+            ("checklist EPU_EXTPWR leave-alone", Line("ELEC_POWER_UP", "EPU_EXTPWR").LeaveAloneText, new[] { extA }),
+            // its label's collective (both external power buttons)
+            ("checklist BS_EXTPWR_OFF leave-alone", Line("BEFORE_START", "BS_EXTPWR_OFF").LeaveAloneText, new[] { "External A and B" }),
+            ("flow TX_AUTOBRAKE leave-alone", Step("TAXI", "TX_AUTOBRAKE").LeaveAloneText, new[] { autobrake }),
+            ("checklist TX_AUTOBRAKE leave-alone", Line("TAXI", "TX_AUTOBRAKE").LeaveAloneText, new[] { autobrake }),
+            ("flow PF_FIRE_APU", Step("PREFLIGHT", "PF_FIRE_APU").Label, new[] { NameOf("A330_APU_FIRE_TEST") }),
+            ("checklist PF_FIRE_APU", Line("PREFLIGHT", "PF_FIRE_APU").Label, new[] { NameOf("A330_APU_FIRE_TEST") }),
+            ("flow PF_FIRE_ENG", Step("PREFLIGHT", "PF_FIRE_ENG").Label, new[] { NameOf("A330_ENG_FIRE_TEST") }),
+            ("checklist PF_FIRE_ENG", Line("PREFLIGHT", "PF_FIRE_ENG").Label, new[] { NameOf("A330_ENG_FIRE_TEST") }),
+            ("flow AS_SPOILERS_CAPT", Step("AFTER_START", "AS_SPOILERS_CAPT").Label, new[] { spoilers }),
+            ("flow AS_FLAPS_CAPT", Step("AFTER_START", "AS_FLAPS_CAPT").Label, new[] { flaps }),
+            ("flow AT_SPOILERS_CAPT", Step("AFTER_TAKEOFF", "AT_SPOILERS_CAPT").Label, new[] { spoilers }),
+            ("flow DC_AUTOBRAKE", Step("DESCENT", "DC_AUTOBRAKE").Label, new[] { autobrake }),
+            ("checklist DC_AUTOBRAKE", Line("DESCENT", "DC_AUTOBRAKE").Label, new[] { autobrake }),
+            ("flow AP_ENGMODE", Step("APPROACH", "AP_ENGMODE").Label, new[] { mode }),
+            ("checklist AP_ENGMODE", Line("APPROACH", "AP_ENGMODE").Label, new[] { mode }),
+            ("flow LD_SPOILERS_CAPT", Step("LANDING", "LD_SPOILERS_CAPT").Label, new[] { spoilers }),
+            ("flow AL_SPOILERS_CAPT", Step("AFTER_LANDING", "AL_SPOILERS_CAPT").Label, new[] { spoilers }),
+            ("flow AL_FLAPS_CAPT", Step("AFTER_LANDING", "AL_FLAPS_CAPT").Label, new[] { flaps }),
+            ("flow SD_PARKBRAKE_CAPT", Step("SHUTDOWN", "SD_PARKBRAKE_CAPT").Label, new[] { park }),
+            ("checklist SD_PARKBRAKE_CAPT", Line("SHUTDOWN", "SD_PARKBRAKE_CAPT").Label, new[] { park }),
+        };
+        foreach (int n in new[] { 1, 2 })
+        {
+            string master = NameOf(Keys.Master(n));
+            lines.Add(($"flow ES_ENG{n} skip", Step("ENGINE_START", $"ES_ENG{n}").RequiresStepSkipText, new[] { mode, master }));
+            lines.Add(($"flow ES_ENG{n}_WAIT", Step("ENGINE_START", $"ES_ENG{n}_WAIT").Label, new[] { master }));
+            lines.Add(($"checklist ES_ENG{n} leave-alone", Line("ENGINE_START", $"ES_ENG{n}").LeaveAloneText, new[] { master, mode }));
+            lines.Add(($"flow SD_ENG{n}_OFF skip", Step("SHUTDOWN", $"SD_ENG{n}_OFF").RequiresStepSkipText, new[] { park, master }));
+            lines.Add(($"checklist SD_ENG{n}_OFF leave-alone", Line("SHUTDOWN", $"SD_ENG{n}_OFF").LeaveAloneText, new[] { master, park }));
+        }
+
+        var problems = lines.SelectMany(l => l.Names
+                .Where(name => l.Text?.Contains(name, StringComparison.OrdinalIgnoreCase) != true)
+                .Select(name => $"{l.Where} \"{l.Text}\" does not say \"{name}\""))
+            .ToList();
+        Assert.True(problems.Count == 0, string.Join("\n", problems));
+    }
+
+    /// <summary>
     /// The read-back groups keep the Airbus card's words ([FOA-8]: the A320-family read-backs, the A330's included, follow
     /// the Nov 2021 Airbus normal checklist), so they are out of the panel-names rule. Each line says what the Headwind
     /// A330's line of the same group and id says, as it did before plan 06 Task 5 (the A330's read-backs are those lines,

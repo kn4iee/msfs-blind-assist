@@ -91,7 +91,7 @@ public static class IniAirbusFlowDefinitions
             Done(LeaveAlone(Skip(SW("EPU_EXTPWR", "External A: ON", k.ExtPower[0], 1),
                     s => s.GetValue(S.ExtPowerOn) > 0.5),
                 s => s.GetValue(S.ExtPowerAvailable) is var a && !double.IsNaN(a) && a < 0.5,
-                "No external power available. External power left off."), "EPU_EXTPWR"),
+                "No external power available. External A left off."), "EPU_EXTPWR"),
             Done(Skip(SW("EPU_ANN", "Annunciator Light: BRIGHT", k.AnnLights, 1),
                 s => s.IsPosition(k.AnnLights, 1)), "EPU_ANN"),
             Done(Skip(DomeBright("EPU_DOME", k), s => s.GetValue(S.DomeBright) > 0.5), "EPU_DOME"),
@@ -140,7 +140,7 @@ public static class IniAirbusFlowDefinitions
                 s => s.GetValue(S.HotAirOn) > 0.5), "PF_HOTAIR"),
             Done(Skip(SW("PF_PRESSMODE", "Mode Select: AUTO", k.PressMode, IniAirbusKeys.PressAuto),
                 s => s.IsPosition(k.PressMode, IniAirbusKeys.PressAuto)), "PF_PRESSMODE"),
-            Captain("PF_FIRE_ENG", "Engine 1 and 2 fire tests"),
+            Captain("PF_FIRE_ENG", "Engine Fire Test"),
             // its read is its own input event (EchoStep): never "Already set" from it
             Done(EchoStep(SW("PF_ALTRPTG", "TCAS Altitude: ON", k.AltReporting, 1), null, "TCAS Altitude ON"), "PF_ALTRPTG"),
             Done(Skip(SW("PF_TCASTRAFFIC", "Traffic Selector: ALL", k.TcasTraffic, 1),
@@ -231,7 +231,7 @@ public static class IniAirbusFlowDefinitions
             // never pressed OFF
             steps.Add(Requires(Stop(Done(Skip(SW($"ES_ENG{n}", $"Engine {n} Master Cutoff: ON", master, 1),
                     s => s.IsOn(master) || s.GetValue(S.RunningField(n)) > 0.5), $"ES_ENG{n}")),
-                "ES_MODE", $"Engine mode selector not at IGN START, so engine {n} master stays off."));
+                "ES_MODE", $"Engine Start Selector not at IGN START, so Engine {n} Master Cutoff stays off."));
             // 180 s, Stop on a timeout (nothing latched): the engine must read started — its AVAIL held
             // with N2 steady — before the next one is started
             steps.Add(Done(WaitForField($"ES_ENG{n}_WAIT", StartWaitLabel(n), S.StartedField(n), v => v > 0.5, 180,
@@ -253,11 +253,11 @@ public static class IniAirbusFlowDefinitions
     /// <summary>
     /// The engine-start wait's words. FlowManager speaks a wait's label as it starts, on a timeout and in
     /// "flow stopped. Unable to complete: …", so the label itself says what a failed start leaves behind:
-    /// the master stays ON (the First Officer never cuts fuel on a start it cannot judge) and the Captain
-    /// decides.
+    /// the master, by its panel name, stays ON (the First Officer never cuts fuel on a start it cannot judge)
+    /// and the Captain decides.
     /// </summary>
     internal static string StartWaitLabel(int engine) =>
-        $"Engine {engine} running. If the start fails, engine {engine} master stays ON; " +
+        $"Engine {engine} running. If the start fails, Engine {engine} Master Cutoff stays ON; " +
         $"Captain, set it OFF if the start has failed";
 
     // -----------------------------------------------------------------------
@@ -395,7 +395,7 @@ public static class IniAirbusFlowDefinitions
             Done(SW("AP_CABIN", "Call All", k.CabinCallAll, 1), "AP_CABIN"),
             Captain("AP_BARO", "Set the altimeters to the local QNH when cleared"),
             Captain("AP_MINIMUMS", "Check minimums set on the MCDU approach page"),
-            Captain("AP_ENGMODE", "Set engine mode selector as required"))
+            Captain("AP_ENGMODE", "Set Engine Start Selector as required"))
     };
 
     // -----------------------------------------------------------------------
@@ -506,7 +506,7 @@ public static class IniAirbusFlowDefinitions
             // (SD_PARKBRAKE) and the buses powered (SD_POWER_SOURCE stops the flow otherwise)
             Masters(n => Requires(Done(Skip(SW($"SD_ENG{n}_OFF", $"Engine {n} master: OFF", k.Master(n), 0),
                     s => s.IsPosition(k.Master(n), 0)), $"SD_ENG{n}_OFF"),
-                "SD_PARKBRAKE", $"Parking brake not read set, so engine {n} master stays on.")),
+                "SD_PARKBRAKE", $"Parking brake not read set, so Engine {n} Master Cutoff stays on.")),
             // nothing below runs until every engine reads stopped: the fuel pumps go off only then
             Done(WaitForField("SD_ENGINES_OFF", "Engines stopped", S.EnginesOff, v => v > 0.5, 120,
                 onTimeout: FlowStepFailurePolicy.Stop), "SD_ENGINES_OFF"),
