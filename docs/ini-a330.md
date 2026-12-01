@@ -117,7 +117,14 @@ different aircraft built on the FlyByWire A32NX.
   (moments later, with them), and now and then a frame with a text off the grid (logged once, with the text and its
   place): the window keeps the page it shows meanwhile, for up to 3 s after the last page read,
   then lists only "Reading the captain's MCDU" until a page comes, and takes no message from the scratchpad line of a
-  frame without them. The slew keys are never sent past a list's top or end, silently (a press at a list's end does
+  frame without them. Since 2026-12-01 the page also stays through a gap in the frames (as long, while the reader runs
+  and the display has not gone off), and for as long as the frames without them hold the very texts of the page shown
+  (that frame is the page: before, a page left alone flipped to "Reading" and back wherever the reader could not sort
+  its frame again, and a screen reader said each flip); a frame with no text on it (an MCDU without power still draws,
+  dark) lists "Captain's MCDU is off". The display reader of that day, 1.0.1, sorts a frame in a fraction of the time
+  (older ones failed on a slower computer or a faster simulator) and no longer reports the aircraft cold and dark in a
+  simulator just started as "not recognised"; 1.0.2 also reads an MCDU left on one page right after it starts (1.0.1
+  could list "Reading" for it until its page changed once). Its log's first line says its version. The slew keys are never sent past a list's top or end, silently (a press at a list's end does
   nothing, as on the other windows): the A330 counts such presses and the list then seems stuck (seen by the owner on
   ARRIVAL, 2026-11-22); a slew is judged only on a page, waiting up to 1.5 s for one. There is no AI read of the
   MCDU. The pixel reader the window used before (a forced pop-out read by a trained glyph matcher, and its training
@@ -453,7 +460,9 @@ displays itself; the app only receives frames (`Aircraft/A330/Display/`, measure
   (`ResetReader(true)`). It runs without a window in a kill-on-close job, so it ends with the app even
   on a crash, and each app instance has its own. If it exits by itself, or does not answer the app's
   `hello` within 5 s, the client starts it again after 5 s, at most three times in five minutes, then
-  reports `Failed`.
+  reports `Failed`. `Failed` is not for good (since 2026-12-01): a display newly wanted (a window opened)
+  or a flight reload gives the program a new run with a full restart budget, not within 5 s of its last
+  end, and never from a timer (`RunAgainIfFailed`). `NotInstalled` and `OutOfDate` stay final for the run.
 * **Protocol** (`A330ReaderProtocol`, version 1): one JSON object a line on its standard input and
   output. The app sends `hello`, `want` (a display and a refresh), `release`, `reset` and `quit`; the
   reader sends its `hello` with its version (another version is `OutOfDate`), its state, frames and the
@@ -472,13 +481,16 @@ displays itself; the app only receives frames (`Aircraft/A330/Display/`, measure
   the simulator", "this simulator version is not recognised yet", "the display reader is out of date" and
   "the display reader stopped" last. A lasting one is spoken once, 30 s after the aircraft became active
   at the earliest, with "The MCDU window cannot read its screen." (`A330ReaderNotice`, through the
-  non-interrupting announce); "A330 displays ready" follows once if it then reads.
+  non-interrupting announce; a stopped reader's also says "Open the MCDU window again to restart the
+  reader."); "A330 displays ready" follows once if it then reads.
 * **The display window** (`Forms/IniA330/A330DisplayWindow.cs`), the base of every display window: the
   list of `Rows(Latest)`, kept in place every refresh; without a complete frame one status row (the state's
   words, "<Display> is off", "Reading the <display>", and after 30 s "The display reader cannot read the
   <display>"); "Colours not read yet" and "List rows not read yet" above the rows for a window that needs
   them; the cockpit controls under the list (`A330KeyRow`: a button or a list of positions, labelled with
-  the control's state, pressed through `PressFromWindow`). After a gap in frames the pilot's row is kept.
+  the control's state, pressed through `PressFromWindow`). Through a gap in the frames the last complete
+  frame's rows stay for 3 s (`HoldFrameMs`, since 2026-12-01; `Rows` is called with that frame again at each
+  refresh), while the reader runs and the display has not gone off; after a longer gap the pilot's row is kept.
   A derived window may list rows of its own while no complete frame has come (`RowsWithoutFrame`), and its
   `Rows` leaves out anything that could be a hidden list row while `HiddenRowsLeftOut` is false. F5
   refreshes, Escape closes; the window never speaks.

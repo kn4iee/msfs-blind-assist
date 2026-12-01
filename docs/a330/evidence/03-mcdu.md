@@ -157,3 +157,74 @@ The not-slewed DEPARTURES frame through the window's rules lists exactly the coc
 the four runways each with its course and ILS, `<RETURN` and an empty scratchpad line. Colours came with most texts
 (white, green, cyan, amber, magenta). Put back: the first officer's MCDU left on that DEPARTURES list, FROM/TO EDDF/EDDM in
 the FMS.
+
+## 2026-12-01, on the ground: "Reading the captain's MCDU" again and again, and the slow first page
+
+Reports from pilots flying the branch at dc990edcb with the display reader 1.0.0: many "Reading the captain's MCDU" (or
+the first officer's), worst at cruise with a page left alone ("never ending messages", a page coming back only after a
+change of page), and a long wait for the first page. MSFS 2024 1.9.24.0, the A330-300 (GE) at KATL, loaded cold and dark
+in a simulator just started; powered by Claude on both batteries and external power A, the ADIRS in NAV, the flight
+uplinked from the INIT page's request, INIT B and PERF TAKE OFF filled. MSFSBA closed: the reader was run on its own,
+every line it sent recorded with its time, and the window's rules applied to the recording. What the reader does inside
+is its private reference's to say; here, what the app saw of it.
+
+**What a frame without `hiddenRowsLeftOut` did to the window.** The window lists only frames with it, keeps the page
+shown for 3 s without one, then lists "Reading the captain's MCDU"; the next frame with it brings the page back. The
+list has the focus, so a screen reader says each of the two changes.
+
+| Reader | Run | Frames in the time | With `hiddenRowsLeftOut` | The window |
+| --- | --- | --- | --- | --- |
+| 1.0.0 | as built, a still PERF TAKE OFF, 90 s | 376 | 374 | the page throughout |
+| 1.0.0 | slowed to 1.3 and to 1.6 times its time (as a slower computer, or a faster simulator, is to it), 90 s | 357 | 0 | "Reading the captain's MCDU" for good |
+| 1.0.1 | slowed to 1.6 times, 60 s | 249 | 247 | the page throughout |
+| 1.0.1 | slowed to 3 times, both MCDUs wanted, 60 s | 249 each | 247 each | the page throughout |
+
+The two frames without it in each 1.0.1 run are the first two, before the reader had sorted the page once. Between "as
+built" and "slowed" lies the flipping the pilots heard: a page sorted now and then. With 1.0.1 every page stepped
+through was sorted on each of three tries: MCDU MENU, INIT A and B, F-PLN and three slews, LAT REV, DEPARTURES, VERT
+REV, PERF TAKE OFF, CLB, CRZ, DES, APPR and GO AROUND, PROG, RADIO NAV, DATA INDEX 1 and 2, FUEL PRED, SEC INDEX, ATSU
+MENU, DIR TO.
+
+**The first page.** Cold and dark in a simulator just started, reader 1.0.0 said "NotRecognised" 0.7 s after the hello
+(the app: "A330 displays unavailable: this simulator version is not recognised yet", and "MCDU disconnected" in the
+window), and looked again after 5, 10, 20 and 40 s, then every 60 s. Recorded: the aircraft powered at about 55 s, the
+next look at 75.7 s, Running at 80.6 s, the first frame with `hiddenRowsLeftOut` at 81.4 s. Left dark for a few minutes
+first, the wait after power is up to a minute. Reader 1.0.1 takes cold and dark for what it is; this was not measured
+in a simulator just started (the aircraft had been powered by then): to check at the next cold start, where the window
+should list "Captain's MCDU is off" and show the page within a few seconds of power.
+
+**Power off and on, reader 1.0.1** (the batteries and external power A off for 50 s): the frames went on, complete and
+with no text (the MCDU still draws, dark), and the window's rules listed "Reading the captain's MCDU" for as long;
+the page was back 6 s after the power, with `hiddenRowsLeftOut` at once, and the FMS had kept the flight.
+
+**What changed in the window** (`IniA330CduForm`, tests in `A330McduFormTests`): a frame without `hiddenRowsLeftOut`
+that holds the very texts of the page shown is that page, for as long as it comes (so a page left alone never flips,
+whatever the reader manages); the page also stays its 3 s through a gap in the frames, while the reader runs and the
+display has not gone off; a complete frame with no text lists "Captain's MCDU is off".
+
+**Other displays that day, reader 1.0.1:** both PFDs, the E/WD, the lower ECAM, the first officer's ND and the ISIS gave
+complete frames; the captain's ND gave none while it stood still (as a still MCDU right after the reader has looked
+for it, plan 03's record); no DCDU, as before.
+
+**A still MCDU right after the reader had looked for the displays, later that day (reader 1.0.2).** The same aircraft,
+both MCDU pages left alone, the reader started with nothing remembered from an earlier start, each reader as built:
+
+| Reader | Captain's MCDU | First officer's MCDU |
+| --- | --- | --- |
+| 1.0.1 | complete in 2.8 s | no complete frame until its page changes (the window: "Reading the first officer's MCDU", and after 30 s "The display reader cannot read the first officer's MCDU") |
+| 1.0.2 | complete in 2.7 s | complete in 2.7 s |
+
+Reader 1.0.2 as the app runs it, both MCDUs wanted, 40 s: Running at 3.4 s, complete frames of both from the first,
+frames with `hiddenRowsLeftOut` from 6.9 s on (139 of each MCDU's 155; the 16 without are those before), so the window
+shows the page 7 s after the reader starts with nothing remembered and keeps it. A PFD or an ND that stands still right
+after such a start still gives no complete frame until it changes: for plans 08 and 09, whose windows will meet it.
+
+**The simulator paused** (reader 1.0.1, measured the same day): the displays are still drawn and read, frames with
+`hiddenRowsLeftOut` as unpaused. Nothing to change.
+
+**What changed in the app after it** (2026-12-01, later): `A330DisplayWindow`, the base of the display windows still to
+come, keeps the last complete frame's rows through a gap in the frames for 3 s as the MCDU window does (`HoldFrameMs`;
+it listed "Reading the <display>" at once, and a screen reader says each such change); a reader that has stopped
+(`Failed`: its program ended four times in five minutes) gets a new run when a display's window is opened or the flight
+is reloaded, where it stayed stopped until the aircraft was left (`A330ReaderClient.RunAgainIfFailed`), and its spoken
+notice says so ("Open the MCDU window again to restart the reader.").

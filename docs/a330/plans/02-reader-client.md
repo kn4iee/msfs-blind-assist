@@ -241,6 +241,7 @@ As plan 01's Task 0, with this file's path and `docs(a330): claim plan 02` (`Pla
 ## Handoff to plan 12
 
 - **Pilot-facing:** the notice and the status wording, for the guide's "Things to know". Nothing else by itself.
+- **Pilot-facing, added 2026-12-01, for the guide's "Things to know" and the changelog:** when BA says "A330 displays unavailable: the display reader stopped. The MCDU window cannot read its screen. Open the MCDU window again to restart the reader.", opening the MCDU window again (or any display window, or reloading the flight) starts the reader again, and "A330 displays ready" follows once it reads. Before, it stayed stopped until another aircraft was chosen or BA was restarted.
 - **Rule proposals:** INI-10: nothing in this repository reads the A330's displays itself; display text comes only from the reader program through `A330ReaderClient`, and public text never says how the reader works. INI-11: only a frame with `Complete` true is shown or spoken (`IA330Displays.Latest`); `Newest` is for pairing single texts and for saying "reading", never for a page. INI-12: a fixture is a frame in the protocol's form and nothing else.
 - **Frozen files:** the release and preview workflows build the reader program and place it beside the app (plan 12's Task 2); `docs/updates.md` if it lists what a release carries.
 - **Request for a frozen file (plan 01's `IniA330Definition.Handlers.cs`):** `PressFromWindow` writes through
@@ -254,6 +255,13 @@ As plan 01's Task 0, with this file's path and `docs(a330): claim plan 02` (`Pla
   leaves out anything that could be a hidden list row while `HiddenRowsLeftOut` is false; the base only adds "List
   rows not read yet". The key rows are `KeyRows` (not `Keys`, which would hide the key enumeration). The events of
   `IA330Displays` come on any thread, possibly out of order: marshal, and read `State` / `Latest` in the handler.
+  Since 2026-12-01 the base keeps the last complete frame's rows for 3 s through a gap in the frames
+  (`HoldFrameMs`), calling `Rows` with that same frame at each refresh, so a window's own values in its rows stay
+  current and `RowsWithoutFrame` is asked only once the 3 s are over, the reader is not Running, or the display is
+  off. A display that stands still right after the reader has looked for the displays may give no complete frame
+  until it changes (a PFD or an ND; the MCDUs no longer, with reader 1.0.2): the window then lists "Reading the
+  <display>" and after 30 s "The display reader cannot read the <display>", so plans 08 and 09 check their
+  windows on a display left alone.
 - **For the owner (the public-text rule):** `A330ReaderTransport.cs` reaches `KillOnCloseJob` through the namespace
   it lives in today (since e3fd30c11). Whether the job moves to a neutral namespace before the pull request is the
   owner's call; it touches frozen `Services/` files.
@@ -277,6 +285,11 @@ As plan 01's Task 0, with this file's path and `docs(a330): claim plan 02` (`Pla
 Kept in this file only, so no other plan's push ever touches it.
 
 - **Status:** landed (the two in-sim checks wait on the owner)
+- **Status (2026-12-01):** two changes after the freeze, at the owner's word ("Fix all gaps that are found", after the day's measurements of pilots' reports; plan 03's evidence file, "2026-12-01, on the ground"), by kn4iee with Claude, in this plan's own files. Each reverses a ruling of this record, which stays below as it was made:
+  - `A330DisplayWindow` keeps the last complete frame's rows for 3 s through a gap in the frames (`HoldFrameMs`), as the MCDU window keeps its page: it listed "Reading the <display>" at once, the reader gives no complete frame for a second or two while it looks for a display again, and a screen reader says each change of the list. The rows are composed again from that frame at each refresh; a display that goes off, a reader that is not Running and a window hidden and shown again end it at once. Three tests added to `A330DisplayWindowTests`, three brought in line (they expected "Reading" at the first refresh without a frame).
+  - `Failed` is no longer final within a run ("within a run `NotInstalled`, `OutOfDate` and `Failed` are final", below): a display newly wanted (a window opened) or a flight reload gives the program a new run with a full restart budget, not within 5 s of its last end, and never from a timer, so a program that keeps ending is said once and is not started over and over in the background (`A330ReaderClient.RunAgainIfFailed`; four tests added to `A330ReaderClientTests`). `NotInstalled` and `OutOfDate` stay final. The notice for `Failed` ends "Open the MCDU window again to restart the reader." (`A330ReaderNotice.RestartHint`, one test added).
+  - Not changed, and why: the 5 s allowed for the reader's `hello` (the reader answers it at once, and the count starts only after its program has been started; no report or measurement shows it missed); starting the program off the UI thread (no measurement shows the start is slow, and the reader's first log line carries its version for the next report).
+  - The whole suite with no filter, on the branch as pushed (with plan 13's commits of the same day): 28,870 passed, 0 failed.
 - **Claimed by:** kn4iee
 - **Worked by:** kn4iee, with Claude (subagent-driven development)
 - **Started:** 2026-11-22, from b9aa5d0a3 (the branch tip: e5c9d2b6a plus plan 01's two record commits)
