@@ -428,6 +428,7 @@
    "Clocks": [
     "A330_CLOCK_GPS",
     "A330_CLOCK_CHR",
+    "A330_CLOCK_CHR_STATE",
     "A330_CLOCK_RST",
     "A330_CLOCK_ET",
     "A330_CLOCK_DATE"
@@ -6991,7 +6992,34 @@
    "panel": "Clocks",
    "tier": 1,
    "kind": "button",
-   "mode": "push"
+   "mode": "push",
+   "press": 1,
+   "state": "INI_CHRONO_RUNNING",
+   "notes": "its _Push and _Release changed nothing; one set of 1 started the clock's chronometer (INI_CHRONO_RUNNING and INI_CHRONO_STARTED 0 to 1) and a second set stopped it (running 0, started still 1) (measured 2026-12-01 in flight)"
+  },
+  "A330_CLOCK_CHR_STATE": {
+   "key": "A330_CLOCK_CHR_STATE",
+   "section": "Main Instrument Panel",
+   "panel": "Clocks",
+   "tier": 2,
+   "kind": "status",
+   "mode": "set",
+   "read": "INI_CHRONO_RUNNING",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "name": "0",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "name": "1",
+     "proven": false
+    }
+   ],
+   "notes": "the aircraft's flag for the clock's chronometer: 1 after the key's first set, 0 after its second and after Reset (measured 2026-12-01 in flight); the clock's own display was not seen, and the aircraft publishes no chronometer time"
   },
   "AIRLINER_CLOCK_RST": {
    "key": "A330_CLOCK_RST",
@@ -6999,7 +7027,9 @@
    "panel": "Clocks",
    "tier": 2,
    "kind": "button",
-   "mode": "push"
+   "mode": "push",
+   "press": 1,
+   "notes": "its _Push and _Release changed nothing; one set of 1 reset the stopped chronometer (INI_CHRONO_STARTED 1 to 0) (measured 2026-12-01 in flight)"
   },
   "AIRLINER_CLOCK_RUN": {
    "key": "A330_CLOCK_ET",
@@ -12800,6 +12830,11 @@
    "aircraft_says": null,
    "why": "the aircraft has no string for it: a read-out, not one of the aircraft's controls; the Fenix's row name, in Title Case"
   },
+  "A330_CLOCK_CHR_STATE": {
+   "label": "Chronometer State",
+   "aircraft_says": null,
+   "why": "the aircraft has no string for it: a read-out, not one of the aircraft's controls; named after its key's row, in Title Case"
+  },
   "A330_ISIS_BARO_INC": {
    "label": "ISIS Baro Inc",
    "aircraft_says": null,
@@ -13826,6 +13861,18 @@
     "label": "On",
     "aircraft_says": "PRESS",
     "why": "the aircraft's string names the action; today's state word kept"
+   }
+  },
+  "A330_CLOCK_CHR_STATE": {
+   "0": {
+    "label": "Stopped",
+    "aircraft_says": null,
+    "why": "the aircraft has no string for it: a read-out's position; the word the glareshield chronos' read-outs use, in Title Case"
+   },
+   "1": {
+    "label": "Running",
+    "aircraft_says": null,
+    "why": "the aircraft has no string for it: a read-out's position; the word the glareshield chronos' read-outs use, in Title Case"
    }
   },
   "A330_CKPT_DOOR_OPEN": {

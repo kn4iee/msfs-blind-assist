@@ -210,6 +210,27 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(("measured", "2026-12-01"), (run["proof"]["kind"], run["proof"]["measured"]))
         self.assertIn("INI_ET_RUNNING", run["proof"]["text"])
 
+    def test_the_clocks_chronometer_keys_take_one_set(self):
+        # plan 13, measured 2026-12-01 in flight: the clock's Chronometer and Reset keys ignore _Push and _Release (the
+        # owner's press from the panel started no chronometer); one set of 1 starts it (INI_CHRONO_RUNNING and
+        # INI_CHRONO_STARTED 0 to 1), a second stops it (running 0, started 1), and one set of Reset resets it (started
+        # 0). The Chronometer key reads its state back from a read-out of the running flag
+        gen = load_generator()
+        curation = gen.load_curation()
+        by = {c["key"]: c for c in gen.build_controls(curation)}
+        chr_key, rst = by["A330_CLOCK_CHR"], by["A330_CLOCK_RST"]
+        self.assertEqual(("button", "push", 1, "INI_CHRONO_RUNNING"),
+                         (chr_key["kind"], chr_key["mode"], chr_key["press"], chr_key["state"]))
+        self.assertEqual(("button", "push", 1), (rst["kind"], rst["mode"], rst["press"]))
+        self.assertNotIn("state", rst)   # no variable says "reset" by itself: it says "pressed"
+        state = by["A330_CLOCK_CHR_STATE"]
+        self.assertEqual(("status", "INI_CHRONO_RUNNING", "Chronometer State", "Clocks"),
+                         (state["kind"], state["read"], state["label"], state["panel"]))
+        self.assertEqual([(0, "Stopped"), (1, "Running")], [(p["value"], p["label"]) for p in state["positions"]])
+        order = curation["control_order"]["Main Instrument Panel"]["Clocks"]
+        self.assertEqual(order.index("A330_CLOCK_CHR") + 1, order.index("A330_CLOCK_CHR_STATE"))
+        self.assertIn("A330_CLOCK_CHR_STATE", gen.load_keys())
+
     def test_the_cockpit_door_read_out_is_in_the_map(self):
         # plan 13 (2026-12-01): the Fenix's Cockpit Door panel says the door Closed or Open; the A330's lock switch opens
         # and closes it, and INI_COCKPIT_DOOR_OPEN follows the door (plan 04, measured 2026-11-29: 0 to 1 at the lock's
@@ -377,8 +398,9 @@ class MapFieldTests(unittest.TestCase):
         # 21, the first officer's five radio selection keys (INI_SELECTED_RADIO_FO), and (2026-11-28) the two chronos, the
         # two AM keys and both sides' seven transmit keys (INI_CPT_ / INI_FO_TRANSMIT_CHANNEL); Task 5 (2026-11-29): the third
         # radio panel's five radio keys (INI_SELECTED_RADIO_COM3), the third audio panel's nine transmit keys
-        # (INI_STBY_TRANSMIT_CHANNEL) and both sides' SAT 1 and SAT 2 transmit keys
-        self.assertEqual(62, len(withstate))
+        # (INI_STBY_TRANSMIT_CHANNEL) and both sides' SAT 1 and SAT 2 transmit keys; plan 13 (2026-12-01): the clock's
+        # Chronometer key (INI_CHRONO_RUNNING)
+        self.assertEqual(63, len(withstate))
         for e in withstate:
             self.assertEqual("button", e["kind"], e["key"])
             self.assertTrue(e["state"].startswith("INI_"), e["key"])
@@ -566,6 +588,10 @@ MEASURED_SET_KEYS = [
     # the same survey: the sidesticks' AP disconnects: a set moved INI_SIDESTICK_DISCO_SOUND_LEFT / _RIGHT (a latched sound
     # flag, not a state), their _Push / _Release nothing: the set is the route that reaches the aircraft
     "A330_CPT_AP_DISC", "A330_FO_AP_DISC",
+    # measured 2026-12-01 in flight (plan 13): the clock's Chronometer and Reset keys ignored _Push / _Release; one set of 1
+    # started the chronometer (INI_CHRONO_RUNNING 0 to 1), a second stopped it, and one set of Reset reset it
+    # (INI_CHRONO_STARTED 1 to 0)
+    "A330_CLOCK_CHR", "A330_CLOCK_RST",
     # measured 2026-11-29 (evening) with the hydraulics on: the rudder trim reset's _Push / _Release left the trim where it
     # was; one set of 1, again of 1, or of 0 each put RUDDER_TRIM_ACTUAL_ANGLE back to 0 within 3 s
     "A330_RUD_TRIM_RESET",
@@ -1405,8 +1431,8 @@ class ClaudeRulingTests(unittest.TestCase):
             checked += 1
         # 17, and (Task 5) the third radio panel's selected radio and transmit read-outs, the emergency call cover and the
         # ISIS brightness read-out; and (2026-11-29, evening) the rudder trim read-out and its two nudges; and (plan 13)
-        # the cockpit door read-out, the standby baro's two steps and its read-out
-        self.assertEqual(28, checked)
+        # the cockpit door read-out, the standby baro's two steps and its read-out, the clock's chronometer state
+        self.assertEqual(29, checked)
 
     def test_a_label_stays_within_the_apps_width(self):
         gen = load_generator()

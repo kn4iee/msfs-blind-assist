@@ -74,6 +74,9 @@ public class A330PanelButtonTests
         "A330_CPT_BTN_SAT1", "A330_CPT_BTN_SAT2", "A330_FO_BTN_SAT1", "A330_FO_BTN_SAT2",
         // the sidesticks' AP disconnects: a set moved a latched sound flag, their _Push and _Release nothing
         "A330_CPT_AP_DISC", "A330_FO_AP_DISC",
+        // measured 2026-12-01 in flight (plan 13): the clock's Chronometer and Reset keys ignored _Push and _Release; one
+        // set started the chronometer (INI_CHRONO_RUNNING 0 to 1), a second stopped it, and one set of Reset reset it
+        "A330_CLOCK_CHR", "A330_CLOCK_RST",
     };
 
     [Fact]

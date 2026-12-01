@@ -6994,7 +6994,35 @@
    "label": "Chronometer",
    "kind": "button",
    "event": "AIRLINER_CLOCK_CHR",
-   "mode": "push"
+   "mode": "push",
+   "press": 1,
+   "notes": "its _Push and _Release changed nothing; one set of 1 started the clock's chronometer (INI_CHRONO_RUNNING and INI_CHRONO_STARTED 0 to 1) and a second set stopped it (running 0, started still 1) (measured 2026-12-01 in flight)",
+   "state": "INI_CHRONO_RUNNING"
+  },
+  {
+   "key": "A330_CLOCK_CHR_STATE",
+   "section": "Main Instrument Panel",
+   "panel": "Clocks",
+   "label": "Chronometer State",
+   "kind": "status",
+   "event": null,
+   "mode": "set",
+   "read": "INI_CHRONO_RUNNING",
+   "positions": [
+    {
+     "value": 0,
+     "input": 0,
+     "label": "Stopped",
+     "proven": false
+    },
+    {
+     "value": 1,
+     "input": 1,
+     "label": "Running",
+     "proven": false
+    }
+   ],
+   "notes": "the aircraft's flag for the clock's chronometer: 1 after the key's first set, 0 after its second and after Reset (measured 2026-12-01 in flight); the clock's own display was not seen, and the aircraft publishes no chronometer time"
   },
   {
    "key": "A330_CLOCK_RST",
@@ -7003,7 +7031,9 @@
    "label": "Reset",
    "kind": "button",
    "event": "AIRLINER_CLOCK_RST",
-   "mode": "push"
+   "mode": "push",
+   "press": 1,
+   "notes": "its _Push and _Release changed nothing; one set of 1 reset the stopped chronometer (INI_CHRONO_STARTED 1 to 0) (measured 2026-12-01 in flight)"
   },
   {
    "key": "A330_CLOCK_ET",
