@@ -406,6 +406,7 @@ public class IniAirbusPanelNamesTests
             ("flow AP_ENGMODE", Step("APPROACH", "AP_ENGMODE").Label, new[] { mode }),
             ("checklist AP_ENGMODE", Line("APPROACH", "AP_ENGMODE").Label, new[] { mode }),
             ("flow LD_SPOILERS_CAPT", Step("LANDING", "LD_SPOILERS_CAPT").Label, new[] { spoilers }),
+            ("flow LD_SPOILERS_CHECK skip", Step("LANDING", "LD_SPOILERS_CHECK").RequiresStepSkipText, new[] { spoilers }),
             ("flow AL_SPOILERS_CAPT", Step("AFTER_LANDING", "AL_SPOILERS_CAPT").Label, new[] { spoilers }),
             ("flow AL_FLAPS_CAPT", Step("AFTER_LANDING", "AL_FLAPS_CAPT").Label, new[] { flaps }),
             ("flow SD_PARKBRAKE_CAPT", Step("SHUTDOWN", "SD_PARKBRAKE_CAPT").Label, new[] { park }),

@@ -421,7 +421,10 @@ public static class IniAirbusFlowDefinitions
     /// in the shared words. The write is the First Officer's only once <see cref="IniAirbusKeys.SpoilerArmWriteMeasured"/>
     /// (Task 4 measures the arm through the First Officer's route): the arm, read back, ticks its own line and the
     /// Landing Checklist's "Spoilers: ARMED". Until then the Captain arms: the reminder (which warns instead of saying
-    /// ARM over an extended speed brake, defect 12), then the read-only check that ticks the same two lines.
+    /// ARM over an extended speed brake, defect 12), then the read-only check that ticks the same two lines. The check
+    /// builds on the reminder: a reminder left alone skips it at once, with <see cref="SpoilersNotCheckedText"/>, so the
+    /// pilot never hears a wait, a timeout or "Skipping: Ground spoilers: ARMED" after "Left as it is", and the gear
+    /// check (FO-13) is not held 15 s.
     /// </summary>
     private static Step[] SpoilerArm(IniAirbusKeys k)
     {
@@ -436,10 +439,19 @@ public static class IniAirbusFlowDefinitions
         {
             LeaveAlone(Skip(Captain("LD_SPOILERS_CAPT", "Ground spoilers: ARM"), s => s.IsOn(IniAirbusKeys.SpoilersArmed)),
                 SpeedBrakeExtended, AirbusGroundSpoilers.LeaveAloneText),
-            Also(Done(Skip(WaitForField("LD_SPOILERS_CHECK", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, v => v > 0.5, 15),
-                s => s.IsOn(IniAirbusKeys.SpoilersArmed)), "LD_SPOILERS_ARM"), "LDC_MEMO_SPLRS"),
+            Requires(Also(Done(Skip(WaitForField("LD_SPOILERS_CHECK", "Ground spoilers: ARMED", IniAirbusKeys.SpoilersArmed, v => v > 0.5, 15),
+                    s => s.IsOn(IniAirbusKeys.SpoilersArmed)), "LD_SPOILERS_ARM"), "LDC_MEMO_SPLRS"),
+                "LD_SPOILERS_CAPT", SpoilersNotCheckedText),
         };
     }
+
+    /// <summary>
+    /// What the Landing flow says when its spoilers' check is skipped because the reminder before it was left alone over
+    /// an extended speed brake: a line that agrees with the shared "Left as it is". Silence would be better (the Fenix
+    /// says only its leave-alone), but FlowManager speaks a dependency skip's text and FlowStepDependencyIdTests requires
+    /// one, so a silent skip needs a shared change (plan 12).
+    /// </summary>
+    internal const string SpoilersNotCheckedText = "Ground spoilers not checked while the speed brake is extended.";
 
     /// <summary>True while the speed brake lever reads extended; unread is not extended.</summary>
     internal static bool SpeedBrakeExtended(S s) => AirbusGroundSpoilers.FbwSpeedBrakeExtended(s.GetValue(IniAirbusKeys.SpeedBrake));

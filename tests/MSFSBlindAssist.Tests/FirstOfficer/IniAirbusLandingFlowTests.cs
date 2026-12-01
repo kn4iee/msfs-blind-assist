@@ -97,6 +97,106 @@ public class IniAirbusLandingFlowTests
         Assert.Empty(writes);
     }
 
+    // ------------------------------------------------------------ the whole Landing flow, the arm the Captain's
+
+    /// <summary>The landing memo and the gear read set (seat belts on, flaps FULL, the lever and every leg down), so the
+    /// two checks after the spoilers are "Already set" at once and a run's length is the spoilers' alone.</summary>
+    private static readonly (string Key, double Value)[] MemoAndGearDown =
+    {
+        (IniAirbusKeys.A330.SeatBelts, 1), (IniAirbusKeys.Flaps, 4),
+        (IniAirbusKeys.GearLever, 1), (IniAirbusKeys.GearNose, 100), (IniAirbusKeys.GearLeft, 100), (IniAirbusKeys.GearRight, 100),
+    };
+
+    /// <summary>The whole Landing flow (the flag off) through a real FlowManager: every line said, in order, and when each
+    /// step ended, from the run's start.</summary>
+    private static async Task<(List<string> Said, Dictionary<string, TimeSpan> Ended, FlowManager<IniAirbusActionExecutor, S> Flow,
+        ChecklistManager<IniAirbusActionExecutor, S> Checklist, List<(string, int)> Writes)> RunLanding(
+        double speedBrake, Action<MSFSBlindAssist.SimConnect.SimConnectManager, FlowStep<S>>? onStepStarted = null)
+    {
+        var sc = SeededSimConnectCache.ConnectedWith(MemoAndGearDown.Append((SpeedBrake, speedBrake)).Append((Armed, 0.0)).ToArray());
+        var state = new S(Off);
+        state.SetSimConnect(sc);
+        var exec = new IniAirbusActionExecutor(Off);
+        var writes = new List<(string, int)>();
+        exec.WriteAsked = (k, v) => writes.Add((k, v));
+        var speech = new GatedSpeechCapture();
+        var checklist = new ChecklistManager<IniAirbusActionExecutor, S>(state, exec, IniAirbusChecklistDefinitions.Build(Off));
+        var fm = new FlowManager<IniAirbusActionExecutor, S>(state, exec, checklist, speech);
+        var clock = Stopwatch.StartNew();
+        var ended = new Dictionary<string, TimeSpan>();
+        fm.StepStarted += (_, step, _) => onStepStarted?.Invoke(sc, step);
+        fm.StepCompleted += (_, step, _) => ended[step.Id] = clock.Elapsed;
+        fm.StepSkipped += (_, step, _) => ended[step.Id] = clock.Elapsed;
+        await RunToEnd(fm, Flow(Off, "LANDING"));
+        return (speech.All, ended, fm, checklist, writes);
+    }
+
+    /// <summary>
+    /// Over an extended speed brake the whole Landing flow says the shared leave-alone words once, then one line that
+    /// agrees with them, as the Fenix says only its leave-alone: never "Waiting for", "Timed out waiting for" or "Skipping:
+    /// Ground spoilers: ARMED" after "Left as it is". The spoilers' check builds on the reminder (its RequiresStepId), so a
+    /// reminder left alone skips it at once, and the gear check (FO-13) follows the memo check with no 15 s wait. Both
+    /// spoiler lines stay open and out of the latch; the gear line is ticked; nothing is written.
+    /// </summary>
+    [Fact]
+    public async Task Over_an_extended_speed_brake_the_landing_flow_leaves_the_spoilers_alone_once()
+    {
+        var (said, ended, fm, checklist, writes) = await RunLanding(speedBrake: 0.5);
+
+        Assert.Equal(new[]
+        {
+            "Landing flow started",
+            AirbusGroundSpoilers.LeaveAloneText,
+            "Ground spoilers not checked while the speed brake is extended.",
+            "Already set: Seat belts and flaps: set for landing",
+            "Already set: Landing gear: DOWN",
+            "Landing flow complete",
+        }, said);
+        // the three pauses between the four steps (FO-5), never the check's 15 s timeout
+        Assert.True(ended["LD_GEAR_DOWN_CHECK"] - ended["LD_SPOILERS_CAPT"] < TimeSpan.FromSeconds(10),
+            $"the gear check came {ended["LD_GEAR_DOWN_CHECK"] - ended["LD_SPOILERS_CAPT"]} after the spoilers were left alone");
+        Assert.Equal(new[] { "LDC_MEMO_SPLRS", "LD_SPOILERS_ARM" }, fm.UnfinishedChecklistItemIds.Order(StringComparer.Ordinal).ToArray());
+        Assert.True(checklist.FindItem("LANDING_CL", "LDC_MEMO_GEAR")!.IsChecked);
+        Assert.Empty(writes);
+    }
+
+    /// <summary>With the speed brake retracted the check runs as before: the ARM reminder, then the read-only check waits
+    /// for the arm (here the Captain arms as it starts) and ticks both spoiler lines; then the memo and the gear.</summary>
+    [Fact]
+    public async Task With_the_speed_brake_retracted_the_landing_flow_reminds_then_reads_the_arm_back()
+    {
+        var (said, _, fm, checklist, writes) = await RunLanding(speedBrake: 0.0, (sc, step) =>
+        {
+            if (step.Id == "LD_SPOILERS_CHECK") SeededSimConnectCache.Cache(sc)[Armed] = 1;
+        });
+
+        Assert.Equal(new[]
+        {
+            "Landing flow started",
+            "Captain action required: Ground spoilers: ARM",
+            "Waiting for: Ground spoilers: ARMED",
+            "Already set: Seat belts and flaps: set for landing",
+            "Already set: Landing gear: DOWN",
+            "Landing flow complete",
+        }, said);
+        Assert.Empty(fm.UnfinishedChecklistItemIds);
+        Assert.True(checklist.FindItem("LANDING", "LD_SPOILERS_ARM")!.IsChecked);
+        Assert.True(checklist.FindItem("LANDING_CL", "LDC_MEMO_SPLRS")!.IsChecked);
+        Assert.Empty(writes);
+    }
+
+    /// <summary>The spoilers' check builds on the reminder before it, and says, when that was left alone, a line that
+    /// agrees with "Left as it is" and names the panel's control.</summary>
+    [Fact]
+    public void The_spoilers_check_is_skipped_with_its_reminder()
+    {
+        var check = Step(Off, "LANDING", "LD_SPOILERS_CHECK");
+        Assert.Equal("LD_SPOILERS_CAPT", check.RequiresStepId);
+        Assert.Equal("Ground spoilers not checked while the speed brake is extended.", check.RequiresStepSkipText);
+        Assert.DoesNotContain("Skipping", check.RequiresStepSkipText!, StringComparison.Ordinal);
+        Assert.DoesNotContain("ARMED", check.RequiresStepSkipText!, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void A_retracted_speed_brake_gets_the_arm_reminder_and_the_check_reads_the_arm_back()
     {
