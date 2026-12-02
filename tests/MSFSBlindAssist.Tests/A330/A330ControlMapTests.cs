@@ -338,7 +338,8 @@ public class A330ControlMapCultureTests
             Assert.Equal("0.4 down", IniA330Definition.FormatTrim(-0.4));
             Assert.Equal("0.0", IniA330Definition.FormatTrim(0.01));
             var (def, _) = Shown();
-            Assert.Equal("2.5 down", Display(def, "A330_TRIM", -2.5));
+            // the row is fed the simulator's value, 0.4 of the cockpit's trim (measured 2026-12-01: -0.19995 at "0.5 DN")
+            Assert.Equal("0.5 down", Display(def, "A330_TRIM", -0.19995));
             return 0;
         });
 

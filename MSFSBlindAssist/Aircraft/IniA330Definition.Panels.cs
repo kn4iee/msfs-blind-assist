@@ -114,6 +114,11 @@ public partial class IniA330Definition
     internal static string FormatTrim(double deg) =>
         Math.Abs(deg) < 0.05 ? "0.0" : $"{Math.Abs(deg).ToString("0.0", CultureInfo.InvariantCulture)} {(deg > 0 ? "up" : "down")}";
 
+    /// <summary>The shared trim call-out speaks the degrees the cockpit shows: the simulator's <c>ELEVATOR TRIM
+    /// POSITION</c> it is fed is 0.4 of them (<see cref="A330PitchTrim"/>, measured 2026-12-01), and it said "1.6 up"
+    /// beside a cockpit showing 4.0 UP.</summary>
+    protected override double ElevatorTrimDegrees(double value) => A330PitchTrim.ToCockpit(value);
+
     /// <summary>The rudder trim read-out (A330_RUD_TRIM_POS, the aircraft's RUDDER_TRIM_ACTUAL_ANGLE in degrees, negative
     /// nose left: measured 2026-11-29), in the A32NX's words ("Neutral", "Left 0.6 degrees"), with a point on any PC
     /// ([CORE-21]).</summary>
@@ -186,7 +191,7 @@ public partial class IniA330Definition
             UpdateFrequency = UpdateFrequency.OnRequest,
             // letters are refused as NaN, never written as 0 (a real trim)
             UnparseableTextAsNaN = true,
-            EntryHelpText = "Degrees nose up, as the MCDU writes the THS: 4.4 for up 4.4. Range up 0 to up 14; nose down is not available yet. Press Enter to set.",
+            EntryHelpText = "Degrees, as the MCDU writes the THS: 4.4 for up 4.4, minus 0.5 for down 0.5. Range down 2 to up 14. Press Enter to set.",
         });
         Silent(vars, A330SharedKeys.FlapAngle, "TRAILING EDGE FLAPS LEFT ANGLE", "Flap angle", "degrees", SimVarType.SimVar);
         Silent(vars, A330SharedKeys.SlatAngle, "LEADING EDGE FLAPS LEFT ANGLE", "Slat angle", "degrees", SimVarType.SimVar);
@@ -602,17 +607,30 @@ public partial class IniA330Definition
         }
         double target = A330PitchTrim.Tenths(degrees);
         int generation = ++_pitchTrimGeneration;
+        // Where the stabiliser is before the write: the trim call-out's own last reading (the same simulator value,
+        // delivered all the time). The value is at the new trim at the first read after a write (measured 2026-12-01),
+        // so no read taken afterwards can stand for it.
+        double? before = io.Cached(ElevatorTrimKey) is double was && double.IsFinite(was) ? was : null;
         NoteElevatorTrimAnnounced(target);
         io.Calc(A330PitchTrim.SetLine(input));
-        _ = ConfirmPitchTrimAsync(target, io, announcer, generation);
+        _ = ConfirmPitchTrimAsync(target, before, io, announcer, generation);
     }
 
-    private async Task ConfirmPitchTrimAsync(double target, A330PanelIo io, ScreenReaderAnnouncer announcer, int generation)
+    /// <summary>What a trim that did not move is told (measured 2026-12-01 with the simulator's own trim axis, one
+    /// electric pump at a time: blue or yellow pressure moved the stabiliser within a second; green alone, and no pump,
+    /// left it where it was).</summary>
+    internal const string PitchTrimNeedsPressure = "On the ground the stabilizer needs blue or yellow hydraulic pressure.";
+
+    /// <summary>The read-back of a typed trim. Every read is the simulator's <c>ELEVATOR TRIM POSITION</c>, 0.4 of the
+    /// cockpit's trim: it is compared and spoken as the cockpit's (<see cref="A330PitchTrim.ToCockpit"/>).
+    /// <paramref name="before"/> is that value before the write, when the call-out had one.</summary>
+    private async Task ConfirmPitchTrimAsync(double target, double? before, A330PanelIo io, ScreenReaderAnnouncer announcer, int generation)
     {
         try
         {
             double? last = null;
             int still = 0;
+            bool moved = false;   // from where it was before the write, or between two reads
             for (int i = 0; i < PitchTrimMaxReads && still < PitchTrimStillReads; i++)
             {
                 await io.Delay(PitchTrimPollMs);
@@ -620,18 +638,21 @@ public partial class IniA330Definition
                 double? read = await io.ReadFresh(A330PitchTrim.SetKey, CancellationToken.None);
                 if (_pitchTrimGeneration != generation) return;
                 if (read is not double r || !double.IsFinite(r)) { still++; continue; }   // unread: no sign of moving
-                if (A330PitchTrim.Reached(r, target))
+                if (A330PitchTrim.Reached(A330PitchTrim.ToCockpit(r), target))
                 {
                     announcer.Announce($"Pitch trim set to {A330PitchTrim.Describe(target)}");   // the Fenix's sentence
                     return;
                 }
-                still = last is double l && Math.Abs(r - l) < PitchTrimMoveDegrees ? still + 1 : 0;
+                bool same = Math.Abs(r - (last ?? before ?? r)) < PitchTrimMoveDegrees;
+                if (!same) moved = true;
+                still = last is not null && same ? still + 1 : 0;
                 last = r;
             }
             if (last is double got)
             {
                 TrimSaidHere(got, announcer);
-                announcer.AnnounceImmediate($"Pitch trim not set: it reads {A330PitchTrim.Describe(got)}");
+                string reads = $"Pitch trim not set: it reads {A330PitchTrim.Describe(A330PitchTrim.ToCockpit(got))}";
+                announcer.AnnounceImmediate(moved ? reads : $"{reads}. {PitchTrimNeedsPressure}");
             }
             else
                 announcer.AnnounceImmediate("Pitch trim not confirmed.");
@@ -642,15 +663,16 @@ public partial class IniA330Definition
         }
     }
 
-    /// <summary>Tells the shared trim call-out (Output Shift+T) that the field has just said <paramref name="degrees"/>,
+    /// <summary>Tells the shared trim call-out (Output Shift+T) that the field has just said the trim at
+    /// <paramref name="simulatorDegrees"/> (the simulator's value, as <c>MON_ElevatorTrim</c> delivers it),
     /// with no wait after it: the note the typed trim made at its write is replaced by this trim, and the value is
     /// delivered to the call-out as its arrival, which it takes silently and which ends its wait for a typed trim. So the
     /// trim is not said twice, and a later move (the hydraulic pressure coming on) is said as any change; a note alone
     /// would keep every move silent for another 20 s, and the typed trim's own note would hide its late arrival.</summary>
-    private void TrimSaidHere(double degrees, ScreenReaderAnnouncer announcer)
+    private void TrimSaidHere(double simulatorDegrees, ScreenReaderAnnouncer announcer)
     {
-        NoteElevatorTrimAnnounced(degrees);
-        base.ProcessSimVarUpdate(ElevatorTrimKey, degrees, announcer);   // MON_ElevatorTrim delivers degrees on the A330
+        NoteElevatorTrimAnnounced(A330PitchTrim.ToCockpit(simulatorDegrees));   // the call-out's own scale
+        base.ProcessSimVarUpdate(ElevatorTrimKey, simulatorDegrees, announcer);
     }
 
     /// <summary>The newest active-frequency entry per radio (1, 2): a newer one cancels an older one still settling.</summary>
@@ -904,7 +926,7 @@ public partial class IniA330Definition
         {
             case A330SharedKeys.FlapAngle: case A330SharedKeys.SlatAngle: text = $"{value:0} degrees"; return;
             case "A330_GEAR_POS": text = $"{value:0} percent down"; return;
-            case A330SharedKeys.Trim: text = FormatTrim(value); return;
+            case A330SharedKeys.Trim: text = FormatTrim(A330PitchTrim.ToCockpit(value)); return;
             case "A330_RUD_TRIM_POS": text = FormatRudderTrim(value); return;
             case "A330_ISIS_BARO": text = FormatStandbyBaro(value); return;
             case "A330_COM1_ACTIVE": case "A330_COM1_STANDBY": case "A330_COM2_ACTIVE": case "A330_COM2_STANDBY":

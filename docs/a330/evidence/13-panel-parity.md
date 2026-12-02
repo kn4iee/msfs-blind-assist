@@ -8,9 +8,52 @@ By the owner's session, live, on the ground with both engines running. The simul
 - `B:AIRLINER_ELEVATORTRIM_Inc` moved nothing.
 - `5149 (>B:AIRLINER_ELEVATORTRIM_Set)` set the stabiliser at once to 4.3998 degrees nose up, and it held. 5149 is 16384 × 4.3998 / 14, and 14 is `ELEVATOR TRIM UP LIMIT`: n is the nose-up share of 16384 of the up limit.
 - The aircraft followed the write: `FBW_THS_ORDER` read -4.3998 (negative is nose up).
-- `ELEVATOR TRIM POSITION` (degrees, nose up positive) equals the MCDU PERF page's THS (`FMGS_THS_PERF`).
+- `ELEVATOR TRIM POSITION` (degrees, nose up positive) equals the MCDU PERF page's THS (`FMGS_THS_PERF`). (Not so, measured later the same day: that value was the 4.4 typed on the PERF page, and the write had been made to match it. The cockpit shows 2.5 times `ELEVATOR TRIM POSITION`: the next section.)
 - Not measured: a negative n (nose down, against the 2 degree `ELEVATOR TRIM DOWN LIMIT`), and a write without hydraulic pressure.
 - Before this, plan 04 had left `AIRLINER_ELEVATORTRIM` out ("the pitch trim wheel: moved nothing measurable (2026-11-28)"); its record does not give that day's hydraulic state. The rudder trim ran only with hydraulic pressure (plan 04, 2026-11-29).
+
+## Measured on 2026-12-01, later: the pitch trim against the cockpit's own read-out
+
+A pilot's report from a flight on the branch: "couldn't set pitch trim and it seemed way high in the perf page, like 4.4". Two sittings the same day at the owner's word ("Feel free to turn on hydraulics and do what you need to do to measure"; in the evening "I'm back in the sim now. Test as needed"), MSFS 2024 1.9.24.0, the A330-300 (GE) on the ground, MSFSBA closed. Writes by calculator code, one at a time; each read on the lower ECAM's F/CTL page (PITCH TRIM, through the display reader's frames) and on the simulator's `ELEVATOR TRIM POSITION`.
+
+**The cockpit shows 2.5 times the simulator's value.**
+
+| F/CTL page | `ELEVATOR TRIM POSITION` |
+| --- | --- |
+| 14.0 UP (the up stop) | 5.6 |
+| 12.8 UP | 5.127 |
+| 11.0 UP | 4.39978 |
+| 4.4 UP | 1.76025 |
+| 4.0 UP (where the aircraft rested at the gate) | 1.600 |
+| 2.9 UP (where the evening's flight had it) | 1.15818 |
+| 0.0 UP | 0.00085 |
+| 0.5 DN | -0.19995 |
+| 2.0 DN (the down stop) | -0.787 |
+
+So the "Stabilizer trim" row and the shared trim call-out, which spoke the simulator's value as it is, said "1.6 up" beside a cockpit showing 4.0 UP and an MCDU asking for 4.4; and 4.4 is not high for this aircraft, which rests at 4.0 UP (on 2026-11-20 its tablet gave 4.3 UP for a centre of gravity of 26.3 %).
+
+**The aircraft's own input, the evening, both engines running** (`n (>B:AIRLINER_ELEVATORTRIM_Set)`, each read at once):
+
+| n | F/CTL page | `ELEVATOR TRIM POSITION` |
+| --- | --- | --- |
+| 5149 (what the field wrote for a typed 4.4) | 11.0 UP | 4.39978 |
+| 2060 | 4.4 UP | 1.76025 |
+| -234 | 0.5 DN | -0.19995 |
+| -4000 | 2.0 DN | -0.787 |
+| 0 | no move (2.0 DN stayed) | -0.787 |
+| 1 | 0.0 UP | 0.00085 |
+| 16383 | 14.0 UP | 5.6 |
+| 1355 (to put it back) | 2.9 UP | 1.15784 |
+
+So n is the share of 16384 of 35 of the cockpit's degrees (14 of the simulator's), nose down on the same scale; the aircraft stops at 2.0 DN and 14.0 UP; exactly 0 is ignored and 1 gives 0.0. The field as first landed took the simulator's degrees for the cockpit's: a typed 4.4 set 11.0 UP and was confirmed as "Pitch trim set to up 4.4".
+
+**The simulator's own trim axis, the afternoon, at the gate on external power** (`n (>K:AXIS_ELEV_TRIM_SET)`, the blue and yellow electric pumps on): the same scale and stops (234: 0.5 UP, -234: 0.5 DN, 1: 0.0, 1872: 4.0 UP, 2059: 4.4 UP, 6000: 12.8 UP, 6553 and 9000: 14.0 UP, -936 and -4000: 2.0 DN, exactly 0: nothing). `ELEVATOR_TRIM_SET` did the same. Five, ten and thirty `ELEV_TRIM_UP` in a row moved nothing, with the pumps and without.
+
+**Hydraulic pressure** (the axis, one electric pump at a time, each on for 8 s before the set, the F/CTL page read about every 0.2 s): the yellow pump alone, and the blue pump alone: the new trim on the page at the first look, 1.0 s after the set. The green pump alone: 4.0 UP stayed. No pump (20 s after the last one went off): 4.0 UP stayed, and a set made then was not kept for later. `ELEVATOR TRIM POSITION` itself was at the new value at the first read after a set (the yellow pump on: 1.76025 at once; no pump: three reads of 1.59961). NOT measured: the aircraft's own input without hydraulic pressure (the evening's flight had its engines running); in flight (the aircraft trims itself there).
+
+What the app does with it (2026-12-01, `A330PitchTrim`, `IniA330Definition.SetPitchTrim`): the field takes the cockpit's degrees, down 2.0 to up 14.0, and writes n = degrees / 35 × 16384 (1 for 0); the read-back, the "Stabilizer trim" row and the trim call-out say the simulator's value times 2.5; a trim that did not move from where it was before the write is said with "On the ground the stabilizer needs blue or yellow hydraulic pressure." (judged against the call-out's reading before the write, since a read after it already shows the new value).
+
+Put back each time: the trim where it was (4.0 UP at the gate; 2.9 UP in the evening, read back as 1.15784 against 1.15818 before), the electric pumps off and their guards closed, the lower ECAM on its own page.
 
 ## Measured on 2026-12-01, in flight (the owner's go-ahead: "Reads plus standby baro")
 

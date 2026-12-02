@@ -277,12 +277,15 @@ in each of the captain's and first officer's radio panels (`K:COM_STBY_RADIO_SET
 `COM2_STBY_RADIO_SET_HZ`, `COMn_RADIO_SWAP`) and "Squawk" in Transponder and TCAS (`K:XPNDR_SET`). The
 aircraft follows all of them (measured 2026-11-28). COM 3, the data radio, follows none, so the Third
 Radio Panel has no typed field. The fourth is "Pitch Trim" in Flight Controls, as the Fenix's (plan 13):
-degrees nose up as the MCDU writes the THS, rounded to a tenth, written as one calculator line
-`n (>B:AIRLINER_ELEVATORTRIM_Set)` with n the nose-up share of 16384 of the 14 degree up limit
-(`A330PitchTrim`; measured 2026-12-01 with both engines running: 5149 gave 4.3998 degrees at once), read
-back from `ELEVATOR TRIM POSITION` (the MCDU's THS) and said as the Fenix says it ("Pitch trim set to up
-4.4"), or where the trim is when it did not get there. Nose down is refused aloud until its scale is
-measured. Everything else comes from the map.
+the cockpit's degrees as the MCDU writes the THS (down 2.0 to up 14.0), rounded to a tenth, written as one
+calculator line `n (>B:AIRLINER_ELEVATORTRIM_Set)` with n the share of 16384 of 35 of those degrees (1 for
+0, since exactly 0 is ignored), read back from `ELEVATOR TRIM POSITION` and said as the Fenix says it
+("Pitch trim set to up 4.4"), or where the trim is when it did not get there, with "On the ground the
+stabilizer needs blue or yellow hydraulic pressure." when it did not move at all. `ELEVATOR TRIM POSITION`
+is 0.4 of the trim the cockpit shows (`A330PitchTrim.ToCockpit`; measured 2026-12-01 against the lower
+ECAM's F/CTL page: 1.76025 at 4.4 UP, and 2060 set it), so the read-back, the "Stabilizer trim" row and the
+shared trim call-out all multiply it by 2.5; the field as first landed took one for the other, and a typed
+4.4 set 11.0 UP. Everything else comes from the map.
 
 **Controls.** Of the 553 controls, 311 are selectors, 144 are buttons, 74 are continuous controls and 24
 are status read-outs (the cockpit door's state among them: "Cockpit Door: Closed" or "Open", from
