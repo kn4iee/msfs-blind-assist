@@ -377,18 +377,19 @@ public sealed class IniA330CduForm : Form
         // A complete frame that is not a page: rows the MCDU does not show may be in it (spec M15), or a text of it is off
         // the MCDU's grid. No page rows, and nothing said of them. The reader sends every new frame once before it has
         // left those rows out, and now and then a frame with a text off the grid, so the page shown stays for a while,
-        // unchanged and unspoken, as the Fenix window keeps its last screen. A frame that does not leave hidden rows out
-        // is the reader at work (a list page's hidden rows can sit below the screen, off the grid): it restarts the
-        // "cannot read" count as a page does (as A330DisplayWindow's does); one off the grid with its rows left out
-        // does not, so a layout the window does not know ends in "cannot read".
+        // unchanged and unspoken, as the Fenix window keeps its last screen. Such frames do not start the "cannot read"
+        // count again (changed 2026-12-03: they did, and a page the reader never sorted listed "Reading" for good, as a
+        // pilot found at cruise): it runs from the last page the window showed, so 30 s of frames none of which is a
+        // page end in "cannot read", as a layout the window does not know does.
         if (frame is { Complete: true })
         {
-            if (!frame.HiddenRowsLeftOut) _status.Restart(now);
             // An as-read frame with the very texts of the page shown is that page: the page shown has its hidden rows
             // left out, so a frame that draws no text more has no hidden row in it. Where the reader cannot sort the
-            // frame again for a while (measured 2026-12-01), the page stays for as long as such frames come.
+            // frame again for a while (measured 2026-12-01), the page stays for as long as such frames come, and it
+            // counts as a page read.
             if (!frame.HiddenRowsLeftOut && _shownFrame is { } shown && SameTextsWhateverTheirColours(shown.Texts, frame.Texts))
             {
+                _status.Restart(now);
                 _pageReadAt = now;
                 return;
             }
@@ -402,9 +403,13 @@ public sealed class IniA330CduForm : Form
         string row;
         string? reason = null;
         // A complete frame with no text on it is a dark screen (an MCDU without power still draws, measured 2026-12-01):
-        // off, not a page the reader has yet to sort.
-        if (frame is { Complete: true, HiddenRowsLeftOut: false })
-            row = frame.Texts.Count == 0 ? A330McduStatus.OffRow(gauge) : A330McduStatus.ReadingRow(gauge);
+        // off, not a page the reader has yet to sort, and, like a display that draws nothing, a state that starts the
+        // "cannot read" count again.
+        if (frame is { Complete: true, HiddenRowsLeftOut: false, Texts.Count: 0 })
+        {
+            _status.Restart(now);
+            row = A330McduStatus.OffRow(gauge);
+        }
         else (row, reason) = _status.Row(_displays.State, _displays.StatusText, _displays.Newest(gauge), gauge, now);
         SetStatus(row);
         ShowStatusRow(row);

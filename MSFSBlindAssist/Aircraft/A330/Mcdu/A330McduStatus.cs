@@ -12,8 +12,9 @@ internal readonly record struct A330McduStatusRow(string Text, string? Unavailab
 /// is not drawn; "Reading the &lt;display&gt;"; and once <see cref="Forms.IniA330.A330DisplayWindow.CannotReadAfterMs"/>
 /// have passed with no page read, "The display reader cannot read the &lt;display&gt;". The count runs from when the
 /// window began wanting the display, from when the reader became Running, or from the last page read or fresh not-drawn
-/// frame, whichever is latest. Also the row over a page, "MCDU: Connected" (the Fenix and FlyByWire windows'), and
-/// "Reading the &lt;display&gt;" for a frame that does not leave hidden rows out (spec M15). Pure: the clock is the caller's.
+/// frame (or dark screen), whichever is latest; a frame that does not leave hidden rows out (spec M15) is no page read,
+/// so frames the reader never sorts end in "cannot read" too (since 2026-12-03). Also the row over a page,
+/// "MCDU: Connected" (the Fenix and FlyByWire windows'). Pure: the clock is the caller's.
 /// </summary>
 internal sealed class A330McduStatus
 {

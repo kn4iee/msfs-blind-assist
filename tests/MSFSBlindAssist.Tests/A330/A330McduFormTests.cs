@@ -475,10 +475,14 @@ public sealed class A330McduFormTests : IDisposable
         Assert.Equal(new[] { "Reading the captain's MCDU" }, Items(w));
         Assert.Equal("INI_MCDU1_LSK3L", Assert.Single(rig.Sent).Flag);
 
-        // Frames that keep coming are a reader at work: never "cannot read".
-        for (int s = 0; s < 40; s++) Tick(rig, w, 1000);
+        // 30 s with frames still coming but none sorted: the reader cannot read this page (changed 2026-12-03: before, such
+        // frames kept the count at its start, and a page the reader never sorted listed "Reading" for good; reported at cruise).
+        for (int s = 0; s < 25; s++) Tick(rig, w, 1000);
         Assert.Equal(new[] { "Reading the captain's MCDU" }, Items(w));
         Assert.Empty(rig.Speech.All);
+        for (int s = 0; s < 5; s++) Tick(rig, w, 1000);
+        Assert.Equal(new[] { "The display reader cannot read the captain's MCDU" }, Items(w));
+        Assert.Equal(new[] { "MCDU disconnected" }, rig.Speech.All);
     }
 
     [Fact]
@@ -522,15 +526,55 @@ public sealed class A330McduFormTests : IDisposable
         Tick(rig, w);
         Assert.Equal(new[] { "Reading the captain's MCDU" }, Items(w));
         Assert.Equal("Reading the captain's MCDU", Status(w).Text);
-        for (int s = 0; s < 40; s++) Tick(rig, w, 1000);
-        Assert.Equal(new[] { "Reading the captain's MCDU" }, Items(w));
 
-        // The page back: the pilot's row, and nothing said but the new title.
+        // The page back within the 30 s: the pilot's row, and nothing said but the new title.
+        Tick(rig, w, 20_000);
+        Assert.Equal(new[] { "Reading the captain's MCDU" }, Items(w));
         rig.Displays.Show(Init());
         Tick(rig, w);
         Assert.Equal(init, Items(w));
         Assert.Equal(new[] { "MCDU MENU", "FORMAT ERROR", InitSaid }, rig.Speech.All);
         Assert.Empty(rig.Speech.Interrupts);
+    }
+
+    [Fact]
+    public void Frames_the_reader_never_sorts_end_in_cannot_read_30_seconds_after_the_last_page()
+    {
+        // Reported 2026-12-01 at cruise: a page the reader never sorted (118 frames in 30 s, none with its hidden rows left
+        // out) listed "Reading the captain's MCDU" for good, each new frame starting the "cannot read" count again. Now the
+        // count runs from the last page the window showed: a frame as read with the very texts of the page shown is that
+        // page, and counts as one.
+        using var rig = new Rig(A330ReplayDisplays.FromFixtures("p03_init.json"));
+        var w = rig.Window();
+        Open(rig, w);
+
+        // The page shown, as read, for 40 s: it stays, and the count keeps starting again.
+        rig.Displays.Show(Init() with { HiddenRowsLeftOut = false });
+        for (int s = 0; s < 40; s++) Tick(rig, w, 1000);
+        Assert.Equal(Listing(Init()), Items(w));
+        Assert.Empty(rig.Speech.All);
+
+        // Another page, never sorted: 3 s of the page shown, "Reading" until 30 s after the last page, then "cannot read",
+        // said once as the other windows say it.
+        var menu = Fixture("p03_menu.json") with { HiddenRowsLeftOut = false };
+        rig.Displays.Show(menu);
+        Tick(rig, w, 3000);
+        Assert.Equal(new[] { "Reading the captain's MCDU" }, Items(w));
+        for (int s = 0; s < 26; s++)
+        {
+            rig.Displays.Show(menu with { Texts = menu.Texts.ToList() });   // a new frame every second, as at cruise
+            Tick(rig, w, 1000);
+            Assert.Equal(new[] { "Reading the captain's MCDU" }, Items(w));
+        }
+        Tick(rig, w, 1000);
+        Assert.Equal(new[] { "The display reader cannot read the captain's MCDU" }, Items(w));
+        Assert.Equal(new[] { "MCDU disconnected" }, rig.Speech.All);
+
+        // Sorted at last: the page, said as the other windows say a connection back.
+        rig.Displays.Show(Fixture("p03_menu.json"));
+        Tick(rig, w);
+        Assert.Equal(Listing(Fixture("p03_menu.json")), Items(w));
+        Assert.Equal(new[] { "MCDU disconnected", "MCDU connected", "MCDU MENU" }, rig.Speech.All);
     }
 
     [Fact]
@@ -577,8 +621,9 @@ public sealed class A330McduFormTests : IDisposable
     [Fact]
     public void A_list_page_with_its_hidden_rows_below_the_screen_shows_reading_and_says_nothing()
     {
-        // Today's list pages (measured 2026-11-22, ARRIVAL): the rows the MCDU does not show sit below the screen, so
-        // the frame is off the grid, and it does not leave hidden rows out. The reader is at work: never "cannot read".
+        // A list page as read (measured 2026-11-22, ARRIVAL): the rows the MCDU does not show sit below the screen, so
+        // the frame is off the grid, and it does not leave hidden rows out. The reader sorts it moments later; until then
+        // "Reading", and nothing said.
         var list = OffGrid(Init()) with { HiddenRowsLeftOut = false };
         Assert.Null(A330McduScreen.From(list));
         using var rig = new Rig();
@@ -588,17 +633,17 @@ public sealed class A330McduFormTests : IDisposable
         Assert.Equal(new[] { "Reading the captain's MCDU" }, Items(w));
         Assert.Equal("Reading the captain's MCDU", Status(w).Text);
 
-        for (int s = 0; s < 40; s++) Tick(rig, w, 1000);
+        for (int s = 0; s < 25; s++) Tick(rig, w, 1000);
         Assert.Equal(new[] { "Reading the captain's MCDU" }, Items(w));
         Assert.Equal("Reading the captain's MCDU", Status(w).Text);
         Assert.Empty(rig.Speech.All);
 
-        // A frame off the grid that does leave hidden rows out is a geometry the window does not know: after 30 s with
-        // no page, the display reader cannot read the MCDU.
+        // A frame off the grid that does leave hidden rows out is a geometry the window does not know: 30 s after the window
+        // began wanting the display with no page, the display reader cannot read the MCDU.
         rig.Displays.Show(OffGrid(Init()) with { HiddenRowsLeftOut = true });
         Tick(rig, w);
         Assert.Equal(new[] { "Reading the captain's MCDU" }, Items(w));
-        Tick(rig, w, 30_000);
+        Tick(rig, w, 5_000);
         Assert.Equal(new[] { "The display reader cannot read the captain's MCDU" }, Items(w));
         Assert.Equal(new[] { "MCDU disconnected" }, rig.Speech.All);
     }
