@@ -228,3 +228,20 @@ it listed "Reading the <display>" at once, and a screen reader says each such ch
 (`Failed`: its program ended four times in five minutes) gets a new run when a display's window is opened or the flight
 is reloaded, where it stayed stopped until the aircraft was left (`A330ReaderClient.RunAgainIfFailed`), and its spoken
 notice says so ("Open the MCDU window again to restart the reader.").
+
+## 2026-12-03, from a pilot's report: the F-PLN at cruise never read
+
+A report from another computer, with recordings of the display reader 1.0.2 serving the captain's MCDU on a flight at
+cruise near the end of its route: on the F-PLN page, 118 complete frames in 30 s and 43 in 15 s, none with
+`hiddenRowsLeftOut`, so the window listed "Reading the captain's MCDU" for good; PROG on the same flight read (44 of 48
+frames). The simulator was not running here: the cause was found from the recorded frames, and what the reader does inside
+is its private reference's to say. What the app saw: the page's first row was an en-route waypoint (on the ground at the
+start of a route it is the origin), and the reader 1.0.3 sorts that page in its tests modelled on the recorded frames, with
+the rows the MCDU hides above and below the list left out. NOT verified live: the reader 1.0.3 on that page in the
+simulator (cruise near the end of a route, or a short route scrolled to its end with a waypoint at the list's top).
+
+**What changed in the window** (`IniA330CduForm`, `A330McduStatus`): every frame the reader had not sorted started the
+30 s "cannot read" count again, so a page the reader never sorts listed "Reading the captain's MCDU" for good. The count
+now runs from the last page the window showed (a frame as read with the very texts of the page shown counts as one), so
+30 s of frames none of which is a page end in "The display reader cannot read the captain's MCDU", and "MCDU
+disconnected" is said once, as for the other reasons; a page sorted later brings "MCDU connected" and the page.

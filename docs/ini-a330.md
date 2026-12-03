@@ -124,7 +124,11 @@ different aircraft built on the FlyByWire A32NX.
   dark) lists "Captain's MCDU is off". The display reader of that day, 1.0.1, sorts a frame in a fraction of the time
   (older ones failed on a slower computer or a faster simulator) and no longer reports the aircraft cold and dark in a
   simulator just started as "not recognised"; 1.0.2 also reads an MCDU left on one page right after it starts (1.0.1
-  could list "Reading" for it until its page changed once). Its log's first line says its version. The slew keys are never sent past a list's top or end, silently (a press at a list's end does
+  could list "Reading" for it until its page changed once); 1.0.3 (2026-12-03) sorts the F-PLN at cruise near the end
+  of the route, which 1.0.2 never did (a pilot's report: 118 frames in 30 s, none sorted). Its log's first line says
+  its version. Since 2026-12-03 frames the reader has not sorted no longer start the window's 30 s "cannot read" count
+  again (they did, and such a page listed "Reading" for good): it runs from the last page shown, a frame as read with
+  the page's very texts counting as one. The slew keys are never sent past a list's top or end, silently (a press at a list's end does
   nothing, as on the other windows): the A330 counts such presses and the list then seems stuck (seen by the owner on
   ARRIVAL, 2026-11-22); a slew is judged only on a page, waiting up to 1.5 s for one. There is no AI read of the
   MCDU. The pixel reader the window used before (a forced pop-out read by a trained glyph matcher, and its training
