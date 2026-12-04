@@ -135,6 +135,16 @@ public class IniAirbusA320ParityTests
         // hand-off section 1: switches the First Officer left in the wrong place; the source is the simulator's A330 checklist
         [(Flow, "EPU_EXTPWR_B")] = ("External power B: ON",
             "the A330 has two external power buttons, where the A32NX has one; the simulator's Preliminary Cockpit Prep says \"EXT B: AUTO\" (the owner)"),
+        [(Flow, "AP_TURNOFF")] = ("Runway turn-off lights: ON",
+            "the simulator's A330 checklist, 27 Intermediate/Final Approach, \"RWY TURN OFF: ON\"; the A32NX has no step (the owner)"),
+        [(Flow, "AP_WING_ANTIICE_OFF")] = ("Wing anti-ice: OFF",
+            "the simulator's A330 checklist, 27 Intermediate/Final Approach, \"WING ANTI-ICE: OFF\"; a write, where the A32NX has no step (the owner)"),
+        [(Flow, "AL_MODE_NORM")] = ("Engine mode selector: NORM",
+            "the simulator's A330 checklist, 33 After Landing Procedure, \"ENG START SELECTOR: NORM\"; the A32NX has no step (the owner)"),
+        [(Flow, "SC_STROBE_OFF")] = ("Strobes: OFF",
+            "the simulator's A330 checklist, 37 Securing Aircraft, \"EXTERIOR LIGHTS: OFF\"; the A32NX has no step (the owner)"),
+        [(Flow, "SC_NAVLOGO_OFF")] = ("Nav and logo lights: OFF",
+            "the simulator's A330 checklist, 37 Securing Aircraft, \"EXTERIOR LIGHTS: OFF\"; the A32NX has no step (the owner)"),
         [(Checklist, "PF_FDS")] = ("Flight directors 1 and 2: ON",
             "the A32NX's checklist has no flight director line: its flow step's words (the owner)"),
         [(Checklist, "SD_ENGINES_OFF")] = ("Engines stopped",
@@ -434,6 +444,11 @@ public class IniAirbusA320ParityTests
     private static readonly Dictionary<string, string?> FlowAnchors = new(StringComparer.Ordinal)
     {
         ["EPU_EXTPWR_B"] = "EPU_EXTPWR",
+        ["AP_TURNOFF"] = "AP_ENGMODE",
+        ["AP_WING_ANTIICE_OFF"] = "AP_TURNOFF",
+        ["AL_MODE_NORM"] = "AL_NOSE_TAXI",
+        ["SC_STROBE_OFF"] = "SC_NOSMOKE",
+        ["SC_NAVLOGO_OFF"] = "SC_STROBE_OFF",
         ["ES_ON_GROUND"] = null,
         ["ES_COVERS"] = "ES_ON_GROUND",
         ["AS_ON_GROUND"] = null,

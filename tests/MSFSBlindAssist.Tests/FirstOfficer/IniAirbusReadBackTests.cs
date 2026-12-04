@@ -86,9 +86,10 @@ public class IniAirbusReadBackTests
         ("A330_CREW_OXY", 1, ToggleOwnRead), ("A330_CREW_OXY", 0, ToggleOwnRead),
         // lights and signs
         ("A330_STROBE", 1, "selector; Auto and Off both read LIGHT STROBE 0 on the ground (On at 0 proven 2026-11-29): plan 04 Task 4"),
+        ("A330_STROBE", 2, SelectorOwnRead),
         ("A330_BEACON", 1, SelectorOwnRead), ("A330_BEACON", 0, SelectorOwnRead),
         ("A330_WING_LT", 0, SelectorOwnRead),
-        ("A330_NAV_LOGO", 1, SelectorOwnRead),
+        ("A330_NAV_LOGO", 1, SelectorOwnRead), ("A330_NAV_LOGO", 2, SelectorOwnRead),
         ("A330_RWY_TURNOFF", 1, SelectorOwnRead), ("A330_RWY_TURNOFF", 0, SelectorOwnRead),
         ("A330_NOSE_LT", 1, "selector; LIGHT TAXI reads 1 at T.O. and at Taxi alike (Off at 2 proven 2026-11-29): plan 04 Task 4"),
         ("A330_NOSE_LT", 0, "selector; LIGHT TAXI reads 1 at T.O. and at Taxi alike (Off at 2 proven 2026-11-29): plan 04 Task 4"),

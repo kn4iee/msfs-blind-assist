@@ -43,6 +43,76 @@ public class IniAirbusSwitchesTests
 
     private static string Ext(int i) => Keys.ExtPower[i];
 
+    // ---------------------------------------------------------------- 2 to 5. The other new steps
+
+    /// <summary>Each new step: its flow, the step it follows, its words, the one write it makes (read domain), the position at
+    /// which it is already set, and a position at which it is not. None of them has a checklist line (the A32NX has none).</summary>
+    public static TheoryData<string, string, string, string, string, int, int, int> NewSteps => new()
+    {
+        { "APPROACH", "AP_TURNOFF", "AP_ENGMODE", "Runway turn-off lights: ON", "A330_RWY_TURNOFF", 1, 1, 0 },
+        { "APPROACH", "AP_WING_ANTIICE_OFF", "AP_TURNOFF", "Wing anti-ice: OFF", "A330_WING_ANTI_ICE", 0, 0, 1 },
+        { "AFTER_LANDING", "AL_MODE_NORM", "AL_NOSE_TAXI", "Engine mode selector: NORM", "A330_ENG_MODE", 1, 1, 2 },
+        { "SECURE", "SC_STROBE_OFF", "SC_NOSMOKE", "Strobes: OFF", "A330_STROBE", 2, 2, 1 },
+        { "SECURE", "SC_NAVLOGO_OFF", "SC_STROBE_OFF", "Nav and logo lights: OFF", "A330_NAV_LOGO", 2, 2, 1 },
+    };
+
+    [Theory]
+    [MemberData(nameof(NewSteps))]
+    public void A_new_step_sits_after_its_anchor_says_its_words_and_writes_its_position(
+        string flowId, string id, string after, string words, string key, int value, int alreadySet, int notSet)
+    {
+        var ids = StepIds(flowId);
+        Assert.Equal(ids.IndexOf(after) + 1, ids.IndexOf(id));
+        var step = Step(flowId, id);
+        Assert.Equal(words, step.Label);
+        Assert.Equal(FlowStepActionType.SetSwitch, step.ActionType);
+        Assert.Equal(new[] { (key, value) }, Writes(step));
+        Assert.Contains(key, Keys.WriteKeys());
+        Assert.True(step.SkipCondition!(Reading((key, alreadySet))), "already set");
+        Assert.False(step.SkipCondition!(Reading((key, notSet))), "not set");
+        Assert.False(step.SkipCondition!(new S(Keys)), "an unread control is not already set");
+        Assert.Empty(step.LinkedChecklistItemIds);   // no checklist line: the A32NX has none for it
+        Assert.Null(step.LeaveAloneWhen);
+    }
+
+    [Fact]
+    public void The_approach_still_leaves_the_engine_mode_selector_to_the_captain()
+    {
+        var step = Step("APPROACH", "AP_ENGMODE");
+        Assert.Equal(FlowStepActionType.CaptainReminder, step.ActionType);
+    }
+
+    [Fact]
+    public void The_exterior_lights_go_off_at_securing_only_behind_the_guards()
+    {
+        var ids = StepIds("SECURE");
+        Assert.True(ids.IndexOf("SC_ON_GROUND") < ids.IndexOf("SC_STROBE_OFF"));
+        Assert.True(ids.IndexOf("SC_ENGINES_STOPPED") < ids.IndexOf("SC_STROBE_OFF"));
+        Assert.True(ids.IndexOf("SC_NAVLOGO_OFF") < ids.IndexOf("SC_APUBLEED"));
+        // Shutdown leaves them on, for the parking procedure ("other exterior lights as required")
+        Assert.DoesNotContain("SD_STROBE_OFF", StepIds("SHUTDOWN"));
+        Assert.DoesNotContain("SD_NAVLOGO_OFF", StepIds("SHUTDOWN"));
+    }
+
+    [Theory]
+    [InlineData("APPROACH", "runway turn-off lights", "wing anti-ice")]
+    [InlineData("AFTER_LANDING", "engine mode selector NORM")]
+    [InlineData("SECURE", "strobes", "nav and logo lights off")]
+    public void A_flows_description_names_its_new_steps(string flowId, params string[] words)
+    {
+        var description = IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == flowId).Description;
+        foreach (var w in words) Assert.Contains(w, description, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void The_power_up_description_says_the_steps_own_word_for_the_batteries()
+    {
+        var description = IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == "ELECTRICAL_POWER_UP").Description;
+        Assert.Contains("batteries AUTO", description, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("batteries on", description, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("external power A and B", description, StringComparison.OrdinalIgnoreCase);
+    }
+
     // ---------------------------------------------------------------- 1. External B
 
     [Fact]

@@ -444,7 +444,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildApproach(IniAirbusKeys k) => new()
     {
         Id = "APPROACH", Name = "Approach",
-        Description = "LS captain and first officer on, seat belts on, notify the cabin crew for landing, then the Captain's altimeters, minimums and engine mode selector.",
+        Description = "LS captain and first officer on, seat belts on, notify the cabin crew for landing, then the Captain's altimeters, minimums and engine mode selector, then runway turn-off lights on and wing anti-ice off.",
         RelatedChecklistGroupIds = new[] { "APPROACH" },
         Steps = Steps(
             // both LS in one step, where the A32NX has AP_LS1 and AP_LS2
@@ -455,7 +455,15 @@ public static class IniAirbusFlowDefinitions
             Done(SW("AP_CABIN", "Notify the cabin crew for landing (call all)", k.CabinCallAll, 1), "AP_CABIN"),
             Captain("AP_BARO", "Set the altimeters to the local QNH when cleared"),
             Captain("AP_MINIMUMS", "Check minimums set on the MCDU approach page"),
-            Captain("AP_ENGMODE", "Set engine mode selector as required"))
+            Captain("AP_ENGMODE", "Set engine mode selector as required"),
+            // Source: the simulator's A330 checklist, 27 Intermediate/Final Approach, "RWY TURN OFF: ON" (hand-off section 1,
+            // item 2). The line-up's write, copied: set by value, 0 Off and 1 On
+            Skip(SW("AP_TURNOFF", "Runway turn-off lights: ON", k.RunwayTurnoff, 1),
+                s => s.IsOn(k.RunwayTurnoff)),
+            // Source: the same checklist, 27, "WING ANTI-ICE: OFF" (item 3). A write, not a reminder (the owner): skipped when
+            // it already reads Off. After Landing's AL_ANTIICE_OFF writes the same toggle
+            Skip(SW("AP_WING_ANTIICE_OFF", "Wing anti-ice: OFF", k.WingAntiIce, 0),
+                s => s.IsPosition(k.WingAntiIce, 0)))
     };
 
     // -----------------------------------------------------------------------
@@ -487,7 +495,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildAfterLanding(IniAirbusKeys k) => new()
     {
         Id = "AFTER_LANDING", Name = "After Landing",
-        Description = "Clean up after vacating, on the ground only: ground spoilers disarm, flaps up, weather radar and predictive windshear off, strobes AUTO, landing lights off, nose light taxi, APU start, engine and wing anti-ice off.",
+        Description = "Clean up after vacating, on the ground only: ground spoilers disarm, flaps up, weather radar and predictive windshear off, strobes AUTO, landing lights off, nose light taxi, engine mode selector NORM, APU start, engine and wing anti-ice off.",
         RelatedChecklistGroupIds = new[] { "AFTER_LANDING" },
         Steps = Steps(
             // on the ground only, read only, Stop: started in flight, the disarm and the flaps up below would move real
@@ -515,6 +523,11 @@ public static class IniAirbusFlowDefinitions
                 s => s.IsPosition(k.LandingLight, 0)), "AL_LANDING_OFF"),
             Done(Skip(SW("AL_NOSE_TAXI", "Nose light: TAXI", k.NoseLight, 1),
                 s => s.IsPosition(k.NoseLight, 1)), "AL_NOSE_TAXI"),
+            // Source: the simulator's A330 checklist, 33 After Landing Procedure, "ENG START SELECTOR: NORM" (hand-off section
+            // 1, item 4), before the APU steps. The write After Start's AS_MODE_NORM makes (measured 2026-11-19); the approach's
+            // Captain reminder AP_ENGMODE stays
+            Skip(SW("AL_MODE_NORM", "Engine mode selector: NORM", k.EngineModeSelector, IniAirbusKeys.ModeNorm),
+                s => s.IsPosition(k.EngineModeSelector, IniAirbusKeys.ModeNorm)),
             Skip(SW("AL_APU_MASTER", "APU master: ON", k.ApuMaster, 1),
                 s => s.IsOn(k.ApuMaster) || IniAirbusActionExecutor.IsApuAvailable(s.GetValue(k.ApuAvailLamp))),
             Skip(Wait("AL_APU_DWELL", "Waiting before APU start", 3),
@@ -590,7 +603,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildSecure(IniAirbusKeys k) => new()
     {
         Id = "SECURE", Name = "Securing",
-        Description = "On the ground with every engine stopped: IRS off, crew oxygen off, emergency exit lights and no smoking off, APU bleed and APU master off, a wait for the APU flap, external power off, batteries off, then the dome and standby compass lights off.",
+        Description = "On the ground with every engine stopped: IRS off, crew oxygen off, emergency exit lights and no smoking off, strobes off, nav and logo lights off, APU bleed and APU master off, a wait for the APU flap, external power off, batteries off, then the dome and standby compass lights off.",
         RelatedChecklistGroupIds = new[] { "SECURE", "SECURING_CL" },
         Steps = Steps(
             OnGroundGuard("SC_ON_GROUND"),
@@ -606,6 +619,13 @@ public static class IniAirbusFlowDefinitions
                 s => s.IsPosition(k.EmerExit, 2)), "SC_EMEREXIT"), "SCC_EMEREXIT"),
             Done(Skip(SW("SC_NOSMOKE", "No smoking: OFF", k.NoSmoking, 2),
                 s => s.IsPosition(k.NoSmoking, 2)), "SC_NOSMOKE"),
+            // Source: the simulator's A330 checklist, 37 Securing Aircraft, "EXTERIOR LIGHTS: OFF" (hand-off section 1, item 5):
+            // the strobe at Off (2), then nav and logo at Off (2), both behind the guards above. Shutdown leaves them on, as the
+            // parking procedure says "other exterior lights as required"
+            Skip(SW("SC_STROBE_OFF", "Strobes: OFF", k.Strobe, 2),
+                s => s.IsPosition(k.Strobe, 2)),
+            Skip(SW("SC_NAVLOGO_OFF", "Nav and logo lights: OFF", k.NavLogo, 2),
+                s => s.IsPosition(k.NavLogo, 2)),
             Done(Skip(SW("SC_APUBLEED", "APU bleed: OFF", k.ApuBleed, 0),
                 s => s.IsPosition(k.ApuBleed, 0)), "SC_APUBLEED"),
             Done(Skip(SW("SC_APUMASTER", "APU master: OFF", k.ApuMaster, 0),
