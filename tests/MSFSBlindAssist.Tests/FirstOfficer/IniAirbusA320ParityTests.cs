@@ -158,6 +158,10 @@ public class IniAirbusA320ParityTests
             "the simulator's A330 checklist, 3 Cockpit Preparation, \"A/SKID & N/W STEERING SWITCH: ON\"; the A32NX has no step (the owner)"),
         [(Flow, "PF_SWITCHING_PANEL")] = ("Switching panel: NORM",
             "the simulator's A330 checklist, 3 Cockpit Preparation, \"SWITCHING PANEL: NORM\", \"DMC SELECTOR: AUTO\", \"ECAM/ND SELECTOR: NORM\"; the A32NX has no step (the owner)"),
+        // the cockpit door lock, which the A32NX does in one step: the A330's door is a separate read, so a read-only wait
+        // follows the lock until the door reads Closed (the owner's ruling of 2026-12-03, plan 06's record)
+        [(Flow, "BS_COCKPITDOOR_WAIT")] = ("Waiting for the cockpit door to close",
+            "the A32NX's BS_COCKPITDOOR sets the lock and goes on; the A330's door is a separate read (INI_COCKPIT_DOOR_OPEN), so a read-only wait follows the lock until it reads Closed (the owner)"),
         [(Checklist, "PF_FDS")] = ("Flight directors 1 and 2: ON",
             "the A32NX's checklist has no flight director line: its flow step's words (the owner)"),
         [(Checklist, "SD_ENGINES_OFF")] = ("Engines stopped",
@@ -460,6 +464,7 @@ public class IniAirbusA320ParityTests
         ["AP_TURNOFF"] = "AP_ENGMODE",
         ["AP_WING_ANTIICE_OFF"] = "AP_TURNOFF",
         ["AL_MODE_NORM"] = "AL_NOSE_TAXI",
+        ["BS_COCKPITDOOR_WAIT"] = "BS_COCKPITDOOR",
         ["SC_STROBE_OFF"] = "SC_NOSMOKE",
         ["SC_NAVLOGO_OFF"] = "SC_STROBE_OFF",
         ["PF_LDG_ELEV"] = "PF_PRESSMODE",

@@ -688,6 +688,33 @@ public class IniAirbusReadBackTests
         return (flowManager, checklist);
     }
 
+    /// <summary>A cockpit door write is read back on the DOOR (INI_COCKPIT_DOOR_OPEN), never on the lock switch: a lock
+    /// switch that springs back to Norm by itself still leaves a step done once the door reads Closed, and a switch that
+    /// reads the position written leaves it failed while the door does not move. Lock is done on Closed, Unlock on Open.</summary>
+    [Theory]
+    [InlineData("BEFORE_START", "BS_COCKPITDOOR", 1, 0, "set 2")]
+    [InlineData("SHUTDOWN", "SD_COCKPITDOOR", 1, 1, "set 0")]
+    public async Task A_door_write_is_done_by_the_door_not_the_switch(string flowId, string stepId, double norm, double doorWanted, string sentAs)
+    {
+        string lockEvent = EventOf("A330_CKPT_DOOR_LOCK");
+        string door = "A330_CKPT_DOOR_OPEN";
+        double doorNow = 1 - doorWanted;   // the door is where the write will not leave it, until it moves
+
+        // the door reads the wanted state at once, the switch never leaves Norm: done
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, _, speech, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { lockEvent }, ("A330_CKPT_DOOR_LOCK", norm), (door, doorWanted));
+        aircraft.Stuck.Add("A330_CKPT_DOOR_LOCK");
+        Assert.True(await exec.ExecuteStepAsync(FlowStep(flowId, stepId)));
+        Assert.Single(io.Sent);
+        Assert.Equal($"{sentAs.Split(' ')[0]} {lockEvent} {sentAs.Split(' ')[1]}", io.Sent[0]);
+        Assert.DoesNotContain(speech.All, l => l.Contains("not set", StringComparison.Ordinal));
+
+        // the door never reads the wanted state, though the switch reads the position written: failed
+        io = new A330PanelSetTests.FakeIo();
+        (exec, _, _, _) = Rig(io, A330ControlMap.Embedded, new[] { lockEvent }, ("A330_CKPT_DOOR_LOCK", norm), (door, doorNow));
+        Assert.False(await exec.ExecuteStepAsync(FlowStep(flowId, stepId)));
+    }
+
     /// <summary>"APU bleed: ON" over an APU bleed read Off: the push-button is pressed once, and the step is done only
     /// once its read shows On, here a second later (the panel's batch refreshes it about once a second). Through the
     /// flow, no skip is said and the line is ticked.</summary>

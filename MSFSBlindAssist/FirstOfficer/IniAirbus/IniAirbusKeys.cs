@@ -238,6 +238,51 @@ public sealed class IniAirbusKeys
     /// control's own row.</summary>
     public string ReadKeyOf(string key) => StateReads.TryGetValue(key, out var read) ? read : key;
 
+    /// <summary>The read a write of <paramref name="value"/> to <paramref name="key"/> is read back on, and the value that read
+    /// must show: the control's own read at the value written (<see cref="ReadKeyOf"/>), but for the cockpit door switch, whose
+    /// write is read back on the DOOR (<see cref="CockpitDoorOpen"/>): Lock is done when the door reads Closed (0) and Unlock
+    /// when it reads Open (1). The switch itself may spring back to Norm by itself, which only the owner's sim check can tell,
+    /// so reading it could fail a write that worked.</summary>
+    public (string Read, double Wanted) ReadBackOf(string key, int value) =>
+        key == CockpitDoorLock && value == DoorLockPosition ? (CockpitDoorOpen, 0)
+        : key == CockpitDoorLock && value == DoorUnlockPosition ? (CockpitDoorOpen, 1)
+        : (ReadKeyOf(key), value);
+
+    // ---- Cockpit door ----
+    /// <summary>The cockpit door switch (0 Unlock, 1 Norm, 2 Lock: both written positions proven 2026-11-29: a set of 2 closed
+    /// the door, a set of 0 opened it, and Norm left it as it was).</summary>
+    public required string CockpitDoorLock { get; init; }
+    public const int DoorUnlockPosition = 0, DoorLockPosition = 2;
+    /// <summary>The cockpit door's own state (INI_COCKPIT_DOOR_OPEN: 0 Closed, 1 Open, proven; read only).</summary>
+    public const string CockpitDoorOpen = "A330_CKPT_DOOR_OPEN";
+
+    // ---- Cockpit lighting scenes ----
+    /// <summary>The integral light knobs (the main knob and the FCU's), continuous rows, 0 to 100.</summary>
+    public required IReadOnlyList<string> IntegralKnobs { get; init; }
+    /// <summary>The flood light knobs (the main panel's and the pedestal's), continuous rows, 0 to 100.</summary>
+    public required IReadOnlyList<string> FloodKnobs { get; init; }
+
+    /// <summary>The A32NX First Officer's four lighting scenes (FbwA320ActionExecutor.CockpitLightScene), by the step each
+    /// belongs to.</summary>
+    public enum LightScene { DayPrep, DimFlight, ParkingBright, Off }
+
+    /// <summary>The integral and flood levels of a scene: the A32NX's (its own code calls them tunable in-sim).</summary>
+    public static (int Integral, int Flood) SceneLevels(LightScene scene) => scene switch
+    {
+        LightScene.DayPrep => (100, 50),
+        LightScene.DimFlight => (50, 30),
+        LightScene.ParkingBright => (100, 50),
+        _ => (0, 0),
+    };
+
+    /// <summary>A scene's writes, in order: the integral knobs at its integral level, then the flood knobs at its flood
+    /// level. The annunciator, dome and compass lights have their own steps.</summary>
+    public IReadOnlyList<(string Key, int Value)> SceneWrites(LightScene scene)
+    {
+        var (integral, flood) = SceneLevels(scene);
+        return IntegralKnobs.Select(k => (k, integral)).Concat(FloodKnobs.Select(k => (k, flood))).ToList();
+    }
+
     /// <summary>INI_GND_CTL, recorder ground control's own state (0 Auto, 1 On), the First Officer's read of
     /// <see cref="CvrGndCtl"/>.</summary>
     public const string GndCtlRead = IniA330Definition.FoGndCtlKey;
@@ -401,6 +446,9 @@ public sealed class IniAirbusKeys
         DomeLts = "A330_STORM_LT",
         AnnLights = "A330_ANN_LT",
         StbyCompassLight = "A330_STBY_COMPASS_LT",
+        CockpitDoorLock = "A330_CKPT_DOOR_LOCK",
+        IntegralKnobs = Of("INTEG_LT", "FCU_INTEG_LT"),
+        FloodKnobs = Of("MAIN_PNL_FLOOD_LT", "PED_FLOOD_LT"),
         FadecGroundPower = Of("FADEC1", "FADEC2"),
         LdgElev = "A330_LDG_ELEV",
         TrimTankMode = "A330_FUEL_TRIM_MODE",
@@ -481,6 +529,9 @@ public sealed class IniAirbusKeys
         yield return RunwayTurnoff; yield return NoseLight; yield return LandingLight;
         yield return SeatBelts; yield return NoSmoking; yield return EmerExit;
         yield return Dome; yield return DomeLts; yield return AnnLights; yield return StbyCompassLight;
+        yield return CockpitDoorLock;
+        foreach (var k in IntegralKnobs) yield return k;
+        foreach (var k in FloodKnobs) yield return k;
         foreach (var k in Wipers) yield return k;
         // the setup checks: the guarded FADEC switches and the trim tank feed are read only, never written
         yield return LdgElev; yield return TrimTankMode; yield return AntiSkid;

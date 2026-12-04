@@ -23,10 +23,11 @@ public class A320FamilyLabelWordingTests
     // "A330" is the Headwind A330; "iniBuilds A330" the iniBuilds A330-200 (IniA330Definition) [INI-8].
     public static TheoryData<string> Aircraft => new() { "A32NX", "Fenix", "A330", "iniBuilds A330" };
 
-    // The iniBuilds A330 is left out of the cockpit-lights and CVR lines: it has no CVR test control the
-    // First Officer can press (no PF_CVR line) and no Securing cockpit-lights line (SC_COCKPITLT). Its
-    // EPU_/AS_/SD_COCKPITLT lines say these words, pinned by IniAirbusA320ParityTests.
-    public static TheoryData<string> AircraftWithCockpitLightsAndCvr => new() { "A32NX", "Fenix", "A330" };
+    // The iniBuilds A330 joins the cockpit-lights lines (the *_COCKPITLT ids and the lighting scenes) and stays out of
+    // the CVR line: it has no CVR test control the First Officer can press (no PF_CVR).
+    public static TheoryData<string> AircraftWithCockpitLights => new() { "A32NX", "Fenix", "A330", "iniBuilds A330" };
+
+    public static TheoryData<string> AircraftWithCvr => new() { "A32NX", "Fenix", "A330" };
 
     private static Dictionary<string, string> ItemLabels(string aircraft) => aircraft switch
     {
@@ -80,15 +81,26 @@ public class A320FamilyLabelWordingTests
     }
 
     [Theory]
-    [MemberData(nameof(AircraftWithCockpitLightsAndCvr))]
-    public void Cockpit_lights_and_CVR_lines_are_spoken_in_full(string aircraft)
+    [MemberData(nameof(AircraftWithCockpitLights))]
+    public void Cockpit_lights_lines_are_spoken_in_full(string aircraft)
     {
         var items = ItemLabels(aircraft);
         Assert.Equal("Cockpit lights: annunciator bright", items["EPU_COCKPITLT"]);
         Assert.Equal("Cockpit lights: annunciator dim", items["AS_COCKPITLT"]);
         Assert.Equal("Cockpit lights: annunciator bright", items["SD_COCKPITLT"]);
         Assert.Equal("Cockpit lights: annunciator bright", items["SC_COCKPITLT"]);
-        Assert.Equal("CVR test: listen for the test tone", items["PF_CVR"]);
+        foreach (var scene in new[] { "EPU_LTSCENE", "AS_LTSCENE", "SD_LTSCENE", "SC_LTSCENE" })
+        {
+            Assert.Equal("Panel and integral brightness: SET", items[scene]);
+            Assert.Equal("Panel and integral brightness: SET", StepLabels(aircraft).Single(s => s.Id == scene).Label);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(AircraftWithCvr))]
+    public void CVR_lines_are_spoken_in_full(string aircraft)
+    {
+        Assert.Equal("CVR test: listen for the test tone", ItemLabels(aircraft)["PF_CVR"]);
         Assert.Equal("CVR test: listen for the test tone", StepLabels(aircraft).Single(s => s.Id == "PF_CVR").Label);
     }
 

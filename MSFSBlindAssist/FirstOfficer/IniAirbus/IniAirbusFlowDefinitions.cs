@@ -77,7 +77,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildElectricalPowerUp(IniAirbusKeys k) => new()
     {
         Id = "ELECTRICAL_POWER_UP", Name = "Electrical Power Up",
-        Description = "Safety checks, batteries AUTO, external power A and B if available, nav and logo lights, then the cockpit, dome and standby compass lights.",
+        Description = "Safety checks, batteries AUTO, external power A and B if available, nav and logo lights, then the cockpit, dome and standby compass lights, then the panel and integral brightness.",
         RelatedChecklistGroupIds = new[] { "ELEC_POWER_UP" },
         Steps = Steps(
             EnginesStoppedGuard("EPU_ENGINES_STOPPED"),
@@ -125,7 +125,9 @@ public static class IniAirbusFlowDefinitions
                 s => s.IsPosition(k.AnnLights, 1)), "EPU_COCKPITLT"),
             Done(Skip(DomeBright("EPU_DOME", k), s => s.GetValue(S.DomeBright) > 0.5), "EPU_DOME"),
             Done(Skip(SW("EPU_STBYCOMPASS", "Standby compass light: ON", k.StbyCompassLight, 1),
-                s => s.IsOn(k.StbyCompassLight)), "EPU_STBYCOMPASS"))
+                s => s.IsOn(k.StbyCompassLight)), "EPU_STBYCOMPASS"),
+            // the A32NX's EPU_LTSCENE (its words and id), DayPrep: the integral and flood knobs
+            Done(Scene("EPU_LTSCENE", k, IniAirbusKeys.LightScene.DayPrep), "EPU_LTSCENE"))
     };
 
     // -----------------------------------------------------------------------
@@ -231,7 +233,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildBeforeStart(IniAirbusKeys k) => new()
     {
         Id = "BEFORE_START", Name = "Before Start",
-        Description = "ECAM APU page, APU start, APU bleed, fuel pumps, external power off, seatbelt signs, beacon, FCU managed modes, then the Captain's items before pushback.",
+        Description = "ECAM APU page, APU start, APU bleed, fuel pumps, external power off, seatbelt signs, beacon, FCU managed modes with the Captain's altitude reminder, the cockpit door closed and locked, then the Captain's items before pushback.",
         RelatedChecklistGroupIds = new[] { "BEFORE_START" },
         Steps = Steps(
             Done(SW("BS_ECAMAPU", "ECAM page: APU", IniAirbusActionExecutor.EcamPagePrefix + "APU", 1), "BS_ECAMAPU"),
@@ -268,6 +270,14 @@ public static class IniAirbusFlowDefinitions
             Done(SW("BS_FCUHDG", "FCU heading: managed", k.FcuHeadingPush, 1), "BS_FCUHDG"),
             Captain("BS_ALT", "Set cleared altitude on the FCU"),
             Done(SW("BS_FCUALT", "FCU altitude: pushed", k.FcuAltitudePush, 1), "BS_FCUALT"),
+            // the A32NX's BS_COCKPITDOOR (its words and id): the door switch to Lock, closing the door (measured 2026-11-29: a
+            // set of 2 closed it). No skip and no Norm write: the switch's own read is no state of the door, so the write is
+            // read back on the DOOR (IniAirbusKeys.ReadBackOf), right whether or not the switch springs back to Norm by itself,
+            // which only the owner's sim check can tell
+            Done(SW("BS_COCKPITDOOR", "Cockpit door: closed and locked", k.CockpitDoorLock, IniAirbusKeys.DoorLockPosition), "BS_COCKPITDOOR"),
+            // the A330's own, read only: the A32NX goes on at once. Waits until the door reads Closed; on a timeout the step
+            // is skipped aloud and the flow carries on, its line left to the door's own state
+            WaitForField("BS_COCKPITDOOR_WAIT", "Waiting for the cockpit door to close", IniAirbusKeys.CockpitDoorOpen, v => v < 0.5, 10),
             Captain("BS_DOORS", "Close doors and remove ground services on the EFB"),
             Captain("BS_THRLEVERS", "Confirm thrust levers idle"),
             // the fleet's Before Start tail: ACARS, then the clearance (FoChecklistRefinementTests)
@@ -336,7 +346,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildAfterStart(IniAirbusKeys k) => new()
     {
         Id = "AFTER_START", Name = "After Start",
-        Description = "On the ground only: engine mode selector NORM, APU bleed off, APU master off, ground spoilers armed, rudder trim reset, takeoff flaps from the plan, nose light taxi, anti-ice and pitch trim for the Captain, cockpit lights dim, dome light dim, ECAM status page.",
+        Description = "On the ground only: engine mode selector NORM, APU bleed off, APU master off, ground spoilers armed, rudder trim reset, takeoff flaps from the plan, nose light taxi, anti-ice and pitch trim for the Captain, cockpit lights dim, dome light dim, standby compass light on, panel and integral brightness dim, ECAM status page.",
         RelatedChecklistGroupIds = new[] { "AFTER_START" },
         Steps = Steps(
             // on the ground only, read only, Stop: the arm and the take-off flaps below move real controls (an A330
@@ -379,6 +389,11 @@ public static class IniAirbusFlowDefinitions
             // the dome light dim, the A32NX's AS_DOME (its words and id): the dome on and DOME LTS at Dim, never off
             Done(Skip(Multi("AS_DOME", "Dome light: dim", (k.Dome, IniAirbusKeys.DomeOn), (k.DomeLts, IniAirbusKeys.DomeLtsDim)),
                 s => s.GetValue(S.DomeDim) > 0.5), "AS_DOME"),
+            // the standby compass light on again and the DimFlight scene, the A32NX's AS_STBYCOMPASS and AS_LTSCENE (their words
+            // and ids); the compass step is EPU_STBYCOMPASS's, a no-op skipped when it already reads on
+            Done(Skip(SW("AS_STBYCOMPASS", "Standby compass light: ON", k.StbyCompassLight, 1),
+                s => s.IsOn(k.StbyCompassLight)), "AS_STBYCOMPASS"),
+            Done(Scene("AS_LTSCENE", k, IniAirbusKeys.LightScene.DimFlight), "AS_LTSCENE"),
             // read back at the status page's measured 14 (2026-11-30); left alone while it already shows
             Done(SW("AS_ECAMSTS", "ECAM page: status", IniAirbusActionExecutor.EcamPagePrefix + "STS", 1), "AS_ECAMSTS"))
     };
@@ -573,7 +588,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildShutdown(IniAirbusKeys k) => new()
     {
         Id = "SHUTDOWN", Name = "Shutdown",
-        Description = "On the ground only: parking brake, APU bleed on, the engine masters off once the APU or external power is on, transponder and TCAS standby, LS off, seatbelt signs off; then, once every engine reads stopped, beacon, wing lights and fuel pumps off, nose and runway turn-off lights off, cockpit lights and dome light bright, ECAM door page.",
+        Description = "On the ground only: parking brake, APU bleed on, the engine masters off once the APU or external power is on, transponder and TCAS standby, LS off, seatbelt signs off; then, once every engine reads stopped, beacon, wing lights and fuel pumps off, nose and runway turn-off lights off, the cockpit door unlocked, cockpit lights and dome light bright, standby compass light on, panel and integral brightness bright, ECAM door page.",
         RelatedChecklistGroupIds = new[] { "SHUTDOWN" },
         Steps = Steps(
             OnGroundGuard("SD_ON_GROUND"),
@@ -621,10 +636,17 @@ public static class IniAirbusFlowDefinitions
                 s => s.IsPosition(k.NoseLight, 2)), "SD_NOSE_OFF"),
             Done(Skip(SW("SD_TURNOFF_OFF", "Runway turn-off lights: OFF", k.RunwayTurnoff, 0),
                 s => s.IsPosition(k.RunwayTurnoff, 0)), "SD_TURNOFF_OFF"),
+            // the A32NX's SD_COCKPITDOOR (its words and id): the door switch to Unlock, which opens the door (measured 2026-11-29:
+            // a set of 0 opened it), as the owner wants. No skip and no Norm write, read back on the door as Before Start's
+            Done(SW("SD_COCKPITDOOR", "Cockpit door: unlocked", k.CockpitDoorLock, IniAirbusKeys.DoorUnlockPosition), "SD_COCKPITDOOR"),
             // the annunciator lights bright, the A32NX's SD_COCKPITLT (its words and id)
             Done(Skip(SW("SD_COCKPITLT", "Cockpit lights: set", k.AnnLights, 1),
                 s => s.IsPosition(k.AnnLights, 1)), "SD_COCKPITLT"),
             Done(Skip(DomeBright("SD_DOME", k), s => s.GetValue(S.DomeBright) > 0.5), "SD_DOME"),
+            // the standby compass light on and the ParkingBright scene, the A32NX's SD_STBYCOMPASS and SD_LTSCENE (their words and ids)
+            Done(Skip(SW("SD_STBYCOMPASS", "Standby compass light: ON", k.StbyCompassLight, 1),
+                s => s.IsOn(k.StbyCompassLight)), "SD_STBYCOMPASS"),
+            Done(Scene("SD_LTSCENE", k, IniAirbusKeys.LightScene.ParkingBright), "SD_LTSCENE"),
             Done(SW("SD_ECAMDOOR", "ECAM page: door", IniAirbusActionExecutor.EcamPagePrefix + "DOOR", 1), "SD_ECAMDOOR"))
     };
 
@@ -632,7 +654,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildSecure(IniAirbusKeys k) => new()
     {
         Id = "SECURE", Name = "Securing",
-        Description = "On the ground with every engine stopped: IRS off, crew oxygen off, emergency exit lights and no smoking off, strobes off, nav and logo lights off, APU bleed and APU master off, a wait for the APU flap, external power off, batteries off, then the dome and standby compass lights off.",
+        Description = "On the ground with every engine stopped: IRS off, crew oxygen off, emergency exit lights and no smoking off, strobes off, nav and logo lights off, APU bleed and APU master off, a wait for the APU flap, external power off, batteries off, then the annunciator lights bright, the dome and standby compass lights off, and the panel and integral brightness off.",
         RelatedChecklistGroupIds = new[] { "SECURE", "SECURING_CL" },
         Steps = Steps(
             OnGroundGuard("SC_ON_GROUND"),
@@ -667,10 +689,16 @@ public static class IniAirbusFlowDefinitions
                 s => s.GetValue(S.ExtPowerOff) > 0.5), "SC_EXTPWR_OFF"),
             Also(Done(Skip(Multi("SC_BATS", "Batteries: OFF", k.Batteries.Select(b => (b, (int?)0)).ToArray()),
                 s => s.GetValue(S.BatteriesOff) > 0.5), "SC_BATS"), "SCC_BAT"),
+            // after the batteries go off, as SC_DOME and SC_STBYCOMPASS: the annunciator lights bright for the next power-up, the
+            // A32NX's SC_COCKPITLT (its words and id), SD_COCKPITLT's write, a no-op skipped when it already reads bright
+            Done(Skip(SW("SC_COCKPITLT", "Cockpit lights: annunciator bright", k.AnnLights, 1),
+                s => s.IsPosition(k.AnnLights, 1)), "SC_COCKPITLT"),
             Done(Skip(SW("SC_DOME", "Dome light: off", k.Dome, IniAirbusKeys.DomeOff),
                 s => s.IsPosition(k.Dome, IniAirbusKeys.DomeOff)), "SC_DOME"),
             Done(Skip(SW("SC_STBYCOMPASS", "Standby compass light: OFF", k.StbyCompassLight, 0),
-                s => s.IsPosition(k.StbyCompassLight, 0)), "SC_STBYCOMPASS"))
+                s => s.IsPosition(k.StbyCompassLight, 0)), "SC_STBYCOMPASS"),
+            // the Off scene, the A32NX's SC_LTSCENE (its words and id): the integral and flood knobs at 0
+            Done(Scene("SC_LTSCENE", k, IniAirbusKeys.LightScene.Off), "SC_LTSCENE"))
     };
 
     // -----------------------------------------------------------------------
@@ -700,6 +728,15 @@ public static class IniAirbusFlowDefinitions
         TargetValueProvider = provider,
         FailurePolicy = FlowStepFailurePolicy.Skip,
     };
+
+    /// <summary>A cockpit lighting scene, the A32NX's step of the same id in its words: the four brightness knobs written in one
+    /// group at the scene's levels (<see cref="IniAirbusKeys.SceneWrites"/>). Each knob is a continuous row the First Officer's
+    /// write path takes by its input event (as landing elevation's), read back on its own L:var; no skip, as the A32NX's.</summary>
+    private static Step Scene(string id, IniAirbusKeys k, IniAirbusKeys.LightScene scene) =>
+        Multi(id, SceneLabel, k.SceneWrites(scene).Select(w => (w.Key, (int?)w.Value)).ToArray());
+
+    /// <summary>The scene steps' and lines' words, the A32NX's.</summary>
+    internal const string SceneLabel = "Panel and integral brightness: SET";
 
     private static Step Multi(string id, string label, params (string EventName, int? TargetValue)[] actions) => new()
     {

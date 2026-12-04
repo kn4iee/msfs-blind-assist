@@ -215,6 +215,10 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         ["A330_LANDING_LT"] = "Landing lights", ["A330_SEAT_BELTS"] = "Seatbelt signs", ["A330_NO_SMOKING"] = "No smoking",
         ["A330_EMER_EXIT_LT"] = "Emergency exit lights", ["A330_DOME"] = "Dome light", ["A330_STORM_LT"] = "Dome light brightness",
         ["A330_ANN_LT"] = "Annunciator lights", ["A330_STBY_COMPASS_LT"] = "Standby compass light",
+        // the cockpit door lock (the A32NX's "Cockpit door") and the lighting scene's four knobs
+        ["A330_CKPT_DOOR_LOCK"] = "Cockpit door",
+        ["A330_INTEG_LT"] = "Integral light", ["A330_FCU_INTEG_LT"] = "FCU integral light",
+        ["A330_MAIN_PNL_FLOOD_LT"] = "Main panel flood light", ["A330_PED_FLOOD_LT"] = "Pedestal flood light",
         ["A330_CPT_WIPER"] = "Captain wiper", ["A330_FO_WIPER"] = "First officer wiper",
         // the Preflight setup checks the First Officer writes: the A32NX has none, so each is named by the aircraft's own text
         ["A330_LDG_ELEV"] = "Landing elevation", ["A330_FUEL_TRIM_MODE"] = "Trim tank mode",
@@ -330,7 +334,8 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         var written = await WriteCoreAsync(key, value);
         // a switch is read back through its own row, in the read domain the First Officer writes it in, or where the
         // aircraft keeps its state (IniAirbusKeys.StateReads: recorder ground control on INI_GND_CTL)
-        return (written, written == Written.ToRead ? _keys.ReadKeyOf(key) : null, value);
+        var back = _keys.ReadBackOf(key, value);
+        return (written, written == Written.ToRead ? back.Read : null, back.Wanted);
     }
 
     /// <summary>The number INI_ECAM_ACTIVE_PAGE reads when <paramref name="page"/> (ENG, APU, DOOR, STS) shows: the map's,

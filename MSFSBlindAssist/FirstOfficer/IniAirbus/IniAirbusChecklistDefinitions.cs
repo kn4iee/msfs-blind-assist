@@ -116,7 +116,9 @@ public static class IniAirbusChecklistDefinitions
                 v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.AnnLights, 1)),
             Auto("EPU_DOME", "ELEC_POWER_UP", DomeBrightLineLabel, S.DomeBright, v => v > 0.5, SetDomeBright(k)),
             Auto("EPU_STBYCOMPASS", "ELEC_POWER_UP", "Standby compass light: ON", k.StbyCompassLight,
-                v => v > 0.5, (e, _) => e.Set(k.StbyCompassLight, 1)))
+                v => v > 0.5, (e, _) => e.Set(k.StbyCompassLight, 1)),
+            // the A32NX's EPU_LTSCENE line (its words and id), DayPrep: acts through the flow step's own write
+            Scene("EPU_LTSCENE", "ELEC_POWER_UP", k, IniAirbusKeys.LightScene.DayPrep))
     };
 
     // -----------------------------------------------------------------------
@@ -182,6 +184,10 @@ public static class IniAirbusChecklistDefinitions
             ActionManual("BS_FCUHDG", "BEFORE_START", "FCU heading: managed", (e, _) => e.Set(k.FcuHeadingPush, 1)),
             Reminder("BS_ALT", "BEFORE_START", "Set cleared altitude on the FCU"),
             ActionManual("BS_FCUALT", "BEFORE_START", "FCU altitude: pushed", (e, _) => e.Set(k.FcuAltitudePush, 1)),
+            // the A32NX's BS_COCKPITDOOR line (its words and id), the flow step's write. It reads the DOOR (Closed is LOCKED), never
+            // the switch: right whether or not the switch springs back to Norm by itself (only the owner's sim check can tell)
+            Auto("BS_COCKPITDOOR", "BEFORE_START", "Cockpit door: LOCKED", IniAirbusKeys.CockpitDoorOpen,
+                v => Math.Abs(v) < 0.5, (e, _) => e.Set(k.CockpitDoorLock, IniAirbusKeys.DoorLockPosition)),
             Reminder("BS_DOORS", "BEFORE_START", "Close doors and remove ground services on the EFB"),
             Reminder("BS_THRLEVERS", "BEFORE_START", "Confirm thrust levers idle"),
             // the fleet's Before Start tail: ACARS, then the clearance (FoChecklistRefinementTests)
@@ -263,6 +269,10 @@ public static class IniAirbusChecklistDefinitions
             // the dome light dim, the A32NX's AS_DOME line (its words and id), as its flow step: the dome on, DOME LTS at Dim
             Auto("AS_DOME", "AFTER_START", "Cockpit lights: dome dim", S.DomeDim, v => v > 0.5,
                 (e, _) => e.SetGroupAsync(new[] { (k.Dome, IniAirbusKeys.DomeOn), (k.DomeLts, IniAirbusKeys.DomeLtsDim) })),
+            // the A32NX's AS_STBYCOMPASS and AS_LTSCENE lines (their words and ids): the compass light on again, the DimFlight scene
+            Auto("AS_STBYCOMPASS", "AFTER_START", "Standby compass light: ON", k.StbyCompassLight,
+                v => v > 0.5, (e, _) => e.Set(k.StbyCompassLight, 1)),
+            Scene("AS_LTSCENE", "AFTER_START", k, IniAirbusKeys.LightScene.DimFlight),
             // the status page reads its measured 14 (2026-11-30), as the other page lines read the map's
             EcamPage("AS_ECAMSTS", "AFTER_START", "ECAM page: status", "STS"))
     };
@@ -412,9 +422,17 @@ public static class IniAirbusChecklistDefinitions
                 s => NotOnGround(s) || EnginesNotStopped(s), "Fuel pumps left on: not on the ground with every engine stopped."),
             Auto("SD_NOSE_OFF", "SHUTDOWN", "Nose light: OFF", k.NoseLight, v => Math.Abs(v - 2) < 0.5, (e, _) => e.Set(k.NoseLight, 2)),
             Auto("SD_TURNOFF_OFF", "SHUTDOWN", "Runway turn-off lights: OFF", k.RunwayTurnoff, v => v < 0.5, (e, _) => e.Set(k.RunwayTurnoff, 0)),
+            // the A32NX's SD_COCKPITDOOR line (its words and id), the flow step's write: Unlock, which opens the door. Reads the
+            // DOOR (Open is UNLOCKED), as Before Start's line does
+            Auto("SD_COCKPITDOOR", "SHUTDOWN", "Cockpit door: UNLOCKED", IniAirbusKeys.CockpitDoorOpen,
+                v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.CockpitDoorLock, IniAirbusKeys.DoorUnlockPosition)),
             // the annunciator lights bright, the A32NX's SD_COCKPITLT line (its words and id)
             Auto("SD_COCKPITLT", "SHUTDOWN", "Cockpit lights: annunciator bright", k.AnnLights, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.AnnLights, 1)),
             Auto("SD_DOME", "SHUTDOWN", DomeBrightLineLabel, S.DomeBright, v => v > 0.5, SetDomeBright(k)),
+            // the A32NX's SD_STBYCOMPASS and SD_LTSCENE lines (their words and ids): the compass light on, the ParkingBright scene
+            Auto("SD_STBYCOMPASS", "SHUTDOWN", "Standby compass light: ON", k.StbyCompassLight,
+                v => v > 0.5, (e, _) => e.Set(k.StbyCompassLight, 1)),
+            Scene("SD_LTSCENE", "SHUTDOWN", k, IniAirbusKeys.LightScene.ParkingBright),
             EcamPage("SD_ECAMDOOR", "SHUTDOWN", "ECAM page: door", "DOOR"))
     };
 
@@ -449,10 +467,15 @@ public static class IniAirbusChecklistDefinitions
             LeaveAlone(Auto("SC_BATS", "SECURE", "Batteries: OFF", S.BatteriesOff, v => v > 0.5, SetAll(k.Batteries, 0)),
                 s => !s.IsPosition("SIM_ON_GROUND", 1) || EnginesNotStopped(s),
                 "Batteries left on: not on the ground with every engine stopped."),
+            // after the batteries, as the flow: the annunciator lights bright for the next power-up, the A32NX's SC_COCKPITLT
+            // line (its words and id), SD_COCKPITLT's write
+            Auto("SC_COCKPITLT", "SECURE", "Cockpit lights: annunciator bright", k.AnnLights, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.AnnLights, 1)),
             Auto("SC_DOME", "SECURE", "Cockpit lights: dome off", k.Dome, v => Math.Abs(v - IniAirbusKeys.DomeOff) < 0.5,
                 (e, _) => e.Set(k.Dome, IniAirbusKeys.DomeOff)),
             Auto("SC_STBYCOMPASS", "SECURE", "Standby compass light: OFF", k.StbyCompassLight, v => v < 0.5,
-                (e, _) => e.Set(k.StbyCompassLight, 0)))
+                (e, _) => e.Set(k.StbyCompassLight, 0)),
+            // the A32NX's SC_LTSCENE line (its words and id): the Off scene
+            Scene("SC_LTSCENE", "SECURE", k, IniAirbusKeys.LightScene.Off))
     };
 
     // -----------------------------------------------------------------------
@@ -619,6 +642,11 @@ public static class IniAirbusChecklistDefinitions
         ManualCompletionAllowed = true,
         CheckAction = action,
     };
+
+    /// <summary>A cockpit lighting scene line, the A32NX's of the same id in its words: a manual line whose tick writes the four
+    /// brightness knobs in one group, as the flow's step does (<see cref="IniAirbusKeys.SceneWrites"/>).</summary>
+    private static Item Scene(string id, string groupId, IniAirbusKeys k, IniAirbusKeys.LightScene scene) =>
+        ActionManual(id, groupId, IniAirbusFlowDefinitions.SceneLabel, (e, _) => e.SetGroupAsync(k.SceneWrites(scene)));
 
     private static Item Reminder(string id, string groupId, string text, Func<S, string?>? live = null) => new()
     {
