@@ -595,7 +595,7 @@ public class IniAirbusReadBackTests
     /// battery, a toggle whose state is unknown, is refused, after the other two were pressed. The step still fails, so
     /// its line stays out of the latch (FO-6, FO-7), but the First Officer first names the switch it could not press, so
     /// "Skipping: Batteries: AUTO" is never heard alone over two batteries that moved. The checklist line's action says
-    /// the same. The names are the definition's own row names.
+    /// the same. The names are the First Officer's own (IniAirbusActionExecutor.OwnNames), never the panel rows'.
     /// </summary>
     [Fact]
     public async Task A_group_step_says_which_switches_it_could_not_press()
@@ -603,9 +603,8 @@ public class IniAirbusReadBackTests
         string[] events = { "AIRLINER_ELEC_BAT1", "AIRLINER_ELEC_BAT2", "AIRLINER_ELEC_APU_BAT" };
         var io = new A330PanelSetTests.FakeIo();
         var (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, events, ("A330_BAT1", 0), ("A330_BAT2", 0));
-        string apuBattery = new IniA330Definition().GetVariables()["A330_APU_BAT"].DisplayName;
-        string said = IniAirbusActionExecutor.NotPressedSentence(new[] { apuBattery }, groupSize: 3);
-        Assert.Contains(apuBattery, said);
+        string said = IniAirbusActionExecutor.NotPressedSentence(new[] { Said("A330_APU_BAT") }, groupSize: 3);
+        Assert.Equal("APU battery not pressed; the others went through.", said);
 
         // the flow
         var groups = IniAirbusChecklistDefinitions.Build(Keys);
@@ -707,8 +706,7 @@ public class IniAirbusReadBackTests
         aircraft.Stuck.Add("A330_BAT2");
         flowManager = await RunStep(exec, state, speech, "ELECTRICAL_POWER_UP", "EPU_BATS");
         Assert.Equal(3, io.Sent.Count);
-        string battery2 = new IniA330Definition().GetVariables()["A330_BAT2"].DisplayName;
-        string said = $"{battery2} not set; the others went through.";
+        string said = $"{Said("A330_BAT2")} not set; the others went through.";
         int named = speech.All.IndexOf(said), skipped = speech.All.IndexOf("Skipping: Batteries: AUTO");
         Assert.True(named >= 0 && skipped > named, "the battery that never moved was not named before the skip: " + string.Join(" | ", speech.All));
         Assert.Contains("EPU_BATS", flowManager.UnfinishedChecklistItemIds);
@@ -769,7 +767,7 @@ public class IniAirbusReadBackTests
         aircraft.Stuck.Add("A330_IRS2_MODE");
         var (flow, _) = await RunSteps(exec, state, speech, "PREFLIGHT", "PF_IRS");
         Assert.Equal(3, io.Sent.Count);
-        string said = $"{RowName("A330_IRS2_MODE")} not set; the others went through.";
+        const string said = "IRS 2 not set; the others went through.";
         int named = speech.All.IndexOf(said), skipped = speech.All.IndexOf("Skipping: IRS 1, 2 and 3: NAV");
         Assert.True(named >= 0 && skipped > named, "the IRS that never moved was not named before the skip: " + string.Join(" | ", speech.All));
         Assert.Contains("PF_IRS", flow.UnfinishedChecklistItemIds);
@@ -839,7 +837,9 @@ public class IniAirbusReadBackTests
 
     // ---------------------------------------------------------------- reads that cannot show a write (defects 1 and 4)
 
-    private static string RowName(string key) => new IniA330Definition().GetVariables()[key].DisplayName;
+    /// <summary>The First Officer's own name for a control, the one its result sentences say, never the panel row's
+    /// (<see cref="IniAirbusActionExecutor.OwnNames"/>, pinned by IniAirbusA320ParityTests).</summary>
+    private static string Said(string key) => IniAirbusActionExecutor.OwnNames[key];
 
     /// <summary>
     /// The controls whose map read is their own input event and which are no echo reads, because the aircraft models no
@@ -879,7 +879,7 @@ public class IniAirbusReadBackTests
             var (exec, _, speech, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(key) }, (key, 1));
             Assert.True(await exec.Set(key, 0), $"{key}: a write that was sent failed");
             Assert.Single(io.Sent);
-            Assert.Equal(new[] { $"{RowName(key)} sent, not confirmed." }, speech.All);
+            Assert.Equal(new[] { $"{Said(key)} sent, not confirmed." }, speech.All);
             Assert.Equal(0, aircraft.Waited);   // never read back
         }
     }
@@ -962,7 +962,7 @@ public class IniAirbusReadBackTests
         (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(fo) }, (fo, 1));
         aircraft.Stuck.Add(fo);
         Assert.False(await exec.SetGroupAsync(new[] { (fo, 0) }));
-        Assert.Equal(new[] { $"{RowName(fo)} not set." }, speech.All);
+        Assert.Equal(new[] { "First officer wiper not set." }, speech.All);
     }
 
     /// <summary>
@@ -1019,7 +1019,7 @@ public class IniAirbusReadBackTests
         (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, wipers.Select(EventOf).ToArray(), (wipers[0], 2), (wipers[1], 2));
         aircraft.Stuck.Add(wipers[1]);
         (flow, checklist) = await RunSteps(exec, state, speech, "ELECTRICAL_POWER_UP", "EPU_CHK_WIPERS");
-        Assert.Contains($"{RowName(wipers[1])} not set; the others went through.", speech.All);
+        Assert.Contains($"{Said(wipers[1])} not set; the others went through.", speech.All);
         Assert.Contains(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal));
         Assert.Contains("EPU_CHK_WIPERS", flow.UnfinishedChecklistItemIds);
         Assert.False(checklist.FindItem("ELEC_POWER_UP", "EPU_CHK_WIPERS")!.IsChecked);
@@ -1035,7 +1035,7 @@ public class IniAirbusReadBackTests
     public async Task Sent_not_confirmed_speaks_with_flow_progress_off()
     {
         const string left = "A330_FUEL_CTR_L", right = "A330_FUEL_CTR_R";
-        string sent = $"{RowName(left)} and {RowName(right)} sent, not confirmed.";
+        const string sent = "Center tank pump L and Center tank pump R sent, not confirmed.";
         var events = Keys.FuelPumps.Select(p => EventOf(p.Key)).ToArray();
         var wingOn = Keys.FuelPumps.Where(p => p.Key is not (left or right)).Select(p => (p.Key, (double)p.On));
 
@@ -1058,14 +1058,14 @@ public class IniAirbusReadBackTests
         exec.CalcCanLand = _ => true;
         ProgressOff(exec);
         await Line("BEFORE_START", "BS_FCUSPD").CheckAction!(exec, state);
-        Assert.Contains($"{RowName("A330_SPD_PUSH")} sent, not confirmed.", speech.All);
+        Assert.Contains("FCU speed push sent, not confirmed.", speech.All);
 
         // a hand tick of a group of them: the centre pumps, the wing pumps already On
         io = new A330PanelSetTests.FakeIo();
         (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, events, wingOn.Append((left, 1.0)).Append((right, 1.0)).ToArray());
         ProgressOff(exec);
         await Line("BEFORE_START", "BS_FUELPUMPS").CheckAction!(exec, state);
-        Assert.Equal(new[] { $"{RowName(left)} and {RowName(right)} sent, not confirmed." }, speech.All);
+        Assert.Equal(new[] { sent }, speech.All);
 
         // the hook a window's FlowManager hands its "Speak flow progress" through, as the window does with it off
         static void ProgressOff(IFoActionExecutor exec) => exec.AttachFlowProgressSpeech(() => false);
@@ -1085,7 +1085,7 @@ public class IniAirbusReadBackTests
         const string left = "A330_FUEL_CTR_L", right = "A330_FUEL_CTR_R";
         var wing = Keys.FuelPumps.Where(p => p.Key is not (left or right)).ToArray();
         var events = Keys.FuelPumps.Select(p => EventOf(p.Key)).ToArray();
-        string centres = $"{RowName(left)} and {RowName(right)}";
+        string centres = $"{Said(left)} and {Said(right)}";
         (string, double)[] WingOnAnd(double echo) =>
             wing.Select(p => (p.Key, (double)p.On)).Append((left, echo)).Append((right, echo)).ToArray();
 
@@ -1164,7 +1164,7 @@ public class IniAirbusReadBackTests
             wing.Select(p => (p.Key, (double)p.Off)).Append((left, 0.0)).Append((right, 0.0)).ToArray());
         await Line("BEFORE_START", "BS_FUELPUMPS").CheckAction!(exec, state);
         Assert.Equal(wing.Select(p => $"set {EventOf(p.Key)} 1"), io.Sent);
-        Assert.Equal(new[] { $"Captain action required: Check {RowName(left)} and {RowName(right)} ON" }, speech.All);
+        Assert.Equal(new[] { "Captain action required: Check Center tank pump L and Center tank pump R ON" }, speech.All);
     }
 
     /// <summary>
@@ -1195,7 +1195,7 @@ public class IniAirbusReadBackTests
         (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, events, cached);
         await Line("BEFORE_START", "BS_FUELPUMPS").CheckAction!(exec, state);
         Assert.Equal(wing.Select(p => $"set {EventOf(p.Key)} 1").Append($"set {EventOf(right)} 0"), io.Sent);
-        Assert.Equal(new[] { $"{RowName(right)} sent, not confirmed.", $"Captain action required: Check {RowName(left)} ON" }, speech.All);
+        Assert.Equal(new[] { $"{Said(right)} sent, not confirmed.", $"Captain action required: Check {Said(left)} ON" }, speech.All);
     }
 
     // ---------------------------------------------------------------- an aircraft without centre tank pumps
@@ -1307,7 +1307,7 @@ public class IniAirbusReadBackTests
         var (exec, _, speech, _) = RigListing(io, WingPumpEvents().Except(new[] { EventOf(missing) }), WingPumpsAt(on: false));
         Assert.False(await exec.SetGroupAsync(Keys.FuelPumps.Select(p => (p.Key, p.On)).ToList()));
         Assert.Equal(wing.Skip(1).Select(p => $"set {EventOf(p.Key)} 1"), io.Sent);
-        Assert.Equal(new[] { $"{RowName(missing)} not pressed; the others went through." }, speech.All);
+        Assert.Equal(new[] { $"{Said(missing)} not pressed; the others went through." }, speech.All);
 
         // one write of a control that is not declared, on a complete list with no event at all
         io = new A330PanelSetTests.FakeIo();
@@ -1328,7 +1328,7 @@ public class IniAirbusReadBackTests
         var (exec, _, speech, _) = RigListing(io, Array.Empty<string>(), WingPumpsAt(on: false));
         Assert.False(await exec.SetGroupAsync(Keys.FuelPumps.Select(p => (p.Key, p.On)).ToList()));
         Assert.Empty(io.Sent);
-        Assert.Equal(new[] { IniAirbusActionExecutor.NotPressedSentence(wing.Select(p => RowName(p.Key)).ToArray(), groupSize: wing.Length) }, speech.All);
+        Assert.Equal(new[] { IniAirbusActionExecutor.NotPressedSentence(wing.Select(p => Said(p.Key)).ToArray(), groupSize: wing.Length) }, speech.All);
         Assert.EndsWith(" not pressed.", speech.All.Single(), StringComparison.Ordinal);
     }
 
@@ -1343,7 +1343,7 @@ public class IniAirbusReadBackTests
         var io = new A330PanelSetTests.FakeIo();
         var (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, WingPumpEvents(), WingPumpsAt(on: false));
         Assert.False(await exec.SetGroupAsync(Keys.FuelPumps.Select(p => (p.Key, p.On)).ToList()));
-        Assert.Equal(new[] { $"{RowName(CentreLeft)} and {RowName(CentreRight)} not pressed; the others went through." }, speech.All);
+        Assert.Equal(new[] { $"{Said(CentreLeft)} and {Said(CentreRight)} not pressed; the others went through." }, speech.All);
         Assert.True(double.IsNaN(state.GetValue(S.FuelPumpsOn)));
 
         io = new A330PanelSetTests.FakeIo();
@@ -1365,7 +1365,7 @@ public class IniAirbusReadBackTests
         var (exec, state, speech, _) = RigListing(io, events, WingPumpsAt(on: true).Append((CentreLeft, 1.0)).Append((CentreRight, 1.0)).ToArray());
         var (flow, checklist) = await RunSteps(exec, state, speech, "BEFORE_START", "BS_FUELPUMPS_WING", "BS_FUELPUMPS");
         Assert.Equal(new[] { $"set {EventOf(CentreLeft)} 0", $"set {EventOf(CentreRight)} 0" }, io.Sent);
-        Assert.Contains($"{RowName(CentreLeft)} and {RowName(CentreRight)} sent, not confirmed.", speech.All);
+        Assert.Contains($"{Said(CentreLeft)} and {Said(CentreRight)} sent, not confirmed.", speech.All);
         Assert.True(checklist.FindItem("BEFORE_START", "BS_FUELPUMPS")!.IsChecked);
         Assert.DoesNotContain("BS_FUELPUMPS", flow.UnfinishedChecklistItemIds);
         Assert.True(double.IsNaN(state.GetValue(S.FuelPumpsOn)));
@@ -1408,7 +1408,7 @@ public class IniAirbusReadBackTests
         (exec, state, speech, aircraft) = RigListing(io, WingPumpEvents(), WingPumpsAt(on: false));
         aircraft.Stuck.Add(wing[0].Key);
         (flow, checklist) = await RunSteps(exec, state, speech, "BEFORE_START", "BS_FUELPUMPS_WING", "BS_FUELPUMPS");
-        Assert.Contains($"{RowName(wing[0].Key)} not set; the others went through.", speech.All);
+        Assert.Contains($"{Said(wing[0].Key)} not set; the others went through.", speech.All);
         Assert.Contains("Skipping: Fuel pumps: ON", speech.All);
         Assert.DoesNotContain(speech.All, OfTheCentrePumps);
         AssertLineIsLeftToItsOwnState(flow, checklist, "BEFORE_START", "BS_FUELPUMPS", stateReadsDone: false);
@@ -1461,20 +1461,21 @@ public class IniAirbusReadBackTests
     }
 
     /// <summary>
-    /// A hand tick's Captain check names the position wanted, as its flow step's does ("... Check Center L and R ON"), never
-    /// the control alone: the pilot hears what to check it for. Several at one position say it once, after them ("Center L
-    /// and Center R ON"); several at different positions say each its own. The centre pumps are the only echo reads left
-    /// that a hand tick checks (a hand tick of them: <see cref="An_echo_already_at_the_wanted_position_asks_the_captain_to_check"/>).
+    /// A hand tick's Captain check names the position wanted, as its flow step's does ("... Check Center tank pumps ON"),
+    /// never the control alone: the pilot hears what to check it for. Several at one position say it once, after them
+    /// ("Center tank pump L and Center tank pump R ON"); several at different positions say each its own. The centre pumps
+    /// are the only echo reads left that a hand tick checks (a hand tick of them:
+    /// <see cref="An_echo_already_at_the_wanted_position_asks_the_captain_to_check"/>).
     /// </summary>
     [Fact]
     public void A_hand_tick_captain_check_names_the_position()
     {
         // the words, in any culture
-        Assert.Equal("Center L and Center R ON", TestCulture.Run("de-DE",
-            () => IniAirbusActionExecutor.CheckedWhat(new[] { ("Center L", (string?)"On"), ("Center R", (string?)"On") })));
-        Assert.Equal("Center L ON and Center R OFF", TestCulture.Run("sv-SE",
-            () => IniAirbusActionExecutor.CheckedWhat(new[] { ("Center L", (string?)"On"), ("Center R", (string?)"Off") })));
-        Assert.Equal("TCAS Altitude", IniAirbusActionExecutor.CheckedWhat(new[] { ("TCAS Altitude", (string?)null) }));
+        Assert.Equal("Center tank pump L and Center tank pump R ON", TestCulture.Run("de-DE",
+            () => IniAirbusActionExecutor.CheckedWhat(new[] { ("Center tank pump L", (string?)"On"), ("Center tank pump R", (string?)"On") })));
+        Assert.Equal("Center tank pump L ON and Center tank pump R OFF", TestCulture.Run("sv-SE",
+            () => IniAirbusActionExecutor.CheckedWhat(new[] { ("Center tank pump L", (string?)"On"), ("Center tank pump R", (string?)"Off") })));
+        Assert.Equal("Altitude reporting", IniAirbusActionExecutor.CheckedWhat(new[] { ("Altitude reporting", (string?)null) }));
     }
 
     // ---------------------------------------------------------------- recorder ground control (measured 2026-11-30)
@@ -1603,6 +1604,7 @@ public class IniAirbusReadBackTests
         Assert.Contains(read, new S(Keys).OnRequestPollFields);
         Assert.Null(def.FoWriteRoute(read));   // read only
         Assert.Contains(key, Keys.WriteKeys());
+        Assert.Equal(name, Said(key));   // what a test that never lights names it by
         int hold = HoldOf(key);
         Assert.Equal(3000, hold);   // 3 s, as the Fenix's (the owner, 2026-12-01: 5 s was too long against the A320s)
         var route = def.FoWriteRoute(key);
@@ -1653,7 +1655,7 @@ public class IniAirbusReadBackTests
         string read = Keys.ReadKeyOf(key);
         Assert.NotEqual(key, read);
         int hold = HoldOf(key);
-        string notLit = $"{RowName(key)} did not light.";
+        string notLit = $"{Said(key)} did not light.";
 
         var io = new A330PanelSetTests.FakeIo();
         var (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), (read, 0));
@@ -1739,7 +1741,7 @@ public class IniAirbusReadBackTests
         var (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>());
         exec.CalcCanLand = _ => true;
         var (flow, checklist) = await RunSteps(exec, state, speech, "BEFORE_START", steps);
-        foreach (var key in keys) Assert.Contains($"{RowName(key)} sent, not confirmed.", speech.All);
+        foreach (var key in keys) Assert.Contains($"{Said(key)} sent, not confirmed.", speech.All);
         Assert.DoesNotContain(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal));
         Assert.Equal(0, aircraft.Waited);   // never read back
         Assert.All(steps, id => Assert.True(checklist.FindItem("BEFORE_START", id)!.IsChecked, $"the flow's send did not tick {id}"));
@@ -2141,25 +2143,25 @@ public class IniAirbusReadBackTests
     [InlineData("sv-SE")]
     public void The_switches_a_group_could_not_press_are_named_in_any_culture(string culture)
     {
-        Assert.Equal("APU Battery not pressed; the others went through.", TestCulture.Run(culture,
-            () => IniAirbusActionExecutor.NotPressedSentence(new[] { "APU Battery" }, groupSize: 3)));
-        Assert.Equal("Battery 2 and APU Battery not pressed; the others went through.", TestCulture.Run(culture,
-            () => IniAirbusActionExecutor.NotPressedSentence(new[] { "Battery 2", "APU Battery" }, groupSize: 3)));
-        Assert.Equal("Battery 1, Battery 2 and APU Battery not pressed.", TestCulture.Run(culture,
-            () => IniAirbusActionExecutor.NotPressedSentence(new[] { "Battery 1", "Battery 2", "APU Battery" }, groupSize: 3)));
+        Assert.Equal("APU battery not pressed; the others went through.", TestCulture.Run(culture,
+            () => IniAirbusActionExecutor.NotPressedSentence(new[] { "APU battery" }, groupSize: 3)));
+        Assert.Equal("Battery 2 and APU battery not pressed; the others went through.", TestCulture.Run(culture,
+            () => IniAirbusActionExecutor.NotPressedSentence(new[] { "Battery 2", "APU battery" }, groupSize: 3)));
+        Assert.Equal("Battery 1, Battery 2 and APU battery not pressed.", TestCulture.Run(culture,
+            () => IniAirbusActionExecutor.NotPressedSentence(new[] { "Battery 1", "Battery 2", "APU battery" }, groupSize: 3)));
         // pressed, but never read the position wanted within the window
         Assert.Equal("Battery 2 not set; the others went through.", TestCulture.Run(culture,
             () => IniAirbusActionExecutor.GroupSentence(Array.Empty<string>(), new[] { "Battery 2" }, groupSize: 3)));
-        Assert.Equal("APU Battery not pressed; Battery 1 and Battery 2 not set.", TestCulture.Run(culture,
-            () => IniAirbusActionExecutor.GroupSentence(new[] { "APU Battery" }, new[] { "Battery 1", "Battery 2" }, groupSize: 3)));
+        Assert.Equal("APU battery not pressed; Battery 1 and Battery 2 not set.", TestCulture.Run(culture,
+            () => IniAirbusActionExecutor.GroupSentence(new[] { "APU battery" }, new[] { "Battery 1", "Battery 2" }, groupSize: 3)));
         // a write nothing can read back
-        Assert.Equal("TCAS Altitude sent, not confirmed.", TestCulture.Run(culture,
-            () => IniAirbusActionExecutor.SentSentence(new[] { "TCAS Altitude" })));
+        Assert.Equal("FCU speed push sent, not confirmed.", TestCulture.Run(culture,
+            () => IniAirbusActionExecutor.SentSentence(new[] { "FCU speed push" })));
         // an echo already at the position: the Captain checks it
-        Assert.Equal("Captain action required: Check Center L and R ON", TestCulture.Run(culture,
-            () => IniAirbusActionExecutor.CaptainCheckSentence("Center L and R ON")));
+        Assert.Equal("Captain action required: Check Center tank pumps ON", TestCulture.Run(culture,
+            () => IniAirbusActionExecutor.CaptainCheckSentence("Center tank pumps ON")));
         // a held test that never lit
-        Assert.Equal("Engine Fire Test did not light.", TestCulture.Run(culture,
-            () => IniAirbusActionExecutor.NotLitSentence(new[] { "Engine Fire Test" })));
+        Assert.Equal("Engine fire test did not light.", TestCulture.Run(culture,
+            () => IniAirbusActionExecutor.NotLitSentence(new[] { "Engine fire test" })));
     }
 }

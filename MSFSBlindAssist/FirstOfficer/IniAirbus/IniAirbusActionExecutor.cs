@@ -37,7 +37,8 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 /// mid-hold releases the key at once (<see cref="ReleaseHeldPresses"/>). A control whose
 /// read cannot show the write (<see cref="IniAirbusKeys.EchoReads"/>: the centre tank pumps) is never
 /// read back: its write is said "sent, not confirmed" (<see cref="SentSentence"/>), never "set"; so is a press whose result
-/// nothing reads yet (<see cref="IniAirbusKeys.PressesNotReadBack"/>: the FCU knob pushes).
+/// nothing reads yet (<see cref="IniAirbusKeys.PressesNotReadBack"/>: the FCU knob pushes). Every sentence names a control
+/// in the First Officer's own words, the A32NX's (<see cref="OwnNames"/>), never by its panel row.
 ///
 /// Pseudo-key: <c>ECAM_PAGE_&lt;page&gt;</c> (a system-display page; left alone when that page already
 /// shows, because a second press of a selected ECP key returns the display to automatic). A page press is read back by
@@ -127,6 +128,9 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         foreach (var (key, value) in writes) WriteAsked?.Invoke(key, value);
         var notPressed = new List<string>();
         var toRead = new List<(string Key, double Wanted)>();
+        // each read waited for, and the control written that it reads: a switch is named for its own key, never for the
+        // key its state is read on (recorder ground control's INI_GND_CTL, an ECAM page's page read)
+        var readFor = new Dictionary<string, string>(StringComparer.Ordinal);
         var unconfirmed = new List<string>();
         var left = new List<(string Key, int Value)>();
         var notLit = new List<string>();
@@ -141,16 +145,16 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
                 var sent = await SendCoreAsync(key, value);
                 switch (sent.Outcome)
                 {
-                    case Written.NotPressed: notPressed.Add(RowName(key)); break;
-                    case Written.ToRead: toRead.Add((sent.ReadKey!, sent.Wanted)); break;
-                    case Written.Unconfirmed: unconfirmed.Add(RowName(key)); break;
+                    case Written.NotPressed: notPressed.Add(NameOf(key)); break;
+                    case Written.ToRead: toRead.Add((sent.ReadKey!, sent.Wanted)); readFor[sent.ReadKey!] = key; break;
+                    case Written.Unconfirmed: unconfirmed.Add(NameOf(key)); break;
                     case Written.LeftUnconfirmed: left.Add((key, value)); break;
-                    case Written.NotLit: notLit.Add(RowName(key)); break;
+                    case Written.NotLit: notLit.Add(NameOf(key)); break;
                     case Written.NotFitted: notFitted++; break;
                     case Written.Detached: detached = true; break;
                 }
             }
-            notSet = (await ReadBackAsync(toRead)).Select(r => RowName(r.Key)).ToList();
+            notSet = (await ReadBackAsync(toRead)).Select(r => NameOf(readFor[r.Key])).ToList();
         }
         finally { _gate.Release(); }
         // a write's result, whatever "Speak flow progress" is (FO-26): a flow step's or a hand tick's, whose only confirmation it is
@@ -166,21 +170,77 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         return notPressed.Count + notSet.Count + left.Count + notLit.Count == 0 && !detached;
     }
 
-    /// <summary>The Captain check's words for switches left as their echo shows: each by its row name and the position
-    /// wanted, by the row's own name for it, worded by the static CheckedWhat.</summary>
+    /// <summary>The Captain check's words for switches left as their echo shows: each by its own name (<see cref="NameOf"/>)
+    /// and the position wanted, by the row's own name for it, worded by the static CheckedWhat.</summary>
     private string CheckedWhat(IReadOnlyList<(string Key, int Value)> left) =>
-        CheckedWhat(left.Select(l => (RowName(l.Key), PositionName(l.Key, l.Value))).ToList());
+        CheckedWhat(left.Select(l => (NameOf(l.Key), PositionName(l.Key, l.Value))).ToList());
 
     /// <summary>The row's own name for position <paramref name="value"/> of <paramref name="key"/>; null when it has none.</summary>
     private string? PositionName(string key, int value) =>
         _def?.GetVariables().TryGetValue(key, out var v) == true && v.ValueDescriptions is { } names
         && names.TryGetValue(value, out var name) && !string.IsNullOrWhiteSpace(name) ? name : null;
 
-    /// <summary>The control's row name, as its panel says it (an ECAM page pseudo-key: its page key's); the key itself
-    /// when the definition has no such row.</summary>
-    private string RowName(string key)
+    /// <summary>
+    /// The First Officer's own name for each control it writes, the one its result sentences say: in the FlyByWire A32NX
+    /// First Officer's words (the owner, 2026-12-03: what the First Officer says is in its own words, and the panels keep
+    /// theirs), never the panel row's ("Center L", "Engine Fire Test", "ADIRS 2 IR Mode"). A control the A32NX's steps name
+    /// takes their word for it ("Engine 1 master", "IRS 2", "Crossbleed"); an A330 control the A32NX has none of is named
+    /// the same way ("APU battery", "External power B", "Center tank pump L"). Keyed by the control's map key, an ECAM page
+    /// by its page key; every control a flow, a checklist, the phase monitor or the flap schedule writes has its name
+    /// (IniAirbusA320ParityTests), so <see cref="NameOf"/> falls back to the panel row's name for none of them.
+    /// </summary>
+    internal static readonly IReadOnlyDictionary<string, string> OwnNames = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        // engines
+        ["A330_ENG1_MASTER"] = "Engine 1 master", ["A330_ENG2_MASTER"] = "Engine 2 master",
+        ["A330_ENG_MODE"] = "Engine mode selector",
+        // the IRS
+        ["A330_IRS1_MODE"] = "IRS 1", ["A330_IRS2_MODE"] = "IRS 2", ["A330_IRS3_MODE"] = "IRS 3",
+        // electrical
+        ["A330_BAT1"] = "Battery 1", ["A330_BAT2"] = "Battery 2", ["A330_APU_BAT"] = "APU battery",
+        ["A330_EXT_A"] = "External power A", ["A330_EXT_B"] = "External power B",
+        // APU
+        ["A330_APU_MASTER"] = "APU master", ["A330_APU_START"] = "APU start", ["A330_APU_BLEED"] = "APU bleed",
+        // fuel: the wing pumps ("Fuel pumps"), then the centre tank pumps ("Center tank pumps")
+        ["A330_FUEL1L1"] = "Fuel pump L1", ["A330_FUEL1L2"] = "Fuel pump L2", ["A330_FUEL1LSTBY"] = "Fuel pump L standby",
+        ["A330_FUEL2R1"] = "Fuel pump R1", ["A330_FUEL2R2"] = "Fuel pump R2", ["A330_FUEL2RSTBY"] = "Fuel pump R standby",
+        ["A330_FUEL_CTR_L"] = "Center tank pump L", ["A330_FUEL_CTR_R"] = "Center tank pump R",
+        // air and oxygen
+        ["A330_PACK1"] = "Pack 1", ["A330_PACK2"] = "Pack 2", ["A330_XBLEED"] = "Crossbleed", ["A330_PACK_FLOW"] = "Pack flow",
+        ["A330_HOT_AIR1"] = "Hot air 1", ["A330_HOT_AIR2"] = "Hot air 2", ["A330_PRESS_MODE"] = "Cabin pressure mode",
+        ["A330_CREW_OXY"] = "Crew oxygen supply",
+        // lights and signs; the dome's switch and DOME LTS, its brightness
+        ["A330_STROBE"] = "Strobes", ["A330_BEACON"] = "Beacon", ["A330_WING_LT"] = "Wing lights",
+        ["A330_NAV_LOGO"] = "Nav and logo lights", ["A330_RWY_TURNOFF"] = "Runway turn-off lights", ["A330_NOSE_LT"] = "Nose light",
+        ["A330_LANDING_LT"] = "Landing lights", ["A330_SEAT_BELTS"] = "Seatbelt signs", ["A330_NO_SMOKING"] = "No smoking",
+        ["A330_EMER_EXIT_LT"] = "Emergency exit lights", ["A330_DOME"] = "Dome light", ["A330_STORM_LT"] = "Dome light brightness",
+        ["A330_ANN_LT"] = "Annunciator lights", ["A330_STBY_COMPASS_LT"] = "Standby compass light",
+        ["A330_CPT_WIPER"] = "Captain wiper", ["A330_FO_WIPER"] = "First officer wiper",
+        // recorder, anti-ice, EFIS
+        ["A330_CVR_GND_CTL"] = "Recorder ground control",
+        ["A330_ENG1_ANTI_ICE"] = "Engine 1 anti-ice", ["A330_ENG2_ANTI_ICE"] = "Engine 2 anti-ice", ["A330_WING_ANTI_ICE"] = "Wing anti-ice",
+        ["A330_CPT_FD"] = "Flight director 1", ["A330_FO_FD"] = "Flight director 2",
+        ["A330_CPT_LS"] = "LS captain", ["A330_FO_LS"] = "LS first officer",
+        // the FCU knob pushes
+        ["A330_SPD_PUSH"] = "FCU speed push", ["A330_HDG_PUSH"] = "FCU heading push", ["A330_ALT_PUSH"] = "FCU altitude push",
+        // transponder and weather
+        ["A330_XPDR_MODE"] = "Transponder", ["A330_TCAS_MODE"] = "TCAS", ["A330_TCAS_TRAFFIC"] = "TCAS traffic",
+        ["A330_XPDR_ALT_RPTG"] = "Altitude reporting", ["A330_WX_SYS"] = "Weather radar", ["A330_WX_PWS"] = "Predictive windshear",
+        // the ECAM pages, the tests and the calls
+        ["A330_ECAM_ENG"] = "ECAM engine page", ["A330_ECAM_APU"] = "ECAM APU page", ["A330_ECAM_DOOR"] = "ECAM door page",
+        ["A330_ECAM_STS"] = "ECAM status page",
+        ["A330_TO_CONFIG"] = "Takeoff config test", ["A330_ENG_FIRE_TEST"] = "Engine fire test", ["A330_APU_FIRE_TEST"] = "APU fire test",
+        ["A330_CALL_ALL"] = "Cabin call", ["A330_RUD_TRIM_RESET"] = "Rudder trim reset",
+        // the definition's own controls
+        [IniAirbusKeys.Autobrake] = "Autobrake", [IniAirbusKeys.SpoilersArmed] = "Ground spoilers", [IniAirbusKeys.Flaps] = "Flaps",
+    };
+
+    /// <summary>The First Officer's own name for <paramref name="key"/> (an ECAM page pseudo-key: its page key's), from
+    /// <see cref="OwnNames"/>; the panel row's name only for a control with none, then the key itself.</summary>
+    private string NameOf(string key)
     {
         if (key.StartsWith(EcamPagePrefix, StringComparison.Ordinal)) key = _keys.EcamKey(key[EcamPagePrefix.Length..]);
+        if (OwnNames.TryGetValue(key, out var name)) return name;
         return _def?.GetVariables().TryGetValue(key, out var v) == true && !string.IsNullOrWhiteSpace(v.DisplayName) ? v.DisplayName : key;
     }
 
@@ -222,7 +282,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
                 return (await ReadBackAsync(new[] { (sent.ReadKey!, sent.Wanted) })).Count == 0;
             case Written.Unconfirmed:
                 // a write's result, whatever "Speak flow progress" is (FO-26): a hand tick's only confirmation
-                _announcer?.Announce(SentSentence(new[] { RowName(key) }));
+                _announcer?.Announce(SentSentence(new[] { NameOf(key) }));
                 return true;
             case Written.LeftUnconfirmed:
                 // nothing was sent, so the write is not done, and the Captain is asked to check it. A flow step never gets
@@ -233,7 +293,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
             case Written.NotLit:
                 // a write's result, whatever "Speak flow progress" is (FO-26): a flow says "Skipping" after it, and a hand
                 // tick hears nothing else (an action line has no state to revert)
-                _announcer?.Announce(NotLitSentence(new[] { RowName(key) }));
+                _announcer?.Announce(NotLitSentence(new[] { NameOf(key) }));
                 return false;
             case Written.Detached:
                 return false;   // the window closed mid-hold: nothing false is said
@@ -456,14 +516,14 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         return null;
     }
 
-    /// <summary>What a group says of the switches it could not press, by their row names: "APU Battery not pressed; the
-    /// others went through." when some of the group's <paramref name="groupSize"/> did, "... not pressed." when none
-    /// did. Words only, so no PC culture changes it.</summary>
+    /// <summary>What a group says of the switches it could not press, by their own names (<see cref="OwnNames"/>): "APU
+    /// battery not pressed; the others went through." when some of the group's <paramref name="groupSize"/> did, "... not
+    /// pressed." when none did. Words only, so no PC culture changes it.</summary>
     internal static string NotPressedSentence(IReadOnlyList<string> names, int groupSize) =>
         GroupSentence(names, Array.Empty<string>(), groupSize);
 
-    /// <summary>What a group says of the switches that did not take, by their row names: those it could not press
-    /// ("APU Battery not pressed"), then those pressed that never read the position wanted within their window
+    /// <summary>What a group says of the switches that did not take, by their own names: those it could not press
+    /// ("APU battery not pressed"), then those pressed that never read the position wanted within their window
     /// ("Battery 2 not set"), then "; the others went through." when some of the group's <paramref name="groupSize"/>
     /// did, "." when none did. Words only, so no PC culture changes it.</summary>
     internal static string GroupSentence(IReadOnlyList<string> notPressed, IReadOnlyList<string> notSet, int groupSize)
@@ -476,25 +536,26 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     }
 
     /// <summary>What is said of switches written whose read cannot show the write (<see cref="IniAirbusKeys.EchoReads"/>):
-    /// "Center L and Center R sent, not confirmed." Never "set": nothing has read them. A write's result, never a step-by-step
-    /// line: said whatever "Speak flow progress" is (FO-26), as a hand tick's only confirmation. Words only.</summary>
+    /// "Center tank pump L and Center tank pump R sent, not confirmed." Never "set": nothing has read them. A write's result,
+    /// never a step-by-step line: said whatever "Speak flow progress" is (FO-26), as a hand tick's only confirmation. Words
+    /// only.</summary>
     internal static string SentSentence(IReadOnlyList<string> names) => $"{ListOf(names)} sent, not confirmed.";
 
     /// <summary>What is said when such a switch's read already shows the position wanted, so the panel would send nothing
     /// and nothing shows where the switch is: the Captain checks it, in the words FlowManager says a Captain reminder in
-    /// ("Captain action required: Check Center L and R ON"). A flow step says it as its leave-alone text; a hand
-    /// tick names the rows and the position wanted (CheckedWhat: "Captain action required: Check Center L and Center R
-    /// ON"). Always said. Words only.</summary>
+    /// ("Captain action required: Check Center tank pumps ON"). A flow step says it as its leave-alone text, in its own
+    /// words; a hand tick names the controls and the position wanted (CheckedWhat: "Captain action required: Check Center
+    /// tank pump L and Center tank pump R ON"). Always said. Words only.</summary>
     internal static string CaptainCheckSentence(string what) => $"Captain action required: Check {what}";
 
-    /// <summary>What is said of a held test that never read lit during its hold, by its row name: "Engine Fire Test did not
+    /// <summary>What is said of a held test that never read lit during its hold, by its own name: "Engine fire test did not
     /// light." A write's result: said whatever "Speak flow progress" is (FO-26). Words only.</summary>
     internal static string NotLitSentence(IReadOnlyList<string> names) => $"{ListOf(names)} did not light.";
 
-    /// <summary>What a hand tick's Captain check names: each control by its row name with the position wanted, in checklist
-    /// capitals, as a flow step's check says it. Several at one position say it once, after them ("Center L and Center R
-    /// ON"); at different positions each its own ("Center L ON and Center R OFF"); a control with no position name, its
-    /// name alone. Words only (invariant capitals), so no PC culture changes it.</summary>
+    /// <summary>What a hand tick's Captain check names: each control by its own name with the position wanted, in checklist
+    /// capitals, as a flow step's check says it. Several at one position say it once, after them ("Center tank pump L and
+    /// Center tank pump R ON"); at different positions each its own ("Center tank pump L ON and Center tank pump R OFF"); a
+    /// control with no position name, its name alone. Words only (invariant capitals), so no PC culture changes it.</summary>
     internal static string CheckedWhat(IReadOnlyList<(string Name, string? Position)> left)
     {
         var positions = left.Select(l => l.Position?.ToUpperInvariant()).Distinct().ToList();

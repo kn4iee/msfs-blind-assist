@@ -373,4 +373,49 @@ public class IniAirbusA320ParityTests
             .ToList();
         Assert.True(problems.Count == 0, string.Join("\n", problems));
     }
+
+    // ---------------------------------------------------------------- the executor's own names
+
+    /// <summary>A written key as the executor names it: an ECAM page pseudo-key is its page's key.</summary>
+    private static string ControlKey(string key) =>
+        key.StartsWith(IniAirbusActionExecutor.EcamPagePrefix, StringComparison.Ordinal)
+            ? Keys.EcamKey(key[IniAirbusActionExecutor.EcamPagePrefix.Length..])
+            : key;
+
+    /// <summary>
+    /// The executor's result sentences ("... not set", "... sent, not confirmed", "... did not light", the Captain checks)
+    /// name each control in the First Officer's own words, the A32NX's, never by its panel row
+    /// (<see cref="IniAirbusActionExecutor.OwnNames"/>): every control a flow step, a checklist line, the phase monitor
+    /// or the flap schedule writes has its name, and the table names nothing else. The hand-off's examples, and the words
+    /// the read-back tests hear, are pinned.
+    /// </summary>
+    [Fact]
+    public async Task The_executor_names_each_control_it_writes_in_the_a320s_words()
+    {
+        var names = IniAirbusActionExecutor.OwnNames;
+        var written = (await IniAirbusReadBackTests.AllWrites()).Select(w => ControlKey(w.Key)).ToHashSet(StringComparer.Ordinal);
+        Assert.NotEmpty(written);
+        var problems = written.Order(StringComparer.Ordinal).Where(k => !names.ContainsKey(k))
+            .Select(k => $"{k} has no name of the First Officer's own, so its panel row's would be said")
+            .Concat(names.Keys.Order(StringComparer.Ordinal).Where(k => !written.Contains(k))
+                .Select(k => $"OwnNames names {k}, which the First Officer does not write: drop it"))
+            .Concat(names.Where(n => string.IsNullOrWhiteSpace(n.Value)).Select(n => $"{n.Key} has an empty name"))
+            .ToList();
+        Assert.True(problems.Count == 0, string.Join("\n", problems));
+
+        foreach (var (key, words) in new[]
+                 {
+                     // the hand-off's examples
+                     ("A330_ENG_FIRE_TEST", "Engine fire test"), ("A330_EXT_B", "External power B"),
+                     ("A330_FUEL_CTR_L", "Center tank pump L"), ("A330_FUEL_CTR_R", "Center tank pump R"),
+                     // the A32NX's words for its own controls
+                     ("A330_ENG1_MASTER", "Engine 1 master"), ("A330_ENG_MODE", "Engine mode selector"), ("A330_IRS2_MODE", "IRS 2"),
+                     ("A330_EXT_A", "External power A"), ("A330_APU_FIRE_TEST", "APU fire test"), ("A330_CVR_GND_CTL", "Recorder ground control"),
+                     ("A330_XPDR_ALT_RPTG", "Altitude reporting"), ("A330_SEAT_BELTS", "Seatbelt signs"), ("A330_TO_CONFIG", "Takeoff config test"),
+                     // A330 controls the A32NX has none of, named the same way
+                     ("A330_APU_BAT", "APU battery"), ("A330_FO_WIPER", "First officer wiper"), ("A330_FUEL1L1", "Fuel pump L1"),
+                     ("A330_SPD_PUSH", "FCU speed push"),
+                 })
+            Assert.True(names.TryGetValue(key, out var name) && name == words, $"{key} is named \"{name}\", not \"{words}\"");
+    }
 }
