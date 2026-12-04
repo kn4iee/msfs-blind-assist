@@ -536,7 +536,7 @@ public static class IniAirbusFlowDefinitions
             // (SD_PARKBRAKE) and the buses powered (SD_POWER_SOURCE stops the flow otherwise)
             Masters(n => Requires(Done(Skip(SW($"SD_ENG{n}_OFF", $"Engine {n} master: OFF", k.Master(n), 0),
                     s => s.IsPosition(k.Master(n), 0)), $"SD_ENG{n}_OFF"),
-                "SD_PARKBRAKE", $"Parking brake not read set, so Engine {n} master stays on.")),
+                "SD_PARKBRAKE", $"Parking brake not read set, so engine {n} master stays on.")),
             // nothing below runs until every engine reads stopped: the fuel pumps go off only then
             Done(WaitForField("SD_ENGINES_OFF", "Engines stopped", S.EnginesOff, v => v > 0.5, 120,
                 onTimeout: FlowStepFailurePolicy.Stop), "SD_ENGINES_OFF"),

@@ -274,6 +274,19 @@ public class IniAirbusA320ParityTests
             IniAirbusChecklistDefinitions.Build(Keys).Single(g => g.Id == "ENGINE_START").Items.Single(i => i.Id == $"ES_ENG{n}").Label);
     }
 
+    /// <summary>The engine shutdown in the same words: each master as the A32NX says it, and the dependency's skip line
+    /// when the parking brake did not read set, which names "engine n master" as the start's skip line does.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void The_engine_shutdown_says_the_owners_words(int n)
+    {
+        var master = IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == "SHUTDOWN").Steps.Single(s => s.Id == $"SD_ENG{n}_OFF");
+        Assert.Equal($"Engine {n} master: OFF", master.Label);
+        Assert.Equal("SD_PARKBRAKE", master.RequiresStepId);
+        Assert.Equal($"Parking brake not read set, so engine {n} master stays on.", master.RequiresStepSkipText);
+    }
+
     // ---------------------------------------------------------------- every line that names a control
 
     /// <summary>
