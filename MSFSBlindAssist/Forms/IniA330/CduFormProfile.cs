@@ -130,10 +130,18 @@ internal static class CduLineText
     /// <see cref="TitlePrefix"/>.</summary>
     public static string Title(IReadOnlyList<MSFSBlindAssist.Aircraft.A330.Mcdu.A330McduLine> lines) => ForWindow(lines[0]).Trim();
 
-    /// <summary>The page's title as the window says it and tells a new page by: its words only, without the slew arrows
-    /// (U+2190 to U+2193) and the page counter (<c>1/2</c>) the title row also carries, as the FlyByWire window says its
-    /// title apart from its page number and arrows (owner, 2026-11-23: a refresh must not say the title again).</summary>
-    public static string SpokenTitle(IReadOnlyList<MSFSBlindAssist.Aircraft.A330.Mcdu.A330McduLine> lines) => Spoken(Title(lines));
+    /// <summary>The page's title as the window says it and tells a new page by: the words of the row that names it
+    /// (<see cref="NameRow"/>) only, without the slew arrows (U+2190 to U+2193) and the page counter (<c>1/2</c>) the
+    /// title row also carries, as the FlyByWire window says its title apart from its page number and arrows (owner,
+    /// 2026-11-23: a refresh must not say the title again).</summary>
+    public static string SpokenTitle(IReadOnlyList<MSFSBlindAssist.Aircraft.A330.Mcdu.A330McduLine> lines) =>
+        Spoken(ForWindow(lines[NameRow(lines)]).Trim());
+
+    /// <summary>The row that names the page: the title row, or, when the aircraft leaves it blank, the first label line,
+    /// where the A330 draws its DIR TO page's name over the entry box (measured in flight 2026-12-03, both MCDUs; every
+    /// other page measured names itself on the title row). The list keeps both rows as drawn. Pure.</summary>
+    public static int NameRow(IReadOnlyList<MSFSBlindAssist.Aircraft.A330.Mcdu.A330McduLine> lines) =>
+        Title(lines).Length == 0 && ForWindow(lines[1]).Trim().Length > 0 ? 1 : 0;
 
     /// <summary>A listed title's words (<see cref="SpokenTitle"/>). Pure.</summary>
     public static string Spoken(string title)

@@ -37,7 +37,8 @@ namespace MSFSBlindAssist.Forms.IniA330;
 /// the window is shown and the reader cannot read the MCDU (a lasting state, or 30 s with no page): "MCDU
 /// disconnected", once, and "MCDU connected" with the first page after it (spec D3, never an AI read); the status box
 /// keeps the reason. A new title, said without the list's "Title: ", its words only (no slew arrows, no page counter:
-/// <see cref="CduLineText.SpokenTitle"/>, as the FlyByWire window), whenever they differ from the last title said:
+/// <see cref="CduLineText.SpokenTitle"/>, as the FlyByWire window; DIR TO, whose title row is blank, by its first label
+/// line), whenever they differ from the last title said:
 /// opening the window on a page changed while it was closed, or on its first page, says it too; the selection then
 /// goes to the first line after the title, as on the Fenix and FlyByWire windows. A line key, a page key, a slew and
 /// AIRPORT say nothing of their own: the title and the scratchpad line say what changed, and the pilot reads the list.
@@ -455,10 +456,12 @@ public sealed class IniA330CduForm : Form
         if (title.Length > 0 && title != _lastTitle)
         {
             // As the Fenix and FlyByWire windows: a new title is said (a temporary flight plan's carries TMPY), and the
-            // selection goes to the first line after it, which the screen reader then reads.
+            // selection goes to the first line after it, which the screen reader then reads. On a page named by its
+            // first label line (DIR TO: CduLineText.NameRow), that is the line after the label, so the name is not said
+            // twice ([CORE-7]).
             Speak(title);
             _lastTitle = title;
-            target = 1;
+            target = CduLineText.NameRow(page) + 1;
         }
         else target = afterGap && _rowBeforeGap is int before ? before : Math.Max(saved, 0);
         _rowBeforeGap = null;

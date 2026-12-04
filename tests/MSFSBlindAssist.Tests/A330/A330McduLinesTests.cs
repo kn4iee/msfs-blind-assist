@@ -125,6 +125,33 @@ public class A330McduLinesTests
         Assert.NotEmpty(CduLineText.SpokenTitle(xload));
     }
 
+    [Fact]
+    public void A_page_whose_title_row_is_blank_is_named_by_its_first_label_line()
+    {
+        // The A330's DIR TO page leaves its title row blank and draws "DIR TO" on the first label line, over the entry
+        // box (measured in flight 2026-12-03, both MCDUs); every other page measured names itself on the title row.
+        var dirTo = A330McduLines.From(A330McduScreen.From(new A330Frame(A330Gauge.McduCaptain, new[]
+        {
+            T(1, 1, 1, "DIR TO", null, A330McduGeometry.SmallFont),
+            T(2, 1, 2, "[     ]", null),
+            T(3, 0, 4, "RIGGZ", null),
+        }, true, 0, 0))!);
+        Assert.Equal("", CduLineText.Title(dirTo));   // listed as drawn: the title line stays blank
+        Assert.Equal(1, CduLineText.NameRow(dirTo));
+        Assert.Equal("DIR TO", CduLineText.SpokenTitle(dirTo));
+
+        // A page with its title on the title row keeps it, whatever its first label line says.
+        var init = Lines("p03_init.json");
+        Assert.Equal(0, CduLineText.NameRow(init));
+        Assert.Equal("INIT", CduLineText.SpokenTitle(init));
+
+        // Nothing on either line: nothing to say, as before.
+        var bare = A330McduLines.From(A330McduScreen.From(new A330Frame(A330Gauge.McduCaptain,
+            new[] { T(1, 0, 4, "RIGGZ", null) }, true, 0, 0))!);
+        Assert.Equal(0, CduLineText.NameRow(bare));
+        Assert.Equal("", CduLineText.SpokenTitle(bare));
+    }
+
     [Theory]
     [InlineData("p03_init.json")]
     [InlineData("p03_fpln.json")]

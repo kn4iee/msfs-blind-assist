@@ -775,7 +775,8 @@ Inside the window:
 - Ctrl+1 to Ctrl+6 are the left line select keys and Alt+1 to Alt+6 the right ones (or F1 to F12 with the alternate layout).
 - Type into the scratchpad field and press Enter to send it. Alt+S jumps to the scratchpad, Alt+Home back to the screen.
 - Page Up and Page Down (or Alt+Up and Alt+Down) scroll the flight plan; Alt+Left and Alt+Right change page. Backspace is CLR when the screen has focus.
-- Page keys: Alt+D DIR, Alt+G PROG, Alt+P PERF, Alt+I INIT, Alt+A DATA, Alt+F F-PLN, Alt+R RAD NAV, Alt+U FUEL PRED, Alt+X SEC F-PLN, Alt+T ATC COMM, Alt+M MCDU MENU, Alt+O AIRPORT.
+- Page keys, the same as on the [A32NX MCDU](#mcdu): Alt+D DIR, Alt+P PROG, Alt+E PERF, Alt+I INIT, Alt+T DATA, Alt+F F-PLN, Alt+R RAD NAV, Alt+U FUEL PRED, Alt+Shift+F SEC F-PLN, Alt+K ATC COMM, Alt+M MCDU MENU, Alt+A AIRPORT, Alt+O OVFY.
+- When the page changes, BA says the new page's title. This A330 draws its DIR TO page without a title line, so there BA says *"DIR TO"*, the line where the aircraft shows it.
 
 ### EFB {#efb-ini-a330}
 

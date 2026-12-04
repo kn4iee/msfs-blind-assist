@@ -1147,6 +1147,56 @@ public sealed class A330McduFormTests : IDisposable
         Assert.Empty(rig.Speech.Interrupts);
     }
 
+    /// <summary>The DIR TO page as the A330 draws it (measured in flight 2026-12-03, both MCDUs): its title row blank,
+    /// "DIR TO" small on the first label line, the entry box under it, then the flight plan's waypoints.</summary>
+    private static A330Frame DirTo()
+    {
+        static A330Text At(int order, int row, string text, string font) => new(order, A330McduGeometry.Left,
+            A330McduGeometry.Top + row * A330McduGeometry.RowPitch, text, font, 29.5f, new A330Rgb(1, 1, 1),
+            Enumerable.Range(0, text.Length).Select(i => A330McduGeometry.Left + i * A330McduGeometry.ColumnPitch).ToArray());
+        return new A330Frame(A330Gauge.McduCaptain, new[]
+        {
+            At(0, 1, " DIR TO", A330McduGeometry.SmallFont),
+            At(1, 2, " [     ]", A330McduGeometry.LargeFont),
+            At(2, 4, "RIGGZ   1234  250/ FL100", A330McduGeometry.LargeFont),
+        }, true, 0, 0, HiddenRowsLeftOut: true);
+    }
+
+    [Fact]
+    public void A_page_with_a_blank_title_row_is_said_by_its_first_label_line()
+    {
+        // DIR TO draws no title row, "DIR TO" on its first label line instead: the window says that line as the page's
+        // title, as the Fenix and FlyByWire windows say DIR TO, and the selection goes to the line after it, so the
+        // screen reader does not say it again ([CORE-7]). The F-PLN after it is a new title again.
+        var fpln = WithPad(Fixture("p03_fpln.json"), "");
+        using var rig = new Rig();
+        rig.Displays.Show(fpln);
+        var w = rig.Window();
+        w.Show();
+        string fplnSaid = Said(TitleOf(w));
+        Assert.Equal(new[] { fplnSaid }, rig.Speech.All);
+
+        rig.Displays.Show(DirTo());
+        Tick(rig, w);
+        Assert.Equal("Title:", Items(w)[0]);   // the list keeps the rows as drawn
+        Assert.Equal("    DIR TO", Items(w)[1]);   // the list's label indent, then the row as drawn from column 0
+        Assert.Equal(new[] { fplnSaid, "DIR TO" }, rig.Speech.All);
+        Assert.Equal(2, List(w).SelectedIndex);   // "1: [     ]"
+        Assert.StartsWith("1:", Items(w)[2]);
+
+        // The same page again: nothing, and the pilot keeps their row.
+        List(w).SelectedIndex = 3;
+        Tick(rig, w);
+        Assert.Equal(2, rig.Speech.All.Count);
+        Assert.Equal(3, List(w).SelectedIndex);
+
+        rig.Displays.Show(fpln);
+        Tick(rig, w);
+        Assert.Equal(new[] { fplnSaid, "DIR TO", fplnSaid }, rig.Speech.All);
+        Assert.Equal(1, List(w).SelectedIndex);
+        Assert.Empty(rig.Speech.Interrupts);
+    }
+
     [Fact]
     public void Only_the_titles_words_tell_a_new_page_not_its_page_counter_or_arrows()
     {
