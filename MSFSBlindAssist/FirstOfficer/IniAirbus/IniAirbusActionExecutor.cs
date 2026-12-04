@@ -216,6 +216,13 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         ["A330_EMER_EXIT_LT"] = "Emergency exit lights", ["A330_DOME"] = "Dome light", ["A330_STORM_LT"] = "Dome light brightness",
         ["A330_ANN_LT"] = "Annunciator lights", ["A330_STBY_COMPASS_LT"] = "Standby compass light",
         ["A330_CPT_WIPER"] = "Captain wiper", ["A330_FO_WIPER"] = "First officer wiper",
+        // the Preflight setup checks the First Officer writes: the A32NX has none, so each is named by the aircraft's own text
+        ["A330_LDG_ELEV"] = "Landing elevation", ["A330_FUEL_TRIM_MODE"] = "Trim tank mode",
+        ["A330_ANTISKID"] = "Anti-skid and nose wheel steering",
+        ["A330_ATT_HDG"] = "Attitude and heading switch", ["A330_AIR_DATA"] = "Air data switch", ["A330_AUDIO_SW"] = "Audio switch",
+        ["A330_FM_SW"] = "FM switch", ["A330_ECAM_ND_XFR"] = "ECAM and ND transfer",
+        ["A330_EFIS_DMC"] = "Captain EFIS DMC selector", ["A330_FO_EFIS_DMC"] = "First officer EFIS DMC selector",
+        ["A330_ECAM_DMC"] = "ECAM DMC selector",
         // recorder, anti-ice, EFIS
         ["A330_CVR_GND_CTL"] = "Recorder ground control",
         ["A330_ENG1_ANTI_ICE"] = "Engine 1 anti-ice", ["A330_ENG2_ANTI_ICE"] = "Engine 2 anti-ice", ["A330_WING_ANTI_ICE"] = "Wing anti-ice",

@@ -170,6 +170,26 @@ public sealed class IniAirbusKeys
     public required string StbyCompassLight { get; init; }                   // 1 On
     public required IReadOnlyList<string> Wipers { get; init; }              // 0 Off
 
+    // ---- Cockpit setup checks (Preflight) ----
+    /// <summary>The two engine FADEC ground power switches, index 0 = engine 1 (0 Off, 1 On). READ ONLY: each sits under a
+    /// guard that BA's writes never open, so the First Officer only checks them and reminds the Captain (never in
+    /// <see cref="WriteKeys"/>).</summary>
+    public required IReadOnlyList<string> FadecGroundPower { get; init; }
+    /// <summary>The landing elevation knob, a continuous row (0 = AUTO, up to 100): written with 0 by its input event.</summary>
+    public required string LdgElev { get; init; }
+    public const int LdgElevAuto = 0;
+    /// <summary>The trim tank MODE push-button (0 Auto, 1 Forward); it toggles, so it is pressed only when its read differs.</summary>
+    public required string TrimTankMode { get; init; }
+    /// <summary>The trim tank FEED selector (0 Isolation, 1 Auto, 2 Open). READ ONLY: it moves only with its guard open
+    /// (INI_TRIM_TANK_SELECTOR_GUARD reads 1) and BA's writes never open guards, so it is a Captain reminder.</summary>
+    public required string TrimTankFeed { get; init; }
+    public const int TrimTankFeedAuto = 1;
+    /// <summary>The anti-skid and nose wheel steering switch (0 Off, 1 On).</summary>
+    public required string AntiSkid { get; init; }
+    /// <summary>The switching panel's selectors with the position each has at Norm (the map's own labels: the captain's EFIS DMC
+    /// selector puts Norm at 0 and the first officer's at 2, and the ECAM DMC selector's centre is Auto).</summary>
+    public required IReadOnlyList<(string Key, int Norm)> SwitchingPanel { get; init; }
+
     // ---- Reads that cannot show a write ----
     /// <summary>
     /// The controls the First Officer writes whose read cannot show that a write landed: the two centre tank pumps read
@@ -381,6 +401,16 @@ public sealed class IniAirbusKeys
         DomeLts = "A330_STORM_LT",
         AnnLights = "A330_ANN_LT",
         StbyCompassLight = "A330_STBY_COMPASS_LT",
+        FadecGroundPower = Of("FADEC1", "FADEC2"),
+        LdgElev = "A330_LDG_ELEV",
+        TrimTankMode = "A330_FUEL_TRIM_MODE",
+        TrimTankFeed = "A330_TRIM_TANK_FEED",
+        AntiSkid = "A330_ANTISKID",
+        SwitchingPanel = new[]
+        {
+            ("A330_ATT_HDG", 1), ("A330_AIR_DATA", 1), ("A330_AUDIO_SW", 1), ("A330_FM_SW", 1), ("A330_ECAM_ND_XFR", 1),
+            ("A330_EFIS_DMC", 0), ("A330_FO_EFIS_DMC", 2), ("A330_ECAM_DMC", 1),
+        },
         Wipers = Of("CPT_WIPER", "FO_WIPER"),
         // the first officer's wiper reads FO_WIPER_SWITCH, which follows the switch (measured 2026-12-01 on the ground: Slow
         // took it 0 to 1 and started WIPER_ANIMATION_FO, Off took it back and stopped it): read back there, no echo
@@ -452,6 +482,9 @@ public sealed class IniAirbusKeys
         yield return SeatBelts; yield return NoSmoking; yield return EmerExit;
         yield return Dome; yield return DomeLts; yield return AnnLights; yield return StbyCompassLight;
         foreach (var k in Wipers) yield return k;
+        // the setup checks: the guarded FADEC switches and the trim tank feed are read only, never written
+        yield return LdgElev; yield return TrimTankMode; yield return AntiSkid;
+        foreach (var (k, _) in SwitchingPanel) yield return k;
         yield return CvrGndCtl;
         foreach (var k in EngAntiIce) yield return k;
         yield return WingAntiIce;

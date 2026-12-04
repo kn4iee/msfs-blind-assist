@@ -132,7 +132,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildPreflight(IniAirbusKeys k) => new()
     {
         Id = "PREFLIGHT", Name = "Preflight",
-        Description = "Cockpit preparation: recorder ground control, IRS, crew oxygen, APU and engine fire tests, ECAM door page, packs, crossbleed, pack flow, hot air, cabin pressure mode, exterior lights and signs, altitude reporting, TCAS traffic, flight directors, then the Captain's setup.",
+        Description = "Cockpit preparation: recorder ground control, IRS, crew oxygen, APU and engine fire tests, ECAM door page, packs, crossbleed, pack flow, hot air, cabin pressure mode, landing elevation AUTO, exterior lights and signs, then the cockpit setup checks: FADEC ground power OFF and trim tank feed AUTO (both guarded, a Captain reminder when wrong), trim tank mode AUTO, anti-skid and nose wheel steering ON, switching panel NORM; altitude reporting, TCAS traffic, flight directors, then the Captain's setup.",
         RelatedChecklistGroupIds = new[] { "PREFLIGHT" },
         Steps = Steps(
             // the A32NX's order (IniAirbusA320ParityTests): recorder ground control, the IRS and the crew oxygen, the fire
@@ -169,6 +169,12 @@ public static class IniAirbusFlowDefinitions
                 s => s.GetValue(S.HotAirOn) > 0.5), "PF_HOTAIR"),
             Done(Skip(SW("PF_PRESSMODE", "Cabin pressure mode: AUTO", k.PressMode, IniAirbusKeys.PressAuto),
                 s => s.IsPosition(k.PressMode, IniAirbusKeys.PressAuto)), "PF_PRESSMODE"),
+            // Source: the simulator's A330 checklist, 3 Cockpit Preparation, "LDG ELEV: AUTO" (the owner's ruling of 2026-12-03,
+            // plan 06's record); the A32NX has no step. The knob is a continuous row (0 = AUTO), written by its input event
+            // with 0 (the First Officer's write path takes a continuous row) and read back on INI_LDG_ELEV_KNOB. After the
+            // cabin pressure mode, silent when it already reads AUTO. No checklist line: the A32NX has none
+            Skip(SW("PF_LDG_ELEV", "Landing elevation: AUTO", k.LdgElev, IniAirbusKeys.LdgElevAuto),
+                s => s.IsPosition(k.LdgElev, IniAirbusKeys.LdgElevAuto)),
             // the exterior lights and signs after the cabin pressure, as the A32NX's
             Done(Skip(SW("PF_STROBE", "Strobes: AUTO", k.Strobe, 1),
                 s => s.IsPosition(k.Strobe, 1)), "PF_STROBE"),
@@ -178,6 +184,30 @@ public static class IniAirbusFlowDefinitions
                 s => s.IsPosition(k.NoSmoking, 1)), "PF_NOSMOKE"),
             Done(Skip(SW("PF_EMEREXIT", "Emergency exit lights: ARM", k.EmerExit, 1),
                 s => s.IsPosition(k.EmerExit, 1)), "PF_EMEREXIT"),
+            // The cockpit setup checks after the emergency exit lights (the owner's ruling of 2026-12-03, plan 06's record). Each
+            // is normally right from cold and dark and says nothing beyond "Already set"; the A32NX has no step for any of
+            // them and the A32NX's checklist no line, so none ticks a checklist line. The source of each is the simulator's
+            // A330 checklist.
+            // 2 Preliminary Cockpit Prep, "ENGINE 1, 2 FADEC GROUND POWER: OFF". GUARDED: BA's writes never open a guard, so a
+            // read-only check and a Captain reminder when either reads On or unread (the shutdown parking brake's pattern)
+            Skip(CaptainAt("PF_FADEC_GND_PWR", "FADEC ground power: OFF",
+                    "FADEC ground power: OFF. Overhead panel, Engine Start section, the engine 1 and 2 FADEC GND PWR switches, under their guards"),
+                s => k.FadecGroundPower.All(f => s.IsPosition(f, 0))),
+            // 3 Cockpit Preparation, "TRIM TANK MODE: AUTO": a push-button that toggles, pressed once when it reads Forward
+            Skip(SW("PF_TRIM_TANK_MODE", "Trim tank mode: AUTO", k.TrimTankMode, 0),
+                s => s.IsPosition(k.TrimTankMode, 0)),
+            // 3 Cockpit Preparation, "TRIM TANK FEED: AUTO". GUARDED with an interlock: it moves only while its guard reads
+            // open (INI_TRIM_TANK_SELECTOR_GUARD 1) and BA's writes never open guards, so a read-only check and a Captain reminder
+            Skip(CaptainAt("PF_TRIM_TANK_FEED", "Trim tank feed: AUTO",
+                    "Trim tank feed: AUTO. Overhead panel, Fuel section, the TRIM TANK FEED selector: open its guard first"),
+                s => s.IsPosition(k.TrimTankFeed, IniAirbusKeys.TrimTankFeedAuto)),
+            // 3 Cockpit Preparation, "A/SKID & N/W STEERING SWITCH: ON"
+            Skip(SW("PF_ANTISKID", "Anti-skid and nose wheel steering: ON", k.AntiSkid, 1),
+                s => s.IsPosition(k.AntiSkid, 1)),
+            // 3 Cockpit Preparation, "SWITCHING PANEL: NORM", "DMC SELECTOR: AUTO", "ECAM/ND SELECTOR: NORM": one group step, as
+            // the wipers' EPU_CHK_WIPERS; each selector to its own Norm (the two EFIS DMC selectors put Norm at different values)
+            Skip(Multi("PF_SWITCHING_PANEL", "Switching panel: NORM", k.SwitchingPanel.Select(p => (p.Key, (int?)p.Norm)).ToArray()),
+                s => k.SwitchingPanel.All(p => s.IsPosition(p.Key, p.Norm))),
             // a normal step as the Fenix's: its read is its own input event, the only state the aircraft keeps for the switch
             // (measured 2026-12-01: switching it Off changed no L:var and the transponder kept reporting ALT), so it is already
             // set when that reads On, done once it reads On after the write, and failed otherwise
@@ -779,6 +809,15 @@ public static class IniAirbusFlowDefinitions
         ActionType = FlowStepActionType.CaptainReminder,
         ReminderText = label,
     };
+
+    /// <summary>A Captain reminder whose spoken text says where the control is (<paramref name="reminder"/>), the step's own
+    /// <paramref name="label"/> staying the A330 step's words.</summary>
+    private static Step CaptainAt(string id, string label, string reminder)
+    {
+        var step = Captain(id, label);
+        step.ReminderText = reminder;
+        return step;
+    }
 
     private static Step Skip(Step step, Func<S, bool> cond)
     {

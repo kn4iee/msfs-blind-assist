@@ -98,6 +98,14 @@ public class IniAirbusReadBackTests
         ("A330_EMER_EXIT_LT", 1, SelectorOwnRead), ("A330_EMER_EXIT_LT", 2, SelectorOwnRead),
         ("A330_ANN_LT", 1, SelectorOwnRead), ("A330_ANN_LT", 2, SelectorOwnRead),
         ("A330_STBY_COMPASS_LT", 1, SelectorOwnRead), ("A330_STBY_COMPASS_LT", 0, SelectorOwnRead),
+        // the Preflight setup checks (the owner's ruling of 2026-12-03): the trim tank mode push-button (0 Auto) and the selectors
+        // (anti-skid 1 On; the switching panel's Norm positions; the map proves FM select's Norm alone; landing elevation is a
+        // continuous row with no position to prove)
+        ("A330_FUEL_TRIM_MODE", 0, ToggleOwnRead),
+        ("A330_ANTISKID", 1, SelectorOwnRead),
+        ("A330_ATT_HDG", 1, SelectorOwnRead), ("A330_AIR_DATA", 1, SelectorOwnRead), ("A330_AUDIO_SW", 1, SelectorOwnRead),
+        ("A330_ECAM_ND_XFR", 1, SelectorOwnRead), ("A330_EFIS_DMC", 0, SelectorOwnRead),
+        ("A330_FO_EFIS_DMC", 2, SelectorOwnRead), ("A330_ECAM_DMC", 1, SelectorOwnRead),
         // anti-ice (0 Off)
         ("A330_ENG1_ANTI_ICE", 0, ToggleOwnRead), ("A330_ENG2_ANTI_ICE", 0, ToggleOwnRead), ("A330_WING_ANTI_ICE", 0, ToggleOwnRead),
         // EFIS (1 On, 0 Off)
