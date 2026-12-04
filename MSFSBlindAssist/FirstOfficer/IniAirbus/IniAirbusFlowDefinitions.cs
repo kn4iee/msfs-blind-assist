@@ -13,9 +13,8 @@ using S = IniAirbusStateEvaluator;
 ///
 /// SOURCES. Order: the simulator's own procedures for each phase (plan 04's order file, copied to
 /// tests/MSFSBlindAssist.Tests/A330/Fixtures/p06_procedure_order.json; IniAirbusProcedureOrderTests pins
-/// each flow and checklist against it). Two orders are kept against them: engine 2 starts first, then
-/// engine 1 (<see cref="IniAirbusKeys.StartOrder"/>, the owner's A330 checklist), and external power goes
-/// off after the APU flap (FOA-10). A step the simulator's procedures lack is kept where the other Airbus
+/// each flow and checklist against it). One order is kept against them: external power goes off after the
+/// APU flap (FOA-10). The engines start 1 then 2 (<see cref="IniAirbusKeys.StartOrder"/>). A step the simulator's procedures lack is kept where the other Airbus
 /// profiles have it and the aircraft has the control (FOA-8/FOA-10/FOA-11,
 /// docs/invariants/first-officer-airbus.md).
 ///

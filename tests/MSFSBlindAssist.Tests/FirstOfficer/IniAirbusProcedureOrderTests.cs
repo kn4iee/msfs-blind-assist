@@ -170,9 +170,6 @@ public class IniAirbusProcedureOrderTests
     /// <summary>A flow step out of the simulator's order to keep a constraint, with the constraint.</summary>
     private static readonly Dictionary<(string Flow, string Step), string> FlowExempt = new()
     {
-        // the start order: engine 2 first, one engine at a time (IniAirbusKeys.StartOrder, the owner's A330 checklist);
-        // the simulator's engines start names master 1 before master 2
-        [("ENGINE_START", "ES_ENG2")] = "engine 2 starts first (IniAirbusKeys.StartOrder)",
         // FOA-10: APU master OFF, the APU flap waited for, then external power OFF (the flap needs APU or external power to
         // close); the simulator's securing procedure switches external power off before the APU master
         [("SECURE", "SC_EXTPWR_OFF")] = "external power goes after the APU flap closes (FOA-10)",
@@ -181,8 +178,6 @@ public class IniAirbusProcedureOrderTests
     /// <summary>A checklist item out of the simulator's order to keep a constraint, with the constraint.</summary>
     private static readonly Dictionary<(string Group, string Item), string> GroupExempt = new()
     {
-        // the engine start checklist's interleave: master 2, engine 2 running, master 1, engine 1 running (defect 13)
-        [("ENGINE_START", "ES_ENG2")] = "engine 2 starts first (IniAirbusKeys.StartOrder)",
         // FOA-10, as the flow: the tick waits for the APU flap before external power goes
         [("SECURE", "SC_EXTPWR_OFF")] = "external power goes after the APU flap closes (FOA-10)",
     };

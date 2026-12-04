@@ -2047,7 +2047,7 @@ public class IniAirbusReadBackTests
         var start = IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == "ENGINE_START").Steps
             .Where(s => s.ActionType == FlowStepActionType.SetSwitch
                 && !s.EventName!.StartsWith(IniAirbusActionExecutor.EcamPagePrefix, StringComparison.Ordinal)).ToList();
-        Assert.Equal(new[] { "ES_MODE", "ES_ENG2", "ES_ENG1", "ES_MODE_NORM" }, start.Select(s => s.Id));
+        Assert.Equal(new[] { "ES_MODE", "ES_ENG1", "ES_ENG2", "ES_MODE_NORM" }, start.Select(s => s.Id));
         var windows = new IniAirbusActionExecutor(Keys);
         foreach (var s in start)
             Assert.True(windows.ReadBackWindowMs(s.EventName!) == IniAirbusActionExecutor.StartReadBackMs,

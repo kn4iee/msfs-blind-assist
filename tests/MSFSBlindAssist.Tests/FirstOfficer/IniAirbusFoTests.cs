@@ -478,7 +478,7 @@ public class IniAirbusFoTests
     public void Engine_start_is_the_first_officers_one_engine_at_a_time_and_stops_on_a_failure()
     {
         var steps = IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == "ENGINE_START").Steps;
-        Assert.Equal(new[] { 2, 1 }, Keys.StartOrder);
+        Assert.Equal(new[] { 1, 2 }, Keys.StartOrder);
         var expected = new List<string> { "ES_ON_GROUND", "ES_COVERS", "ES_ECAMENG", "ES_MODE" };
         foreach (int n in Keys.StartOrder) { expected.Add($"ES_ENG{n}"); expected.Add($"ES_ENG{n}_WAIT"); }
         expected.Add("ES_MODE_NORM");

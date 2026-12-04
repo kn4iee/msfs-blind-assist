@@ -348,8 +348,8 @@ public sealed class IniAirbusKeys
         EngineMasters = Of("ENG1_MASTER", "ENG2_MASTER"),
         EngineModeSelector = "A330_ENG_MODE",
         EngineAvail = new[] { Eng1Avail, Eng2Avail },
-        // engine 2 first: the owner's A330 checklist
-        StartOrder = new[] { 2, 1 },
+        // engine 1 first, as the simulator's engines start and every other Airbus First Officer
+        StartOrder = new[] { 1, 2 },
         Batteries = Of("BAT1", "BAT2", "APU_BAT"),
         ExtPower = Of("EXT_A", "EXT_B"),
         ExtPowerAvailLamp = "A330_EXT_A_LAMP1",
