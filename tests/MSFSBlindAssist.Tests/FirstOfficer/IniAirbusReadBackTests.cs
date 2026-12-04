@@ -424,7 +424,6 @@ public class IniAirbusReadBackTests
     /// <summary>The dome light off (After Start's, and Securing's "Dome light: off") aims at the aircraft's own Off (1), never the nameless 2,
     /// and a dome at its own Off reads done: it was pressed to 2, and a tick on a switch that was right stayed open.</summary>
     [Theory]
-    [InlineData("AFTER_START", "AS_DOME")]
     [InlineData("SECURE", "SC_DOME")]
     public async Task Dome_light_off_is_the_aircrafts_own_off(string flowId, string id)
     {
@@ -439,6 +438,28 @@ public class IniAirbusReadBackTests
         Assert.False(Done(line, Reading((DomeKey, 0))));
         Assert.False(Done(line, Reading((DomeKey, 2))));
         Assert.Equal(new[] { (DomeKey, 1) }, await ActionWrites(line));
+    }
+
+    /// <summary>After Start's dome light goes dim, not off (the A32NX's AS_DOME): the dome on (CTL TOGGLE 0) and DOME LTS at Dim (2).</summary>
+    [Fact]
+    public async Task Dome_light_after_start_is_dim()
+    {
+        var expected = new[] { (DomeKey, 0), (DomeLtsKey, 2) };
+
+        var step = FlowStep("AFTER_START", "AS_DOME");
+        Assert.Equal("Dome light: dim", step.Label);
+        Assert.Equal(expected, StepWrites(step));
+        Assert.True(step.SkipCondition!(Reading((DomeKey, 0), (DomeLtsKey, 2))));
+        Assert.False(step.SkipCondition!(Reading((DomeKey, 0), (DomeLtsKey, 1))), "a bright dome is not dim");
+        Assert.False(step.SkipCondition!(Reading((DomeKey, 1), (DomeLtsKey, 2))), "a dome that is off is not dim");
+        Assert.False(step.SkipCondition!(Reading((DomeKey, 0))), "an unread DOME LTS is not dim");
+
+        var line = Line("AFTER_START", "AS_DOME");
+        Assert.Equal("Cockpit lights: dome dim", line.Label);
+        Assert.True(Done(line, Reading((DomeKey, 0), (DomeLtsKey, 2))));
+        Assert.False(Done(line, Reading((DomeKey, 0), (DomeLtsKey, 1))));
+        Assert.False(Done(line, Reading((DomeKey, 1), (DomeLtsKey, 2))));
+        Assert.Equal(expected, await ActionWrites(line));
     }
 
     /// <summary>"Dome light: bright" switches the dome on (CTL TOGGLE 0) AND sets DOME LTS to Bright (1): the dome's brightness is

@@ -114,7 +114,7 @@ public sealed class IniAirbusKeys
 
     /// <summary>The dome lights' CTL TOGGLE (0 On, 1 Off: both proven 2026-11-29, the simulator's dome lights at 100 and
     /// 0) and DOME LTS at Bright (1: the dome lights at 100, against 30 at Dim; proven 2026-11-29).</summary>
-    public const int DomeOn = 0, DomeOff = 1, DomeLtsBright = 1;
+    public const int DomeOn = 0, DomeOff = 1, DomeLtsBright = 1, DomeLtsDim = 2;
 
     // ---- Electrical ----
     public required IReadOnlyList<string> Batteries { get; init; }          // 1 = Auto (on), 0 = Off

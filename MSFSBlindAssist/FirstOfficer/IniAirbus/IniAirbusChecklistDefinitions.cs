@@ -260,9 +260,9 @@ public static class IniAirbusChecklistDefinitions
             Reminder("AS_PITCHTRIM", "AFTER_START", "Set pitch trim per the loadsheet"),
             // the annunciator lights dim, the A32NX's AS_COCKPITLT line (its words and id)
             Auto("AS_COCKPITLT", "AFTER_START", "Cockpit lights: annunciator dim", k.AnnLights, v => Math.Abs(v - 2) < 0.5, (e, _) => e.Set(k.AnnLights, 2)),
-            // still the dome OFF, as its flow step: its words become the A32NX's "Cockpit lights: dome dim" with a write of dim
-            Auto("AS_DOME", "AFTER_START", "CTL Toggle: OFF", k.Dome, v => Math.Abs(v - IniAirbusKeys.DomeOff) < 0.5,
-                (e, _) => e.Set(k.Dome, IniAirbusKeys.DomeOff)),
+            // the dome light dim, the A32NX's AS_DOME line (its words and id), as its flow step: the dome on, DOME LTS at Dim
+            Auto("AS_DOME", "AFTER_START", "Cockpit lights: dome dim", S.DomeDim, v => v > 0.5,
+                (e, _) => e.SetGroupAsync(new[] { (k.Dome, IniAirbusKeys.DomeOn), (k.DomeLts, IniAirbusKeys.DomeLtsDim) })),
             // the status page reads its measured 14 (2026-11-30), as the other page lines read the map's
             EcamPage("AS_ECAMSTS", "AFTER_START", "ECAM page: status", "STS"))
     };

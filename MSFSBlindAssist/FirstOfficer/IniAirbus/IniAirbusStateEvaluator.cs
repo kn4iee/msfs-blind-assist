@@ -93,6 +93,8 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
     public const string AutobrakeMax = "FO_AUTOBRAKE_MAX";
     /// <summary>"Dome light: BRIGHT": the dome on (CTL TOGGLE) and DOME LTS at Bright.</summary>
     public const string DomeBright = "FO_DOME_BRIGHT";
+    /// <summary>"Dome light: DIM": the dome on (CTL TOGGLE) and DOME LTS at Dim.</summary>
+    public const string DomeDim = "FO_DOME_DIM";
     /// <summary>1 while the system display shows the ENG, APU, DOOR or STS page: INI_ECAM_ACTIVE_PAGE at the number the map's
     /// key selects (STS: its measured 14, 2026-11-30), the press's own read-back (<see cref="EcamPageShowsField"/>).</summary>
     public const string EcamEngShows = "FO_ECAM_ENG_SHOWS", EcamApuShows = "FO_ECAM_APU_SHOWS", EcamDoorShows = "FO_ECAM_DOOR_SHOWS",
@@ -335,6 +337,7 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
             case FdsOn: value = All(new[] { k.CaptFd, k.FoFd }, v => v > 0.5); return true;
             case WipersOff: value = All(k.Wipers, v => v < 0.5); return true;
             case DomeBright: value = DomeBrightFrom(GetValue(k.Dome), GetValue(k.DomeLts)); return true;
+            case DomeDim: value = DomeFrom(GetValue(k.Dome), GetValue(k.DomeLts), IniAirbusKeys.DomeLtsDim); return true;
             case EcamEngShows: value = EcamPageShows("ENG"); return true;
             case EcamApuShows: value = EcamPageShows("APU"); return true;
             case EcamDoorShows: value = EcamPageShows("DOOR"); return true;
@@ -383,10 +386,14 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
     }
 
     /// <summary>"Dome light: BRIGHT": 0 as soon as either switch reads otherwise, NaN while either is unread, else 1.</summary>
-    internal static double DomeBrightFrom(double dome, double domeLts)
+    internal static double DomeBrightFrom(double dome, double domeLts) => DomeFrom(dome, domeLts, IniAirbusKeys.DomeLtsBright);
+
+    /// <summary>The dome on at DOME LTS <paramref name="level"/>: 0 as soon as either switch reads otherwise, NaN while either is
+    /// unread, else 1.</summary>
+    internal static double DomeFrom(double dome, double domeLts, int level)
     {
-        bool domeOn = Math.Abs(dome - IniAirbusKeys.DomeOn) < 0.5, bright = Math.Abs(domeLts - IniAirbusKeys.DomeLtsBright) < 0.5;
-        if ((!double.IsNaN(dome) && !domeOn) || (!double.IsNaN(domeLts) && !bright)) return 0;
+        bool domeOn = Math.Abs(dome - IniAirbusKeys.DomeOn) < 0.5, atLevel = Math.Abs(domeLts - level) < 0.5;
+        if ((!double.IsNaN(dome) && !domeOn) || (!double.IsNaN(domeLts) && !atLevel)) return 0;
         return double.IsNaN(dome) || double.IsNaN(domeLts) ? double.NaN : 1;
     }
 

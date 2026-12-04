@@ -306,7 +306,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildAfterStart(IniAirbusKeys k) => new()
     {
         Id = "AFTER_START", Name = "After Start",
-        Description = "On the ground only: engine mode selector NORM, APU bleed off, APU master off, ground spoilers armed, rudder trim reset, takeoff flaps from the plan, nose light taxi, anti-ice and pitch trim for the Captain, cockpit lights dim, dome light off, ECAM status page.",
+        Description = "On the ground only: engine mode selector NORM, APU bleed off, APU master off, ground spoilers armed, rudder trim reset, takeoff flaps from the plan, nose light taxi, anti-ice and pitch trim for the Captain, cockpit lights dim, dome light dim, ECAM status page.",
         RelatedChecklistGroupIds = new[] { "AFTER_START" },
         Steps = Steps(
             // on the ground only, read only, Stop: the arm and the take-off flaps below move real controls (an A330
@@ -346,10 +346,9 @@ public static class IniAirbusFlowDefinitions
             // the annunciator lights dim, the A32NX's AS_COCKPITLT (its words and id)
             Done(Skip(SW("AS_COCKPITLT", "Cockpit lights: dim", k.AnnLights, 2),
                 s => s.IsPosition(k.AnnLights, 2)), "AS_COCKPITLT"),
-            // still the dome OFF, so still said as written ("CTL Toggle: OFF"): its words become the A32NX's "Dome light: dim"
-            // with a write of dim, never over a write of OFF
-            Done(Skip(SW("AS_DOME", "CTL Toggle: OFF", k.Dome, IniAirbusKeys.DomeOff),
-                s => s.IsPosition(k.Dome, IniAirbusKeys.DomeOff)), "AS_DOME"),
+            // the dome light dim, the A32NX's AS_DOME (its words and id): the dome on and DOME LTS at Dim, never off
+            Done(Skip(Multi("AS_DOME", "Dome light: dim", (k.Dome, IniAirbusKeys.DomeOn), (k.DomeLts, IniAirbusKeys.DomeLtsDim)),
+                s => s.GetValue(S.DomeDim) > 0.5), "AS_DOME"),
             // read back at the status page's measured 14 (2026-11-30); left alone while it already shows
             Done(SW("AS_ECAMSTS", "ECAM page: status", IniAirbusActionExecutor.EcamPagePrefix + "STS", 1), "AS_ECAMSTS"))
     };

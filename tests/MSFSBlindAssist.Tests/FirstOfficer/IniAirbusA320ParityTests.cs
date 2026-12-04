@@ -63,8 +63,6 @@ public class IniAirbusA320ParityTests
         "the A330's three battery buttons are AUTO buttons, one step for them all; the A32NX's \"Battery 1: ON\" names a different switch (kept by the owner)";
     private const string StartWarning =
         "the A330's start wait keeps its warning, in the A32NX's words: the First Officer never cuts fuel on a start it cannot judge (the owner)";
-    private const string DomeWriteFirst =
-        "the step still writes the dome OFF, so its words stay until its write becomes the A32NX's dim; then the two change together";
     private const string AutobrakeWhere =
         "FO-14 names where the control is: the A330's panel location (kept by the owner)";
     private const string TwoForOne = "one A330 step for the A32NX's two, in the owner's words";
@@ -98,8 +96,6 @@ public class IniAirbusA320ParityTests
         [(Flow, "ES_ENG2_WAIT")] = (
             "Engine 2 starting — waiting for the engine to stabilize. If the start fails, engine 2 master stays ON; Captain, set it OFF.",
             StartWarning),
-        [(Flow, "AS_DOME")] = ("CTL Toggle: OFF", DomeWriteFirst),
-        [(Checklist, "AS_DOME")] = ("CTL Toggle: OFF", DomeWriteFirst),
         [(Flow, "DC_AUTOBRAKE")] = ("Set the landing autobrake — Main Instrument Panel section, Brakes panel", AutobrakeWhere),
         [(Checklist, "DC_AUTOBRAKE")] = ("Set the landing autobrake — Main Instrument Panel section, Brakes panel", AutobrakeWhere),
         [(Flow, "AP_LS")] = ("LS captain and first officer: ON", TwoForOne),
