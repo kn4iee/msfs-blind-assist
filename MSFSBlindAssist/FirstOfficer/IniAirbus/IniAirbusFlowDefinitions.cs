@@ -112,8 +112,8 @@ public static class IniAirbusFlowDefinitions
             Done(LeaveAlone(Skip(SW("EPU_EXTPWR", "External power A: ON", k.ExtPower[0], 1),
                     s => s.IsOn(k.ExtPower[0])),
                 ExtPowerUnavailable, "No external power available. External power A left off."), "EPU_EXTPWR"),
-            // Source: the simulator's A330 checklist, 2 Preliminary Cockpit Prep, "EXT B: AUTO". Right after A (hand-off section 1,
-            // item 1); the line EPU_EXTPWR stands for both buttons, so both steps link it (FO-6)
+            // Source: the simulator's A330 checklist, 2 Preliminary Cockpit Prep, "EXT B: AUTO". Right after A (the owner's ruling of
+            // 2026-12-03, plan 06's record); the line EPU_EXTPWR stands for both buttons, so both steps link it (FO-6)
             Done(LeaveAlone(Skip(SW("EPU_EXTPWR_B", "External power B: ON", k.ExtPower[1], 1),
                     s => s.IsOn(k.ExtPower[1])),
                 ExtPowerUnavailable, "No external power available. External power B left off."), "EPU_EXTPWR"),
@@ -456,8 +456,8 @@ public static class IniAirbusFlowDefinitions
             Captain("AP_BARO", "Set the altimeters to the local QNH when cleared"),
             Captain("AP_MINIMUMS", "Check minimums set on the MCDU approach page"),
             Captain("AP_ENGMODE", "Set engine mode selector as required"),
-            // Source: the simulator's A330 checklist, 27 Intermediate/Final Approach, "RWY TURN OFF: ON" (hand-off section 1,
-            // item 2). The line-up's write, copied: set by value, 0 Off and 1 On
+            // Source: the simulator's A330 checklist, 27 Intermediate/Final Approach, "RWY TURN OFF: ON" (the owner's ruling of
+            // 2026-12-03, plan 06's record). The line-up's write, copied: set by value, 0 Off and 1 On
             Skip(SW("AP_TURNOFF", "Runway turn-off lights: ON", k.RunwayTurnoff, 1),
                 s => s.IsOn(k.RunwayTurnoff)),
             // Source: the same checklist, 27, "WING ANTI-ICE: OFF" (item 3). A write, not a reminder (the owner): skipped when
@@ -523,8 +523,8 @@ public static class IniAirbusFlowDefinitions
                 s => s.IsPosition(k.LandingLight, 0)), "AL_LANDING_OFF"),
             Done(Skip(SW("AL_NOSE_TAXI", "Nose light: TAXI", k.NoseLight, 1),
                 s => s.IsPosition(k.NoseLight, 1)), "AL_NOSE_TAXI"),
-            // Source: the simulator's A330 checklist, 33 After Landing Procedure, "ENG START SELECTOR: NORM" (hand-off section
-            // 1, item 4), before the APU steps. The write After Start's AS_MODE_NORM makes (measured 2026-11-19); the approach's
+            // Source: the simulator's A330 checklist, 33 After Landing Procedure, "ENG START SELECTOR: NORM" (the owner's ruling
+            // of 2026-12-03, plan 06's record), before the APU steps. The write After Start's AS_MODE_NORM makes (measured 2026-11-19); the approach's
             // Captain reminder AP_ENGMODE stays
             Skip(SW("AL_MODE_NORM", "Engine mode selector: NORM", k.EngineModeSelector, IniAirbusKeys.ModeNorm),
                 s => s.IsPosition(k.EngineModeSelector, IniAirbusKeys.ModeNorm)),
@@ -619,8 +619,8 @@ public static class IniAirbusFlowDefinitions
                 s => s.IsPosition(k.EmerExit, 2)), "SC_EMEREXIT"), "SCC_EMEREXIT"),
             Done(Skip(SW("SC_NOSMOKE", "No smoking: OFF", k.NoSmoking, 2),
                 s => s.IsPosition(k.NoSmoking, 2)), "SC_NOSMOKE"),
-            // Source: the simulator's A330 checklist, 37 Securing Aircraft, "EXTERIOR LIGHTS: OFF" (hand-off section 1, item 5):
-            // the strobe at Off (2), then nav and logo at Off (2), both behind the guards above. Shutdown leaves them on, as the
+            // Source: the simulator's A330 checklist, 37 Securing Aircraft, "EXTERIOR LIGHTS: OFF" (the owner's ruling of
+            // 2026-12-03, plan 06's record): the strobe at Off (2), then nav and logo at Off (2), both behind the guards above. Shutdown leaves them on, as the
             // parking procedure says "other exterior lights as required"
             Skip(SW("SC_STROBE_OFF", "Strobes: OFF", k.Strobe, 2),
                 s => s.IsPosition(k.Strobe, 2)),

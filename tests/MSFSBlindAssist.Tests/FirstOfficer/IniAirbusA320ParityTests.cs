@@ -45,6 +45,8 @@ public class IniAirbusA320ParityTests
         // one engine fire test key on the A330 (INI_ENG1_FIRE_TEST and INI_ENG2_FIRE_TEST stayed 0, 2026-11-30)
         ["PF_FIRE_ENG"] = new[] { "PF_FIRE_ENG1", "PF_FIRE_ENG2" },
         ["PF_FDS"] = new[] { "PF_FD1", "PF_FD2" },
+        // the A330's second external power button (EPU_EXTPWR is the first, and shares the A32NX's id)
+        ["EPU_EXTPWR_B"] = new[] { "EPU_EXTPWR" },
         ["AP_LS"] = new[] { "AP_LS1", "AP_LS2" },
         ["SD_LS_OFF"] = new[] { "SD_LS1", "SD_LS2" },
         ["SD_ENGINES_OFF"] = new[] { "SD_ENGINES_STOPPED" },
@@ -83,6 +85,8 @@ public class IniAirbusA320ParityTests
         [(Checklist, "SC_BATS")] = ("Batteries: OFF", Batteries),
         // the A330 has two external power buttons (External A and B)
         [(Flow, "EPU_EXTPWR")] = ("External power A: ON", "the A330 has two external power buttons; this step switches A on (the owner's words)"),
+        [(Flow, "EPU_EXTPWR_B")] = ("External power B: ON",
+            "the A330 has two external power buttons; this step switches B on, the simulator's \"EXT B: AUTO\" (the owner's words)"),
         [(Flow, "PF_FIRE_ENG")] = ("Engine fire test", TwoForOne),
         [(Checklist, "PF_FIRE_ENG")] = ("Engine fire test", TwoForOne),
         [(Flow, "PF_FDS")] = ("Flight directors 1 and 2: ON", TwoForOne),
@@ -132,9 +136,8 @@ public class IniAirbusA320ParityTests
         [(Checklist, "EPU_CHK_PARK")] = ("Parking brake: ON", PowerUpCheckLine),
         [(Checklist, "EPU_CHK_WIPERS")] = ("Wipers: OFF", PowerUpCheckLine),
         [(Checklist, "EPU_CHK_WXR")] = ("Weather radar: OFF", PowerUpCheckLine),
-        // hand-off section 1: switches the First Officer left in the wrong place; the source is the simulator's A330 checklist
-        [(Flow, "EPU_EXTPWR_B")] = ("External power B: ON",
-            "the A330 has two external power buttons, where the A32NX has one; the simulator's Preliminary Cockpit Prep says \"EXT B: AUTO\" (the owner)"),
+        // switches the First Officer used to leave in the wrong place (the owner's ruling of 2026-12-03); the source of each is the
+        // simulator's A330 checklist
         [(Flow, "AP_TURNOFF")] = ("Runway turn-off lights: ON",
             "the simulator's A330 checklist, 27 Intermediate/Final Approach, \"RWY TURN OFF: ON\"; the A32NX has no step (the owner)"),
         [(Flow, "AP_WING_ANTIICE_OFF")] = ("Wing anti-ice: OFF",
@@ -437,9 +440,9 @@ public class IniAirbusA320ParityTests
     }
 
     /// <summary>
-    /// Where each A330-only flow step sits (the controller's ruling R7): the id of the step it must directly follow in its
-    /// flow, or null for the first step of the flow. Beside the A32NX step nearest in purpose, as the owner's order says
-    /// (the hand-off's section 0), never anywhere else.
+    /// Where each A330-only flow step, and the second external power step (which stands for the A32NX's one), sits: the id of
+    /// the step it must directly follow in its flow, or null for the first step of the flow. Beside the A32NX step nearest in
+    /// purpose, as the owner's ruling of 2026-12-03 says (plan 06's record), never anywhere else.
     /// </summary>
     private static readonly Dictionary<string, string?> FlowAnchors = new(StringComparer.Ordinal)
     {
@@ -463,7 +466,7 @@ public class IniAirbusA320ParityTests
     {
         var flows = IniAirbusFlowDefinitions.Build(Keys);
         var problems = new List<string>();
-        foreach (var id in A330Only.Keys.Where(e => e.Kind == Flow).Select(e => e.Id))
+        foreach (var id in A330Only.Keys.Where(e => e.Kind == Flow).Select(e => e.Id).Concat(FlowAnchors.Keys).Distinct())
         {
             var flow = flows.SingleOrDefault(f => f.Steps.Any(s => s.Id == id));
             if (flow == null) { problems.Add($"A330Only {id} is in no flow"); continue; }
@@ -474,8 +477,8 @@ public class IniAirbusA320ParityTests
             else if (at != want)
                 problems.Add($"{flow.Id}: {id} is at {at}, it must be {(anchor == null ? "the first step" : $"right after {anchor}")} (at {want})");
         }
-        foreach (var id in FlowAnchors.Keys.Where(id => !A330Only.ContainsKey((Flow, id))))
-            problems.Add($"FlowAnchors {id} is no A330-only flow step: drop it");
+        foreach (var id in FlowAnchors.Keys.Where(id => !A330Only.ContainsKey((Flow, id)) && !StandsFor.ContainsKey(id)))
+            problems.Add($"FlowAnchors {id} is no A330-only flow step and stands for no A32NX step: drop it");
         Assert.True(problems.Count == 0, string.Join("\n", problems));
     }
 

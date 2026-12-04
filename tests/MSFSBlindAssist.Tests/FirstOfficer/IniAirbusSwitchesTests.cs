@@ -11,7 +11,7 @@ namespace MSFSBlindAssist.Tests.FirstOfficer;
 using S = IniAirbusStateEvaluator;
 
 /// <summary>
-/// The switches the A330 First Officer used to leave in the wrong place (the owner's hand-off of 2026-12-03, section 1):
+/// The switches the A330 First Officer used to leave in the wrong place (the owner's ruling of 2026-12-03, plan 06's record):
 /// External B at power-up, the runway turn-off lights and the wing anti-ice at the approach, the engine mode selector
 /// after landing and the exterior lights at securing. Pure logic: the steps are read as written, and a line's action
 /// runs against an executor that sends nothing.
