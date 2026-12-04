@@ -71,6 +71,9 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
     public const string ExtPowerAvailable = "FO_EXT_POWER_AVAILABLE";
     public const string ExtPowerOn = "FO_EXT_POWER_ON";
     public const string ExtPowerOff = "FO_EXT_POWER_OFF";
+    /// <summary>External A and B both on: the power-up line "External power: ON (if available)" stands for both buttons.
+    /// <see cref="ExtPowerOn"/> stays A or B, for its other uses.</summary>
+    public const string ExtPowerBothOn = "FO_EXT_POWER_BOTH_ON";
     public const string BatteriesOn = "FO_BATTERIES_ON", BatteriesOff = "FO_BATTERIES_OFF";
     public const string FuelPumpsOn = "FO_FUEL_PUMPS_ON", FuelPumpsOff = "FO_FUEL_PUMPS_OFF";
     public const string PacksOn = "FO_PACKS_ON";
@@ -278,6 +281,7 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
                 return true;
             }
             case ExtPowerOn: value = AnyOn(k.ExtPower); return true;
+            case ExtPowerBothOn: value = All(k.ExtPower, v => v > 0.5); return true;
             case ExtPowerOff: value = All(k.ExtPower, v => v < 0.5); return true;
             case ApuOrExtPower: value = AnyLit(GetValue(k.ApuAvailLamp), AnyOn(k.ExtPower)); return true;
             case BatteriesOn: value = All(k.Batteries, v => v > 0.5); return true;

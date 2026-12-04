@@ -60,7 +60,7 @@ public class IniAirbusReadBackTests
         ("A330_BAT2", 1, ToggleOwnRead), ("A330_BAT2", 0, ToggleOwnRead),
         ("A330_APU_BAT", 1, ToggleOwnRead), ("A330_APU_BAT", 0, ToggleOwnRead),
         ("A330_EXT_A", 1, ToggleOwnRead), ("A330_EXT_A", 0, ToggleOwnRead),
-        ("A330_EXT_B", 0, ToggleOwnRead),
+        ("A330_EXT_B", 1, ToggleOwnRead), ("A330_EXT_B", 0, ToggleOwnRead),
         // APU (1 On, 0 Off)
         ("A330_APU_MASTER", 1, ToggleOwnRead), ("A330_APU_MASTER", 0, ToggleOwnRead),
         ("A330_APU_BLEED", 1, ToggleOwnRead), ("A330_APU_BLEED", 0, ToggleOwnRead),

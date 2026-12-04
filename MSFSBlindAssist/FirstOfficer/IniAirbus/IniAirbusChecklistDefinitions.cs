@@ -103,9 +103,10 @@ public static class IniAirbusChecklistDefinitions
                 v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.WxSystem, 1)),
             Auto("EPU_CHK_PARK", "ELEC_POWER_UP", "Parking brake: ON", IniAirbusKeys.ParkingBrake, v => v > 0.5, null),
             Auto("EPU_BATS", "ELEC_POWER_UP", "Batteries: AUTO", S.BatteriesOn, v => v > 0.5, SetAll(k.Batteries, 1)),
-            LeaveAlone(Auto("EPU_EXTPWR", "ELEC_POWER_UP", "External power: ON (if available)", S.ExtPowerOn, v => v > 0.5,
-                    (e, _) => e.Set(k.ExtPower[0], 1)),
-                s => s.GetValue(S.ExtPowerAvailable) is var a && !double.IsNaN(a) && a < 0.5,
+            // the line stands for both buttons (the A32NX's one): done with A and B on, a tick writes both
+            LeaveAlone(Auto("EPU_EXTPWR", "ELEC_POWER_UP", "External power: ON (if available)", S.ExtPowerBothOn, v => v > 0.5,
+                    SetAll(k.ExtPower, 1)),
+                IniAirbusFlowDefinitions.ExtPowerUnavailable,
                 "No external power available. External power left off."),
             Auto("EPU_NAVLOGO", "ELEC_POWER_UP", "Nav and logo lights: ON", k.NavLogo, v => v < 1.5,
                 (e, _) => e.Set(k.NavLogo, 1)),

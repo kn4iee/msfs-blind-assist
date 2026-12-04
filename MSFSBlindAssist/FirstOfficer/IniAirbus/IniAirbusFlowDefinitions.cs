@@ -77,7 +77,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildElectricalPowerUp(IniAirbusKeys k) => new()
     {
         Id = "ELECTRICAL_POWER_UP", Name = "Electrical Power Up",
-        Description = "Safety checks, batteries on, external power if available, nav and logo lights, then the cockpit, dome and standby compass lights.",
+        Description = "Safety checks, batteries AUTO, external power A and B if available, nav and logo lights, then the cockpit, dome and standby compass lights.",
         RelatedChecklistGroupIds = new[] { "ELEC_POWER_UP" },
         Steps = Steps(
             EnginesStoppedGuard("EPU_ENGINES_STOPPED"),
@@ -107,10 +107,16 @@ public static class IniAirbusFlowDefinitions
                 s => s.GetValue(S.BatteriesOn) > 0.5), "EPU_BATS"),
             // external power only when its AVAIL lamp reads lit; left alone (said so) when it reads dark. "External power
             // A": the A330 has two external power buttons, A and B
+            // Each step skips on its own button (A's on A alone, B's on B alone: S.ExtPowerOn reads A or B, so with B on A
+            // would never come on). The GPU feeds both buttons, so both are left alone on the one availability read.
             Done(LeaveAlone(Skip(SW("EPU_EXTPWR", "External power A: ON", k.ExtPower[0], 1),
-                    s => s.GetValue(S.ExtPowerOn) > 0.5),
-                s => s.GetValue(S.ExtPowerAvailable) is var a && !double.IsNaN(a) && a < 0.5,
-                "No external power available. External power A left off."), "EPU_EXTPWR"),
+                    s => s.IsOn(k.ExtPower[0])),
+                ExtPowerUnavailable, "No external power available. External power A left off."), "EPU_EXTPWR"),
+            // Source: the simulator's A330 checklist, 2 Preliminary Cockpit Prep, "EXT B: AUTO". Right after A (hand-off section 1,
+            // item 1); the line EPU_EXTPWR stands for both buttons, so both steps link it (FO-6)
+            Done(LeaveAlone(Skip(SW("EPU_EXTPWR_B", "External power B: ON", k.ExtPower[1], 1),
+                    s => s.IsOn(k.ExtPower[1])),
+                ExtPowerUnavailable, "No external power available. External power B left off."), "EPU_EXTPWR"),
             // the nav and logo lights right after external power, as the A32NX's
             Done(Skip(SW("EPU_NAVLOGO", "Nav and logo lights: ON", k.NavLogo, 1),
                 s => s.GetValue(k.NavLogo) < 1.5), "EPU_NAVLOGO"),
@@ -653,6 +659,9 @@ public static class IniAirbusFlowDefinitions
         MultiActions = actions.ToList(),
         FailurePolicy = FlowStepFailurePolicy.Skip,
     };
+
+    /// <summary>True while external power definitely reads unavailable (its AVAIL lamp dark); unread is not unavailable.</summary>
+    internal static bool ExtPowerUnavailable(S s) => s.GetValue(S.ExtPowerAvailable) is var a && !double.IsNaN(a) && a < 0.5;
 
     /// <summary>The dome light bright, in the A32NX flow's words (its EPU_DOME and SD_DOME): on the A330 the dome on (its CTL
     /// TOGGLE) and DOME LTS at Bright, which sets how bright it is. The checklist lines say the A32NX checklist's words

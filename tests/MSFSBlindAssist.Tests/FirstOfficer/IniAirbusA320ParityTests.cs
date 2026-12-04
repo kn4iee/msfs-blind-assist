@@ -132,6 +132,9 @@ public class IniAirbusA320ParityTests
         [(Checklist, "EPU_CHK_PARK")] = ("Parking brake: ON", PowerUpCheckLine),
         [(Checklist, "EPU_CHK_WIPERS")] = ("Wipers: OFF", PowerUpCheckLine),
         [(Checklist, "EPU_CHK_WXR")] = ("Weather radar: OFF", PowerUpCheckLine),
+        // hand-off section 1: switches the First Officer left in the wrong place; the source is the simulator's A330 checklist
+        [(Flow, "EPU_EXTPWR_B")] = ("External power B: ON",
+            "the A330 has two external power buttons, where the A32NX has one; the simulator's Preliminary Cockpit Prep says \"EXT B: AUTO\" (the owner)"),
         [(Checklist, "PF_FDS")] = ("Flight directors 1 and 2: ON",
             "the A32NX's checklist has no flight director line: its flow step's words (the owner)"),
         [(Checklist, "SD_ENGINES_OFF")] = ("Engines stopped",
@@ -430,6 +433,7 @@ public class IniAirbusA320ParityTests
     /// </summary>
     private static readonly Dictionary<string, string?> FlowAnchors = new(StringComparer.Ordinal)
     {
+        ["EPU_EXTPWR_B"] = "EPU_EXTPWR",
         ["ES_ON_GROUND"] = null,
         ["ES_COVERS"] = "ES_ON_GROUND",
         ["AS_ON_GROUND"] = null,
@@ -578,6 +582,7 @@ public class IniAirbusA320ParityTests
         var lines = new List<(string Where, string? Text, string[] Words)>
         {
             ("flow EPU_EXTPWR leave-alone", Step("ELECTRICAL_POWER_UP", "EPU_EXTPWR").LeaveAloneText, new[] { "External power A" }),
+            ("flow EPU_EXTPWR_B leave-alone", Step("ELECTRICAL_POWER_UP", "EPU_EXTPWR_B").LeaveAloneText, new[] { "External power B" }),
             ("checklist EPU_EXTPWR leave-alone", Line("ELEC_POWER_UP", "EPU_EXTPWR").LeaveAloneText, new[] { "External power" }),
             ("checklist BS_EXTPWR_OFF leave-alone", Line("BEFORE_START", "BS_EXTPWR_OFF").LeaveAloneText, new[] { "External power" }),
             ("flow BS_FUELPUMPS leave-alone", Step("BEFORE_START", "BS_FUELPUMPS").LeaveAloneText, new[] { "Center tank pumps ON" }),
