@@ -46,7 +46,7 @@ public class IniAirbusReadBackTests
     /// <summary>
     /// The First Officer's writes to a position the map does not mark proven, today: the record. Each (key, value) is
     /// the READ value the First Officer writes (IniAirbusKeys), with why it is not proven yet. Plan 04 has closed with
-    /// these open (the controller's ruling: they stay the First Officer's, listed, never Captain reminders). A pair is
+    /// these open (a ruling of plan 06's record, "Rulings and deviations (2026-11-30)": they stay the First Officer's, listed, never Captain reminders). A pair is
     /// dropped once the map proves it or the First Officer stops writing it; the gate fails on a stale entry.
     /// </summary>
     internal static readonly (string Key, int Value, string Reason)[] AwaitingProof =
