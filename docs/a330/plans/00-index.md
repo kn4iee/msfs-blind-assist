@@ -39,7 +39,7 @@ no access; a task that needs the reader program running says so.
 | 03 | `03-mcdu.md`: the MCDU window on the reader, both sides, the scratchpad and FMS messages, the keys never verified; the pixel reader, its glyph file and training tool removed; a spoken message, not an AI read, when the reader cannot read | later | 02; its sim tasks need the reader program |
 | 04 | `04-panels.md`: every input event accounted for, names and positions from the aircraft's own strings, a live sweep of every control, the missing panels, the order by daily use; each position proven by the cockpit's own display, not its own read-back | early | 01; its Task 4 after plan 02 (the E/WD and lower ECAM are its proofs) |
 | 05 | `05-fcu-autopilot.md`: the FCU, autopilot and altimeter windows proven and fixed, knob call-outs, the autopilot members the app's automation uses | early | 01 |
-| 06 | `06-first-officer.md`: the First Officer at parity with the other Airbus profiles, in the simulator's own procedure order, every write seen to take effect, only to positions plan 04 has proven | early | 01; its Task 1a with plan 04's Task 2a; its Task 1 Step 2 after plan 04's Task 4; its Task 5 after plan 04's Task 6 |
+| 06 | `06-first-officer.md`: the First Officer at parity with the other Airbus profiles, in the FlyByWire A32NX First Officer's order and words (the owner's ruling of 2026-12-03; the simulator's procedure order and the panels' names until then), every write seen to take effect, only to positions plan 04 has proven | early | 01; its Task 1a with plan 04's Task 2a; its Task 1 Step 2 after plan 04's Task 4; its Task 5 after plan 04's Task 6 |
 | 07 | `07-efb.md`: every EFB page against the EFB checklist, fixtures and tests, the connection closed on a switch (the chocks and covers press left alone) | early | 01 |
 | 08 | `08-ecam.md`: the E/WD and lower ECAM windows, with the ECAM keys in them, and their call-outs | later | 02; its sim tasks need the reader program |
 | 09 | `09-pfd-nd-displays.md`: the FMA's words read from the PFD, the PFD window, the ND, ISIS and DCDU windows, with their controls in them, and their call-outs | later | 02; its sim tasks need the reader program |
@@ -228,10 +228,12 @@ reviewer after each); plans 11 and 12 are live work, worked with superpowers:exe
 - New source files go under `MSFSBlindAssist/Aircraft/A330/`, `Aircraft/IniA330Definition*.cs`,
   `Forms/IniA330/` or `FirstOfficer/IniAirbus/`, where a rule glob loads; a new file anywhere else needs a
   glob in a rule file (`ClaudeContextBudgetTests`), which is plan 12's: ask it first.
-- Names and order come only from the sources spec section 4 allows. Public text (code, comments, docs,
+- Names and order come only from the sources spec section 4 allows, except the First Officer's, which the
+  owner's ruling of 2026-12-03 (plan 06's record) takes from the FlyByWire A32NX First Officer: its steps, order
+  and words, with the panels keeping the aircraft's own labels. Public text (code, comments, docs,
   commit messages) never names the private reference's location, never says how the display reader works,
-  and never names a contributor as an example of a mistake or another add-on as the source of a name. The
-  simulator's checklist text may be quoted (spec D13, owner 2026-11-21).
+  and never names a contributor as an example of a mistake or, outside the First Officer, another add-on as the
+  source of a name. The simulator's checklist text may be quoted (spec D13, owner 2026-11-21).
 
 ## Evidence
 

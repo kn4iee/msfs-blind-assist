@@ -237,8 +237,20 @@ different aircraft built on the FlyByWire A32NX.
   and 1 releases it; `INI_PARKING_BRAKE_STATUS` and the E/WD's PARK BRK memo followed.
 * **First Officer (Shift+C):** `FirstOfficer/IniAirbus/` (profile, flows, checklists and the key
   table `IniAirbusKeys`); it writes only through this definition's `HandleUIVariableSet`, starts and
-  shuts down the engines itself (masters and mode selector, since 2026-10-28) and leaves the ADIRS,
-  flaps, spoilers, parking brake and altimeter STD to the Captain. The engine masters' input event
+  shuts down the engines itself (masters and mode selector, since 2026-10-28) and leaves the parking
+  brake, the altimeters and the FMS to the Captain (the ADIRS, flaps and ground spoilers became its
+  own once measured, `docs/a330/evidence/06-first-officer.md`). Since the owner's ruling of
+  2026-12-03 it is the FlyByWire A32NX First Officer on this aircraft: the A32NX's steps, in its order
+  and its words, with the panels keeping the aircraft's own labels, plus the A330's own controls: the
+  engines start 1 then 2 and After Start, not Engine Start, sets the selector back to NORM; external
+  power B goes on after A; the dome goes dim after start; Preflight checks the setup (landing
+  elevation, trim tank, anti-skid, the switching panel put right; FADEC ground power and trim tank
+  feed checked only, with a Captain reminder, since they are guarded); the cockpit door is locked
+  before start and unlocked at shutdown (the door's own read, `INI_COCKPIT_DOOR_OPEN`, proves it);
+  the lighting scenes set the integral and flood knobs; Approach turns the runway turn-off lights on
+  and wing anti-ice off, After Landing sets the selector to NORM, and Securing switches the strobe
+  and nav and logo lights off. The door switch's spring-back to NORM and the transponder system
+  selector are still to measure. The engine masters' input event
   `AIRLINER_ENGn_CUTOFF` takes the position by value (measured 2026-11-19: Set 1 ON, Set 0 OFF on
   `INI_MIXTURE_RATIOn_HANDLE`, a repeat leaves it), and the start selector's 2 / 1 is IGN START /
   NORM; a master is still pressed only when the read differs.

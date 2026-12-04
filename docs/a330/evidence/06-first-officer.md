@@ -6,6 +6,8 @@ Read from the code only; nothing was run. Read: the flows, checklists, evaluator
 
 Counts: 14 flows, 150 steps, 94 of them writes. 24 checklist groups, 171 items, 91 of them with a write. The phase monitor makes 3 kinds of automatic write.
 
+A snapshot, kept as written. Since the owner's ruling of 2026-12-03 (below, "The owner's ruling of 2026-12-03: the A32NX's order and words") the ids, order and words in these lines have changed: the engines start 1 then 2 (the Engine Start lines below list engine 2 first, and `ES_MODE_NORM`, which After Start's `AS_MODE_NORM` replaces); `EPU_ANN`, `AS_ANN` and `SD_ANN` are `EPU_COCKPITLT`, `AS_COCKPITLT` and `SD_COCKPITLT`; every step and line says the A32NX's words; and `AS_DOME` writes the dome dim, not off. The reads, routes and risks are still the sweep's.
+
 ### How to read a line
 
 Each line gives, in this order: the step or item id; the control key; the route; the value sent and the map's name for it, with its proof; what the evaluator reads to call it done; the risk.
@@ -581,7 +583,7 @@ No unproven value the First Officer writes makes aviation sense only the other w
 
 13. The engine start checklist lets both masters open together. 2026-11-22 review: still present (Task 6 Step 1).
     - Steps: ES_ENG2, ES_ENG1, ES_ENG2_RUN, ES_ENG1_RUN, checklist.
-    - What is wrong: master 2, master 1, then running 2, running 1. A master's tick checks only the ground, the selector and its own engine.
+    - What is wrong: master 2, master 1, then running 2, running 1 (the order then; the engines start 1 then 2 since 8e40e616b, so the lines now run master 1, engine 1 running, master 2, engine 2 running). A master's tick checks only the ground, the selector and its own engine.
     - Evidence: `IniAirbusChecklistDefinitions.cs:171-176`.
     - Test: `A_master_tick_waits_for_the_engine_before_it`.
 
@@ -713,19 +715,23 @@ Left out, each with its reason:
 - The emergency exit lights: nothing to build. The Fenix and the A32NX arm them in Preflight and switch them off in Securing, a plain switch, and the A330 already does both (PF_EMEREXIT at Arm, SC_EMEREXIT at Off, each read back). The guard sequence is the PMDG 777's; the A330's EMER EXIT LT has no guard. f17233f1d pins it.
 - The centre tank pumps (Step 6): no automation added. `CenterFuelPumpAutomation` runs only on the Boeing profiles (both PMDG jets, the iFly 737, the BlueBird 757); the Fenix and the A32NX have none. The simulator's procedures switch the centre pumps on in cockpit preparation (FUEL PUMPS: ON) and off at parking, with nothing between; the First Officer already does both. The fuel panel's only other centre-tank control, CTR XFR, is a non-normal item there. And the pumps' read is their own input event (defect 1): an automation that switches them on a read of their state would act on the last value written, not on the pumps.
 - Step 7(c), the CVR test: no control (no CVR test key in the map, and no input event for one).
-- Step 7(c), the cockpit lighting scene: no control. The interior lights are separate knobs, which the simulator's preliminary cockpit preparation leaves "AS REQUIRED"; the annunciator and dome steps are already the First Officer's. REVERSED on 2026-12-04 (Task 7, the owner's ruling of 2026-12-03): the A32NX's scene is separate knobs too (`FbwA320ActionExecutor.SetCockpitLighting`), so the A330 builds one the same way. `EPU_LTSCENE`, `AS_LTSCENE`, `SD_LTSCENE` and `SC_LTSCENE` each write the four continuous knobs (`A330_INTEG_LT`, `A330_FCU_INTEG_LT`, `A330_MAIN_PNL_FLOOD_LT`, `A330_PED_FLOOD_LT`) in one group at the A32NX's levels (integral 100, 50, 100, 0; flood 50, 30, 50, 0), in the words "Panel and integral brightness: SET", with the A32NX's action lines. The annunciator, dome and compass keep their own steps; the console lights are left out. The levels are the A32NX's, which its own code calls tunable in-sim.
+- Step 7(c), the cockpit lighting scene: no control. The interior lights are separate knobs, which the simulator's preliminary cockpit preparation leaves "AS REQUIRED"; the annunciator and dome steps are already the First Officer's. REVERSED on 2026-12-04 (4901df31c, the owner's ruling of 2026-12-03): the A32NX's scene is separate knobs too (`FbwA320ActionExecutor.SetCockpitLighting`), so the A330 builds one the same way. `EPU_LTSCENE`, `AS_LTSCENE`, `SD_LTSCENE` and `SC_LTSCENE` each write the four continuous knobs (`A330_INTEG_LT`, `A330_FCU_INTEG_LT`, `A330_MAIN_PNL_FLOOD_LT`, `A330_PED_FLOOD_LT`) in one group at the A32NX's levels (integral 100, 50, 100, 0; flood 50, 30, 50, 0), in the words "Panel and integral brightness: SET", with the A32NX's action lines. The annunciator, dome and compass keep their own steps; the console lights are left out. The levels are the A32NX's, which its own code calls tunable in-sim.
 - Step 7(c), the rudder trim reset: control found, `A330_RUD_TRIM_RESET` (plan 04; one set of its input event resets the trim with the hydraulics on). Added by 0a55b8998: After Start's "Rudder trim: RESET" after the ground spoilers, as the Headwind A330's, completing "Rudder trim: NEUTRAL" too, as on the Fenix, the A32NX and the Headwind A330. NEUTRAL stays a line the pilot confirms. `FoWriteRoute` now gives a push key with a press value the panel's own route (one set through its input event).
-- Step 7(c), the cockpit door: control found, `A330_CKPT_DOOR_LOCK` (Unlock and Lock proven, Norm unproven). Not added: the switch rests at NORM, so a step would write Lock and then NORM, an unproven position; its read is the switch, not the door, and the door's own read (`INI_COCKPIT_DOOR_OPEN`) is not registered; and the simulator's procedures never touch it. REVERSED on 2026-12-04 (Task 7, the owner's ruling of 2026-12-03): the door's own read (`A330_CKPT_DOOR_OPEN`, 0 Closed, 1 Open, measured 2026-11-29) is registered, so `BS_COCKPITDOOR` ("Cockpit door: closed and locked", Lock = 2, then a read-only wait until the door reads Closed) and `SD_COCKPITDOOR` ("Cockpit door: unlocked", Unlock = 0) are First Officer steps, with the A32NX's lines "Cockpit door: LOCKED" and "Cockpit door: UNLOCKED". The lines and the write's read-back read the DOOR, never the switch, which is right whether or not the switch springs back to NORM by itself; no NORM is written. For the owner's sim check: after Lock and after Unlock, does the switch go back to NORM by itself?
-- The engine mode lines (Step 7(d)) say the selector in the panel's own words, the map's position labels (Crank, Norm, Ign Start): a selector position is a cockpit word, said as the aircraft writes it, inside the line the Fenix and the A32NX have.
-- Left for Task 4: the T.O CONFIG test's master lights (press it with the flaps up, time both reads), then the Fenix's verdict; a read that follows GND CTL (found on the owner's run: `INI_GND_CTL`, below); a read-back for the FCU pushes, starting from the speed's managed read (`A330_M_SPD_MANAGED`, registered but unmeasured on the ground; the heading and the altitude have no managed read); the door (prove NORM, register the door's read, then the Headwind A330's Before Start and Shutdown steps); and "Rudder trim: NEUTRAL" from `RUDDER_TRIM_ACTUAL_ANGLE` (registered as `A330_RUD_TRIM_POS`) once the angle a reset leaves is measured.
+- Step 7(c), the cockpit door: control found, `A330_CKPT_DOOR_LOCK` (Unlock and Lock proven, Norm unproven). Not added: the switch rests at NORM, so a step would write Lock and then NORM, an unproven position; its read is the switch, not the door, and the door's own read (`INI_COCKPIT_DOOR_OPEN`) is not registered; and the simulator's procedures never touch it. REVERSED on 2026-12-04 (4901df31c, the owner's ruling of 2026-12-03): the door's own read (`A330_CKPT_DOOR_OPEN`, 0 Closed, 1 Open, measured 2026-11-29) is registered, so `BS_COCKPITDOOR` ("Cockpit door: closed and locked", Lock = 2, then a read-only wait until the door reads Closed) and `SD_COCKPITDOOR` ("Cockpit door: unlocked", Unlock = 0) are First Officer steps, with the A32NX's lines "Cockpit door: LOCKED" and "Cockpit door: UNLOCKED". The lines and the write's read-back read the DOOR, never the switch, which is right whether or not the switch springs back to NORM by itself; no NORM is written. For the owner's sim check: after Lock and after Unlock, does the switch go back to NORM by itself?
+- The engine mode lines (Step 7(d)) say the selector in the panel's own words, the map's position labels (Crank, Norm, Ign Start): a selector position is a cockpit word, said as the aircraft writes it, inside the line the Fenix and the A32NX have. Changed on 2026-12-03 (eef226cd3): the A330 says the selector as every A320-family line does, through `AirbusReadbackFormat.EngineMode` ("crank", "normal", "ignition start"); the encoding is the same (0 Crank, 1 Norm, 2 Ign Start).
+- Left for Task 4: the T.O CONFIG test's master lights (press it with the flaps up, time both reads), then the Fenix's verdict; a read that follows GND CTL (found on the owner's run: `INI_GND_CTL`, below); a read-back for the FCU pushes, starting from the speed's managed read (`A330_M_SPD_MANAGED`, registered but unmeasured on the ground; the heading and the altitude have no managed read); the door (prove NORM, register the door's read, then the Headwind A330's Before Start and Shutdown steps: the steps and the door's read are done, 4901df31c, and NORM stays unproven and unwritten until the owner's sim check); and "Rudder trim: NEUTRAL" from `RUDDER_TRIM_ACTUAL_ANGLE` (registered as `A330_RUD_TRIM_POS`) once the angle a reset leaves is measured.
 
 ### The panels' names (Task 5 Step 2)
+
+Superseded on 2026-12-03: the owner's ruling dropped this rule. The First Officer says the A32NX's words, and the panels keep the aircraft's labels (below, "The owner's ruling of 2026-12-03: the A32NX's order and words"). `IniAirbusPanelNamesTests` is retired (62bed59ab); its read-back test moved to `IniAirbusParityLinesTests`. What follows is what Task 5 did then.
 
 - Every flow step and every action or state checklist line that acts on or reads panel controls now says each control by its panel name and each position by the panel's word (aef7a6806 the flows, ac448c4d2 the checklists; `IniAirbusPanelNamesTests`), and so do their leave-alone, skip, wait and Captain reminder lines that name one control (92f6428da). The read-back groups keep the Airbus card's words (FOA-8; d749d2a36 put back the five it had renamed). Kept with their old words, because a wording rule every Airbus profile shares finds them by those words: the masters' OFF lines (EPU_CHK_MASTERn, SD_ENGn_OFF: the FO-25 cut sweep's "engine n master: off"), the line-up cabin call (LU_CABIN: the one-cabin-call rule's "cabin"), the take-off and landing memo checks (TX_MEMO_CHECK, LD_MEMO_CHECK) and the radar and predictive windshear checks (TX_WXR_PWS_CHECK, AL_WXR_PWS_CHECK). Below, "For the owner (Task 5 Step 3): the panels' names".
 
 ## Against the simulator's procedures (Task 5)
 
-Each flow and checklist group laid against the simulator's own procedures for its phase, by control key and place only. The order is plan 04's order file, copied byte for byte to the fixture `tests/MSFSBlindAssist.Tests/A330/Fixtures/p06_procedure_order.json`. `IniAirbusProcedureOrderTests` pins it: `Each_flows_steps_follow_the_simulators_order` and `Each_checklists_items_follow_the_simulators_order`, one row per flow and group. The written sweep above keeps the order the steps had at 80071e81c.
+Superseded on 2026-12-03: the owner's ruling dropped the rule that the flows follow the simulator's procedure order. The flows and checklists now run in the A32NX First Officer's order (below, "The owner's ruling of 2026-12-03: the A32NX's order and words"); `IniAirbusProcedureOrderTests` and its fixture are retired (1c1129fce), and `IniAirbusA320ParityTests` holds the order instead. The "Order" lines of this section record what Task 5 did then and are history. The "not added" lines are brought forward: each item the ruling added is moved to its "Added" line, with its commit. What stays "not added" stays so for the reasons given.
+
+Each flow and checklist group laid against the simulator's own procedures for its phase, by control key and place only. The order was plan 04's order file, copied byte for byte to a fixture (`p06_procedure_order.json`, retired with its test, 1c1129fce). `IniAirbusProcedureOrderTests` pinned it then, one row per flow and group. The written sweep above keeps the order the steps had at 80071e81c.
 
 How to read it:
 
@@ -741,7 +747,8 @@ How to read it:
 - Procedures: PRELIMPREP, then COCKPITPREP, shared with Preflight.
 - Order changed (3e0e4cd39): EPU_NAVLOGO (A330_NAV_LOGO, COCKPITPREP 17) moved from before the annunciator lights to last, after EPU_DOME (A330_DOME, PRELIMPREP 20) and EPU_STBYCOMPASS (A330_STBY_COMPASS_LT, PRELIMPREP 21).
 - In the procedure, done by another flow: A330_APU_FIRE_TEST and A330_XBLEED (PRELIMPREP 11, 15: Preflight); A330_APU_MASTER, A330_APU_START and A330_APU_BLEED (PRELIMPREP 12 to 14: Before Start).
-- In the procedure, not in the flow, not added: A330_WX_GAIN and A330_WX_MODE (4, 5); A330_EXT_B (9; the flow switches A330_EXT_A only, 10); A330_CKPT_TEMP, A330_CABIN_TEMP, A330_FWD_CARGO_TEMP and A330_BULK_TEMP (16 to 19); the console, overhead, map, reading, flood and integral lights (22, 23, 25 to 34); A330_FADEC1 and A330_FADEC2 (35, 36).
+- In the procedure, not in the flow, not added: A330_WX_GAIN and A330_WX_MODE (4, 5); A330_CKPT_TEMP, A330_CABIN_TEMP, A330_FWD_CARGO_TEMP and A330_BULK_TEMP (16 to 19); the console, overhead, map and reading lights (22, 23, 25 to 34, less the integral and flood lights, which are added below).
+- Added by the owner's ruling of 2026-12-03: A330_EXT_B (9) as EPU_EXTPWR_B, right after external power A, each button on its own skip (ed28939c6); the integral and flood lights, as the power-up lighting scene EPU_LTSCENE (four continuous knobs at the A32NX's DayPrep levels, 4901df31c); A330_FADEC1 and A330_FADEC2 (35, 36), in Preflight as PF_FADEC_GND_PWR (below, d22b5650d).
 - In the flow, not in the procedure, kept: A330_GEAR and A330_PARKBRK, read only (EPU_CHK_GEAR, EPU_CHK_PARK); A330_CPT_WIPER and A330_FO_WIPER (EPU_CHK_WIPERS, split here into EPU_CHK_WIPER_CPT and EPU_CHK_WIPERS); A330_WX_SYS (EPU_CHK_WXR); A330_ANN_LT (EPU_ANN, the others' EPU_COCKPITLT, which writes their annunciator light switch).
 
 ### Preflight (PREFLIGHT)
@@ -750,7 +757,8 @@ How to read it:
 - Order changed (391ade5c2): PF_FIRE_APU (A330_APU_FIRE_TEST, PRELIMPREP 11) and PF_XBLEED (A330_XBLEED, PRELIMPREP 15) now open the flow, before PF_GNDCTL (A330_CVR_GND_CTL, COCKPITPREP 1). PF_PACKFLOW (A330_PACK_FLOW, 25) moved after PF_EMEREXIT (23), with PF_PACKS, PF_HOTAIR and PF_PRESSMODE beside it. PF_FIRE_ENG (A330_ENG_FIRE_TEST, 32) moved after the air conditioning, before PF_ALTRPTG (56). PF_ECAMDOOR (A330_ECAM_DOOR, 71) moved from before the packs to after the flight directors.
 - IniAirbusParityLinesTests now pins recorder ground control as the cockpit preparation's first step, after the two preliminary ones, instead of the flow's first step.
 - In the procedure, done by another flow: the masters, A330_ENG_MODE, the batteries, external power, the dome and the standby compass (Electrical Power Up); the fuel pumps (COCKPITPREP 6 to 13), A330_BEACON (15) and A330_SEAT_BELTS (21) (Before Start); A330_NAV_LOGO (17, Electrical Power Up); A330_XPDR_MODE (55, Taxi); A330_CPT_LS and A330_FO_LS (61, 62: Approach and Shutdown).
-- In the procedure, not in any flow, not added: A330_EVAC_CAPT_PURS (2, never the First Officer's); A330_RWY_TURNOFF, A330_LANDING_LT and A330_NOSE_LT (18 to 20); A330_LDG_ELEV (24); A330_ECAM_ELDC (26); A330_FUEL_TRIM_MODE and A330_TRIM_TANK_FEED (30, 31); A330_ISIS_MINUS, A330_ISIS_PLUS and A330_ISIS_RST (33 to 35); A330_CLOCK_GPS (36); A330_GRAVITY_GEAR (37, never the First Officer's); A330_ANTISKID (38); the audio panels' receivers and volumes (39 to 46); the switching panel, A330_ATT_HDG to A330_FO_EFIS_DMC (47 to 53); A330_XPDR_SYSTEM (57); the loudspeakers (58, 59); A330_ISIS_BARO_STD (60, the altimeters are the Captain's); the ND modes, ranges and navaid selectors (63 to 70); A330_ECAM_PRESS and A330_ECAM_STS (72, 73).
+- In the procedure, not in any flow, not added: A330_EVAC_CAPT_PURS (2, never the First Officer's); A330_RWY_TURNOFF, A330_LANDING_LT and A330_NOSE_LT (18 to 20); A330_ECAM_ELDC (26); A330_ISIS_MINUS, A330_ISIS_PLUS and A330_ISIS_RST (33 to 35); A330_CLOCK_GPS (36); A330_GRAVITY_GEAR (37, never the First Officer's); the audio panels' receivers and volumes (39 to 46); A330_XPDR_SYSTEM (57; left out until the owner measures the selector in the sim, below); the loudspeakers (58, 59); A330_ISIS_BARO_STD (60, the altimeters are the Captain's); the ND modes, ranges and navaid selectors (63 to 70); A330_ECAM_PRESS and A330_ECAM_STS (72, 73).
+- Added by the owner's ruling of 2026-12-03 (d22b5650d), each silent beyond "Already set" when right, with no checklist line (the A32NX has none): A330_LDG_ELEV (24) as PF_LDG_ELEV, landing elevation AUTO, a continuous knob written at 0; A330_FUEL_TRIM_MODE (30) as PF_TRIM_TANK_MODE, one press when it reads Forward; A330_TRIM_TANK_FEED (31) as PF_TRIM_TANK_FEED, guarded with an interlock, so a read-only check plus a Captain reminder naming the panel and the guard; A330_FADEC1 and A330_FADEC2 (Electrical Power Up's list, 35, 36) as PF_FADEC_GND_PWR, guarded likewise; A330_ANTISKID (38) as PF_ANTISKID; the switching panel, A330_ATT_HDG to A330_FO_EFIS_DMC (47 to 53), as one group step PF_SWITCHING_PANEL, each switch at the aircraft's own Norm position.
 - In the flow, not in the procedure, kept: A330_CREW_OXY (PF_OXY; the securing procedure has it); A330_PACK1 and A330_PACK2 (PF_PACKS); A330_HOT_AIR1 and A330_HOT_AIR2 (PF_HOTAIR); A330_PRESS_MODE (PF_PRESSMODE); A330_TCAS_TRAFFIC (PF_TCASTRAFFIC); A330_CPT_FD and A330_FO_FD (PF_FDS, the others' PF_FD1 and PF_FD2).
 
 ### Cockpit Preparation Checklist (COCKPIT_PREP_CL)
@@ -774,7 +782,7 @@ How to read it:
 ### Engine Start (ENGINE_START)
 
 - Procedures: ENGINESTART, refined with AFTERENGSTART, whose first control is the selector back to NORM, the flow's last step (ES_MODE_NORM). The action group follows ENGINESTART only.
-- Order kept (constraint): ES_ENG2 (A330_ENG2_MASTER, ENGINESTART 3) stays before ES_ENG1 (A330_ENG1_MASTER, 2). Engine 2 starts first, one engine at a time (`IniAirbusKeys.StartOrder`), and the start checklist keeps its interleave: master 2, engine 2 running, master 1, engine 1 running. Exempt in the test, flow and group.
+- Order, as Task 5 left it: ES_ENG2 (A330_ENG2_MASTER, ENGINESTART 3) stayed before ES_ENG1 (A330_ENG1_MASTER, 2), a constraint kept on the strength of a comment that attributed engine 2 first to an A330 checklist. Nothing supports it: the simulator's own engines start and every other Airbus First Officer start engine 1 first. Changed by 8e40e616b: the engines start 1 then 2 (`IniAirbusKeys.StartOrder`), and the start checklist's lines follow, master 1, engine 1 running, master 2, engine 2 running. The constraint and its test exemptions are gone.
 - In the flow, not in the procedure, kept: A330_ECAM_ENG (ES_ECAMENG). The on-ground and engine-covers guards read no panel control.
 
 ### After Start (AFTER_START)
@@ -794,7 +802,7 @@ How to read it:
 
 - Procedures: TAXIOUT, BEFORETAKEOFFTOLINE.
 - Order: already the simulator's. TX_CONFIG (A330_TO_CONFIG) takes BEFORETAKEOFFTOLINE 4, after TX_MEMO_CHECK's seat belts and no smoking (BEFORETAKEOFFTOLINE 2, 3), not TAXIOUT 9: the place that fits.
-- In the procedures, not in the flow, not added: A330_NOSE_LT (TAXIOUT 1; After Start sets TAXI); A330_RWY_TURNOFF (TAXIOUT 2; Line-up switches it on); A330_CPT_TERR_ON_ND and A330_FO_TERR_ON_ND (6, 7); A330_CALL_FWD (8).
+- In the procedures, not in the flow, not added: A330_NOSE_LT (TAXIOUT 1; After Start sets TAXI); A330_RWY_TURNOFF (TAXIOUT 2; Line-up switches it on); A330_CPT_TERR_ON_ND and A330_FO_TERR_ON_ND (6, 7); A330_CALL_FWD (8; the owner, 2026-12-03: the cabin call belongs at line-up, as on the A32NX, and LU_CABIN makes it there).
 - In the flow, not in the procedures, kept: A330_AUTOBRAKE (TX_AUTOBRAKE); A330_SPLR_ARM and A330_FLAPS, read by TX_MEMO_CHECK.
 
 ### Taxi Checklist (TAXI_CL)
@@ -835,7 +843,8 @@ How to read it:
 
 - Procedures: FL100DESCENT, refined in because the LS go on there as in this flow, then APPROACH, INITIALAPPROACH, FINALAPPROACH. ILSAPPROACH, RNAVAPPROACH and NONPRECSNAPPROACH act only on the autopilot disconnects and the flight directors: not mapped.
 - Order: already the simulator's. AP_LS (A330_CPT_LS, A330_FO_LS, FL100DESCENT 5, 6), then AP_SEATBELTS (APPROACH 1, the place that fits), then the Captain's AP_ENGMODE (A330_ENG_MODE, APPROACH 2).
-- In the procedures, not in the flow, not added: A330_LANDING_LT (FL100DESCENT 1; the phase monitor's 10,000 ft lights); A330_CPT_ND_CSTR and A330_FO_ND_CSTR (FL100DESCENT 3, 4); A330_WX_TILT and A330_WX_GAIN (INITIALAPPROACH 1, 2); A330_TCAS_MODE, A330_NOSE_LT, A330_RWY_TURNOFF and A330_WING_ANTI_ICE (FINALAPPROACH 1 to 4).
+- In the procedures, not in the flow, not added: A330_LANDING_LT (FL100DESCENT 1; the phase monitor's 10,000 ft lights); A330_CPT_ND_CSTR and A330_FO_ND_CSTR (FL100DESCENT 3, 4); A330_WX_TILT and A330_WX_GAIN (INITIALAPPROACH 1, 2); A330_TCAS_MODE and A330_NOSE_LT (FINALAPPROACH 1, 2; Line-up and the phase monitor's 10,000 ft lights do them).
+- Added by the owner's ruling of 2026-12-03 (6430fcd55): A330_RWY_TURNOFF and A330_WING_ANTI_ICE (FINALAPPROACH 3, 4) as AP_TURNOFF, runway turn-off lights ON, and AP_WING_ANTIICE_OFF, wing anti-ice OFF (a write, not a reminder), each after the Captain's AP_ENGMODE reminder and skipped when already set, with no checklist line.
 - In the flow, not in the procedures, kept: A330_CALL_ALL (AP_CABIN).
 
 ### Approach Checklist (APPROACH_CL)
@@ -853,7 +862,8 @@ How to read it:
 
 - Procedure: AFTERLANDINGPROC.
 - Order changed (5b23cdfb1): AL_LANDING_OFF (A330_LANDING_LT, 1), AL_STROBE_AUTO (A330_STROBE, 2) and AL_NOSE_TAXI (A330_NOSE_LT, 3) moved before AL_WXR_OFF (A330_WX_SYS, 6), AL_PWS_OFF (A330_WX_PWS, 7) and AL_WXR_PWS_CHECK. The APU (A330_APU_MASTER, A330_APU_START, 11, 12) and AL_ANTIICE_OFF (13 to 15) were already after them. The Fenix, the A32NX and the Headwind A330 keep the radar first; this aircraft follows its own procedure (the plan's Global Constraint).
-- In the procedure, not in the flow, not added: A330_WING_LT and A330_NAV_LOGO (4, 5); A330_ENG_MODE (8); A330_TCAS_MODE and A330_XPDR_MODE (9, 10; Shutdown sets both to STANDBY); A330_BRAKE_FAN (16).
+- In the procedure, not in the flow, not added: A330_WING_LT and A330_NAV_LOGO (4, 5); A330_TCAS_MODE and A330_XPDR_MODE (9, 10; Shutdown sets both to STANDBY); A330_BRAKE_FAN (16).
+- Added by the owner's ruling of 2026-12-03 (6430fcd55): A330_ENG_MODE (8) as AL_MODE_NORM, the start selector back to NORM, after AL_NOSE_TAXI and before the APU steps, skipped when it already reads Norm, with no checklist line; the Approach reminder AP_ENGMODE ("as required") stays.
 - In the flow, not in the procedure, kept: A330_SPLR_ARM and A330_FLAPS, the Captain's, read only (the others' AL_SPOILERS and AL_FLAPS_UP).
 
 ### After Landing Checklist (AFTER_LANDING_CL)
@@ -881,7 +891,8 @@ How to read it:
 - Procedure: SECUREAIRCRAFTPROC.
 - Order changed (81338f235): behind the guards, SC_OXY (A330_CREW_OXY, 1) moved before the ADIRS (SC_ADIRS_CAPT and SC_ADIRS_CHECK, A330_IRS1_MODE to A330_IRS3_MODE, 2 to 4). SC_APUBLEED (12) and SC_APUMASTER (15) moved before SC_EMEREXIT (A330_EMER_EXIT_LT, 16) and SC_NOSMOKE (A330_NO_SMOKING, 18), which now come after external power and before the batteries (19 to 21).
 - Order kept (constraint): SC_EXTPWR_OFF (A330_EXT_A, A330_EXT_B, 13, 14) stays after SC_APUMASTER (15) and the APU flap wait (FOA-10: the flap needs APU or external power to close). Exempt in the test, flow and group; the test also checks the exemption is still needed.
-- In the procedure, not in the flow, not added: A330_STROBE, A330_BEACON, A330_WING_LT, A330_NAV_LOGO, A330_RWY_TURNOFF, A330_LANDING_LT and A330_NOSE_LT (5 to 11); A330_SEAT_BELTS (17). Shutdown switches the beacon, the wing, nose and turn-off lights and the seat belts off.
+- In the procedure, not in the flow, not added: A330_BEACON, A330_WING_LT, A330_RWY_TURNOFF, A330_LANDING_LT and A330_NOSE_LT (5 to 11, less the strobe and nav and logo lights, which are added below); A330_SEAT_BELTS (17). Shutdown switches the beacon, the wing, nose and turn-off lights and the seat belts off.
+- Added by the owner's ruling of 2026-12-03 (6430fcd55): A330_STROBE and A330_NAV_LOGO (the exterior lights) as SC_STROBE_OFF and SC_NAVLOGO_OFF, in that order after SC_NOSMOKE and before SC_APUBLEED, each skipped when already Off, with no checklist line. Their Off positions (strobe 2, nav and logo 2) are on `AwaitingProof`. Shutdown leaves them on, as the parking procedure says "other exterior lights as required".
 - In the flow, not in the procedure, kept: A330_DOME (SC_DOME); A330_STBY_COMPASS_LT (SC_STBYCOMPASS: the A32NX and the Headwind A330 have it, the Fenix does not).
 
 ### Securing Checklist (SECURING_CL)
@@ -897,12 +908,14 @@ How to read it:
 ### For the owner (Step 3)
 
 - The steps kept because the other Airbus profiles have them are the "kept" lines above.
-- Two orders stay against the simulator's: engine 2 starts first, and external power goes after the APU flap.
-- Where the A330 now differs in order from the Fenix, the A32NX and the Headwind A330 (Electrical Power Up, Preflight, After Start, Line-up, After Landing, Shutdown, Securing), it follows its own procedure.
+- Two orders stayed against the simulator's then: engine 2 starts first (wrong: 8e40e616b starts engine 1 first), and external power goes after the APU flap (still kept: FOA-10).
+- Where the A330 then differed in order from the Fenix, the A32NX and the Headwind A330 (Electrical Power Up, Preflight, After Start, Line-up, After Landing, Shutdown, Securing), it followed its own procedure. The owner's ruling of 2026-12-03 ended that: every flow follows the A32NX's order.
 
 ### For the owner (Task 5 Step 3): the panels' names
 
-The First Officer now says the panels' names (Task 5 Step 2, above). Lines that sound odd as spoken now, each with the panel control it comes from; the map is plan 04's and stays as it is:
+Superseded on 2026-12-03: the owner ruled that the First Officer says the A32NX's words, not the panels' (62bed59ab); none of the lines below is said any more. Kept as the record of what was asked.
+
+The First Officer then said the panels' names (Task 5 Step 2, above). Lines that sound odd as spoken now, each with the panel control it comes from; the map is plan 04's and stays as it is:
 
 - "TCAS Mode: AUTO" and "TCAS Mode: STANDBY": the transponder mode selector, A330_XPDR_MODE, whose row is "TCAS Mode", beside the TCAS selector's "TCAS Mode Selector: TA/RA" (A330_TCAS_MODE).
 - "Engine 2 Master Cutoff: ON", and "Engine 2 Master Cutoff stays ON" in the start wait: the engine masters, A330_ENG1_MASTER and A330_ENG2_MASTER, rows "Engine n Master Cutoff" with On and Off, so ON is the master open. The final review's warning: "Master Cutoff: ON" can be heard as "fuel cut off", the opposite of what it means, and this is a control where a misheard word matters. Ruled 2026-12-01 (the owner, after a flight: the engine start's words were confusing): every master line says the Fenix's "Engine n master", and the start's wait is the Fenix's "Engine n starting — waiting for the engine to stabilize" (below, "The owner's flight").
@@ -952,15 +965,15 @@ The decisions Claude took while building plan 06, and where the result differs f
 - The engine covers stop says "Engine Start flow stopped. Unable to complete: Engine covers: OFF", the wording every First Officer guard uses, not the plan's "Engine covers are on". Why: the plan's words need a shared stop text. The stop comes only on a definite "covers on" read; an unread cover lets the start go on, because covers only slow a start, so this is no cut guard under FO-25. If wrong: a slow start when the read is missing.
 - The gear. The 20 s gear wait's timeout says the step's own label, not which gear is not down: naming it needs a shared timeout-text hook, handed to plan 12. The Landing Checklist's gear line names it as its live value, for example "Left main gear not down", and says "Three green" when all three are down. Both are the A330's own.
 - The read-backs keep the Airbus card's words (FOA-8) over the plan's rule that an item says its control's panel name; that rule holds for the flow steps and the action and state lines. Lines that sound odd are listed for the owner above.
-- The engine mode lines say the selector's positions in the panel's own words (Crank, Norm, Ign Start): a cockpit word, said as the aircraft writes it.
+- The engine mode lines said the selector's positions in the panel's own words (Crank, Norm, Ign Start) then; since eef226cd3 they say "crank", "normal" and "ignition start", as every A320-family line does (the owner's ruling of 2026-12-03).
 
 ### Order
 
-- Two orders are kept against the simulator's procedures: engine 2 starts first, then engine 1, from the owner's A330 checklist; and external power goes off after the APU flap, because the flap needs APU or external power to close (FOA-10).
+- One order is kept against the A32NX's, one other was kept against the simulator's: external power goes off after the APU flap, because the flap needs APU or external power to close (FOA-10), which the A32NX's Securing does too. The other, engine 2 starting first, rested on a wrong attribution and went (8e40e616b).
 - The second master waits for the first engine to read running (its ENGINE_n_AVAIL), not the 3 s settled reading, which fills only while the flow polls it; the flow already waits for that before the second master.
-- Six Captain reminders take their place from the control they name (`ReminderControls` in `IniAirbusProcedureOrderTests`): the APU and engine fire tests, the After Start anti-ice, the rudder trim, the T.O config result and the approach engine mode. It moved the two fire tests and the anti-ice. For the owner to veto. Four since b55250f2e: the fire tests became First Officer steps, each placed by the key it presses, in the same places.
+- (Retired with the procedure-order test, 1c1129fce.) Six Captain reminders took their place from the control they name (`ReminderControls` in `IniAirbusProcedureOrderTests`): the APU and engine fire tests, the After Start anti-ice, the rudder trim, the T.O config result and the approach engine mode. It moved the two fire tests and the anti-ice. For the owner to veto. Four since b55250f2e: the fire tests became First Officer steps, each placed by the key it presses, in the same places.
 - A step the simulator's procedure has and the flow lacks is recorded by control and place, never added with a guessed position, because the order file holds controls, not positions. If wrong: fewer steps until the owner rules with the simulator's words.
-- The cockpit door stays the Captain's: no First Officer step was added. Its read is the switch, not the door, the switch's NORM is unproven, and the simulator's procedures never touch it.
+- The cockpit door stayed the Captain's then: no First Officer step was added. Its read was the switch, not the door, the switch's NORM is unproven, and the simulator's procedures never touch it. Reversed on 2026-12-04 (4901df31c): the door's own read is registered and the A32NX's two door steps are the First Officer's.
 
 ### Tests and scope
 
@@ -1079,4 +1092,122 @@ The owner found the engine and APU fire tests ran too long against the A320s and
 The owner flew with a build of dc990edcb and reported that the First Officer worked as intended and the flight went fine so far.
 
 - By the owner's account, in flight: every flow from Electrical Power Up to After Takeoff went as expected; the APU master worked, and the fuel pumps did. Not a measurement: the writes on `AwaitingProof` stay there until a run with dumps (planned for After Landing, Shutdown and Securing at the gate).
-- The engine start's words were confusing: "Engine n Master Cutoff: ON", then the wait "Engine n running. If the start fails, Engine n Master Cutoff stays ON; Captain, set it OFF if the start has failed", spoken as the start began. Changed test-first to the Fenix's words: "Engine n master: ON", "Engine n starting — waiting for the engine to stabilize", and "Engine n master" in every skip and leave-alone line. Test: `IniAirbusEngineMasterWordsTests`, pinned against the Fenix's own builders.
+- The engine start's words were confusing: "Engine n Master Cutoff: ON", then the wait "Engine n running. If the start fails, Engine n Master Cutoff stays ON; Captain, set it OFF if the start has failed", spoken as the start began. Changed test-first to the Fenix's words: "Engine n master: ON", "Engine n starting — waiting for the engine to stabilize", and "Engine n master" in every skip and leave-alone line. Test: `IniAirbusEngineMasterWordsTests`, pinned against the Fenix's own builders. The owner's ruling of 2026-12-03 later set every First Officer word to the A32NX's (62bed59ab), the start's included: "Engine n master: ON" and "Engine n starting — waiting for the engine to stabilize. If the start fails, engine n master stays ON; Captain, set it OFF." The warning is kept, in the A32NX's words. `IniAirbusEngineMasterWordsTests` is retired; `IniAirbusA320ParityTests` pins the words.
+
+## The owner's ruling of 2026-12-03: the A32NX's order and words
+
+### The ruling
+
+The owner, 2026-12-03: the A330 First Officer is the A32NX First Officer: the same steps, in the same order, said in the same words. On top of that come the A330's own controls and the items below. The simulator's A330 checklist is no longer the authority for order or words; the owner's reason is that it says things no Airbus pilot says. Task 5's two rules are dropped:
+
+- the flows follow the simulator's procedure order;
+- the steps say each control by its panel name.
+
+The owner's other answers of the same day:
+
+- No chrono step at all.
+- The First Officer switches wing anti-ice OFF on final, a write and not a reminder.
+- The cockpit door is unlocked at shutdown.
+- The guarded switches (FADEC ground power, trim tank feed) are read-only checks with a Captain reminder.
+- The engines start 1 then 2. The comment that put engine 2 first cited an A330 checklist that is not Airbus SOP, and nothing else supports it.
+
+The reference is the FlyByWire A32NX First Officer (`FirstOfficer/FBWA320/`); the Fenix is second. The Headwind A330 (`FirstOfficer/HWA330/`) is a different aircraft, only a reference. The simulator's checklist stays the source of an A330-only step, but not of its place or words. The panels keep the aircraft's own labels ("Engine 1 Master Cutoff" on the Engines panel); only what the First Officer says is the A32NX's.
+
+### What changed, by commit
+
+- 830bd6129 and 39f359707 (the owner's flight report and the masters' ruling): the engine masters in the Fenix's words. 62bed59ab then set them, and every other word, to the A32NX's, the start wait's warning kept.
+- 8e40e616b: the engines start 1 then 2 (`IniAirbusKeys.StartOrder`); the start checklist lines follow. The wrong attribution is gone from the code.
+- 62bed59ab: every flow step says the words of the A32NX flow's step with the same id, every state checklist line the A32NX checklist's, and so do the lines beside them that name a control (skip, leave-alone, dependency and wait lines, Captain reminders). `EPU_ANN`, `AS_ANN` and `SD_ANN` are `EPU_COCKPITLT`, `AS_COCKPITLT` and `SD_COCKPITLT`. `DomeBrightLabel` is split into the flow's words and the checklist's. `IniAirbusA320ParityTests` replaces `IniAirbusPanelNamesTests` and `IniAirbusEngineMasterWordsTests`; the read-back test of the first moved to `IniAirbusParityLinesTests`.
+- db2fdfe74: the executor names each control it writes in the A32NX's words ("Engine fire test", "Center tank pump L", "External power B"), never by its panel row; the row's name is only a fallback no written control needs, and a test checks every written control has a name.
+- eef226cd3: the engine mode read-back says "crank", "normal" and "ignition start" through `AirbusReadbackFormat.EngineMode`, as every A320-family line does.
+- 266d14d42, c5ff0007b: the parity test's reasons cite the owner's ruling; the shutdown dependency line says "engine n master", as the start's.
+- 1c1129fce: `IniAirbusProcedureOrderTests` and its fixture are retired. The generator keeps its own order file, which orders the panels.
+- 98be9e948: every flow and every state checklist runs in the A32NX's order for the steps and lines both have. Engine Start ends with the engines running (`ES_MODE_NORM` is gone; After Start's `AS_MODE_NORM` sets NORM, read back in the same start window, which goes by the key). `IniAirbusA320ParityTests` holds the order. One place is kept against the A32NX: Shutdown switches the beacon off after its engines-stopped wait, since the beacon line's tick already refuses until the engines read stopped, so the flow and the tick agree (the wait still comes before both fuel pump steps, FO-25). The A32NX's gear lever line, after nav and logo in its power-up checklist, is the one other allow-listed order.
+- 12261e4f0: each A330-only flow step is pinned by the id of the step it must follow.
+- ed28939c6: External power B at power-up, each button on its own skip.
+- 6430fcd55: runway turn-off lights and wing anti-ice off on approach, NORM after landing, the strobe and nav and logo off at securing.
+- 9fb46b87c: the switch comments cite the owner's ruling; `EPU_EXTPWR_B` stands for the A32NX's external power step.
+- 6d2fc3d6e: the dome light goes dim after start (`AS_DOME`: dome on, DOME LTS at Dim; "Dome light: dim" for the step, "Cockpit lights: dome dim" for the line). Securing's dome stays off.
+- d22b5650d: Preflight's setup checks.
+- 4901df31c: the cockpit door, the standby compass again at After Start and Shutdown, the annunciator at Securing, and the four lighting scenes.
+
+### Added, from the "not added" lines
+
+Each was recorded as not added by Task 5 (above) and is now a First Officer step, with the commit:
+
+- External power B (`A330_EXT_B`): `EPU_EXTPWR_B`, right after `EPU_EXTPWR`, ed28939c6. Each button skips on its own read (the old shared skip on A or B on left A unpressed once B was on) and both are left alone when external power reads unavailable. The power-up line "External power: ON (if available)" stands for both: its state needs both on, its tick writes both, and both steps link it. `A330_EXT_B` at 1 is on `AwaitingProof`.
+- Runway turn-off lights for landing: `AP_TURNOFF`, after the Captain's engine mode reminder, 6430fcd55.
+- Wing anti-ice off on final: `AP_WING_ANTIICE_OFF`, 6430fcd55.
+- The start selector back to NORM after landing: `AL_MODE_NORM`, after the nose light and before the APU steps, 6430fcd55.
+- Exterior lights off at securing: `SC_STROBE_OFF` then `SC_NAVLOGO_OFF`, 6430fcd55. Both Off positions are on `AwaitingProof`.
+- FADEC ground power: `PF_FADEC_GND_PWR`, d22b5650d. Guarded: a read-only check, and a Captain reminder naming the panel and the guard when it reads on.
+- Landing elevation AUTO: `PF_LDG_ELEV`, d22b5650d. A continuous knob; the First Officer's write path takes one, and it writes 0 when the knob reads anything else.
+- Trim tank mode AUTO: `PF_TRIM_TANK_MODE`, d22b5650d. One press when it reads Forward.
+- Trim tank feed AUTO: `PF_TRIM_TANK_FEED`, d22b5650d. Guarded with an interlock (it moves only while its guard reads open, and the app never opens a guard), so a read-only check and a Captain reminder.
+- Anti-skid and nose wheel steering ON: `PF_ANTISKID`, d22b5650d.
+- The switching panel all at Norm: `PF_SWITCHING_PANEL`, d22b5650d. One group step; the two EFIS DMC selectors put Norm at different values, each written at its own.
+- The cockpit door: `BS_COCKPITDOOR` and `SD_COCKPITDOOR`, with the A32NX's lines, 4901df31c. The lines and the write's read-back read the door, never the switch.
+- The standby compass light again after start and at shutdown, and the annunciator bright at securing: `AS_STBYCOMPASS`, `SD_STBYCOMPASS`, `SC_COCKPITLT`, 4901df31c. Each skips when already right.
+- The cockpit lighting scenes: `EPU_LTSCENE`, `AS_LTSCENE`, `SD_LTSCENE`, `SC_LTSCENE`, 4901df31c (below).
+
+Each added step names its source in a code comment: the A32NX step it copies, or for an A330-only item the simulator's checklist section and item.
+
+### The lighting scene, reversed
+
+Task 3's finding, "Step 7(c), the cockpit lighting scene: no control", meant the A330's interior lights are separate knobs, not a scene. The A32NX's scene is separate knobs too (`FbwA320ActionExecutor.SetCockpitLighting`), so the A330 builds one the same way (4901df31c). The annunciator, dome and compass keep their own steps, so a scene step sets only the integral knobs (`A330_INTEG_LT`, `A330_FCU_INTEG_LT`) and the flood knobs (`A330_MAIN_PNL_FLOOD_LT`, `A330_PED_FLOOD_LT`), in one group write, at the A32NX's levels:
+
+- DayPrep, `EPU_LTSCENE`: integral 100, flood 50.
+- DimFlight, `AS_LTSCENE`: integral 50, flood 30.
+- ParkingBright, `SD_LTSCENE`: integral 100, flood 50.
+- Off, `SC_LTSCENE`: integral 0, flood 0.
+
+The words are the A32NX's, "Panel and integral brightness: SET", for the steps and the lines. The console lights are left out (the First Officer's console light reads only its own input event). The levels are the A32NX's, which its own code calls tunable in-sim.
+
+### Still not added
+
+- Captain and FMS items: FO-2 forbids MCDU programming, FO-14 keeps the landing autobrake the Captain's, the altimeters stay the Captain's.
+- "As required" and personal-preference items: radar gain, mode and tilt, the temperatures, the audio volumes, terrain on the ND, the ND constraints at 10,000 ft, the ISIS, the console, overhead, map and reading lights.
+- The chrono (the owner: no chrono step at all).
+- The forward cabin call during taxi (`A330_CALL_FWD`): the cabin call is at line-up, as on the A32NX.
+- `PF_CVR`: the A330 has no CVR test control.
+- The APU start button releases (`BS_APU_START_OFF` and its two twins): the First Officer already runs the APU.
+- `PF_XPDR_SYS` (the transponder system selector): not until it is measured (below).
+- The nose light's off at acceleration altitude and on at final: the phase monitor does both at 10,000 ft with the landing lights, as the A32NX's, the Fenix's and the Headwind A330's monitors do.
+
+### Kept against the A32NX, each with its reason
+
+- Shutdown's beacon, above (the tick refuses until the engines read stopped).
+- "Batteries: AUTO" and "Batteries: OFF": the A330's three battery buttons are AUTO buttons; the A32NX's "Battery 1: ON" names a different switch.
+- "Engine covers: OFF" (`ES_COVERS`), "Parking brake: SET" (`SD_PARKBRAKE_CAPT`), "Wing lights: OFF" (`SD_WING_LT_OFF`): no A32NX words for them.
+- `DC_AUTOBRAKE` keeps the A330's panel location, since FO-14 names where the control is.
+- `AP_BARO`, the Captain's altimeter reminder, has no A32NX step: the A330 cannot set the altimeters itself yet (`IniAirbusFlightPhaseMonitor.AltimeterWritesVerified` is false).
+- The A330-only steps (`ES_ON_GROUND`, `AS_ON_GROUND`, `AL_ON_GROUND` and the rest) each have their reason in `IniAirbusA320ParityTests`' allow-list; one that stops being a difference fails.
+- The read-back checklists keep the Airbus card's words (FOA-8); only the engine mode live value changed (eef226cd3).
+
+### Decisions taken while building (Claude's; each the owner's to reverse)
+
+- `PF_EFB` says the A32NX's "import SimBrief", since the A330's EFB window imports SimBrief from its Dashboard as the flyPad does.
+- The executor names each centre pump on its own ("Center tank pump L", "Center tank pump R"), where the steps say "Center tank pumps".
+- The A330-only flow steps' places are pinned by the step each must follow.
+- The door lines and the door write's read-back go by the door's state (Closed for locked, Open for unlocked), never the switch's, since the switch may spring back to NORM; no NORM write is added. The door wait's words ("Waiting for the cockpit door to close") and its 10 s timeout are Claude's: the A32NX has no wait.
+- Taxi's and Landing's descriptions equal the A32NX's where they list exactly the A330's steps.
+- `PF_XPDR_SYS` is not added until measured.
+
+### Waiting on the owner
+
+One sim session, one write at a time, each put back, with the owner's go-ahead for each:
+
+- The cockpit door switch: after Lock and after Unlock, does it spring back to NORM by itself, and how long does the door take? If it does not spring back, the lines may read the switch; if the door is slower than 10 s, the wait's timeout moves.
+- The transponder system selector (`A330_XPDR_SYSTEM`): switch system 1 to 2 and back and look for anything else that moves. If nothing does, read it as altitude reporting is read (its own input value, the only state the aircraft keeps) and add `PF_XPDR_SYS` after the anti-skid check; until then it stays out, since through `EchoReads` such a step could never be silent.
+
+And:
+
+- The landing elevation knob following a raw 0 (the First Officer writes 0 for AUTO).
+- The four scene knobs' reads (0 to 100) and the panel lights at each scene.
+- Whether the annunciator, dome, compass and scene reads still move after the batteries go off at securing (the Securing note above applies to them all). If they do not, those steps say "Skipping" there.
+- The in-sim test plan, four scenarios in one pass:
+  - Cold and dark at the gate with ground power: Electrical Power Up puts External A then B on, nav and logo to 1, and the panel lights up (DayPrep); Preflight runs the two fire tests together and stays quiet over the setup checks when everything is normal (then move anti-skid off by hand and hear it put back, or reminded); Before Start reads the cockpit door closed and locked; Engine Start says "Engine 1 master: ON" first and puts engine 2's master on only once engine 1 reads running; After Start sets the dome dim, not dark, and the panel lights dim; throughout, the A32NX's words, for example "Transponder: AUTO".
+  - Line-up: the cabin call first, then TCAS TA/RA, strobes, turn-off lights, nose light and landing lights, in that order.
+  - Approach and landing: Approach turns the runway turn-off lights on and wing anti-ice off; After Landing puts the start selector back to NORM (set it to IGN first).
+  - Shutdown and securing: Shutdown puts the transponder and TCAS to standby right after the engines, the beacon off once the engines read stopped, the door unlocked, the panel lights bright; Securing turns the strobe and nav and logo off before the batteries and the panel lights off at the end.
+- Nothing from these is a measurement yet; each proof goes under its own dated "Measured on" section when it is made.
