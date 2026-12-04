@@ -423,6 +423,43 @@ public class IniAirbusA320ParityTests
         Assert.True(problems.Count == 0, string.Join("\n", problems));
     }
 
+    /// <summary>
+    /// Where each A330-only flow step sits (the controller's ruling R7): the id of the step it must directly follow in its
+    /// flow, or null for the first step of the flow. Beside the A32NX step nearest in purpose, as the owner's order says
+    /// (the hand-off's section 0), never anywhere else.
+    /// </summary>
+    private static readonly Dictionary<string, string?> FlowAnchors = new(StringComparer.Ordinal)
+    {
+        ["ES_ON_GROUND"] = null,
+        ["ES_COVERS"] = "ES_ON_GROUND",
+        ["AS_ON_GROUND"] = null,
+        ["AL_ON_GROUND"] = null,
+        ["AP_BARO"] = "AP_CABIN",
+        ["SD_PARKBRAKE_CAPT"] = "SD_ON_GROUND",
+        ["SD_WING_LT_OFF"] = "SD_BEACON_OFF",
+    };
+
+    [Fact]
+    public void Each_a330_only_flow_step_sits_right_after_its_anchor()
+    {
+        var flows = IniAirbusFlowDefinitions.Build(Keys);
+        var problems = new List<string>();
+        foreach (var id in A330Only.Keys.Where(e => e.Kind == Flow).Select(e => e.Id))
+        {
+            var flow = flows.SingleOrDefault(f => f.Steps.Any(s => s.Id == id));
+            if (flow == null) { problems.Add($"A330Only {id} is in no flow"); continue; }
+            if (!FlowAnchors.TryGetValue(id, out var anchor)) { problems.Add($"A330Only flow step {id} has no anchor in FlowAnchors"); continue; }
+            int at = flow.Steps.FindIndex(s => s.Id == id);
+            int want = anchor == null ? 0 : flow.Steps.FindIndex(s => s.Id == anchor) + 1;
+            if (anchor != null && want == 0) problems.Add($"{id}: anchor {anchor} is not in {flow.Id}");
+            else if (at != want)
+                problems.Add($"{flow.Id}: {id} is at {at}, it must be {(anchor == null ? "the first step" : $"right after {anchor}")} (at {want})");
+        }
+        foreach (var id in FlowAnchors.Keys.Where(id => !A330Only.ContainsKey((Flow, id))))
+            problems.Add($"FlowAnchors {id} is no A330-only flow step: drop it");
+        Assert.True(problems.Count == 0, string.Join("\n", problems));
+    }
+
     /// <summary>Where a checklist line sits in its flow: the place of the step of the same id, else of the first step
     /// that completes the line; -1 when no step is behind it.</summary>
     private static int FlowPlace(FlowDefinition<S> flow, string lineId)
