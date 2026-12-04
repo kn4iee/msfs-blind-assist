@@ -751,6 +751,8 @@ The panels follow the same order as the other Airbus aircraft: Overhead, Glaresh
 
 A switch under a guard has its own "guard" row just before it.
 
+The A330-300 has no centre tank pumps and fewer cargo temperature controls than the -200. On the -300, once BA has the aircraft's list of controls (a few seconds after it loads), the Fuel panel has no Center L, Center R or Center XFR rows, and Air Conditioning has no Forward Cargo Air Temperature, Cargo Air Temperature Mode or Temperature PRESEL rows. The First Officer then sets only the wing fuel pumps, says nothing about centre pumps, and ticks the fuel pump lines from the wing pumps.
+
 ### Autopilot / FCU windows {#autopilot-fcu-windows-ini-a330}
 
 Input Ctrl+H, Ctrl+S, Ctrl+A and Ctrl+V set the heading (or track), speed (knots or Mach), altitude and vertical speed (or flight path angle). BA sets the FCU window directly and reads it back, so you hear the value the FCU really shows. Each window also has the buttons that sit beside that knob on the real FCU, each showing its live state:

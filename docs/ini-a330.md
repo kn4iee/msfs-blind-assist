@@ -384,6 +384,17 @@ the display windows hold them. A test fails when a regenerated map lacks one. A 
 listed in `retired_keys` with its commit and reason (one so far: `A330_RUD_TRIM`, the rudder trim knob,
 left out above).
 
+**Controls not every A330 has** ([INI-10], [FO-27], 2026-12-03). The map is generated from the
+A330-200's catalogue (649 input events). The A330-300 (RR) lists 647 and lacks six of the map's
+controls: the centre tank pumps L and R, the centre transfer, and the three cargo air temperature
+controls (`AIRLINER_FUEL_CTR_L`, `_CTR_R`, `_CTR_XFR`, `CARGO_AIR_TEMP1`, `CARGO_AIR_TEMP_MODE`,
+`CARGO_TEMP_PRESEL`). Its four extra events (`UNKNOWN_DOOR3L`, `3R`, `4L`, `4R`) are model parts the
+map never writes. Every other control is the same on both. Once the simulator's list of input events for
+the loaded aircraft is complete, a control whose event it lacks is left off the panels, and the log's
+Info line ("A330") names each one left out. The First Officer leaves out only the centre tank pumps: its
+centre pump steps pass without a word, and the fuel pump lines read the wing pumps alone. Until the
+list is complete every control is shown, as before. The A330-300 (GE) is known only by its count (647).
+
 **`unproven.txt`.** `tools/a330-gen/unproven.txt` lists every position (key, value, label) not yet proven
 by an indication the control does not write itself (an E/WD memo, a lower ECAM page, a lamp, or a
 simulator variable the aircraft drives). A control's own read proves nothing here: it reads back what was
