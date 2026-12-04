@@ -245,3 +245,37 @@ simulator (cruise near the end of a route, or a short route scrolled to its end 
 now runs from the last page the window showed (a frame as read with the very texts of the page shown counts as one), so
 30 s of frames none of which is a page end in "The display reader cannot read the captain's MCDU", and "MCDU
 disconnected" is said once, as for the other reasons; a page sorted later brings "MCDU connected" and the page.
+
+## 2026-12-03, in flight: both MCDUs, page by page
+
+In the climb, on the A330-300 (RR), with the display reader 1.0.4. Each page was captured through the reader's `capture`
+command and listed through the window's own code (`CduLineText.Listing`). The keys pressed were page keys, slews, and only
+the prompts that open a page without changing anything: no INSERT, no ACTIVATE APPR PHASE, no selection, no HOLD.
+
+- **The first officer's MCDU:** PERF CLB, CRZ, DES, APPR and GO AROUND through NEXT PHASE; the F-PLN from its top through
+  16 slews to the end of the alternate's plan; LAT REV and its FIX INFO; VERT REV (its RTA> opens nothing in this
+  aircraft); DIR TO and one slew; FUEL PRED; RADIO NAV; DATA INDEX 1 and 2; POSITION, IRS and GPS MONITOR; A/C STATUS;
+  CLOSEST AIRPORTS (EQUITIME POINT opens nothing); INIT with its WIND (CLIMB WIND) and IRS INIT; SEC INDEX; ATSU MENU;
+  MCDU MENU; AIRPORT; PROG; REPORT; PREDICTIVE GPS (INOP PAGE).
+- **The captain's MCDU:** PERF CLB; the F-PLN slewed to its end and back; DIR TO; FUEL PRED; PROG; RADIO NAV.
+
+Every frame was sorted, and every page listed the screen as drawn. This verifies live what the report above left open:
+the F-PLN in flight, with an en-route waypoint at the list's top, slewed to its end.
+
+**Drawn so by the aircraft, and listed as drawn:**
+
+- DIR TO leaves its title row blank and draws "DIR TO" small on the first label line, over the entry box.
+- PERF CLB and DES draw "PRED TO" small with the altitude in the very next cell (`PRED TOFL410`). There is no blank cell
+  between them, so the list shows none: one character a cell, and no column moves.
+- The F-PLN lists the top of descent twice: two separate (T/D) rows, each with its own time, speed, altitude and
+  distance, on both MCDUs and at every slew.
+- REPORT's SAT (`1°`) and the ADF2 entry field (`[  ]/[   .]`) as drawn, and IRS MONITOR's title as the aircraft spells
+  it (`IRS MONTIOR`).
+
+**What changed in the window** (`CduLineText.NameRow`, `IniA330CduForm`): DIR TO said nothing when it opened, and the
+F-PLN after it said nothing either, its title still being the last one said. A page whose title row is blank is now
+named by its first label line: "DIR TO" is said, the selection goes to the line after it so that the screen reader does
+not say it again, and the next page's title counts as new. Every other page measured names itself on the title row.
+
+The guide's page keys for this window were still the ones from before the keys followed the Fenix's (544f6e581); it now
+lists the window's keys, and says what is heard when the page changes.
