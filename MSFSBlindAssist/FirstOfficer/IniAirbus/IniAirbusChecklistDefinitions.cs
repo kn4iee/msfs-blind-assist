@@ -27,6 +27,10 @@ using S = IniAirbusStateEvaluator;
 /// dome bright" where the step says "Dome light: bright"); a line whose id the A32NX's checklist lacks says its flow
 /// step's words; so do the leave-alone lines that name a control. The panels keep the aircraft's own labels
 /// (IniAirbusA320ParityTests). The read-backs keep the card's words (FOA-8).
+///
+/// ORDER: an action group lists its lines in the A32NX checklist's order (the owner, 2026-12-03), which is its flow's but
+/// for the gear lever, listed after nav and logo; a line the A32NX's checklist lacks sits where its flow step sits
+/// (IniAirbusA320ParityTests).
 /// </summary>
 public static class IniAirbusChecklistDefinitions
 {
@@ -86,31 +90,32 @@ public static class IniAirbusChecklistDefinitions
     {
         Id = "ELEC_POWER_UP", Name = "Electrical Power Up",
         Items = Items(
-            // cold and dark: a tick switches a master off only on the ground with every engine stopped
+            // the A32NX checklist's order (IniAirbusA320ParityTests), its flow's but for the gear lever, which it lists after
+            // nav and logo. The safety checks it has no line for sit where their flow steps sit, before the batteries.
+            // Cold and dark: a tick switches a master off only on the ground with every engine stopped
             PerEngine(n => LeaveAlone(Auto($"EPU_CHK_MASTER{n}", "ELEC_POWER_UP", $"Engine {n} master: OFF", k.Master(n), v => v < 0.5,
                     (e, _) => e.Set(k.Master(n), 0)),
                 s => NotOnGround(s) || EnginesNotStopped(s), "Left as it is: not on the ground with every engine stopped.")),
             Auto("EPU_CHK_MODE", "ELEC_POWER_UP", "Engine mode selector: NORM", k.EngineModeSelector,
                 v => Math.Abs(v - IniAirbusKeys.ModeNorm) < 0.5, (e, _) => e.Set(k.EngineModeSelector, IniAirbusKeys.ModeNorm)),
-            Auto("EPU_CHK_GEAR", "ELEC_POWER_UP", "Gear lever: DOWN", IniAirbusKeys.GearLever, v => v > 0.5, null),
-            Auto("EPU_CHK_PARK", "ELEC_POWER_UP", "Parking brake: ON", IniAirbusKeys.ParkingBrake, v => v > 0.5, null),
             Auto("EPU_CHK_WIPERS", "ELEC_POWER_UP", "Wipers: OFF", S.WipersOff, v => v > 0.5, SetAll(k.Wipers, 0)),
             Auto("EPU_CHK_WXR", "ELEC_POWER_UP", "Weather radar: OFF", k.WxSystem,
                 v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.WxSystem, 1)),
+            Auto("EPU_CHK_PARK", "ELEC_POWER_UP", "Parking brake: ON", IniAirbusKeys.ParkingBrake, v => v > 0.5, null),
             Auto("EPU_BATS", "ELEC_POWER_UP", "Batteries: AUTO", S.BatteriesOn, v => v > 0.5, SetAll(k.Batteries, 1)),
             LeaveAlone(Auto("EPU_EXTPWR", "ELEC_POWER_UP", "External power: ON (if available)", S.ExtPowerOn, v => v > 0.5,
                     (e, _) => e.Set(k.ExtPower[0], 1)),
                 s => s.GetValue(S.ExtPowerAvailable) is var a && !double.IsNaN(a) && a < 0.5,
                 "No external power available. External power left off."),
+            Auto("EPU_NAVLOGO", "ELEC_POWER_UP", "Nav and logo lights: ON", k.NavLogo, v => v < 1.5,
+                (e, _) => e.Set(k.NavLogo, 1)),
+            Auto("EPU_CHK_GEAR", "ELEC_POWER_UP", "Gear lever: DOWN", IniAirbusKeys.GearLever, v => v > 0.5, null),
             // the annunciator lights bright, the A32NX's EPU_COCKPITLT line (its words and id)
             Auto("EPU_COCKPITLT", "ELEC_POWER_UP", "Cockpit lights: annunciator bright", k.AnnLights,
                 v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.AnnLights, 1)),
             Auto("EPU_DOME", "ELEC_POWER_UP", DomeBrightLineLabel, S.DomeBright, v => v > 0.5, SetDomeBright(k)),
             Auto("EPU_STBYCOMPASS", "ELEC_POWER_UP", "Standby compass light: ON", k.StbyCompassLight,
-                v => v > 0.5, (e, _) => e.Set(k.StbyCompassLight, 1)),
-            // last, as the flow (the simulator's cockpit preparation sets them)
-            Auto("EPU_NAVLOGO", "ELEC_POWER_UP", "Nav and logo lights: ON", k.NavLogo, v => v < 1.5,
-                (e, _) => e.Set(k.NavLogo, 1)))
+                v => v > 0.5, (e, _) => e.Set(k.StbyCompassLight, 1)))
     };
 
     // -----------------------------------------------------------------------
@@ -118,34 +123,34 @@ public static class IniAirbusChecklistDefinitions
     {
         Id = "PREFLIGHT", Name = "Preflight",
         Items = Items(
-            // in the simulator's order, as the flow: the preliminary preparation's APU fire test and crossbleed, then the
-            // cockpit preparation's lines
-            // the fire tests: action lines, as the Fenix's (measured 2026-11-30); a tick holds the key and reads the test lit,
-            // as the flow does
-            ActionManual("PF_FIRE_APU", "PREFLIGHT", "APU fire test", (e, _) => e.Set(k.ApuFireTest, 1)),
-            Auto("PF_XBLEED", "PREFLIGHT", "Crossbleed: AUTO", k.CrossBleed, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.CrossBleed, 1)),
-            // the Headwind A330's line, ticked from the recorder's own state, INI_GND_CTL (IniAirbusKeys.StateReads, measured
+            // the A32NX checklist's order, as the flow: recorder ground control, the IRS, the crew oxygen, the fire tests and
+            // the door page, the air conditioning, the exterior lights and signs, the transponder and the flight directors.
+            // The Headwind A330's line, ticked from the recorder's own state, INI_GND_CTL (IniAirbusKeys.StateReads, measured
             // 2026-11-30), never from the switch's input event
             Auto("PF_GNDCTL", "PREFLIGHT", "Recorder ground control: ON", k.CvrGndCtl, v => v > 0.5, (e, _) => e.Set(k.CvrGndCtl, 1)),
             // ADIRS, the First Officer's as the Fenix's: a tick sets the three selectors to Nav, read back as the flow's step does
             Auto("PF_IRS", "PREFLIGHT", "IRS 1, 2 and 3: NAV", S.IrsNav, v => v > 0.5, SetAll(k.IrsModeReads, 1)),
             Auto("PF_OXY", "PREFLIGHT", "Crew oxygen supply: ON", k.CrewOxygen, v => v > 0.5, (e, _) => e.Set(k.CrewOxygen, 1)),
-            Auto("PF_STROBE", "PREFLIGHT", "Strobes: AUTO", k.Strobe, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.Strobe, 1)),
-            Auto("PF_WING_LT", "PREFLIGHT", "Wing lights: OFF", k.WingLights, v => v < 0.5, (e, _) => e.Set(k.WingLights, 0)),
-            Auto("PF_NOSMOKE", "PREFLIGHT", "No smoking: AUTO", k.NoSmoking, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.NoSmoking, 1)),
-            Auto("PF_EMEREXIT", "PREFLIGHT", "Emergency exit lights: ARM", k.EmerExit, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.EmerExit, 1)),
+            // the fire tests: action lines, as the Fenix's (measured 2026-11-30); a tick holds the key and reads the test lit,
+            // as the flow does
+            ActionManual("PF_FIRE_APU", "PREFLIGHT", "APU fire test", (e, _) => e.Set(k.ApuFireTest, 1)),
+            // one line for the A32NX's PF_FIRE_ENG1 and PF_FIRE_ENG2, as the flow (one engine fire test key), in its step's words
+            ActionManual("PF_FIRE_ENG", "PREFLIGHT", "Engine fire test", (e, _) => e.Set(k.EngFireTest, 1)),
+            EcamPage("PF_ECAMDOOR", "PREFLIGHT", "ECAM page: door", "DOOR"),
             Auto("PF_PACKS", "PREFLIGHT", "Packs 1 and 2: ON", S.PacksOn, v => v > 0.5, SetAll(k.Packs, 1)),
+            Auto("PF_XBLEED", "PREFLIGHT", "Crossbleed: AUTO", k.CrossBleed, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.CrossBleed, 1)),
             Auto("PF_PACKFLOW", "PREFLIGHT", "Pack flow: NORMAL", k.PackFlow, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.PackFlow, 1)),
             Auto("PF_HOTAIR", "PREFLIGHT", "Hot air: ON", S.HotAirOn, v => v > 0.5, SetAll(k.HotAir, 1)),
             Auto("PF_PRESSMODE", "PREFLIGHT", "Cabin pressure mode: AUTO", k.PressMode,
                 v => Math.Abs(v - IniAirbusKeys.PressAuto) < 0.5, (e, _) => e.Set(k.PressMode, IniAirbusKeys.PressAuto)),
-            // one line for the A32NX's PF_FIRE_ENG1 and PF_FIRE_ENG2, as the flow (one engine fire test key), in its step's words
-            ActionManual("PF_FIRE_ENG", "PREFLIGHT", "Engine fire test", (e, _) => e.Set(k.EngFireTest, 1)),
+            Auto("PF_STROBE", "PREFLIGHT", "Strobes: AUTO", k.Strobe, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.Strobe, 1)),
+            Auto("PF_WING_LT", "PREFLIGHT", "Wing lights: OFF", k.WingLights, v => v < 0.5, (e, _) => e.Set(k.WingLights, 0)),
+            Auto("PF_NOSMOKE", "PREFLIGHT", "No smoking: AUTO", k.NoSmoking, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.NoSmoking, 1)),
+            Auto("PF_EMEREXIT", "PREFLIGHT", "Emergency exit lights: ARM", k.EmerExit, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.EmerExit, 1)),
             Auto("PF_ALTRPTG", "PREFLIGHT", "Altitude reporting: ON", k.AltReporting, v => v > 0.5, (e, _) => e.Set(k.AltReporting, 1)),
             Auto("PF_TCASTRAFFIC", "PREFLIGHT", "TCAS traffic: ALL", k.TcasTraffic, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.TcasTraffic, 1)),
-            // the A32NX's checklist has no flight director line: its flow step's words
+            // the A32NX's checklist has no flight director line: its flow step's words, where its flow step sits
             Auto("PF_FDS", "PREFLIGHT", "Flight directors 1 and 2: ON", S.FdsOn, v => v > 0.5, SetAll(new[] { k.CaptFd, k.FoFd }, 1)),
-            EcamPage("PF_ECAMDOOR", "PREFLIGHT", "ECAM page: door", "DOOR"),
             Reminder("PF_BARO", "PREFLIGHT", "Set QNH on both altimeters and the standby altimeter"),
             Reminder("PF_FCUALT", "PREFLIGHT", "Set the initial cleared altitude on the FCU"),
             Reminder("PF_SQUAWK", "PREFLIGHT", "Set the squawk code"),
@@ -231,8 +236,6 @@ public static class IniAirbusChecklistDefinitions
             Auto("AS_MODE_NORM", "AFTER_START", "Engine mode selector: NORM", k.EngineModeSelector,
                 v => Math.Abs(v - IniAirbusKeys.ModeNorm) < 0.5, (e, _) => e.Set(k.EngineModeSelector, IniAirbusKeys.ModeNorm)),
             Auto("AS_APUBLEED_OFF", "AFTER_START", "APU bleed: OFF", k.ApuBleed, v => v < 0.5, (e, _) => e.Set(k.ApuBleed, 0)),
-            // where the simulator's after engines start sets it, as the flow
-            Reminder("AS_ANTIICE", "AFTER_START", "Set engine and wing anti-ice as required"),
             Auto("AS_APUMASTER_OFF", "AFTER_START", "APU master: OFF", k.ApuMaster, v => v < 0.5, (e, _) => e.Set(k.ApuMaster, 0)),
             // a tick arms as the flow does, as the Fenix's line (measured 2026-11-30); on the ground only, as the flow (its
             // ground guard): an A330 difference from the Fenix, on purpose
@@ -251,6 +254,8 @@ public static class IniAirbusChecklistDefinitions
                     }),
                 NotOnGround, NotOnGroundText),
             Auto("AS_NOSE_TAXI", "AFTER_START", "Nose light: TAXI", k.NoseLight, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.NoseLight, 1)),
+            // after the nose light, as the A32NX checklist's and the flow
+            Reminder("AS_ANTIICE", "AFTER_START", "Set engine and wing anti-ice as required"),
             Reminder("AS_PITCHTRIM", "AFTER_START", "Set pitch trim per the loadsheet"),
             // the annunciator lights dim, the A32NX's AS_COCKPITLT line (its words and id)
             Auto("AS_COCKPITLT", "AFTER_START", "Cockpit lights: annunciator dim", k.AnnLights, v => Math.Abs(v - 2) < 0.5, (e, _) => e.Set(k.AnnLights, 2)),
@@ -282,12 +287,12 @@ public static class IniAirbusChecklistDefinitions
     {
         Id = "LINEUP", Name = "Line-up",
         Items = Items(
+            // the A32NX checklist's order, as the flow
             ActionManual("LU_CABIN", "LINEUP", "Advise the cabin crew for takeoff (call all)", (e, _) => e.Set(k.CabinCallAll, 1)),
-            // in the simulator's order, as the flow
-            Auto("LU_STROBE", "LINEUP", "Strobes: ON", k.Strobe, v => Math.Abs(v) < 0.5, (e, _) => e.Set(k.Strobe, 0)),
             Auto("LU_TCAS", "LINEUP", "TCAS: TA/RA", k.TcasMode, v => Math.Abs(v - 2) < 0.5, (e, _) => e.Set(k.TcasMode, 2)),
-            Auto("LU_NOSE_TO", "LINEUP", "Nose light: TAKEOFF", k.NoseLight, v => Math.Abs(v) < 0.5, (e, _) => e.Set(k.NoseLight, 0)),
+            Auto("LU_STROBE", "LINEUP", "Strobes: ON", k.Strobe, v => Math.Abs(v) < 0.5, (e, _) => e.Set(k.Strobe, 0)),
             Auto("LU_TURNOFF", "LINEUP", "Runway turn-off lights: ON", k.RunwayTurnoff, v => v > 0.5, (e, _) => e.Set(k.RunwayTurnoff, 1)),
+            Auto("LU_NOSE_TO", "LINEUP", "Nose light: TAKEOFF", k.NoseLight, v => Math.Abs(v) < 0.5, (e, _) => e.Set(k.NoseLight, 0)),
             Auto("LU_LANDING_LT", "LINEUP", "Landing lights: ON", k.LandingLight, v => v > 0.5,
                 (e, _) => e.SetLandingLights(true)),
             Reminder("LU_CLEARANCE", "LINEUP", "Obtain takeoff clearance"))
@@ -358,13 +363,14 @@ public static class IniAirbusChecklistDefinitions
             LeaveAlone(Auto("AL_FLAPS_UP", "AFTER_LANDING", "Flaps: UP", IniAirbusKeys.Flaps, v => v < 0.5,
                     (e, _) => e.Set(IniAirbusKeys.Flaps, 0)),
                 NotOnGround, NotOnGroundText),
-            // in the simulator's order, as the flow
-            Auto("AL_LANDING_OFF", "AFTER_LANDING", "Landing lights: OFF", k.LandingLight, v => v < 0.5,
-                (e, _) => e.SetLandingLights(false)),
-            Auto("AL_STROBE_AUTO", "AFTER_LANDING", "Strobes: AUTO", k.Strobe, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.Strobe, 1)),
-            Auto("AL_NOSE_TAXI", "AFTER_LANDING", "Nose light: TAXI", k.NoseLight, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.NoseLight, 1)),
+            // the A32NX checklist's order, as the flow: the radar and predictive windshear, then the strobes, the landing
+            // lights and the nose light
             Auto("AL_WXR_OFF", "AFTER_LANDING", "Weather radar: OFF", k.WxSystem, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.WxSystem, 1)),
             Auto("AL_PWS_OFF", "AFTER_LANDING", "Predictive windshear: OFF", k.Pws, v => Math.Abs(v - IniAirbusKeys.PwsOff) < 0.5, (e, _) => e.Set(k.Pws, IniAirbusKeys.PwsOff)),
+            Auto("AL_STROBE_AUTO", "AFTER_LANDING", "Strobes: AUTO", k.Strobe, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.Strobe, 1)),
+            Auto("AL_LANDING_OFF", "AFTER_LANDING", "Landing lights: OFF", k.LandingLight, v => v < 0.5,
+                (e, _) => e.SetLandingLights(false)),
+            Auto("AL_NOSE_TAXI", "AFTER_LANDING", "Nose light: TAXI", k.NoseLight, v => Math.Abs(v - 1) < 0.5, (e, _) => e.Set(k.NoseLight, 1)),
             Auto("AL_APU", "AFTER_LANDING", "APU: ON and available", k.ApuAvailLamp,
                 IniAirbusActionExecutor.IsApuAvailable, (e, s) => e.StartApuAsync(s)),
             Auto("AL_ANTIICE_OFF", "AFTER_LANDING", "Engine and wing anti-ice: OFF", S.AntiIceOff, v => v > 0.5,
@@ -386,10 +392,16 @@ public static class IniAirbusChecklistDefinitions
                     (e, _) => e.Set(k.Master(n), 0)),
                 s => NotOnGround(s) || !s.IsOn(IniAirbusKeys.ParkingBrake) || !s.IsOn(S.ApuOrExtPower),
                 $"Engine {n} master left on: not on the ground with the parking brake set and the APU or external power on.")),
-            // the A32NX's checklist has no engines-stopped line: its flow step's words
-            Auto("SD_ENGINES_OFF", "SHUTDOWN", "Engines stopped", S.EnginesOff, v => v > 0.5, null),
-            // in the simulator's parking order, as the flow: the transponder after the fuel pumps
+            // the A32NX checklist's order, as the flow: the transponder, TCAS and the LS right after the masters, then the seat
+            // belts
+            Auto("SD_XPDR_STBY", "SHUTDOWN", "Transponder: STANDBY", k.XpdrMode, v => v < 0.5, (e, _) => e.Set(k.XpdrMode, 0)),
+            Auto("SD_TCAS_STBY", "SHUTDOWN", "TCAS: STANDBY", k.TcasMode, v => v < 0.5, (e, _) => e.Set(k.TcasMode, 0)),
+            // one line for the A32NX's SD_LS1 and SD_LS2, in its flow step's words
+            Auto("SD_LS_OFF", "SHUTDOWN", "LS captain and first officer: OFF", S.LsOff, v => v > 0.5, SetAll(new[] { k.CaptLs, k.FoLs }, 0)),
             Auto("SD_SEATBELTS_OFF", "SHUTDOWN", "Seatbelt signs: OFF", S.SeatBeltsOff, v => v > 0.5, (e, _) => e.SetSeatbeltSign(false)),
+            // the A32NX's checklist has no engines-stopped line: its flow step's words, where its flow step sits, just before
+            // the beacon
+            Auto("SD_ENGINES_OFF", "SHUTDOWN", "Engines stopped", S.EnginesOff, v => v > 0.5, null),
             // beacon and fuel pumps off on a tick only once both engines read stopped (FO-25)
             LeaveAlone(Auto("SD_BEACON_OFF", "SHUTDOWN", "Beacon: OFF", k.Beacon, v => v < 0.5, (e, _) => e.Set(k.Beacon, 0)),
                 EnginesNotStopped, EnginesRunningText),
@@ -397,10 +409,6 @@ public static class IniAirbusChecklistDefinitions
             // ...and the fuel pumps never airborne either: engines out in flight, they feed a relight
             LeaveAlone(Auto("SD_FUELPUMPS_OFF", "SHUTDOWN", "Fuel pumps: ALL OFF", S.FuelPumpsOff, v => v > 0.5, SetPumps(k, on: false)),
                 s => NotOnGround(s) || EnginesNotStopped(s), "Fuel pumps left on: not on the ground with every engine stopped."),
-            Auto("SD_XPDR_STBY", "SHUTDOWN", "Transponder: STANDBY", k.XpdrMode, v => v < 0.5, (e, _) => e.Set(k.XpdrMode, 0)),
-            Auto("SD_TCAS_STBY", "SHUTDOWN", "TCAS: STANDBY", k.TcasMode, v => v < 0.5, (e, _) => e.Set(k.TcasMode, 0)),
-            // one line for the A32NX's SD_LS1 and SD_LS2, in its flow step's words
-            Auto("SD_LS_OFF", "SHUTDOWN", "LS captain and first officer: OFF", S.LsOff, v => v > 0.5, SetAll(new[] { k.CaptLs, k.FoLs }, 0)),
             Auto("SD_NOSE_OFF", "SHUTDOWN", "Nose light: OFF", k.NoseLight, v => Math.Abs(v - 2) < 0.5, (e, _) => e.Set(k.NoseLight, 2)),
             Auto("SD_TURNOFF_OFF", "SHUTDOWN", "Runway turn-off lights: OFF", k.RunwayTurnoff, v => v < 0.5, (e, _) => e.Set(k.RunwayTurnoff, 0)),
             // the annunciator lights bright, the A32NX's SD_COCKPITLT line (its words and id)
@@ -414,12 +422,17 @@ public static class IniAirbusChecklistDefinitions
     {
         Id = "SECURE", Name = "Securing",
         Items = Items(
-            // in the simulator's securing order, as the flow
-            LeaveAlone(Auto("SC_OXY", "SECURE", "Crew oxygen supply: OFF", k.CrewOxygen, v => v < 0.5, (e, _) => e.Set(k.CrewOxygen, 0)),
-                NotOnGround, NotOnGroundText),
-            // the IRS off on a tick only on the ground with both engines stopped (FO-25), as the flow's guards
+            // the A32NX checklist's order, as the flow: the IRS, the crew oxygen, the emergency exit lights and no smoking,
+            // the APU, external power, then the batteries.
+            // The IRS off on a tick only on the ground with both engines stopped (FO-25), as the flow's guards
             LeaveAlone(Auto("SC_ADIRS", "SECURE", "IRS 1, 2 and 3: OFF", S.IrsOff, v => v > 0.5, SetAll(k.IrsModeReads, 0)),
                 s => NotOnGround(s) || EnginesNotStopped(s), "IRS left on: not on the ground with every engine stopped."),
+            LeaveAlone(Auto("SC_OXY", "SECURE", "Crew oxygen supply: OFF", k.CrewOxygen, v => v < 0.5, (e, _) => e.Set(k.CrewOxygen, 0)),
+                NotOnGround, NotOnGroundText),
+            LeaveAlone(Auto("SC_EMEREXIT", "SECURE", "Emergency exit lights: OFF", k.EmerExit, v => Math.Abs(v - 2) < 0.5,
+                    (e, _) => e.Set(k.EmerExit, 2)),
+                NotOnGround, NotOnGroundText),
+            Auto("SC_NOSMOKE", "SECURE", "No smoking: OFF", k.NoSmoking, v => Math.Abs(v - 2) < 0.5, (e, _) => e.Set(k.NoSmoking, 2)),
             Auto("SC_APUBLEED", "SECURE", "APU bleed: OFF", k.ApuBleed, v => v < 0.5, (e, _) => e.Set(k.ApuBleed, 0)),
             LeaveAlone(Auto("SC_APUMASTER", "SECURE", "APU master: OFF", k.ApuMaster, v => v < 0.5, (e, _) => e.Set(k.ApuMaster, 0)),
                 NotOnGround, NotOnGroundText),
@@ -431,10 +444,6 @@ public static class IniAirbusChecklistDefinitions
                     await Task.Delay(1000);
                 await SetAll(k.ExtPower, 0)(e, s);
             }),
-            LeaveAlone(Auto("SC_EMEREXIT", "SECURE", "Emergency exit lights: OFF", k.EmerExit, v => Math.Abs(v - 2) < 0.5,
-                    (e, _) => e.Set(k.EmerExit, 2)),
-                NotOnGround, NotOnGroundText),
-            Auto("SC_NOSMOKE", "SECURE", "No smoking: OFF", k.NoSmoking, v => Math.Abs(v - 2) < 0.5, (e, _) => e.Set(k.NoSmoking, 2)),
             // batteries off on a tick only on the ground with both engines stopped (FO-25)
             LeaveAlone(Auto("SC_BATS", "SECURE", "Batteries: OFF", S.BatteriesOff, v => v > 0.5, SetAll(k.Batteries, 0)),
                 s => !s.IsPosition("SIM_ON_GROUND", 1) || EnginesNotStopped(s),

@@ -434,6 +434,7 @@ public class IniAirbusFoTests
         int stopped = steps.FindIndex(s => s.Id == "SD_ENGINES_OFF");
         int power = steps.FindIndex(s => s.Id == "SD_POWER_SOURCE");
         int park = steps.FindIndex(s => s.Id == "SD_PARKBRAKE");
+        int wingPumps = steps.FindIndex(s => s.Id == "SD_FUELPUMPS_OFF_WING");
         int pumps = steps.FindIndex(s => s.Id == "SD_FUELPUMPS_OFF");
         int beacon = steps.FindIndex(s => s.Id == "SD_BEACON_OFF");
         for (int n = 1; n <= 2; n++)
@@ -447,7 +448,10 @@ public class IniAirbusFoTests
             Assert.Equal("SD_PARKBRAKE", steps[master].RequiresStepId);
         }
         Assert.DoesNotContain(steps, s => s.Id == "SD_ENGINES_CAPT");
-        Assert.True(stopped < pumps && stopped < beacon);
+        // the wait just before the beacon, which stays on until the engines read stopped (the one place the A330 keeps
+        // against the A32NX's order, IniAirbusA320ParityTests), and before both fuel pump steps (FO-25)
+        Assert.Equal(stopped + 1, beacon);
+        Assert.True(stopped < wingPumps && stopped < pumps);
         Assert.Equal(FlowStepFailurePolicy.Stop, steps[stopped].FailurePolicy);
         Assert.Equal(FlowStepFailurePolicy.Stop, steps[power].FailurePolicy);
         Assert.False(steps[stopped].Condition!(double.NaN));
@@ -481,7 +485,7 @@ public class IniAirbusFoTests
         Assert.Equal(new[] { 1, 2 }, Keys.StartOrder);
         var expected = new List<string> { "ES_ON_GROUND", "ES_COVERS", "ES_ECAMENG", "ES_MODE" };
         foreach (int n in Keys.StartOrder) { expected.Add($"ES_ENG{n}"); expected.Add($"ES_ENG{n}_WAIT"); }
-        expected.Add("ES_MODE_NORM");
+        // it ends with the engines running, as the A32NX's: After Start sets the selector back to NORM (below)
         Assert.Equal(expected, steps.Select(s => s.Id));
         AssertGuard(steps[0], "SIM_ON_GROUND");
 
@@ -518,8 +522,14 @@ public class IniAirbusFoTests
             Assert.False(wait.Condition!(double.NaN));
             // its words are the A32NX's, with the A330's warning (IniAirbusA320ParityTests)
         }
-        var norm = steps.Single(s => s.Id == "ES_MODE_NORM");
+
+        // the selector back to NORM is After Start's first write, as the A32NX's AS_MODE_NORM (the owner's ruling of
+        // 2026-12-03), behind that flow's ground guard; read back in the start window (IniAirbusReadBackTests)
+        var afterStart = IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == "AFTER_START").Steps;
+        Assert.Equal(new[] { "AS_ON_GROUND", "AS_MODE_NORM" }, afterStart.Take(2).Select(s => s.Id));
+        var norm = afterStart[1];
         Assert.Equal((Keys.EngineModeSelector, IniAirbusKeys.ModeNorm), (norm.EventName, norm.TargetValue ?? -1));
+        Assert.Equal(new[] { "AS_MODE_NORM" }, norm.LinkedChecklistItemIds);
     }
 
     [Fact]

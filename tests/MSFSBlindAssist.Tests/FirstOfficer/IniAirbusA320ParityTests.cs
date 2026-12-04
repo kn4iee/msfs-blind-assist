@@ -13,18 +13,21 @@ using S = IniAirbusStateEvaluator;
 /// <summary>
 /// The iniBuilds A330 First Officer is the FlyByWire A32NX First Officer (the owner's ruling of 2026-12-03): the same
 /// steps, in the same order, said in the same words, and on top of that the A330's own controls. This class holds the
-/// words. Every flow step and every line of a state checklist (not the <c>*_CL</c> read-backs, which keep the Airbus
-/// card's words, FOA-8: IniAirbusParityLinesTests) whose id the A32NX also has says the A32NX's words for that id: a
-/// flow step its flow step's (<see cref="FbwA320FlowDefinitions"/>), a line its line's
+/// words and the order. Every flow step and every line of a state checklist (not the <c>*_CL</c> read-backs, which keep
+/// the Airbus card's words, FOA-8: IniAirbusParityLinesTests) whose id the A32NX also has says the A32NX's words for
+/// that id: a flow step its flow step's (<see cref="FbwA320FlowDefinitions"/>), a line its line's
 /// (<see cref="FbwA320ChecklistDefinitions"/>), which are not always the same ("Dome light: bright" in the flow,
-/// "Cockpit lights: dome bright" in the checklist).
+/// "Cockpit lights: dome bright" in the checklist). The same steps and lines keep the order the A32NX's flow or checklist
+/// of the same id gives them, but the one order kept on purpose (<see cref="OrderKept"/>); a line the A32NX's checklist
+/// lacks sits where its flow step sits (<see cref="LinesOutOfFlowOrder"/>).
 ///
 /// Some A330 ids stand for A32NX ids (<see cref="StandsFor"/>): one A330 step where the A32NX has two (the batteries,
 /// the engine fire test, the flight directors, the LS), or two where it has one (the wing pumps and the centre pumps).
 /// A step or line that keeps other words on purpose is on <see cref="WordsKept"/>, with the words it says and why; one
-/// with no A32NX id at all is on <see cref="A330Only"/>, the same way. An entry that stops being one fails, so neither
-/// list can rot into a blanket suppression. Nothing the First Officer says names a control by the panels' words any
-/// more (<see cref="PanelWords"/>): the panels keep the aircraft's labels, and only what the First Officer says changed.
+/// with no A32NX id at all is on <see cref="A330Only"/>, the same way, and may sit anywhere in the A32NX's order (beside
+/// the A32NX step nearest in purpose). An entry that stops being one fails, so no list can rot into a blanket
+/// suppression. Nothing the First Officer says names a control by the panels' words any more (<see cref="PanelWords"/>):
+/// the panels keep the aircraft's labels, and only what the First Officer says changed.
 /// </summary>
 public class IniAirbusA320ParityTests
 {
@@ -109,8 +112,6 @@ public class IniAirbusA320ParityTests
         [(Flow, "ES_ON_GROUND")] = ("On the ground", "the First Officer starts engines on the ground only: an airborne relight is the Captain's"),
         [(Flow, "ES_COVERS")] = ("Engine covers: OFF",
             "with the simulator's engine covers on a start holds N2 at 0 for a minute (measured), so the flow stops first (kept by the owner)"),
-        [(Flow, "ES_MODE_NORM")] = ("Engine mode selector: NORM",
-            "the selector back to NORM after the last engine, which the A32NX sets in After Start (AS_MODE_NORM); the owner drops it with the A32NX's order, and its words are AS_MODE_NORM's"),
         [(Flow, "AS_ON_GROUND")] = ("On the ground", OnTheGround),
         [(Flow, "AL_ON_GROUND")] = ("On the ground", OnTheGround),
         [(Flow, "AP_BARO")] = ("Set the altimeters to the local QNH when cleared",
@@ -198,7 +199,9 @@ public class IniAirbusA320ParityTests
 
     /// <summary>Every entry of <see cref="WordsKept"/> and <see cref="A330Only"/> has its reason and names a step or line
     /// there is; a kept entry still differs from the A32NX's words (else it is stale), and an A330-only entry still has
-    /// no A32NX id. Every <see cref="StandsFor"/> entry names an A330 id and A32NX ids there are.</summary>
+    /// no A32NX id. Every <see cref="StandsFor"/> entry names an A330 id and A32NX ids there are. Every entry of
+    /// <see cref="OrderKept"/> and <see cref="LinesOutOfFlowOrder"/> has its reason, names entries there are, and is still
+    /// out of the A32NX's order or its flow's.</summary>
     [Fact]
     public void Each_allow_list_entry_is_still_needed()
     {
@@ -229,6 +232,38 @@ public class IniAirbusA320ParityTests
         {
             if (!a330Ids.Contains(id)) problems.Add($"StandsFor {id} names no A330 step or line");
             problems.AddRange(ids.Where(a => !a320Ids.Contains(a)).Select(a => $"StandsFor {id}: {a} is no A32NX step or line"));
+        }
+
+        foreach (var ((kind, owner, first, then), why) in OrderKept)
+        {
+            if (string.IsNullOrWhiteSpace(why)) problems.Add($"OrderKept {kind} {owner} {first} {then} has no reason");
+            if (!A330Order(kind).TryGetValue(owner, out var ids) || !ids.Contains(first) || !ids.Contains(then))
+            {
+                problems.Add($"OrderKept {kind} {owner}: {first} or {then} is not there: drop it");
+                continue;
+            }
+            var (inversions, _) = OutOfA320Order(kind, owner, ids, A320Order(kind), A320Words(kind));
+            if (!inversions.Contains((first, then)))
+                problems.Add($"OrderKept {kind} {owner}: {first} before {then} is the A32NX's order now: drop it");
+        }
+
+        var flows = IniAirbusFlowDefinitions.Build(Keys);
+        var groups = IniAirbusChecklistDefinitions.Build(Keys);
+        foreach (var ((groupId, lineId), why) in LinesOutOfFlowOrder)
+        {
+            if (string.IsNullOrWhiteSpace(why)) problems.Add($"LinesOutOfFlowOrder {groupId}.{lineId} has no reason");
+            var group = groups.SingleOrDefault(g => g.Id == groupId && !IsReadBack(g.Id));
+            var flow = group == null ? null : RelatedFlow.For(flows, groupId);
+            var placed = group == null || flow == null ? new List<(string Id, int Place)>()
+                : group.Items.Select(i => (i.Id, Place: FlowPlace(flow, i.Id))).Where(p => p.Place >= 0).ToList();
+            int at = placed.FindIndex(p => p.Id == lineId);
+            if (at < 0)
+            {
+                problems.Add($"LinesOutOfFlowOrder {groupId}.{lineId} names no line of a state checklist with a step behind it: drop it");
+                continue;
+            }
+            if (!placed.Take(at).Any(p => p.Place > placed[at].Place) && !placed.Skip(at + 1).Any(p => p.Place < placed[at].Place))
+                problems.Add($"LinesOutOfFlowOrder {groupId}.{lineId} sits in {flow!.Id}'s order now: drop it");
         }
         Assert.True(problems.Count == 0, string.Join("\n", problems));
     }
@@ -285,6 +320,159 @@ public class IniAirbusA320ParityTests
         Assert.Equal($"Engine {n} master: OFF", master.Label);
         Assert.Equal("SD_PARKBRAKE", master.RequiresStepId);
         Assert.Equal($"Parking brake not read set, so engine {n} master stays on.", master.RequiresStepSkipText);
+    }
+
+    // ---------------------------------------------------------------- the order
+
+    /// <summary>
+    /// The one order kept against the A32NX's, on purpose: in the A330's flow or state checklist <c>Owner</c>,
+    /// <c>First</c> comes before <c>Then</c> where the A32NX has their counterparts the other way round, and why. Each
+    /// must still be out of the A32NX's order, else it is stale.
+    /// </summary>
+    private static readonly Dictionary<(string Kind, string Owner, string First, string Then), string> OrderKept = new()
+    {
+        // the A32NX switches the beacon off, then waits for its engines to stop (SD_BEACON_OFF, SD_ENGINES_STOPPED)
+        [(Flow, "SHUTDOWN", "SD_ENGINES_OFF", "SD_BEACON_OFF")] =
+            "the beacon stays on until the engines read stopped, as the beacon line's tick already does (left alone until "
+            + "then), so the flow and the tick agree; the wait still comes before the fuel pumps (FO-25) (the owner)",
+    };
+
+    /// <summary>
+    /// The lines of a state checklist out of their flow's order on purpose (<see cref="Each_state_checklist_keeps_its_flows_order"/>),
+    /// and why. Each must still be out of its flow's order, else it is stale.
+    /// </summary>
+    private static readonly Dictionary<(string Group, string Line), string> LinesOutOfFlowOrder = new()
+    {
+        [("ELEC_POWER_UP", "EPU_CHK_GEAR")] =
+            "the A32NX's power-up checklist lists the gear lever after nav and logo, where its flow checks the lever with the other safety checks (the owner)",
+    };
+
+    /// <summary>Each flow's step ids, or each state checklist's line ids, in order, by flow or group id.</summary>
+    private static Dictionary<string, List<string>> A330Order(string kind) => kind == Flow
+        ? IniAirbusFlowDefinitions.Build(Keys).ToDictionary(f => f.Id, f => f.Steps.Select(s => s.Id).ToList(), StringComparer.Ordinal)
+        : IniAirbusChecklistDefinitions.Build(Keys).Where(g => !IsReadBack(g.Id))
+            .ToDictionary(g => g.Id, g => g.Items.Select(i => i.Id).ToList(), StringComparer.Ordinal);
+
+    private static Dictionary<string, List<string>> A320Order(string kind) => kind == Flow
+        ? FbwA320FlowDefinitions.Build().ToDictionary(f => f.Id, f => f.Steps.Select(s => s.Id).ToList(), StringComparer.Ordinal)
+        : FbwA320ChecklistDefinitions.Build().Where(g => !IsReadBack(g.Id))
+            .ToDictionary(g => g.Id, g => g.Items.Select(i => i.Id).ToList(), StringComparer.Ordinal);
+
+    /// <summary>
+    /// Where the A330's flow or state checklist <paramref name="owner"/> (its entries <paramref name="ids"/>) leaves the
+    /// A32NX's order: every pair of entries with A32NX counterparts (<see cref="Counterparts"/>), First before Then on the
+    /// A330, of which some counterpart of First comes after some counterpart of Then in the A32NX's flow or checklist of
+    /// the same id; and what keeps an entry out of the comparison: no A32NX flow or checklist of that id, a counterpart the
+    /// A32NX has in another one, an entry with no A32NX id that is not on <see cref="A330Only"/>.
+    /// </summary>
+    private static (List<(string First, string Then)> Inversions, List<string> Problems) OutOfA320Order(string kind, string owner,
+        IReadOnlyList<string> ids, IReadOnlyDictionary<string, List<string>> a320Order, Dictionary<string, string> a320Words)
+    {
+        var inversions = new List<(string First, string Then)>();
+        var problems = new List<string>();
+        if (!a320Order.TryGetValue(owner, out var theirs))
+        {
+            problems.Add($"{kind} {owner}: the A32NX has no {kind} of that id");
+            return (inversions, problems);
+        }
+        var shared = new List<(string Id, int First, int Last)>();
+        foreach (var id in ids)
+        {
+            var counterparts = Counterparts(id, a320Words);
+            if (counterparts.Count == 0)
+            {
+                if (!A330Only.ContainsKey((kind, id)))
+                    problems.Add($"{kind} {owner}.{id}: no A32NX {kind} id, and not in A330Only with its words and why");
+                continue;
+            }
+            var elsewhere = counterparts.Where(c => !theirs.Contains(c)).ToList();
+            if (elsewhere.Count > 0)
+            {
+                problems.AddRange(elsewhere.Select(c => $"{kind} {owner}.{id}: the A32NX has {c} in {a320Order.First(o => o.Value.Contains(c)).Key}"));
+                continue;
+            }
+            var places = counterparts.Select(c => theirs.IndexOf(c)).ToList();
+            shared.Add((id, places.Min(), places.Max()));
+        }
+        for (int i = 0; i < shared.Count; i++)
+            for (int j = i + 1; j < shared.Count; j++)
+                if (shared[i].Last > shared[j].First) inversions.Add((shared[i].Id, shared[j].Id));
+        return (inversions, problems);
+    }
+
+    /// <summary>
+    /// Each flow's steps, and each state checklist's lines, that the A32NX also has keep the A32NX's order (the owner's
+    /// ruling of 2026-12-03): no two come the other way round from their counterparts in the A32NX's flow or checklist of
+    /// the same id, but <see cref="OrderKept"/>'s. A step or line with no A32NX id is on <see cref="A330Only"/> with why.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void Each_flow_and_checklist_keeps_the_a320s_order(string kind)
+    {
+        var a320Order = A320Order(kind);
+        var a320Words = A320Words(kind);
+        var problems = new List<string>();
+        foreach (var (owner, ids) in A330Order(kind))
+        {
+            var (inversions, found) = OutOfA320Order(kind, owner, ids, a320Order, a320Words);
+            problems.AddRange(found);
+            problems.AddRange(inversions.Where(p => !OrderKept.ContainsKey((kind, owner, p.First, p.Then)))
+                .GroupBy(p => p.First, p => p.Then)
+                .Select(g => $"{kind} {owner}: {g.Key} comes before {string.Join(", ", g)}, which the A32NX has first"));
+        }
+        Assert.True(problems.Count == 0, string.Join("\n", problems));
+    }
+
+    /// <summary>Where a checklist line sits in its flow: the place of the step of the same id, else of the first step
+    /// that completes the line; -1 when no step is behind it.</summary>
+    private static int FlowPlace(FlowDefinition<S> flow, string lineId)
+    {
+        int same = flow.Steps.FindIndex(s => s.Id == lineId);
+        return same >= 0 ? same : flow.Steps.FindIndex(s => s.LinkedChecklistItemIds.Contains(lineId));
+    }
+
+    /// <summary>
+    /// Each state checklist lists its lines in the order of the flow steps behind them, as the A32NX's checklists follow
+    /// its flows (the owner's ruling of 2026-12-03), so a line the A32NX's checklist lacks (the power-up safety checks,
+    /// the flight directors, the engines-stopped wait) sits where its flow step sits; but
+    /// <see cref="LinesOutOfFlowOrder"/>'s. Every line has a step behind it (FO-7).
+    /// </summary>
+    [Fact]
+    public void Each_state_checklist_keeps_its_flows_order()
+    {
+        var flows = IniAirbusFlowDefinitions.Build(Keys);
+        var problems = new List<string>();
+        foreach (var g in IniAirbusChecklistDefinitions.Build(Keys).Where(g => !IsReadBack(g.Id)))
+        {
+            var flow = RelatedFlow.For(flows, g.Id);
+            if (flow == null) { problems.Add($"{g.Id}: no flow runs it"); continue; }
+            (string Id, int Place)? latest = null;
+            foreach (var line in g.Items)
+            {
+                int place = FlowPlace(flow, line.Id);
+                if (place < 0) { problems.Add($"{g.Id}.{line.Id}: no step of {flow.Id} behind it (FO-7)"); continue; }
+                if (LinesOutOfFlowOrder.ContainsKey((g.Id, line.Id))) continue;
+                if (latest is { } l && place < l.Place)
+                    problems.Add($"{g.Id}: {line.Id} comes after {l.Id}, where {flow.Id} has its step first");
+                else latest = (line.Id, place);
+            }
+        }
+        Assert.True(problems.Count == 0, string.Join("\n", problems));
+    }
+
+    /// <summary>
+    /// The flows and the checklist groups come in the A32NX's order, and each read-back (<c>*_CL</c>) is the A32NX's line
+    /// for line, in its order: the Airbus card's (FOA-8), whose words IniAirbusParityLinesTests pins.
+    /// </summary>
+    [Fact]
+    public void The_flows_the_checklists_and_the_read_backs_come_in_the_a320s_order()
+    {
+        Assert.Equal(FbwA320FlowDefinitions.Build().Select(f => f.Id), IniAirbusFlowDefinitions.Build(Keys).Select(f => f.Id));
+        var theirs = FbwA320ChecklistDefinitions.Build();
+        var ours = IniAirbusChecklistDefinitions.Build(Keys);
+        Assert.Equal(theirs.Select(g => g.Id), ours.Select(g => g.Id));
+        foreach (var g in ours.Where(g => IsReadBack(g.Id)))
+            Assert.Equal(theirs.Single(t => t.Id == g.Id).Items.Select(i => i.Id), g.Items.Select(i => i.Id));
     }
 
     // ---------------------------------------------------------------- every line that names a control

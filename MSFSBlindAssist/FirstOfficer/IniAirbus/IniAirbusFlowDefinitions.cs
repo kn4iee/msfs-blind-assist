@@ -11,12 +11,13 @@ using S = IniAirbusStateEvaluator;
 /// iniBuilds A330-200 (MSFS 2024) First Officer flows — the Airbus phases of the other Airbus profiles
 /// (FBWA320/HWA330: Electrical Power Up through Securing), built from <see cref="IniAirbusKeys"/>.
 ///
-/// SOURCES. Order: the simulator's own procedures for each phase (plan 04's order file, copied to
-/// tests/MSFSBlindAssist.Tests/A330/Fixtures/p06_procedure_order.json; IniAirbusProcedureOrderTests pins
-/// each flow and checklist against it). One order is kept against them: external power goes off after the
-/// APU flap (FOA-10). The engines start 1 then 2 (<see cref="IniAirbusKeys.StartOrder"/>). A step the simulator's procedures lack is kept where the other Airbus
-/// profiles have it and the aircraft has the control (FOA-8/FOA-10/FOA-11,
-/// docs/invariants/first-officer-airbus.md).
+/// ORDER: the FlyByWire A32NX First Officer's (the owner, 2026-12-03): each flow keeps the A32NX flow's order for the
+/// steps both have (FbwA320FlowDefinitions), and an A330 step the A32NX lacks sits beside the A32NX step nearest in
+/// purpose. One place is kept against it: Shutdown keeps the beacon on until every engine reads stopped, as the beacon
+/// line's tick does, where the A32NX switches it off before its engines-stopped wait. Securing waits for the APU flap
+/// before external power goes, as the A32NX's (FOA-10). The engines start 1 then 2 (<see cref="IniAirbusKeys.StartOrder"/>),
+/// and After Start, not Engine Start, sets the selector back to NORM, as on the A32NX. IniAirbusA320ParityTests pins
+/// the order, flows and checklists alike.
 ///
 /// WORDS: the FlyByWire A32NX First Officer's (the owner, 2026-12-03): each step says the words of the A32NX flow's step
 /// with the same id (FbwA320FlowDefinitions), and so does every line beside it that names a control (leave-alone,
@@ -27,10 +28,11 @@ using S = IniAirbusStateEvaluator;
 /// ENGINE START AND SHUTDOWN are the First Officer's (2026-10-28, owner): start selector IGN START (read
 /// back, Stop), then each master ON (read back, Stop) and a wait for that engine to read STARTED — its
 /// own ENGINE_n_AVAIL held, with N2 steady, for 3 s (Stop on a 180 s timeout, the master left ON for the
-/// Captain to judge) — before the next; then the selector NORM. Shutdown cuts the masters only on the
-/// ground, with the parking brake read SET and the APU or ground power on the buses. The master and
-/// selector writes are measured on the ground (2026-11-19: an engine 2 start with them reached AVAIL);
-/// this flow itself is not yet flown (IniAirbusKeys).
+/// Captain to judge) — before the next. After Start then sets the selector NORM (AS_MODE_NORM, read back in
+/// the same start window). Shutdown cuts the masters only on the ground, with the parking brake read SET and
+/// the APU or ground power on the buses, and waits for every engine to read stopped before the beacon and the
+/// fuel pumps go off. The master and selector writes are measured on the ground (2026-11-19: an engine 2 start
+/// with them reached AVAIL); this flow itself is not yet flown (IniAirbusKeys).
 ///
 /// WHAT THE FIRST OFFICER DOES NOT DO HERE, and why (each is a Captain reminder, never a write):
 /// <list type="bullet">
@@ -75,23 +77,22 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildElectricalPowerUp(IniAirbusKeys k) => new()
     {
         Id = "ELECTRICAL_POWER_UP", Name = "Electrical Power Up",
-        Description = "Safety checks, batteries on, external power if available, cockpit lights, nav lights.",
+        Description = "Safety checks, batteries on, external power if available, nav and logo lights, then the cockpit, dome and standby compass lights.",
         RelatedChecklistGroupIds = new[] { "ELEC_POWER_UP" },
         Steps = Steps(
             EnginesStoppedGuard("EPU_ENGINES_STOPPED"),
             // ...and never airborne (FO-25), as its master ticks require: with both engines out in flight
             // the masters are what a relight needs. Links no line (the Headwind A330's EPU_ON_GROUND).
             OnGroundGuard("EPU_ON_GROUND"),
-            // cold and dark only (behind the guards above): every master OFF and the selector NORM
+            // the A32NX's order (IniAirbusA320ParityTests). Cold and dark only (behind the guards above): every master OFF
+            // and the selector NORM
             Masters(n => Done(Skip(SW($"EPU_CHK_MASTER{n}", $"Engine {n} master: OFF", k.Master(n), 0),
                 s => s.IsPosition(k.Master(n), 0)), $"EPU_CHK_MASTER{n}")),
             Done(Skip(SW("EPU_CHK_MODE", "Engine mode selector: NORM", k.EngineModeSelector, IniAirbusKeys.ModeNorm),
                 s => s.IsPosition(k.EngineModeSelector, IniAirbusKeys.ModeNorm)), "EPU_CHK_MODE"),
-            // read-only safety checks: the lever and the brake are the Captain's to move
+            // read only: the lever is the Captain's to move
             Done(Skip(WaitForField("EPU_CHK_GEAR", "Gear lever: DOWN", IniAirbusKeys.GearLever, v => v > 0.5, 5),
                 s => s.GetValue(IniAirbusKeys.GearLever) > 0.5), "EPU_CHK_GEAR"),
-            Done(Skip(WaitForField("EPU_CHK_PARK", "Parking brake: ON", IniAirbusKeys.ParkingBrake, v => v > 0.5, 5),
-                s => s.GetValue(IniAirbusKeys.ParkingBrake) > 0.5), "EPU_CHK_PARK"),
             // the wipers, one group step as the Fenix's: both read back on their own switch (CPT_WIPER_SWITCH and
             // FO_WIPER_SWITCH, the latter measured to follow its switch 2026-12-01), a wiper that never moves named by the
             // executor; already set when both read Off
@@ -99,6 +100,9 @@ public static class IniAirbusFlowDefinitions
                 s => s.GetValue(S.WipersOff) > 0.5), "EPU_CHK_WIPERS"),
             Done(Skip(SW("EPU_CHK_WXR", "Weather radar: OFF", k.WxSystem, 1),
                 s => s.IsPosition(k.WxSystem, 1)), "EPU_CHK_WXR"),
+            // read only, after the radar as the A32NX's: the brake is the Captain's to set
+            Done(Skip(WaitForField("EPU_CHK_PARK", "Parking brake: ON", IniAirbusKeys.ParkingBrake, v => v > 0.5, 5),
+                s => s.GetValue(IniAirbusKeys.ParkingBrake) > 0.5), "EPU_CHK_PARK"),
             Done(Skip(Multi("EPU_BATS", "Batteries: AUTO", k.Batteries.Select(b => (b, (int?)1)).ToArray()),
                 s => s.GetValue(S.BatteriesOn) > 0.5), "EPU_BATS"),
             // external power only when its AVAIL lamp reads lit; left alone (said so) when it reads dark. "External power
@@ -107,34 +111,28 @@ public static class IniAirbusFlowDefinitions
                     s => s.GetValue(S.ExtPowerOn) > 0.5),
                 s => s.GetValue(S.ExtPowerAvailable) is var a && !double.IsNaN(a) && a < 0.5,
                 "No external power available. External power A left off."), "EPU_EXTPWR"),
+            // the nav and logo lights right after external power, as the A32NX's
+            Done(Skip(SW("EPU_NAVLOGO", "Nav and logo lights: ON", k.NavLogo, 1),
+                s => s.GetValue(k.NavLogo) < 1.5), "EPU_NAVLOGO"),
             // the annunciator lights bright, the A32NX's EPU_COCKPITLT (its words and id)
             Done(Skip(SW("EPU_COCKPITLT", "Cockpit lights: set", k.AnnLights, 1),
                 s => s.IsPosition(k.AnnLights, 1)), "EPU_COCKPITLT"),
             Done(Skip(DomeBright("EPU_DOME", k), s => s.GetValue(S.DomeBright) > 0.5), "EPU_DOME"),
             Done(Skip(SW("EPU_STBYCOMPASS", "Standby compass light: ON", k.StbyCompassLight, 1),
-                s => s.IsOn(k.StbyCompassLight)), "EPU_STBYCOMPASS"),
-            // the nav and logo lights last: the simulator's cockpit preparation sets them, after the preliminary one's dome
-            // and standby compass (IniAirbusProcedureOrderTests)
-            Done(Skip(SW("EPU_NAVLOGO", "Nav and logo lights: ON", k.NavLogo, 1),
-                s => s.GetValue(k.NavLogo) < 1.5), "EPU_NAVLOGO"))
+                s => s.IsOn(k.StbyCompassLight)), "EPU_STBYCOMPASS"))
     };
 
     // -----------------------------------------------------------------------
     private static Flow BuildPreflight(IniAirbusKeys k) => new()
     {
         Id = "PREFLIGHT", Name = "Preflight",
-        Description = "Cockpit preparation: APU fire test and crossbleed, recorder ground control, IRS, oxygen, lights and signs, air conditioning, engine fire test, transponder, flight directors.",
+        Description = "Cockpit preparation: recorder ground control, IRS, crew oxygen, APU and engine fire tests, ECAM door page, packs, crossbleed, pack flow, hot air, cabin pressure mode, exterior lights and signs, altitude reporting, TCAS traffic, flight directors, then the Captain's setup.",
         RelatedChecklistGroupIds = new[] { "PREFLIGHT" },
         Steps = Steps(
-            // in the simulator's order (IniAirbusProcedureOrderTests): the preliminary cockpit preparation's APU fire test and
-            // crossbleed first, then the cockpit preparation, which opens with recorder ground control.
-            // The APU fire test, the First Officer's as the Fenix's (measured 2026-11-30: its key held lit INI_APU_FIRE_TEST
-            // with the master warning and the ECAM APU page, and its release cleared them): held for the panel's own hold,
-            // done once the test reads lit during it (IniAirbusActionExecutor)
-            Done(SW("PF_FIRE_APU", "APU fire test", k.ApuFireTest, 1), "PF_FIRE_APU"),
-            Done(Skip(SW("PF_XBLEED", "Crossbleed: AUTO", k.CrossBleed, 1),
-                s => s.IsPosition(k.CrossBleed, 1)), "PF_XBLEED"),
-            // recorder ground control, as the Headwind A330's: read on its own state, INI_GND_CTL (IniAirbusKeys.StateReads,
+            // the A32NX's order (IniAirbusA320ParityTests): recorder ground control, the IRS and the crew oxygen, the fire
+            // tests and the door page, the air conditioning and the cabin pressure, the exterior lights and signs, the
+            // transponder and the flight directors, then the Captain's items.
+            // Recorder ground control, as the Headwind A330's: read on its own state, INI_GND_CTL (IniAirbusKeys.StateReads,
             // measured 2026-11-30), so already set when it reads On, and the write read back there
             Done(Skip(SW("PF_GNDCTL", "Recorder ground control: ON", k.CvrGndCtl, 1),
                 s => s.IsPosition(k.CvrGndCtl, 1)), "PF_GNDCTL"),
@@ -144,6 +142,28 @@ public static class IniAirbusFlowDefinitions
                 s => s.GetValue(S.IrsNav) > 0.5), "PF_IRS"),
             Done(Skip(SW("PF_OXY", "Crew oxygen supply: ON", k.CrewOxygen, 1),
                 s => s.IsOn(k.CrewOxygen)), "PF_OXY"),
+            // The fire tests together after the oxygen, as the A32NX's. The APU fire test, the First Officer's as the Fenix's
+            // (measured 2026-11-30: its key held lit INI_APU_FIRE_TEST with the master warning and the ECAM APU page, and its
+            // release cleared them): held for the panel's own hold, done once the test reads lit during it
+            // (IniAirbusActionExecutor)
+            Done(SW("PF_FIRE_APU", "APU fire test", k.ApuFireTest, 1), "PF_FIRE_APU"),
+            // the engine fire test, as the APU's (measured the same day: INI_ENG_FIRE_TEST, the ECAM ENG page). ONE key on this
+            // aircraft (INI_ENG1_FIRE_TEST and INI_ENG2_FIRE_TEST stayed 0), so one step where the A32NX has one per engine
+            Done(SW("PF_FIRE_ENG", "Engine fire test", k.EngFireTest, 1), "PF_FIRE_ENG"),
+            // the door page after the fire tests, as the A32NX's
+            Done(SW("PF_ECAMDOOR", "ECAM page: door", IniAirbusActionExecutor.EcamPagePrefix + "DOOR", 1), "PF_ECAMDOOR"),
+            // the air conditioning, crossbleed after the packs as the A32NX's, then the cabin pressure
+            Done(Skip(Multi("PF_PACKS", "Packs 1 and 2: ON", k.Packs.Select(p => (p, (int?)1)).ToArray()),
+                s => s.GetValue(S.PacksOn) > 0.5), "PF_PACKS"),
+            Done(Skip(SW("PF_XBLEED", "Crossbleed: AUTO", k.CrossBleed, 1),
+                s => s.IsPosition(k.CrossBleed, 1)), "PF_XBLEED"),
+            Done(Skip(SW("PF_PACKFLOW", "Pack flow: NORMAL", k.PackFlow, 1),
+                s => s.IsPosition(k.PackFlow, 1)), "PF_PACKFLOW"),
+            Done(Skip(Multi("PF_HOTAIR", "Hot air: ON", k.HotAir.Select(h => (h, (int?)1)).ToArray()),
+                s => s.GetValue(S.HotAirOn) > 0.5), "PF_HOTAIR"),
+            Done(Skip(SW("PF_PRESSMODE", "Cabin pressure mode: AUTO", k.PressMode, IniAirbusKeys.PressAuto),
+                s => s.IsPosition(k.PressMode, IniAirbusKeys.PressAuto)), "PF_PRESSMODE"),
+            // the exterior lights and signs after the cabin pressure, as the A32NX's
             Done(Skip(SW("PF_STROBE", "Strobes: AUTO", k.Strobe, 1),
                 s => s.IsPosition(k.Strobe, 1)), "PF_STROBE"),
             Done(Skip(SW("PF_WING_LT", "Wing lights: OFF", k.WingLights, 0),
@@ -152,18 +172,6 @@ public static class IniAirbusFlowDefinitions
                 s => s.IsPosition(k.NoSmoking, 1)), "PF_NOSMOKE"),
             Done(Skip(SW("PF_EMEREXIT", "Emergency exit lights: ARM", k.EmerExit, 1),
                 s => s.IsPosition(k.EmerExit, 1)), "PF_EMEREXIT"),
-            // the air conditioning where the cockpit preparation sets the pack flow, after the signs
-            Done(Skip(Multi("PF_PACKS", "Packs 1 and 2: ON", k.Packs.Select(p => (p, (int?)1)).ToArray()),
-                s => s.GetValue(S.PacksOn) > 0.5), "PF_PACKS"),
-            Done(Skip(SW("PF_PACKFLOW", "Pack flow: NORMAL", k.PackFlow, 1),
-                s => s.IsPosition(k.PackFlow, 1)), "PF_PACKFLOW"),
-            Done(Skip(Multi("PF_HOTAIR", "Hot air: ON", k.HotAir.Select(h => (h, (int?)1)).ToArray()),
-                s => s.GetValue(S.HotAirOn) > 0.5), "PF_HOTAIR"),
-            Done(Skip(SW("PF_PRESSMODE", "Cabin pressure mode: AUTO", k.PressMode, IniAirbusKeys.PressAuto),
-                s => s.IsPosition(k.PressMode, IniAirbusKeys.PressAuto)), "PF_PRESSMODE"),
-            // the engine fire test, as the APU's (measured the same day: INI_ENG_FIRE_TEST, the ECAM ENG page). ONE key on this
-            // aircraft (INI_ENG1_FIRE_TEST and INI_ENG2_FIRE_TEST stayed 0), so one step where the A32NX has one per engine
-            Done(SW("PF_FIRE_ENG", "Engine fire test", k.EngFireTest, 1), "PF_FIRE_ENG"),
             // a normal step as the Fenix's: its read is its own input event, the only state the aircraft keeps for the switch
             // (measured 2026-12-01: switching it Off changed no L:var and the transponder kept reporting ALT), so it is already
             // set when that reads On, done once it reads On after the write, and failed otherwise
@@ -174,8 +182,6 @@ public static class IniAirbusFlowDefinitions
             // both flight directors in one step, where the A32NX has PF_FD1 and PF_FD2
             Done(Skip(Multi("PF_FDS", "Flight directors 1 and 2: ON", (k.CaptFd, 1), (k.FoFd, 1)),
                 s => s.GetValue(S.FdsOn) > 0.5), "PF_FDS"),
-            // the door page last, where the cockpit preparation's ECAM pages are
-            Done(SW("PF_ECAMDOOR", "ECAM page: door", IniAirbusActionExecutor.EcamPagePrefix + "DOOR", 1), "PF_ECAMDOOR"),
             Captain("PF_BARO", "Set QNH on both altimeters and the standby altimeter"),
             Captain("PF_FCUALT", "Set the initial cleared altitude on the FCU"),
             Captain("PF_SQUAWK", "Set the squawk code"),
@@ -189,7 +195,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildBeforeStart(IniAirbusKeys k) => new()
     {
         Id = "BEFORE_START", Name = "Before Start",
-        Description = "ECAM APU page, APU start, APU bleed, fuel pumps, external power off, seat belts, beacon, FCU managed modes.",
+        Description = "ECAM APU page, APU start, APU bleed, fuel pumps, external power off, seatbelt signs, beacon, FCU managed modes, then the Captain's items before pushback.",
         RelatedChecklistGroupIds = new[] { "BEFORE_START" },
         Steps = Steps(
             Done(SW("BS_ECAMAPU", "ECAM page: APU", IniAirbusActionExecutor.EcamPagePrefix + "APU", 1), "BS_ECAMAPU"),
@@ -269,14 +275,12 @@ public static class IniAirbusFlowDefinitions
             steps.Add(Done(WaitForField($"ES_ENG{n}_WAIT", StartWaitLabel(n), S.StartedField(n), v => v > 0.5, 180,
                 onTimeout: FlowStepFailurePolicy.Stop), $"ES_ENG{n}_RUN"));
         }
-        // every engine started: the selector back to NORM (After Start checks it again), in AS_MODE_NORM's words
-        steps.Add(Skip(SW("ES_MODE_NORM", "Engine mode selector: NORM", k.EngineModeSelector, IniAirbusKeys.ModeNorm),
-            s => s.IsPosition(k.EngineModeSelector, IniAirbusKeys.ModeNorm)));
+        // the flow ends with the engines running, as the A32NX's: After Start sets the selector back to NORM (AS_MODE_NORM)
         return new Flow
         {
             Id = "ENGINE_START", Name = "Engine Start",
-            Description = $"ECAM engine page, engine mode IGN START, then engines {order}, one at a time, each waited "
-                + "until it runs steadily, then the engine mode NORM.",
+            Description = $"On the ground only, with the engine covers off: ECAM engine page, engine mode selector IGN START, "
+                + $"then engines {order}, one at a time, each master on and waited until the engine runs steadily.",
             RelatedChecklistGroupIds = new[] { "ENGINE_START" },
             Steps = Steps(steps.ToArray()),
         };
@@ -296,19 +300,19 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildAfterStart(IniAirbusKeys k) => new()
     {
         Id = "AFTER_START", Name = "After Start",
-        Description = "On the ground only: engine mode NORM, APU bleed off, anti-ice for the Captain, APU off, ground spoilers armed, rudder trim reset, takeoff flaps from the plan, nose light taxi, pitch trim for the Captain, lights dim, ECAM status.",
+        Description = "On the ground only: engine mode selector NORM, APU bleed off, APU master off, ground spoilers armed, rudder trim reset, takeoff flaps from the plan, nose light taxi, anti-ice and pitch trim for the Captain, cockpit lights dim, dome light off, ECAM status page.",
         RelatedChecklistGroupIds = new[] { "AFTER_START" },
         Steps = Steps(
             // on the ground only, read only, Stop: the arm and the take-off flaps below move real controls (an A330
             // difference from the Fenix, on purpose). Links no line
             OnGroundGuard("AS_ON_GROUND"),
+            // the A32NX's order (IniAirbusA320ParityTests). The selector back to NORM after the start, as the A32NX's: the
+            // Engine Start flow ends with the engines running. Read back by the executor in the start window, which goes by
+            // the key (IniAirbusActionExecutor.ReadBackWindowMs)
             Done(Skip(SW("AS_MODE_NORM", "Engine mode selector: NORM", k.EngineModeSelector, IniAirbusKeys.ModeNorm),
                 s => s.IsPosition(k.EngineModeSelector, IniAirbusKeys.ModeNorm)), "AS_MODE_NORM"),
             Done(Skip(SW("AS_APUBLEED_OFF", "APU bleed: OFF", k.ApuBleed, 0),
                 s => s.IsPosition(k.ApuBleed, 0)), "AS_APUBLEED_OFF"),
-            // the anti-ice where the simulator's after engines start sets it, between the APU bleed and the APU master
-            // (IniAirbusProcedureOrderTests)
-            Captain("AS_ANTIICE", "Set engine and wing anti-ice as required"),
             Done(Skip(SW("AS_APUMASTER_OFF", "APU master: OFF", k.ApuMaster, 0),
                 s => s.IsPosition(k.ApuMaster, 0)), "AS_APUMASTER_OFF"),
             // the ground-spoiler arm, the Fenix's and the A32NX's AS_SPOILERS_ARM (no leave-alone, as theirs has none): the
@@ -330,6 +334,8 @@ public static class IniAirbusFlowDefinitions
             Skip(Captain("AS_FLAPS_CAPT", "Flaps: set for takeoff"), s => S.IsTakeoffFlaps(s.GetValue(IniAirbusKeys.Flaps))),
             Done(Skip(SW("AS_NOSE_TAXI", "Nose light: TAXI", k.NoseLight, 1),
                 s => s.IsPosition(k.NoseLight, 1)), "AS_NOSE_TAXI"),
+            // the anti-ice after the nose light, as the A32NX's
+            Captain("AS_ANTIICE", "Set engine and wing anti-ice as required"),
             Captain("AS_PITCHTRIM", "Set pitch trim per the loadsheet"),
             // the annunciator lights dim, the A32NX's AS_COCKPITLT (its words and id)
             Done(Skip(SW("AS_COCKPITLT", "Cockpit lights: dim", k.AnnLights, 2),
@@ -373,20 +379,20 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildLineup(IniAirbusKeys k) => new()
     {
         Id = "LINEUP", Name = "Line-up",
-        Description = "Cabin call, strobes, TCAS TA/RA, nose, runway turn-off and landing lights, then the takeoff clearance reminder.",
+        Description = "Cabin call, TCAS TA/RA, strobes on, runway turn-off lights on, nose light takeoff, landing lights on, then the takeoff clearance reminder.",
         RelatedChecklistGroupIds = new[] { "LINEUP" },
         Steps = Steps(
+            // the A32NX's order (IniAirbusA320ParityTests): the cabin call, as the A32NX's Call All, then TCAS, the strobes,
+            // the runway turn-off lights, the nose light and the landing lights
             Also(Done(SW("LU_CABIN", "Advise the cabin crew for takeoff (call all)", k.CabinCallAll, 1), "LU_CABIN"), "LUC_CABIN"),
-            // in the simulator's order (IniAirbusProcedureOrderTests): its runway line-up sets the strobes before TCAS, and its
-            // take-off the nose light, the runway turn-off lights, then the landing lights
-            Done(Skip(SW("LU_STROBE", "Strobes: ON", k.Strobe, 0),
-                s => s.IsPosition(k.Strobe, 0)), "LU_STROBE"),
             Also(Done(Skip(SW("LU_TCAS", "TCAS: TA/RA", k.TcasMode, 2),
                 s => s.IsPosition(k.TcasMode, 2)), "LU_TCAS"), "LUC_TCAS"),
-            Done(Skip(SW("LU_NOSE_TO", "Nose light: TAKEOFF", k.NoseLight, 0),
-                s => s.IsPosition(k.NoseLight, 0)), "LU_NOSE_TO"),
+            Done(Skip(SW("LU_STROBE", "Strobes: ON", k.Strobe, 0),
+                s => s.IsPosition(k.Strobe, 0)), "LU_STROBE"),
             Done(Skip(SW("LU_TURNOFF", "Runway turn-off lights: ON", k.RunwayTurnoff, 1),
                 s => s.IsOn(k.RunwayTurnoff)), "LU_TURNOFF"),
+            Done(Skip(SW("LU_NOSE_TO", "Nose light: TAKEOFF", k.NoseLight, 0),
+                s => s.IsPosition(k.NoseLight, 0)), "LU_NOSE_TO"),
             Done(Skip(SW("LU_LANDING_LT", "Landing lights: ON", k.LandingLight, 1),
                 s => s.IsOn(k.LandingLight)), "LU_LANDING_LT"),
             Captain("LU_CLEARANCE", "Obtain takeoff clearance"))
@@ -417,7 +423,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildDescent(IniAirbusKeys k) => new()
     {
         Id = "DESCENT", Name = "Descent",
-        Description = "Seat belts on; landing autobrake and the descent preparation are Captain items.",
+        Description = "The landing autobrake for the Captain, seatbelt signs on, then the descent preparation for the Captain.",
         RelatedChecklistGroupIds = new[] { "DESCENT" },
         Steps = Steps(
             // FO-14: the landing autobrake is always the Captain's
@@ -432,7 +438,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildApproach(IniAirbusKeys k) => new()
     {
         Id = "APPROACH", Name = "Approach",
-        Description = "LS on both sides, seat belts on, notify the cabin, approach reminders.",
+        Description = "LS captain and first officer on, seat belts on, notify the cabin crew for landing, then the Captain's altimeters, minimums and engine mode selector.",
         RelatedChecklistGroupIds = new[] { "APPROACH" },
         Steps = Steps(
             // both LS in one step, where the A32NX has AP_LS1 and AP_LS2
@@ -475,7 +481,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildAfterLanding(IniAirbusKeys k) => new()
     {
         Id = "AFTER_LANDING", Name = "After Landing",
-        Description = "Clean up after vacating, on the ground only: spoilers disarmed, flaps up, landing lights, strobes, nose light, radar, APU start, anti-ice off.",
+        Description = "Clean up after vacating, on the ground only: ground spoilers disarm, flaps up, weather radar and predictive windshear off, strobes AUTO, landing lights off, nose light taxi, APU start, engine and wing anti-ice off.",
         RelatedChecklistGroupIds = new[] { "AFTER_LANDING" },
         Steps = Steps(
             // on the ground only, read only, Stop: started in flight, the disarm and the flaps up below would move real
@@ -489,20 +495,20 @@ public static class IniAirbusFlowDefinitions
             // read back by the executor
             Done(Skip(SW("AL_FLAPS_UP", "Flaps: UP", IniAirbusKeys.Flaps, 0),
                 s => s.IsPosition(IniAirbusKeys.Flaps, 0)), "AL_FLAPS_UP"),
-            // in the simulator's after-landing order (IniAirbusProcedureOrderTests): the landing lights, the strobes and the
-            // nose light, then the radar and predictive windshear, then the APU and the anti-ice
-            Done(Skip(SW("AL_LANDING_OFF", "Landing lights: OFF", k.LandingLight, 0),
-                s => s.IsPosition(k.LandingLight, 0)), "AL_LANDING_OFF"),
-            Done(Skip(SW("AL_STROBE_AUTO", "Strobes: AUTO", k.Strobe, 1),
-                s => s.IsPosition(k.Strobe, 1)), "AL_STROBE_AUTO"),
-            Done(Skip(SW("AL_NOSE_TAXI", "Nose light: TAXI", k.NoseLight, 1),
-                s => s.IsPosition(k.NoseLight, 1)), "AL_NOSE_TAXI"),
+            // the A32NX's order (IniAirbusA320ParityTests): the radar and predictive windshear, then the strobes, the landing
+            // lights and the nose light, then the APU and the anti-ice
             Done(Skip(SW("AL_WXR_OFF", "Weather radar: OFF", k.WxSystem, 1),
                 s => s.IsPosition(k.WxSystem, 1)), "AL_WXR_OFF"),
             Done(Skip(SW("AL_PWS_OFF", "Predictive windshear: OFF", k.Pws, IniAirbusKeys.PwsOff),
                 s => s.IsPosition(k.Pws, IniAirbusKeys.PwsOff)), "AL_PWS_OFF"),
             Done(Skip(WaitForField("AL_WXR_PWS_CHECK", "Radar and predictive windshear: OFF", S.WxrPwsOff, v => v > 0.5, 5),
                 s => s.GetValue(S.WxrPwsOff) > 0.5), "ALC_WXR"),
+            Done(Skip(SW("AL_STROBE_AUTO", "Strobes: AUTO", k.Strobe, 1),
+                s => s.IsPosition(k.Strobe, 1)), "AL_STROBE_AUTO"),
+            Done(Skip(SW("AL_LANDING_OFF", "Landing lights: OFF", k.LandingLight, 0),
+                s => s.IsPosition(k.LandingLight, 0)), "AL_LANDING_OFF"),
+            Done(Skip(SW("AL_NOSE_TAXI", "Nose light: TAXI", k.NoseLight, 1),
+                s => s.IsPosition(k.NoseLight, 1)), "AL_NOSE_TAXI"),
             Skip(SW("AL_APU_MASTER", "APU master: ON", k.ApuMaster, 1),
                 s => s.IsOn(k.ApuMaster) || IniAirbusActionExecutor.IsApuAvailable(s.GetValue(k.ApuAvailLamp))),
             Skip(Wait("AL_APU_DWELL", "Waiting before APU start", 3),
@@ -519,7 +525,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildShutdown(IniAirbusKeys k) => new()
     {
         Id = "SHUTDOWN", Name = "Shutdown",
-        Description = "Parking brake and APU bleed, the engine masters off once the APU or ground power is on; then once every engine reads stopped: seat belts, beacon, wing lights, fuel pumps, transponder, lights.",
+        Description = "On the ground only: parking brake, APU bleed on, the engine masters off once the APU or external power is on, transponder and TCAS standby, LS off, seatbelt signs off; then, once every engine reads stopped, beacon, wing lights and fuel pumps off, nose and runway turn-off lights off, cockpit lights and dome light bright, ECAM door page.",
         RelatedChecklistGroupIds = new[] { "SHUTDOWN" },
         Steps = Steps(
             OnGroundGuard("SD_ON_GROUND"),
@@ -537,22 +543,8 @@ public static class IniAirbusFlowDefinitions
             Masters(n => Requires(Done(Skip(SW($"SD_ENG{n}_OFF", $"Engine {n} master: OFF", k.Master(n), 0),
                     s => s.IsPosition(k.Master(n), 0)), $"SD_ENG{n}_OFF"),
                 "SD_PARKBRAKE", $"Parking brake not read set, so engine {n} master stays on.")),
-            // nothing below runs until every engine reads stopped: the fuel pumps go off only then
-            Done(WaitForField("SD_ENGINES_OFF", "Engines stopped", S.EnginesOff, v => v > 0.5, 120,
-                onTimeout: FlowStepFailurePolicy.Stop), "SD_ENGINES_OFF"),
-            // in the simulator's parking order (IniAirbusProcedureOrderTests): the seat belts, the beacon, the wing lights and
-            // the fuel pumps, then the transponder; TCAS and the LS stay with the transponder
-            Done(Skip(SW("SD_SEATBELTS_OFF", "Seatbelt signs: OFF", k.SeatBelts, 0),
-                s => s.GetValue(S.SeatBeltsOff) > 0.5), "SD_SEATBELTS_OFF"),
-            Done(Skip(SW("SD_BEACON_OFF", "Beacon: OFF", k.Beacon, 0),
-                s => s.IsPosition(k.Beacon, 0)), "SD_BEACON_OFF"),
-            Done(Skip(SW("SD_WING_LT_OFF", "Wing lights: OFF", k.WingLights, 0),
-                s => s.IsPosition(k.WingLights, 0)), "SD_WING_LT_OFF"),
-            // as Before Start's: the wing pumps read back, then the centre pumps, which alone carry the line
-            Skip(Multi("SD_FUELPUMPS_OFF_WING", "Fuel pumps: OFF", WingPumps(k).Select(p => (p.Key, (int?)p.Off)).ToArray()),
-                s => WingPumps(k).All(p => s.IsPosition(p.Key, p.Off))),
-            Done(NotFittedPasses(EchoStep(Multi("SD_FUELPUMPS_OFF", "Center tank pumps: OFF", CentrePumps(k).Select(p => (p.Key, (int?)p.Off)).ToArray()),
-                "SD_FUELPUMPS_OFF_WING", "Center tank pumps OFF")), "SD_FUELPUMPS_OFF"),
+            // the A32NX's order (IniAirbusA320ParityTests): the transponder, TCAS and the LS right after the masters, then
+            // the seat belts
             Done(Skip(SW("SD_XPDR_STBY", "Transponder: STANDBY", k.XpdrMode, 0),
                 s => s.IsPosition(k.XpdrMode, 0)), "SD_XPDR_STBY"),
             Done(Skip(SW("SD_TCAS_STBY", "TCAS: STANDBY", k.TcasMode, 0),
@@ -560,6 +552,23 @@ public static class IniAirbusFlowDefinitions
             // both LS in one step, where the A32NX has SD_LS1 and SD_LS2
             Done(Skip(Multi("SD_LS_OFF", "LS captain and first officer: OFF", (k.CaptLs, 0), (k.FoLs, 0)),
                 s => s.GetValue(S.LsOff) > 0.5), "SD_LS_OFF"),
+            Done(Skip(SW("SD_SEATBELTS_OFF", "Seatbelt signs: OFF", k.SeatBelts, 0),
+                s => s.GetValue(S.SeatBeltsOff) > 0.5), "SD_SEATBELTS_OFF"),
+            // nothing below runs until every engine reads stopped (FO-25): the beacon and the fuel pumps go off only then.
+            // The one place kept against the A32NX, which switches its beacon off before this wait: the beacon line's tick is
+            // left alone until the engines read stopped (IniAirbusChecklistDefinitions), so the flow and the tick agree
+            Done(WaitForField("SD_ENGINES_OFF", "Engines stopped", S.EnginesOff, v => v > 0.5, 120,
+                onTimeout: FlowStepFailurePolicy.Stop), "SD_ENGINES_OFF"),
+            Done(Skip(SW("SD_BEACON_OFF", "Beacon: OFF", k.Beacon, 0),
+                s => s.IsPosition(k.Beacon, 0)), "SD_BEACON_OFF"),
+            // the wing lights off beside the beacon: the A330's own, from the simulator's parking procedure (the A32NX has none)
+            Done(Skip(SW("SD_WING_LT_OFF", "Wing lights: OFF", k.WingLights, 0),
+                s => s.IsPosition(k.WingLights, 0)), "SD_WING_LT_OFF"),
+            // as Before Start's: the wing pumps read back, then the centre pumps, which alone carry the line
+            Skip(Multi("SD_FUELPUMPS_OFF_WING", "Fuel pumps: OFF", WingPumps(k).Select(p => (p.Key, (int?)p.Off)).ToArray()),
+                s => WingPumps(k).All(p => s.IsPosition(p.Key, p.Off))),
+            Done(NotFittedPasses(EchoStep(Multi("SD_FUELPUMPS_OFF", "Center tank pumps: OFF", CentrePumps(k).Select(p => (p.Key, (int?)p.Off)).ToArray()),
+                "SD_FUELPUMPS_OFF_WING", "Center tank pumps OFF")), "SD_FUELPUMPS_OFF"),
             Done(Skip(SW("SD_NOSE_OFF", "Nose light: OFF", k.NoseLight, 2),
                 s => s.IsPosition(k.NoseLight, 2)), "SD_NOSE_OFF"),
             Done(Skip(SW("SD_TURNOFF_OFF", "Runway turn-off lights: OFF", k.RunwayTurnoff, 0),
@@ -575,18 +584,22 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildSecure(IniAirbusKeys k) => new()
     {
         Id = "SECURE", Name = "Securing",
-        Description = "Oxygen, ADIRS off, APU off, wait for the APU flap, external power off, emergency lights, signs, batteries off, then the dome and standby compass lights off.",
+        Description = "On the ground with every engine stopped: IRS off, crew oxygen off, emergency exit lights and no smoking off, APU bleed and APU master off, a wait for the APU flap, external power off, batteries off, then the dome and standby compass lights off.",
         RelatedChecklistGroupIds = new[] { "SECURE", "SECURING_CL" },
         Steps = Steps(
             OnGroundGuard("SC_ON_GROUND"),
             EnginesStoppedGuard("SC_ENGINES_STOPPED"),
-            // in the simulator's securing order (IniAirbusProcedureOrderTests), behind the guards: the crew oxygen, the
-            // ADIRS, the APU bleed and master, external power (kept after the APU flap, FOA-10, where the simulator's
-            // procedure has it before the APU master), the emergency exit lights, no smoking, then the batteries
-            Also(Done(Skip(SW("SC_OXY", "Crew oxygen supply: OFF", k.CrewOxygen, 0),
-                s => s.IsPosition(k.CrewOxygen, 0)), "SC_OXY"), "SCC_OXY"),
+            // the A32NX's order (IniAirbusA320ParityTests), behind the guards: the IRS, the crew oxygen, the emergency exit
+            // lights and no smoking, the APU bleed and master, the APU flap wait, external power (after the flap, FOA-10),
+            // then the batteries
             Done(Skip(Multi("SC_ADIRS", "IRS 1, 2 and 3: OFF", k.IrsModeReads.Select(i => (i, (int?)0)).ToArray()),
                 s => s.GetValue(S.IrsOff) > 0.5), "SC_ADIRS"),
+            Also(Done(Skip(SW("SC_OXY", "Crew oxygen supply: OFF", k.CrewOxygen, 0),
+                s => s.IsPosition(k.CrewOxygen, 0)), "SC_OXY"), "SCC_OXY"),
+            Also(Done(Skip(SW("SC_EMEREXIT", "Emergency exit lights: OFF", k.EmerExit, 2),
+                s => s.IsPosition(k.EmerExit, 2)), "SC_EMEREXIT"), "SCC_EMEREXIT"),
+            Done(Skip(SW("SC_NOSMOKE", "No smoking: OFF", k.NoSmoking, 2),
+                s => s.IsPosition(k.NoSmoking, 2)), "SC_NOSMOKE"),
             Done(Skip(SW("SC_APUBLEED", "APU bleed: OFF", k.ApuBleed, 0),
                 s => s.IsPosition(k.ApuBleed, 0)), "SC_APUBLEED"),
             Done(Skip(SW("SC_APUMASTER", "APU master: OFF", k.ApuMaster, 0),
@@ -597,10 +610,6 @@ public static class IniAirbusFlowDefinitions
             WaitForField("SC_APU_WAIT", "APU flap to close", IniAirbusKeys.ApuFlap, v => v < 0.05, 150),
             Done(Skip(Multi("SC_EXTPWR_OFF", "External power: OFF", k.ExtPower.Select(e => (e, (int?)0)).ToArray()),
                 s => s.GetValue(S.ExtPowerOff) > 0.5), "SC_EXTPWR_OFF"),
-            Also(Done(Skip(SW("SC_EMEREXIT", "Emergency exit lights: OFF", k.EmerExit, 2),
-                s => s.IsPosition(k.EmerExit, 2)), "SC_EMEREXIT"), "SCC_EMEREXIT"),
-            Done(Skip(SW("SC_NOSMOKE", "No smoking: OFF", k.NoSmoking, 2),
-                s => s.IsPosition(k.NoSmoking, 2)), "SC_NOSMOKE"),
             Also(Done(Skip(Multi("SC_BATS", "Batteries: OFF", k.Batteries.Select(b => (b, (int?)0)).ToArray()),
                 s => s.GetValue(S.BatteriesOff) > 0.5), "SC_BATS"), "SCC_BAT"),
             Done(Skip(SW("SC_DOME", "Dome light: off", k.Dome, IniAirbusKeys.DomeOff),

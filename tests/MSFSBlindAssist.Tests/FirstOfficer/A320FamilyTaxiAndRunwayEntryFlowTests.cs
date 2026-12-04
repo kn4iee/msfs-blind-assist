@@ -44,6 +44,8 @@ public class A320FamilyTaxiAndRunwayEntryFlowTests
         "Spoilers, flaps and seat belts: set for takeoff", "Takeoff config test",
     };
 
+    // Every profile's row, the iniBuilds A330's included: the A32NX's steps in its order, said in its words (the
+    // owner, 2026-12-03, IniAirbusA320ParityTests).
     private static readonly string[] LineupSteps =
         { "LU_CABIN", "LU_TCAS", "LU_STROBE", "LU_TURNOFF", "LU_NOSE_TO", "LU_LANDING_LT", "LU_CLEARANCE" };
 
@@ -52,22 +54,6 @@ public class A320FamilyTaxiAndRunwayEntryFlowTests
         "Advise the cabin crew for takeoff (call all)", "TCAS: TA/RA", "Strobes: ON",
         "Runway turn-off lights: ON", "Nose light: TAKEOFF", "Landing lights: ON", "Obtain takeoff clearance",
     };
-
-    // The iniBuilds A330's row: the same steps in the simulator's own order (plan 06, Task 5,
-    // IniAirbusProcedureOrderTests): its runway line-up sets the strobes before TCAS, and its take-off
-    // the nose light before the runway turn-off lights. The cabin call stays first, the clearance last.
-    // Each step says the A32NX's words (IniAirbusA320ParityTests).
-    private static readonly string[] IniLineupSteps =
-        { "LU_CABIN", "LU_STROBE", "LU_TCAS", "LU_NOSE_TO", "LU_TURNOFF", "LU_LANDING_LT", "LU_CLEARANCE" };
-
-    private static readonly string[] IniLineupLabels =
-    {
-        "Advise the cabin crew for takeoff (call all)", "Strobes: ON", "TCAS: TA/RA",
-        "Nose light: TAKEOFF", "Runway turn-off lights: ON", "Landing lights: ON", "Obtain takeoff clearance",
-    };
-
-    private static (string[] Steps, string[] Labels) Lineup(string aircraft) =>
-        aircraft == "iniBuilds A330" ? (IniLineupSteps, IniLineupLabels) : (LineupSteps, LineupLabels);
 
     private sealed record FlowView(string Id, string Name, string[] Related, string[] Latches,
         string[] Steps, string[] Labels, FlowStepActionType[] Kinds);
@@ -141,8 +127,8 @@ public class A320FamilyTaxiAndRunwayEntryFlowTests
     public void The_line_up_flow_runs_the_line_up_items_and_ends_with_the_clearance_reminder(string aircraft)
     {
         var lineup = Profile(aircraft).Flows.Single(f => f.Id == "LINEUP");
-        Assert.Equal(Lineup(aircraft).Steps, lineup.Steps);
-        Assert.Equal(Lineup(aircraft).Labels, lineup.Labels);
+        Assert.Equal(LineupSteps, lineup.Steps);
+        Assert.Equal(LineupLabels, lineup.Labels);
         Assert.Equal(FlowStepActionType.CaptainReminder, lineup.Kinds[^1]);
         Assert.Equal(new[] { "LINEUP" }, lineup.Related);
         Assert.Equal(new[] { "LINEUP", "LINEUP_CL" }, lineup.Latches);
@@ -176,6 +162,6 @@ public class A320FamilyTaxiAndRunwayEntryFlowTests
     {
         var groups = Profile(aircraft).Groups.ToDictionary(g => g.Id, g => g.Items);
         Assert.Equal(new[] { "TX_AUTOBRAKE", "TX_WXR", "TX_PWS", "TX_XPDRAUTO", "TX_CONFIG" }, groups["TAXI"]);
-        Assert.Equal(Lineup(aircraft).Steps, groups["LINEUP"]);
+        Assert.Equal(LineupSteps, groups["LINEUP"]);
     }
 }

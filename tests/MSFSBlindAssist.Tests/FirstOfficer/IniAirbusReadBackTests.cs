@@ -2048,7 +2048,10 @@ public class IniAirbusReadBackTests
         var start = IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == "ENGINE_START").Steps
             .Where(s => s.ActionType == FlowStepActionType.SetSwitch
                 && !s.EventName!.StartsWith(IniAirbusActionExecutor.EcamPagePrefix, StringComparison.Ordinal)).ToList();
-        Assert.Equal(new[] { "ES_MODE", "ES_ENG1", "ES_ENG2", "ES_MODE_NORM" }, start.Select(s => s.Id));
+        Assert.Equal(new[] { "ES_MODE", "ES_ENG1", "ES_ENG2" }, start.Select(s => s.Id));
+        // the selector back to NORM is After Start's (AS_MODE_NORM, as the A32NX's): the window goes by the key, so it is
+        // read back in the start window too
+        start.Add(IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == "AFTER_START").Steps.Single(s => s.Id == "AS_MODE_NORM"));
         var windows = new IniAirbusActionExecutor(Keys);
         foreach (var s in start)
             Assert.True(windows.ReadBackWindowMs(s.EventName!) == IniAirbusActionExecutor.StartReadBackMs,
