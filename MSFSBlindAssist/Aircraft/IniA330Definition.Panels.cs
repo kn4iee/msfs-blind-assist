@@ -355,6 +355,80 @@ public partial class IniA330Definition
     /// announced by this definition and never reach that monitor, so they keep the same quiet start themselves.</summary>
     internal const int StartGraceMs = 5000;
 
+    // ---------------- controls the loaded aircraft does not have ----------------
+    // Measured 2026-12-03: the A330-300 (RR) lists 647 input events and the A330-200 649, and of the events the generated
+    // map uses the A330-300 (RR) lacks six: the centre tank pumps and transfer (AIRLINER_FUEL_CTR_L, AIRLINER_FUEL_CTR_R,
+    // AIRLINER_FUEL_CTR_XFR) and three cargo air controls (AIRLINER_CARGO_AIR_TEMP1, AIRLINER_CARGO_AIR_TEMP_MODE,
+    // AIRLINER_CARGO_TEMP_PRESEL). The A330-300 (GE) listed 647 on 2026-11-29. No aircraft is named below: a control is
+    // left out by the loaded aircraft's own list alone.
+
+    /// <summary>
+    /// True when the loaded aircraft has no such control: its list of input events has fully arrived
+    /// (<paramref name="listComplete"/>, <see cref="SimConnectManager.InputEventListComplete"/>), the control is written
+    /// through an input event, and the list (<paramref name="listed"/>) has no such event. Never while the list is not
+    /// known: with no connection, before or during an enumeration, or over a list from before the latest aircraft load,
+    /// a name the list lacks proves nothing, and every control stays.
+    /// </summary>
+    internal static bool NotFitted(string? inputEvent, bool listComplete, Func<string, bool> listed) =>
+        listComplete && !string.IsNullOrEmpty(inputEvent) && !listed(inputEvent);
+
+    /// <summary>The input event the map control <paramref name="c"/> is written through; null when it has none, or is
+    /// written by a calculator line of its own that does not name its event (APU START's writes an L:var), so a list
+    /// without that event says nothing of the control.</summary>
+    internal static string? WrittenEvent(A330ControlMap.Control c) =>
+        string.IsNullOrEmpty(c.Event) ? null
+        : !string.IsNullOrWhiteSpace(c.Rpn) && !c.Rpn.Contains(c.Event, StringComparison.OrdinalIgnoreCase) ? null
+        : c.Event;
+
+    /// <summary>
+    /// False only for a control of the generated map the loaded aircraft does not have (<see cref="NotFitted"/>, asked
+    /// of <paramref name="sim"/>'s list). True for every key that is no map control, and for every key with no manager or
+    /// no connection. The panels ask it of each control (<see cref="IsPanelControlVisible"/>); the First Officer asks it
+    /// of the controls it writes that not every aircraft has (FirstOfficer/IniAirbus, <c>IniAirbusKeys.VariantControls</c>).
+    /// The first ask over each completed enumeration logs which controls are left out (<see cref="NotFittedReport"/>).
+    /// </summary>
+    internal bool IsFitted(string key, SimConnectManager? sim)
+    {
+        if (sim is not { IsConnected: true }) return true;
+        GetVariables();   // the map's controls by key are filled with the variables
+        bool complete = sim.InputEventListComplete;
+        if (complete && NotFittedReport(sim) is { } line) Log.Info("A330", line);
+        return !_controlsByKey.TryGetValue(key, out var c) || !NotFitted(WrittenEvent(c), complete, sim.HasInputEvent);
+    }
+
+    /// <summary>A map control the loaded aircraft does not have is not offered (<see cref="IsFitted"/>): its pick could
+    /// only answer "unavailable: this aircraft does not have that control". Asked each time a panel is built, so a panel
+    /// opened while the list was still arriving shows every control until it is opened again.</summary>
+    public override bool IsPanelControlVisible(string varKey, SimConnectManager? simConnect) => IsFitted(varKey, simConnect);
+
+    /// <summary>The count of completed enumerations the controls left out were last reported for; -1: never.</summary>
+    private int _notFittedReportedFor = -1;
+
+    /// <summary>
+    /// The line for the log, once for each completed enumeration: which of the map's panel controls are left out because
+    /// <paramref name="sim"/>'s complete list has no such input event (<see cref="NotFittedLine"/>). Null while the list
+    /// is not complete, and once this list has been reported.
+    /// </summary>
+    internal string? NotFittedReport(SimConnectManager sim)
+    {
+        if (!sim.InputEventListComplete) return null;
+        int completed = sim.InputEventEnumerationsCompleted;
+        if (Interlocked.Exchange(ref _notFittedReportedFor, completed) == completed) return null;
+        var vars = GetVariables();
+        return NotFittedLine(_controlsByKey.Values
+            .Where(c => c.Kind != "status" && vars.ContainsKey(c.Key) && NotFitted(WrittenEvent(c), true, sim.HasInputEvent))
+            .Select(c => (c.Key, Event: c.Event!))
+            .OrderBy(x => x.Key, StringComparer.Ordinal)
+            .ToArray());
+    }
+
+    /// <summary>The report's words: each control left out by its key with its input event, or that none is.</summary>
+    internal static string NotFittedLine(IReadOnlyList<(string Key, string Event)> leftOut) =>
+        leftOut.Count == 0
+            ? "no map control left out of the panels: this aircraft lists every input event the map uses"
+            : $"{leftOut.Count} map control{(leftOut.Count == 1 ? "" : "s")} left out of the panels, this aircraft lists no such input event: "
+              + string.Join(", ", leftOut.Select(x => $"{x.Key} ({x.Event})"));
+
     /// <summary>The picks' sim access, replaced by tests; null: the real one.</summary>
     internal Func<SimConnectManager, A330PanelIo>? PanelIo { get; init; }
 

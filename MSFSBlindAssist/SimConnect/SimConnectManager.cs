@@ -991,6 +991,7 @@ public partial class SimConnectManager
         {
             bool hadConnection = IsConnected;   // set the instant the handle exists: false means the attempt itself failed
             IsConnected = false;
+            ForgetInputEventList();   // as in Disconnect
             GsxCouatlStartedLVar = false;
 
             // The MD-11 MCDU manager ends with its connection — here exactly as in Disconnect, and
@@ -1450,6 +1451,7 @@ public partial class SimConnectManager
         Log.Debug("SimConnect", "All internal state dictionaries cleared");
 
         IsConnected = false;
+        ForgetInputEventList();   // the input events held are the ended connection's: unknown until the next enumeration
         IsFullyConnected = false;
         GsxCouatlStartedLVar = false;
 

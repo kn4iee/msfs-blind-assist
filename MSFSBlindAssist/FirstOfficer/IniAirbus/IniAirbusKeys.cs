@@ -182,6 +182,26 @@ public sealed class IniAirbusKeys
     /// </summary>
     public required IReadOnlyList<string> EchoReads { get; init; }
 
+    // ---- Controls not every aircraft has ----
+    /// <summary>
+    /// The controls the First Officer writes that not every aircraft this profile flies has: the two centre tank pumps.
+    /// Measured 2026-12-03: the A330-300 (RR) listed no input event for either (AIRLINER_FUEL_CTR_L, AIRLINER_FUEL_CTR_R;
+    /// its six wing pumps are there), while the A330-200 lists both. On an aircraft whose complete list of input events
+    /// lacks one (<c>IniA330Definition.IsFitted</c>), a write to it sends nothing, says nothing and counts as done, the
+    /// pump lines read from the other pumps alone, and a flow step that writes nothing else passes without a word.
+    /// ONLY a control named here may ever be left out like that (<see cref="LeftOut"/>). Any other control whose input
+    /// event is missing is refused aloud as before, so an event renamed by an aircraft update is never passed over in
+    /// silence: a control joins this list only once an aircraft is measured without it.
+    /// </summary>
+    public required IReadOnlyList<string> VariantControls { get; init; }
+
+    /// <summary>
+    /// True when <paramref name="key"/> is to be left out: it is declared in <see cref="VariantControls"/> and the loaded
+    /// aircraft does not have it (<paramref name="fitted"/>, asked of nothing else). The one rule the executor, the
+    /// evaluator and the flows share.
+    /// </summary>
+    public bool LeftOut(string key, Func<string, bool> fitted) => VariantControls.Contains(key) && !fitted(key);
+
     // ---- Reads elsewhere ----
     /// <summary>
     /// The controls the First Officer writes whose state is read on another registered key, write key to read key: the
@@ -370,6 +390,8 @@ public sealed class IniAirbusKeys
         // models nothing else for the switch (the transponder reports ALT whatever it says), so that input value is the only
         // state it has, and the First Officer reads it as the Fenix reads its own switch.
         EchoReads = Of("FUEL_CTR_L", "FUEL_CTR_R"),
+        // measured 2026-12-03: the A330-300 (RR) lists neither centre pump's input event
+        VariantControls = Of("FUEL_CTR_L", "FUEL_CTR_R"),
         StateReads = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             // measured 2026-11-30 on the ground (plan 06, the owner's run)

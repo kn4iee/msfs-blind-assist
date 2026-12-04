@@ -21,6 +21,12 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 /// MobiFlight path is down, an input event this aircraft does not have, and a toggling key whose state
 /// is unread (a press there could flip it the wrong way).
 ///
+/// One exception to the refusal for a missing input event, and only for the controls declared as ones not every
+/// aircraft has (<see cref="IniAirbusKeys.VariantControls"/>: the two centre tank pumps, which the A330-300 (RR) did
+/// not list on 2026-12-03): where the aircraft's COMPLETE list of input events has no such control
+/// (<see cref="IniA330Definition.IsFitted"/>), the write sends nothing, says nothing and counts as done, logged once.
+/// While the list is not known, and for every other control, a missing input event is refused as above.
+///
 /// After each write the executor reads the control back itself, in its own window (<see cref="ReadBackWindowMs"/>),
 /// never the shared flow's 2.6 s verify: a step is done only once the control's read shows the position written, and
 /// fails otherwise, so the flow says "Skipping" and keeps its lines out of the latch (FO-6, FO-7). A control whose state
@@ -112,7 +118,9 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     /// after the group (<see cref="GroupSentence"/>), so a partial press is never silent and a flow's "Skipping" is
     /// never heard alone over switches that moved. Said whatever "Speak flow progress" is: a write that did not take
     /// always speaks (FO-26). True only when every switch reads where it is wanted, so a group that is short of one
-    /// still fails and its lines stay out of the latch (FO-6, FO-7).
+    /// still fails and its lines stay out of the latch (FO-6, FO-7). A switch the loaded aircraft is not fitted with
+    /// (<see cref="Written.NotFitted"/>) is no part of the group there: it is in none of the spoken lists, is not one of
+    /// "the others" that went through, and does not fail the group.
     /// </summary>
     public async Task<bool> SetGroupAsync(IReadOnlyList<(string Key, int Value)> writes)
     {
@@ -122,6 +130,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         var unconfirmed = new List<string>();
         var left = new List<(string Key, int Value)>();
         var notLit = new List<string>();
+        int notFitted = 0;
         bool detached = false;
         List<string> notSet;
         await _gate.WaitAsync();
@@ -137,6 +146,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
                     case Written.Unconfirmed: unconfirmed.Add(RowName(key)); break;
                     case Written.LeftUnconfirmed: left.Add((key, value)); break;
                     case Written.NotLit: notLit.Add(RowName(key)); break;
+                    case Written.NotFitted: notFitted++; break;
                     case Written.Detached: detached = true; break;
                 }
             }
@@ -147,7 +157,8 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         if (unconfirmed.Count > 0) _announcer?.Announce(SentSentence(unconfirmed));
         if (left.Count > 0) _announcer?.Announce(CaptainCheckSentence(CheckedWhat(left)));
         if (notLit.Count > 0) _announcer?.Announce(NotLitSentence(notLit));
-        if (notPressed.Count + notSet.Count > 0) _announcer?.Announce(GroupSentence(notPressed, notSet, writes.Count));
+        // the group's size is the switches the aircraft has: one it is not fitted with is not an "other" that went through
+        if (notPressed.Count + notSet.Count > 0) _announcer?.Announce(GroupSentence(notPressed, notSet, writes.Count - notFitted));
         // a switch left as its echo shows was never sent, so the group is not done: a flow's step would fail and keep its
         // lines out of the latch, but a flow step never gets here with one (its leave-alone, EchoShows, hands the step to the
         // Captain first). A hand tick's tick is judged by its line's own state, where the echo reads unread, so the Captain
@@ -192,9 +203,10 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     /// <summary>What one write came to before any read-back: not pressed (refused, by the executor or the panel),
     /// pressed (a momentary key, which has no position to read), sent with a read to wait for, sent with nothing that
     /// can read it (<see cref="IniAirbusKeys.EchoReads"/>), not sent because that read already showed the position
-    /// (the panel plans from it), so the switch is left as it is with nothing to say where it is, or a held test that
-    /// never read lit during its hold (the fire tests).</summary>
-    private enum Written { NotPressed, Pressed, ToRead, Unconfirmed, LeftUnconfirmed, NotLit, Detached }
+    /// (the panel plans from it), so the switch is left as it is with nothing to say where it is, a held test that
+    /// never read lit during its hold (the fire tests), or not sent because the loaded aircraft is not fitted with the
+    /// control (<see cref="IniAirbusKeys.VariantControls"/> only): done, with nothing sent and nothing to say.</summary>
+    private enum Written { NotPressed, Pressed, ToRead, Unconfirmed, LeftUnconfirmed, NotLit, Detached, NotFitted }
 
     // Must be called inside _gate. One write, then its read-back.
     private async Task<bool> DispatchCoreAsync(string key, int value)
@@ -204,6 +216,8 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         {
             case Written.Pressed:
                 return true;
+            case Written.NotFitted:
+                return true;   // the aircraft has no such control: nothing to send, nothing to say, nothing left to do
             case Written.ToRead:
                 return (await ReadBackAsync(new[] { (sent.ReadKey!, sent.Wanted) })).Count == 0;
             case Written.Unconfirmed:
@@ -263,10 +277,37 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     /// manager has the MobiFlight module.</summary>
     internal Func<SimConnectManager, bool> CalcCanLand { get; set; } = sc => sc.CalcWriteCanLand;
 
+    /// <summary>The controls already logged as left out over the list of input events now held, and the count of completed
+    /// enumerations that list is (<see cref="SimConnectManager.InputEventEnumerationsCompleted"/>): each is logged once
+    /// for each list. Touched inside _gate only.</summary>
+    private readonly HashSet<string> _leftOutLogged = new(StringComparer.Ordinal);
+    private int _leftOutLoggedFor = -1;
+
+    private void LogLeftOut(string key, SimConnectManager sc)
+    {
+        int list = sc.InputEventEnumerationsCompleted;
+        if (list != _leftOutLoggedFor)
+        {
+            _leftOutLogged.Clear();
+            _leftOutLoggedFor = list;
+        }
+        if (_leftOutLogged.Add(key))
+            Log.Info("fo_ini_airbus", $"A330: {key} left out: this aircraft's list of input events has no such control, so nothing is sent for it");
+    }
+
     private async Task<Written> WriteCoreAsync(string key, int value)
     {
         var sc = _sc;
         if (sc is not { IsConnected: true } || _def == null || _announcer == null) return Written.NotPressed;
+        // A control not every aircraft has (IniAirbusKeys.VariantControls) on an aircraft whose complete list of input
+        // events has no such control: nothing to send and nothing to say, and the write is done. Before the pacing wait,
+        // which spaces sends. Only a declared control: any other missing input event is refused below, as it always was.
+        var fittedBy = _def;
+        if (_keys.LeftOut(key, k => fittedBy.IsFitted(k, sc)))
+        {
+            LogLeftOut(key, sc);
+            return Written.NotFitted;
+        }
         await PaceAsync();
         // again after the pacing wait: a closed window (an aircraft switch) detaches the executor meanwhile
         sc = _sc;

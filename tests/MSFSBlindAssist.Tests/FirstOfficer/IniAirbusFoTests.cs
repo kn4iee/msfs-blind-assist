@@ -573,6 +573,8 @@ public class IniAirbusFoTests
 /// <summary>The evaluator's pure readings and the executor's refusal rule.</summary>
 public class IniAirbusFoEvaluatorTests
 {
+    private static readonly IniAirbusKeys Keys = IniAirbusKeys.A330;
+
     [Theory]
     [InlineData(1.0, double.NaN, 1.0)]        // the aircraft's own AVAIL wins
     [InlineData(1.0, 20.0, 1.0)]
@@ -629,6 +631,102 @@ public class IniAirbusFoEvaluatorTests
         Assert.Equal(0, s.GetValue(S.FuelPumpsOff));
         s.SetSimConnect(SeededSimConnectCache.With(k.FuelPumps.Select(p => (p.Key, (double)p.Off)).ToArray()));
         Assert.True(double.IsNaN(s.GetValue(S.FuelPumpsOff)));
+    }
+
+    // ---------------------------------------------------------------- controls not every aircraft has
+
+    [Fact]
+    public void The_controls_not_every_aircraft_has_are_the_two_centre_pumps()
+    {
+        // measured 2026-12-03: the A330-300 (RR) listed no input event for either centre tank pump; the A330-200 lists both
+        Assert.Equal(new[] { "A330_FUEL_CTR_L", "A330_FUEL_CTR_R" }, Keys.VariantControls);
+        Assert.All(Keys.VariantControls, k => Assert.Contains(k, Keys.FuelPumps.Select(p => p.Key)));
+        // each is written through an input event of its own, which is what the aircraft's list is asked for
+        var def = new IniA330Definition();
+        Assert.All(Keys.VariantControls, k => Assert.False(string.IsNullOrEmpty(def.FoWriteRoute(k)!.Value.InputEvent), k));
+    }
+
+    [Fact]
+    public void Only_a_declared_control_the_aircraft_lacks_is_left_out()
+    {
+        Assert.True(Keys.LeftOut("A330_FUEL_CTR_L", _ => false));
+        Assert.True(Keys.LeftOut("A330_FUEL_CTR_R", _ => false));
+        Assert.False(Keys.LeftOut("A330_FUEL_CTR_L", _ => true));   // the aircraft has it
+        // no other control the First Officer writes is ever left out, whatever the aircraft lists
+        Assert.All(Keys.WriteKeys().Except(Keys.VariantControls), k => Assert.False(Keys.LeftOut(k, _ => false), k));
+    }
+
+    [Fact]
+    public void Fuel_pumps_read_from_the_wing_pumps_alone_where_the_centre_pumps_are_not_fitted()
+    {
+        var k = Keys;
+        var wing = k.FuelPumps.Where(p => !k.VariantControls.Contains(p.Key)).ToArray();
+        Assert.Equal(6, wing.Length);
+        S Without(params (string Key, double Value)[] values)
+        {
+            var s = new S(k) { Fitted = key => !k.VariantControls.Contains(key) };
+            s.SetSimConnect(SeededSimConnectCache.With(values));
+            return s;
+        }
+
+        var on = Without(wing.Select(p => (p.Key, (double)p.On)).ToArray());
+        Assert.Equal(1, on.GetValue(S.FuelPumpsOn));
+        Assert.Equal(0, on.GetValue(S.FuelPumpsOff));
+
+        var off = Without(wing.Select(p => (p.Key, (double)p.Off)).ToArray());
+        Assert.Equal(1, off.GetValue(S.FuelPumpsOff));
+        Assert.Equal(0, off.GetValue(S.FuelPumpsOn));
+
+        // one wing pump the other way: not done
+        var oneOff = Without(wing.Select((p, i) => (p.Key, (double)(i == 3 ? p.Off : p.On))).ToArray());
+        Assert.Equal(0, oneOff.GetValue(S.FuelPumpsOn));
+        // one wing pump unread: unread
+        var oneUnread = Without(wing.Skip(1).Select(p => (p.Key, (double)p.On)).ToArray());
+        Assert.True(double.IsNaN(oneUnread.GetValue(S.FuelPumpsOn)));
+        // whatever the centre pumps' own keys hold, they are not read
+        var echo = Without(wing.Select(p => (p.Key, (double)p.On)).Append(("A330_FUEL_CTR_L", 1.0)).Append(("A330_FUEL_CTR_R", 1.0)).ToArray());
+        Assert.Equal(1, echo.GetValue(S.FuelPumpsOn));
+    }
+
+    [Fact]
+    public void The_profile_tells_the_evaluator_which_controls_the_loaded_aircraft_has()
+    {
+        var k = Keys;
+        var def = new IniA330Definition();
+        var profile = new IniAirbusFoProfile(def, new GatedSpeechCapture());
+        var wingOn = k.FuelPumps.Where(p => !k.VariantControls.Contains(p.Key)).Select(p => (p.Key, (double)p.On)).ToArray();
+        string[] everyPump = k.FuelPumps.Select(p => def.FoWriteRoute(p.Key)!.Value.InputEvent!).ToArray();
+        string[] centre = k.VariantControls.Select(key => def.FoWriteRoute(key)!.Value.InputEvent!).ToArray();
+        S Bound(SimConnectManager sim)
+        {
+            var s = profile.CreateEvaluator();
+            profile.BindDataManager(s, sim);
+            return s;
+        }
+
+        // a complete list with no centre pump event: the pumps are not fitted, and the wing pumps decide the state
+        var without = Bound(SeededSimConnectCache.ListInputEvents(SeededSimConnectCache.ConnectedWith(wingOn), everyPump.Except(centre)));
+        Assert.All(k.VariantControls, key => Assert.True(without.NotFitted(key), key));
+        Assert.False(without.NotFitted(k.FuelPumps[0].Key));   // a wing pump is never left out
+        Assert.Equal(1, without.GetValue(S.FuelPumpsOn));
+
+        // a complete list with both: as before, never 1 (the centre pumps' read cannot show them)
+        var with = Bound(SeededSimConnectCache.ListInputEvents(SeededSimConnectCache.ConnectedWith(wingOn), everyPump));
+        Assert.All(k.VariantControls, key => Assert.False(with.NotFitted(key), key));
+        Assert.True(double.IsNaN(with.GetValue(S.FuelPumpsOn)));
+
+        // the list not known (never enumerated; an enumeration in progress; not connected): as before
+        var never = Bound(SeededSimConnectCache.ConnectedWith(wingOn));
+        Assert.True(double.IsNaN(never.GetValue(S.FuelPumpsOn)));
+        var arriving = SeededSimConnectCache.ListInputEvents(SeededSimConnectCache.ConnectedWith(wingOn), everyPump.Except(centre));
+        SeededSimConnectCache.InputEventListRequested(arriving);
+        Assert.True(double.IsNaN(Bound(arriving).GetValue(S.FuelPumpsOn)));
+        var dropped = SeededSimConnectCache.ListInputEvents(SeededSimConnectCache.ConnectedWith(wingOn), everyPump.Except(centre));
+        SeededSimConnectCache.SetConnected(dropped, false);
+        Assert.True(double.IsNaN(Bound(dropped).GetValue(S.FuelPumpsOn)));
+
+        // an evaluator nothing was bound to reads every control as fitted
+        Assert.All(k.VariantControls, key => Assert.False(new S(k).NotFitted(key)));
     }
 
     [Fact]

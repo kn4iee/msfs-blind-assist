@@ -259,6 +259,24 @@ public class FlowStep<TState> : IFlowStepDispatch
     public string? LeaveAloneText { get; set; }
 
     // -----------------------------------------------------------------------
+    // Not fitted (the loaded aircraft has no such control)
+    // -----------------------------------------------------------------------
+
+    /// <summary>
+    /// If set and it returns true, the loaded aircraft has none of the controls this step writes, and the step passes
+    /// WITHOUT A WORD: nothing is sent and nothing is spoken (not its label, not "Already set", not a leave-alone or
+    /// dependency text), and it takes no inter-step pause (FO-5 paces spoken steps). It is never a success: with the
+    /// bookkeeping of a step skipped for a missing target (FO-20), its <see cref="LinkedChecklistItemIds"/> are NOT marked
+    /// and are kept out of the flow's completion latch, so each line keeps reading the aircraft and ticks from its own
+    /// state, and its id counts as skipped for <see cref="RequiresStepId"/>. Asked FIRST, before
+    /// <see cref="SkipCondition"/>, <see cref="LeaveAloneWhen"/> and <see cref="RequiresStepId"/>, and like the first two
+    /// only while the state can be read. Null, the default, changes nothing for the step. The iniBuilds A330's two centre
+    /// tank pump steps set it: the A330-300 (RR) listed no input event for those pumps (measured 2026-12-03), while the
+    /// A330-200 lists both.
+    /// </summary>
+    public Func<TState, bool>? NotFittedWhen { get; set; }
+
+    // -----------------------------------------------------------------------
     // Helper
     // -----------------------------------------------------------------------
 

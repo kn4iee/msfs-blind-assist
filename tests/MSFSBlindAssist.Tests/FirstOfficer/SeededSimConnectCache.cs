@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using MSFSBlindAssist.SimConnect;
 
@@ -46,5 +47,42 @@ internal static class SeededSimConnectCache
         var mgr = With(values);
         SetIsConnected(mgr, true);
         return mgr;
+    }
+
+    /// <summary>Drops or restores the manager's reading as connected, as a lost connection does.</summary>
+    public static void SetConnected(SimConnectManager manager, bool connected) => SetIsConnected(manager, connected);
+
+    // The input events the loaded aircraft lists (SimConnect's enumeration), and the manager's own record of whether that
+    // list has fully arrived (its private steps: asked for, the request not sent, last page arrived, forgotten; and the
+    // mark an aircraft load leaves on the list held), reached the same way.
+    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "inputEventHashes")]
+    internal static extern ref Dictionary<string, ulong> InputEvents(SimConnectManager manager);
+
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "InputEventListRequested")]
+    internal static extern void InputEventListRequested(SimConnectManager manager);
+
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "InputEventListRequestNotSent")]
+    internal static extern void InputEventListRequestNotSent(SimConnectManager manager);
+
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "InputEventListLastPageArrived")]
+    internal static extern void InputEventListLastPageArrived(SimConnectManager manager);
+
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "ForgetInputEventList")]
+    internal static extern void ForgetInputEventList(SimConnectManager manager);
+
+    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_inputEventCatalogueStale")]
+    internal static extern ref bool InputEventListPredatesAircraftLoad(SimConnectManager manager);
+
+    /// <summary>Leaves <paramref name="manager"/> as an enumeration that has delivered its last page leaves it: holding
+    /// exactly <paramref name="events"/>, the list complete. Returns the manager.</summary>
+    public static SimConnectManager ListInputEvents(SimConnectManager manager, IEnumerable<string> events)
+    {
+        InputEventListRequested(manager);
+        var list = InputEvents(manager);
+        list.Clear();
+        ulong hash = 0;
+        foreach (var e in events) list[e] = ++hash;
+        InputEventListLastPageArrived(manager);
+        return manager;
     }
 }

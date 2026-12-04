@@ -29,7 +29,13 @@ public sealed class IniAirbusFoProfile : IFoProfile<IniAirbusActionExecutor, Ini
     public IniAirbusActionExecutor CreateExecutor() => new(_keys);
     public IniAirbusStateEvaluator CreateEvaluator() => new(_keys);
 
-    public void BindDataManager(IniAirbusStateEvaluator state, SimConnectManager sc) => state.SetSimConnect(sc);
+    public void BindDataManager(IniAirbusStateEvaluator state, SimConnectManager sc)
+    {
+        state.SetSimConnect(sc);
+        // which of the controls not every aircraft has the loaded one has, from its own list of input events (every
+        // control while that list is not known: IniA330Definition.IsFitted)
+        state.Fitted = key => _def.IsFitted(key, sc);
+    }
 
     public void SetExecutorSimConnect(IniAirbusActionExecutor exec, SimConnectManager? sc)
     {

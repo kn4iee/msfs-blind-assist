@@ -913,16 +913,20 @@ public partial class SimConnectManager
     public void RequestEnumerateInputEvents()
     {
         if (!IsConnected || simConnect == null) return;
+        bool counted = false;
         try
         {
             UnsubscribeInputEventReads();
             inputEventHashes.Clear();
             _inputEventCatalogueStale = false;
+            InputEventListRequested();   // cleared: the list is unknown until this request's last page (InputEventListComplete)
+            counted = true;
             simConnect.EnumerateInputEvents(DATA_REQUESTS.REQUEST_ENUMERATE_INPUT_EVENTS);
             Log.Debug("SimConnect", "Requested InputEvent enumeration");
         }
         catch (Exception ex)
         {
+            if (counted) InputEventListRequestNotSent();
             Log.Debug("SimConnect", $"EnumerateInputEvents failed: {ex.Message}");
         }
     }
@@ -948,8 +952,9 @@ public partial class SimConnectManager
             // EnumerateInputEvents pages results. The "complete" signal is dwEntryNumber+1 == dwOutOf.
             if (data.dwEntryNumber + 1 >= data.dwOutOf)
             {
-                Log.Debug("SimConnect", 
+                Log.Debug("SimConnect",
                     $"InputEvent enumeration complete: {inputEventHashes.Count} events");
+                InputEventListLastPageArrived();
                 DumpInputEventCatalog();
                 SubscribeInputEventReads();
             }

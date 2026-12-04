@@ -197,11 +197,12 @@ public static class IniAirbusFlowDefinitions
             Done(Skip(SW("BS_APUBLEED", "APU bleed: ON", k.ApuBleed, 1),
                 s => s.IsOn(k.ApuBleed)), "BS_APUBLEED"),
             // the wing pumps are read back; the centre pumps read their own input event (EchoStep). Only the centre step
-            // carries the line, after the wing step, so the line is ticked only once both are done
+            // carries the line, after the wing step, so the line is ticked only once both are done. On an aircraft with no
+            // centre pumps the centre step passes without a word (NotFittedPasses), and the line ticks from its own state
             Skip(Multi("BS_FUELPUMPS_WING", "Fuel pumps engine 1 and 2: ON", WingPumps(k).Select(p => (p.Key, (int?)p.On)).ToArray()),
                 s => WingPumps(k).All(p => s.IsPosition(p.Key, p.On))),
-            Done(EchoStep(Multi("BS_FUELPUMPS", "Center L and R: ON", CentrePumps(k).Select(p => (p.Key, (int?)p.On)).ToArray()),
-                "BS_FUELPUMPS_WING", "Center L and R ON"), "BS_FUELPUMPS"),
+            Done(NotFittedPasses(EchoStep(Multi("BS_FUELPUMPS", "Center L and R: ON", CentrePumps(k).Select(p => (p.Key, (int?)p.On)).ToArray()),
+                "BS_FUELPUMPS_WING", "Center L and R ON")), "BS_FUELPUMPS"),
             Done(Skip(Multi("BS_EXTPWR_OFF", "External A and B: OFF", k.ExtPower.Select(e => (e, (int?)0)).ToArray()),
                 s => s.GetValue(S.ExtPowerOff) > 0.5), "BS_EXTPWR_OFF"),
             Done(Skip(SW("BS_SEATBELTS", "Seatbelt Lights: ON", k.SeatBelts, 1),
@@ -534,8 +535,8 @@ public static class IniAirbusFlowDefinitions
             // as Before Start's: the wing pumps read back, then the centre pumps, which alone carry the line
             Skip(Multi("SD_FUELPUMPS_OFF_WING", "Fuel pumps engine 1 and 2: OFF", WingPumps(k).Select(p => (p.Key, (int?)p.Off)).ToArray()),
                 s => WingPumps(k).All(p => s.IsPosition(p.Key, p.Off))),
-            Done(EchoStep(Multi("SD_FUELPUMPS_OFF", "Center L and R: OFF", CentrePumps(k).Select(p => (p.Key, (int?)p.Off)).ToArray()),
-                "SD_FUELPUMPS_OFF_WING", "Center L and R OFF"), "SD_FUELPUMPS_OFF"),
+            Done(NotFittedPasses(EchoStep(Multi("SD_FUELPUMPS_OFF", "Center L and R: OFF", CentrePumps(k).Select(p => (p.Key, (int?)p.Off)).ToArray()),
+                "SD_FUELPUMPS_OFF_WING", "Center L and R OFF")), "SD_FUELPUMPS_OFF"),
             Done(Skip(SW("SD_XPDR_STBY", "TCAS Mode: STANDBY", k.XpdrMode, 0),
                 s => s.IsPosition(k.XpdrMode, 0)), "SD_XPDR_STBY"),
             Done(Skip(SW("SD_TCAS_STBY", "TCAS Mode Selector: STANDBY", k.TcasMode, 0),
@@ -674,6 +675,24 @@ public static class IniAirbusFlowDefinitions
             step.RequiresStepId = requires;
             step.RequiresStepSkipText = check;
         }
+        return step;
+    }
+
+    /// <summary>
+    /// A step that writes only controls not every aircraft has (<see cref="IniAirbusKeys.VariantControls"/>: the centre
+    /// tank pumps, which the A330-300 (RR) did not list on 2026-12-03). On an aircraft with none of the controls it
+    /// writes, the step passes without a word, before any of its other rules is asked (FlowStep.NotFittedWhen): nothing
+    /// is sent, and nothing is said, not its label and not a Captain check of pumps that are not there. Its line is not
+    /// ticked by the step and stays out of the latch, so it ticks from its own state, which reads the pumps the aircraft
+    /// has (FO_FUEL_PUMPS_ON, FO_FUEL_PUMPS_OFF), and never over a wing pump that did not move. With even one of its
+    /// controls fitted the step runs, and the executor leaves the others out.
+    /// </summary>
+    private static Step NotFittedPasses(Step step)
+    {
+        var keys = step.ActionType == FlowStepActionType.SetSwitchMultiple
+            ? step.MultiActions.Select(a => a.EventName).ToArray()
+            : new[] { step.EventName! };
+        step.NotFittedWhen = s => keys.All(s.NotFitted);
         return step;
     }
 

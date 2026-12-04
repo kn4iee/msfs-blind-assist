@@ -1198,6 +1198,268 @@ public class IniAirbusReadBackTests
         Assert.Equal(new[] { $"{RowName(right)} sent, not confirmed.", $"Captain action required: Check {RowName(left)} ON" }, speech.All);
     }
 
+    // ---------------------------------------------------------------- an aircraft without centre tank pumps
+
+    // Measured 2026-12-03: the A330-300 (RR) listed 647 input events and neither centre tank pump's (AIRLINER_FUEL_CTR_L,
+    // AIRLINER_FUEL_CTR_R); the A330-200 lists 649 with both. The six wing pumps are on both.
+    private const string CentreLeft = "A330_FUEL_CTR_L", CentreRight = "A330_FUEL_CTR_R";
+
+    private static (string Key, int On, int Off)[] WingPumps() =>
+        Keys.FuelPumps.Where(p => p.Key is not (CentreLeft or CentreRight)).ToArray();
+
+    /// <summary>The input events the wing pumps are written through: every fuel pump's but the centre pumps'.</summary>
+    private static string[] WingPumpEvents() => WingPumps().Select(p => EventOf(p.Key)).ToArray();
+
+    private static (string Key, double Value)[] WingPumpsAt(bool on) =>
+        WingPumps().Select(p => (p.Key, (double)(on ? p.On : p.Off))).ToArray();
+
+    /// <summary>
+    /// The rig over an aircraft whose COMPLETE list of input events is <paramref name="events"/> (an enumeration that has
+    /// delivered its last page), with the executor and the evaluator bound as the First Officer window binds them, through
+    /// the profile. <see cref="Rig"/> seeds its events with no enumeration behind them: there the list is not known to be
+    /// complete, so nothing is decided from an event it lacks.
+    /// </summary>
+    private static (IniAirbusActionExecutor Exec, S State, GatedSpeechCapture Speech, Aircraft Aircraft) RigListing(
+        A330PanelSetTests.FakeIo io, IEnumerable<string> events, params (string Key, double Value)[] cached)
+    {
+        var sc = SeededSimConnectCache.ListInputEvents(SeededSimConnectCache.ConnectedWith(cached), events);
+        foreach (var (k, v) in cached) io.Cache[k] = v;
+        var speech = new GatedSpeechCapture();
+        var profile = new IniAirbusFoProfile(new A330PanelSetTests.Def(io, A330ControlMap.Embedded), speech);
+        var exec = profile.CreateExecutor();
+        profile.SetExecutorSimConnect(exec, sc);
+        var aircraft = new Aircraft(io, A330ControlMap.Embedded, sc);
+        exec.Wait = aircraft.Wait;
+        var state = profile.CreateEvaluator();
+        profile.BindDataManager(state, sc);
+        return (exec, state, speech, aircraft);
+    }
+
+    /// <summary>The step left the line alone: unticked, and out of the latch once the flow's group is marked complete as
+    /// the window marks it at the end of a flow. The next reading of the aircraft then ticks it from its own state, or
+    /// leaves it unticked (<paramref name="stateReadsDone"/>).</summary>
+    private static void AssertLineIsLeftToItsOwnState(FlowManager<IniAirbusActionExecutor, S> flow,
+        ChecklistManager<IniAirbusActionExecutor, S> checklist, string groupId, string lineId, bool stateReadsDone)
+    {
+        var item = checklist.FindItem(groupId, lineId)!;
+        Assert.Contains(lineId, flow.UnfinishedChecklistItemIds);
+        Assert.False(item.IsChecked, $"{lineId} was ticked by the step");
+        checklist.MarkGroupComplete(groupId, flow.UnfinishedChecklistItemIds);
+        Assert.False(item.IsChecked, $"{lineId} was latched");
+        Assert.True(item.ExemptFromCompletionLatch);
+        checklist.EvaluateAutoDetection();
+        Assert.Equal(stateReadsDone, item.IsChecked);
+    }
+
+    /// <summary>
+    /// A fuel pump group on an aircraft whose complete list has no centre pump event: the six wing pumps are written and
+    /// read back, nothing is sent and nothing is said for the centre pumps, and the group is done, where it said "Center
+    /// L and Center R not pressed" and failed. The lines that read the pumps then read from the six wing pumps alone.
+    /// A single write to a centre pump is done the same way.
+    /// </summary>
+    [Fact]
+    public async Task A_pump_group_on_an_aircraft_without_centre_pumps_writes_the_wing_pumps_and_is_done()
+    {
+        var wing = WingPumps();
+
+        // ON, as a hand tick of "Fuel pumps: ON" asks for it
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, _) = RigListing(io, WingPumpEvents(), WingPumpsAt(on: false));
+        await Line("BEFORE_START", "BS_FUELPUMPS").CheckAction!(exec, state);
+        Assert.Equal(wing.Select(p => $"set {EventOf(p.Key)} 1"), io.Sent);   // each wing pump pressed once, no centre pump
+        Assert.Empty(speech.All);
+        Assert.Equal(1, state.GetValue(S.FuelPumpsOn));
+
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, _) = RigListing(io, WingPumpEvents(), WingPumpsAt(on: false));
+        Assert.True(await exec.SetGroupAsync(Keys.FuelPumps.Select(p => (p.Key, p.On)).ToList()), "the group failed");
+
+        // OFF
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, _) = RigListing(io, WingPumpEvents(), WingPumpsAt(on: true));
+        Assert.True(await exec.SetGroupAsync(Keys.FuelPumps.Select(p => (p.Key, p.Off)).ToList()), "the group failed");
+        Assert.Equal(wing.Length, io.Sent.Count);
+        Assert.DoesNotContain(io.Sent, s => s.Contains(EventOf(CentreLeft), StringComparison.Ordinal) || s.Contains(EventOf(CentreRight), StringComparison.Ordinal));
+        Assert.Empty(speech.All);
+        Assert.Equal(1, state.GetValue(S.FuelPumpsOff));
+
+        // one write
+        io = new A330PanelSetTests.FakeIo();
+        (exec, _, speech, _) = RigListing(io, WingPumpEvents());
+        Assert.True(await exec.Set(CentreLeft, 0), "a write to a pump the aircraft lacks was not done");
+        Assert.Empty(io.Sent);
+        Assert.Empty(speech.All);
+    }
+
+    /// <summary>
+    /// Only a control declared as one not every aircraft has (<see cref="IniAirbusKeys.VariantControls"/>) is ever left out
+    /// without a word. Any other control whose input event the complete list lacks is refused as before, named after its
+    /// group, so an input event renamed by an aircraft update is never passed over in silence.
+    /// </summary>
+    [Fact]
+    public async Task A_missing_input_event_of_any_other_control_is_still_refused_aloud()
+    {
+        var wing = WingPumps();
+        string missing = wing[0].Key;
+
+        // the complete list lacks one wing pump's event, and both centre pumps'
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, _, speech, _) = RigListing(io, WingPumpEvents().Except(new[] { EventOf(missing) }), WingPumpsAt(on: false));
+        Assert.False(await exec.SetGroupAsync(Keys.FuelPumps.Select(p => (p.Key, p.On)).ToList()));
+        Assert.Equal(wing.Skip(1).Select(p => $"set {EventOf(p.Key)} 1"), io.Sent);
+        Assert.Equal(new[] { $"{RowName(missing)} not pressed; the others went through." }, speech.All);
+
+        // one write of a control that is not declared, on a complete list with no event at all
+        io = new A330PanelSetTests.FakeIo();
+        (exec, _, speech, _) = RigListing(io, Array.Empty<string>(), ("A330_PACK1", 0));
+        Assert.False(await exec.Set("A330_PACK1", 1), "a write with no input event was done");
+        Assert.Empty(io.Sent);
+    }
+
+    /// <summary>
+    /// The pumps left out are not "the others" of a group whose every other switch was refused: with no pump event in the
+    /// complete list, the six wing pumps are named as not pressed and nothing is said to have gone through.
+    /// </summary>
+    [Fact]
+    public async Task With_every_other_pump_refused_nothing_is_said_to_have_gone_through()
+    {
+        var wing = WingPumps();
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, _, speech, _) = RigListing(io, Array.Empty<string>(), WingPumpsAt(on: false));
+        Assert.False(await exec.SetGroupAsync(Keys.FuelPumps.Select(p => (p.Key, p.On)).ToList()));
+        Assert.Empty(io.Sent);
+        Assert.Equal(new[] { IniAirbusActionExecutor.NotPressedSentence(wing.Select(p => RowName(p.Key)).ToArray(), groupSize: wing.Length) }, speech.All);
+        Assert.EndsWith(" not pressed.", speech.All.Single(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// While the list of input events is not known to be complete (here: seeded with no enumeration behind it), an event
+    /// it lacks is no proof that the aircraft lacks the control: a centre pump write is refused and named as before, and
+    /// the lines that read the pumps never read done.
+    /// </summary>
+    [Fact]
+    public async Task While_the_list_is_not_known_to_be_complete_a_centre_pump_write_is_refused_as_before()
+    {
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, WingPumpEvents(), WingPumpsAt(on: false));
+        Assert.False(await exec.SetGroupAsync(Keys.FuelPumps.Select(p => (p.Key, p.On)).ToList()));
+        Assert.Equal(new[] { $"{RowName(CentreLeft)} and {RowName(CentreRight)} not pressed; the others went through." }, speech.All);
+        Assert.True(double.IsNaN(state.GetValue(S.FuelPumpsOn)));
+
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, WingPumpEvents(), WingPumpsAt(on: false));
+        await RunSteps(exec, state, speech, "BEFORE_START", "BS_FUELPUMPS_WING", "BS_FUELPUMPS");
+        Assert.Contains("Skipping: Center L and R: ON", speech.All);
+    }
+
+    /// <summary>
+    /// On an aircraft whose complete list has both centre pump events, nothing changes: the centre pump step sends them,
+    /// says "sent, not confirmed" and ticks its line, and the lines that read the pumps never read done from the wing
+    /// pumps alone.
+    /// </summary>
+    [Fact]
+    public async Task On_an_aircraft_that_lists_the_centre_pumps_they_are_written_as_before()
+    {
+        var events = Keys.FuelPumps.Select(p => EventOf(p.Key)).ToArray();
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, _) = RigListing(io, events, WingPumpsAt(on: true).Append((CentreLeft, 1.0)).Append((CentreRight, 1.0)).ToArray());
+        var (flow, checklist) = await RunSteps(exec, state, speech, "BEFORE_START", "BS_FUELPUMPS_WING", "BS_FUELPUMPS");
+        Assert.Equal(new[] { $"set {EventOf(CentreLeft)} 0", $"set {EventOf(CentreRight)} 0" }, io.Sent);
+        Assert.Contains($"{RowName(CentreLeft)} and {RowName(CentreRight)} sent, not confirmed.", speech.All);
+        Assert.True(checklist.FindItem("BEFORE_START", "BS_FUELPUMPS")!.IsChecked);
+        Assert.DoesNotContain("BS_FUELPUMPS", flow.UnfinishedChecklistItemIds);
+        Assert.True(double.IsNaN(state.GetValue(S.FuelPumpsOn)));
+    }
+
+    /// <summary>
+    /// Before Start's "Center L and R: ON" and Shutdown's "Center L and R: OFF" on an aircraft whose complete list has no
+    /// centre pump event: the step passes without a word in every case. Nothing is sent, and nothing is said of it: not
+    /// its label, not "Skipping", and not the Captain check its two other rules would say (the pumps' own reads already at
+    /// the position; the wing pump step before it not completed), which would ask the Captain to check pumps the aircraft
+    /// does not have. Its line is not ticked by the step and stays out of the latch, so it ticks from its own state, the
+    /// six wing pumps, and never over a wing pump that did not move.
+    /// </summary>
+    [Fact]
+    public async Task The_centre_pump_step_passes_without_a_word_on_an_aircraft_without_centre_pumps()
+    {
+        var wing = WingPumps();
+        static bool OfTheCentrePumps(string line) => line.Contains("Center", StringComparison.Ordinal)
+            || line.StartsWith("Captain action", StringComparison.Ordinal) || line.Contains("sent, not confirmed", StringComparison.Ordinal);
+
+        // Before Start over wing pumps that read Off: they are written and read back, and the line then ticks from them
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, aircraft) = RigListing(io, WingPumpEvents(), WingPumpsAt(on: false));
+        var (flow, checklist) = await RunSteps(exec, state, speech, "BEFORE_START", "BS_FUELPUMPS_WING", "BS_FUELPUMPS");
+        Assert.Equal(wing.Select(p => $"set {EventOf(p.Key)} 1"), io.Sent);
+        Assert.Equal(new[] { "Before Start flow started", "Fuel pumps engine 1 and 2: ON", "Before Start flow complete" }, speech.All);
+        AssertLineIsLeftToItsOwnState(flow, checklist, "BEFORE_START", "BS_FUELPUMPS", stateReadsDone: true);
+
+        // the wing pumps already On, and the centre pumps' own reads holding On (0): no Captain check for them
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, aircraft) = RigListing(io, WingPumpEvents(), WingPumpsAt(on: true).Append((CentreLeft, 0.0)).Append((CentreRight, 0.0)).ToArray());
+        (flow, checklist) = await RunSteps(exec, state, speech, "BEFORE_START", "BS_FUELPUMPS_WING", "BS_FUELPUMPS");
+        Assert.Empty(io.Sent);
+        Assert.Equal(new[] { "Before Start flow started", "Already set: Fuel pumps engine 1 and 2: ON", "Before Start flow complete" }, speech.All);
+        AssertLineIsLeftToItsOwnState(flow, checklist, "BEFORE_START", "BS_FUELPUMPS", stateReadsDone: true);
+
+        // a wing pump that never moves: its step fails and says so; nothing is said of the centre pumps, and the line
+        // stays unticked
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, aircraft) = RigListing(io, WingPumpEvents(), WingPumpsAt(on: false));
+        aircraft.Stuck.Add(wing[0].Key);
+        (flow, checklist) = await RunSteps(exec, state, speech, "BEFORE_START", "BS_FUELPUMPS_WING", "BS_FUELPUMPS");
+        Assert.Contains($"{RowName(wing[0].Key)} not set; the others went through.", speech.All);
+        Assert.Contains("Skipping: Fuel pumps engine 1 and 2: ON", speech.All);
+        Assert.DoesNotContain(speech.All, OfTheCentrePumps);
+        AssertLineIsLeftToItsOwnState(flow, checklist, "BEFORE_START", "BS_FUELPUMPS", stateReadsDone: false);
+
+        // Shutdown over wing pumps that read On
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, aircraft) = RigListing(io, WingPumpEvents(), WingPumpsAt(on: true));
+        (flow, checklist) = await RunSteps(exec, state, speech, "SHUTDOWN", "SD_FUELPUMPS_OFF_WING", "SD_FUELPUMPS_OFF");
+        Assert.Equal(wing.Length, io.Sent.Count);
+        Assert.DoesNotContain(speech.All, OfTheCentrePumps);
+        Assert.DoesNotContain(speech.All, l => l.StartsWith("Skipping", StringComparison.Ordinal));
+        Assert.Equal(1, state.GetValue(S.FuelPumpsOff));
+        AssertLineIsLeftToItsOwnState(flow, checklist, "SHUTDOWN", "SD_FUELPUMPS_OFF", stateReadsDone: true);
+    }
+
+    /// <summary>
+    /// The steps that may pass as not fitted are exactly the two that write nothing but controls not every aircraft has
+    /// (<see cref="IniAirbusKeys.VariantControls"/>): Before Start's and Shutdown's centre pump steps. Each passes only
+    /// when the aircraft has none of the controls it writes, and no step requires one of them (a step that did would be
+    /// skipped aloud after its silent pass).
+    /// </summary>
+    [Fact]
+    public void Only_the_steps_that_write_nothing_but_controls_not_every_aircraft_has_may_pass_as_not_fitted()
+    {
+        var noneFitted = new S(Keys) { Fitted = key => !Keys.VariantControls.Contains(key) };
+        var oneFitted = new S(Keys) { Fitted = key => key != Keys.VariantControls[0] };
+        var allFitted = new S(Keys);
+        var silent = new List<string>();
+        foreach (var f in IniAirbusFlowDefinitions.Build(Keys))
+        {
+            foreach (var s in f.Steps)
+            {
+                var keys = s.ActionType is FlowStepActionType.SetSwitch or FlowStepActionType.SetSwitchMultiple
+                    ? StepWrites(s).Select(w => w.Key).ToArray() : Array.Empty<string>();
+                if (!keys.Any(Keys.VariantControls.Contains))
+                {
+                    Assert.True(s.NotFittedWhen == null, $"{f.Id}.{s.Id} may pass as not fitted and writes no control an aircraft may lack");
+                    continue;
+                }
+                Assert.True(keys.All(Keys.VariantControls.Contains), $"{f.Id}.{s.Id} mixes controls every aircraft has with ones it may lack");
+                Assert.True(s.NotFittedWhen != null, $"{f.Id}.{s.Id} does not pass in silence on an aircraft without its controls");
+                Assert.True(s.NotFittedWhen!(noneFitted));
+                Assert.False(s.NotFittedWhen!(oneFitted), $"{f.Id}.{s.Id} passes although the aircraft has one of its controls");
+                Assert.False(s.NotFittedWhen!(allFitted));
+                silent.Add(s.Id);
+            }
+            Assert.DoesNotContain(f.Steps, s => s.RequiresStepId != null && silent.Contains(s.RequiresStepId));
+        }
+        Assert.Equal(new[] { "BS_FUELPUMPS", "SD_FUELPUMPS_OFF" }, silent);
+    }
+
     /// <summary>
     /// A hand tick's Captain check names the position wanted, as its flow step's does ("... Check Center L and R ON"), never
     /// the control alone: the pilot hears what to check it for. Several at one position say it once, after them ("Center L

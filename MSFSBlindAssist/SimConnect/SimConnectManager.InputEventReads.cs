@@ -90,6 +90,62 @@ public partial class SimConnectManager
     /// (an AircraftLoaded came and no enumeration followed). Cleared by every enumeration request.</summary>
     private bool _inputEventCatalogueStale;
 
+    /// <summary>Enumeration requests of this connection whose last page has not arrived yet. Two can be in flight (an
+    /// aircraft load enumerates, and an Aircraft-menu switch that finds the list still empty enumerates again).</summary>
+    private int _inputEventEnumerationsPending;
+
+    /// <summary>True from the last page of the newest enumeration until the list is cleared for the next one or the
+    /// connection ends.</summary>
+    private bool _inputEventListHeld;
+
+    /// <summary>
+    /// True only while the list <see cref="HasInputEvent"/> answers from is the loaded aircraft's WHOLE list: an
+    /// enumeration of this connection has delivered its last page, no later enumeration has cleared the list since, and no
+    /// aircraft load has come after it. False while not connected, before the first enumeration, while one is in progress
+    /// (the list is cleared when it is requested and fills page by page) and for a list held from before the latest
+    /// aircraft load. Only while this is true does a name <see cref="HasInputEvent"/> does not know mean that the aircraft
+    /// has no such input event; at any other time it means nothing (the iniBuilds A330 leaves a control out of its
+    /// panels by it: <c>IniA330Definition.IsFitted</c>).
+    /// </summary>
+    public bool InputEventListComplete => IsConnected && _inputEventListHeld && !_inputEventCatalogueStale;
+
+    /// <summary>How many enumerations have completed (their last page arrived with no later request still waiting),
+    /// over the manager's life. A reader that reports on a complete list once per list compares it with the count it
+    /// last reported for.</summary>
+    public int InputEventEnumerationsCompleted { get; private set; }
+
+    /// <summary>An enumeration was requested and the list cleared for it: unknown until its own last page.</summary>
+    private void InputEventListRequested()
+    {
+        _inputEventListHeld = false;
+        _inputEventEnumerationsPending++;
+    }
+
+    /// <summary>The request just counted could not be sent: no answer will come for it. The list stays unknown (it was
+    /// cleared), and a later request is not held up by this one.</summary>
+    private void InputEventListRequestNotSent()
+    {
+        if (_inputEventEnumerationsPending > 0) _inputEventEnumerationsPending--;
+    }
+
+    /// <summary>The last page of an enumeration arrived. The list is complete only when no later request is still
+    /// waiting for its pages: an earlier answer's last page must not pass for the later answer's.</summary>
+    private void InputEventListLastPageArrived()
+    {
+        if (_inputEventEnumerationsPending == 0) return;      // no request of this connection is waiting
+        if (--_inputEventEnumerationsPending > 0) return;     // a later request's pages are still to come
+        _inputEventListHeld = true;
+        InputEventEnumerationsCompleted++;
+    }
+
+    /// <summary>The connection ended. The list itself is kept (nothing clears it but the next enumeration request), so
+    /// it is marked unknown here, and a request the dead connection never answered is no longer waited for.</summary>
+    private void ForgetInputEventList()
+    {
+        _inputEventListHeld = false;
+        _inputEventEnumerationsPending = 0;
+    }
+
     public enum InputEventRefreshAction { Nothing, Enumerate, ResubscribeFromCache, DropSubscriptions }
 
     /// <summary>

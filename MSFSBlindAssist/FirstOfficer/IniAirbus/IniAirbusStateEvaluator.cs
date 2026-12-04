@@ -45,6 +45,19 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
     private readonly string[] _poll;
     public override IReadOnlyList<string> OnRequestPollFields => _poll;
 
+    /// <summary>
+    /// Whether the loaded aircraft has the control <paramref name="key"/>: the profile binds it to the definition's
+    /// answer from the aircraft's own list of input events (<c>IniAirbusFoProfile.BindDataManager</c>,
+    /// <c>IniA330Definition.IsFitted</c>). Until it is bound every control is fitted, as on a list not known yet, so an
+    /// evaluator with no window behind it reads as it always did.
+    /// </summary>
+    public Func<string, bool> Fitted { get; set; } = _ => true;
+
+    /// <summary>True when <paramref name="key"/> is a control not every aircraft has (<see cref="IniAirbusKeys.VariantControls"/>)
+    /// and the loaded aircraft is not fitted with it: its lines read without it, and a flow step that writes nothing else
+    /// passes without a word. False for every other control, whatever the aircraft lists.</summary>
+    public bool NotFitted(string key) => Keys.LeftOut(key, Fitted);
+
     // ---- synthetic field names ----
     public const string Eng1Running = "FO_ENG1_RUNNING", Eng2Running = "FO_ENG2_RUNNING";
     /// <summary>Engine n STARTED: running (its AVAIL) and settled — the engine-start waits read these.</summary>
@@ -392,12 +405,15 @@ public sealed class IniAirbusStateEvaluator : LVarStateEvaluator
     }
 
     /// <summary>Every pump at its ON (or OFF) value: 0 as soon as one reads otherwise, NaN while one is unread. The
-    /// centre pumps always read unread (<see cref="IniAirbusKeys.EchoReads"/>), so ALL ON and ALL OFF are never 1.</summary>
+    /// centre pumps always read unread (<see cref="IniAirbusKeys.EchoReads"/>), so where the aircraft has them ALL ON and
+    /// ALL OFF are never 1. A pump the loaded aircraft is not fitted with (<see cref="NotFitted"/>: the centre pumps,
+    /// where its complete list of input events has neither) is left out, so there the six wing pumps alone decide.</summary>
     private double AllPumps(bool on)
     {
         bool anyNaN = false;
         foreach (var (key, onV, offV) in Keys.FuelPumps)
         {
+            if (NotFitted(key)) continue;
             double v = GetValue(key);
             if (double.IsNaN(v)) { anyNaN = true; continue; }
             if (Math.Abs(v - (on ? onV : offV)) >= 0.5) return 0;

@@ -91,7 +91,9 @@ public class FlowManager<TExec, TState>
     // alone by its LeaveAloneWhen rule, or a step whose TargetValueProvider had no value
     // (FO-20: skipped SILENTLY, the paired Captain reminder is the speech). FirstOfficerForm
     // passes these to MarkGroupComplete so flow completion cannot tick and latch an item the
-    // flow never delivered. Only those four contribute: a Stop-policy failure raises FlowFailed
+    // flow never delivered. Only those four contribute, and a step for a control the loaded
+    // aircraft does not have (FlowStep.NotFittedWhen: passed without a word, pinned by
+    // FlowManagerNotFittedTests): a Stop-policy failure raises FlowFailed
     // and returns, and a cancelled run raises FlowCancelled, so FlowCompleted never fires on
     // those runs; the "Already set" early-continue is a SUCCESS (it raises StepCompleted and
     // marks the item).
@@ -115,6 +117,8 @@ public class FlowManager<TExec, TState>
     // the dependency gate) is pinned by FlowManagerStepDependencyTests /
     // FlowManagerLeaveAloneTests / FlowManagerTargetProviderTests; FlowStepDependencyIdTests
     // pins that every profile's RequiresStepId names an earlier step of the same flow.
+    // The id of a step for a control the loaded aircraft does not have (FlowStep.NotFittedWhen)
+    // is in here too (RecordSkip; FlowManagerNotFittedTests).
     private readonly HashSet<string> _skippedStepIds = new(StringComparer.Ordinal);
 
     // Ids of the SWITCH steps this run actually sent and completed (not "Already set", not
@@ -232,14 +236,23 @@ public class FlowManager<TExec, TState>
     private async Task RecordSkipAsync(
         FlowDefinition<TState> flow, FlowStep<TState> step, int index, string? spokenText, CancellationToken ct)
     {
-        foreach (var itemId in step.LinkedChecklistItemIds)
-            _unfinishedChecklistItemIds.Add(itemId);
-        _skippedStepIds.Add(step.Id);
-        StepSkipped?.Invoke(flow, step, index);
+        RecordSkip(flow, step, index);
         if (spokenText != null)
             _announcer.Announce(spokenText);
         if (index < flow.Steps.Count - 1)
             await Task.Delay(InterStepPauseMs, ct);
+    }
+
+    /// <summary>A skipped step's bookkeeping alone: its linked checklist lines kept out of the
+    /// completion latch, its id recorded as skipped, StepSkipped raised. Nothing spoken, no
+    /// pause: all of a step for a control the loaded aircraft does not have
+    /// (FlowStep.NotFittedWhen), the first half of every other skip.</summary>
+    private void RecordSkip(FlowDefinition<TState> flow, FlowStep<TState> step, int index)
+    {
+        foreach (var itemId in step.LinkedChecklistItemIds)
+            _unfinishedChecklistItemIds.Add(itemId);
+        _skippedStepIds.Add(step.Id);
+        StepSkipped?.Invoke(flow, step, index);
     }
 
     // A run that ends part-way, by a Stop or by a Stop-policy failure, lets the executor put back
@@ -274,6 +287,21 @@ public class FlowManager<TExec, TState>
 
                 CurrentStepIndex = i;
                 var step = flow.Steps[i];
+
+                // A step for a control the loaded aircraft does not have (FlowStep.NotFittedWhen:
+                // the iniBuilds A330's centre tank pump steps on an aircraft that lists no such
+                // input event) passes WITHOUT A WORD: nothing is sent and nothing is spoken, so
+                // no inter-step pause either (FO-5 paces spoken steps). Never a success: its
+                // lines are not marked and stay out of the latch, so each keeps reading the
+                // aircraft and ticks from its own state, and its id counts as skipped. FIRST on
+                // purpose: "Already set", a leave-alone text and a dependency's skip text would
+                // each say something of a control that is not there.
+                if (step.NotFittedWhen != null && _state.IsAvailable && step.NotFittedWhen(_state))
+                {
+                    Log.Debug("FO", $"{flow.Id}.{step.Id}: the aircraft has no such control, passed silently");
+                    RecordSkip(flow, step, i);
+                    continue;
+                }
 
                 // Check if step is already in the desired state — skip gracefully
                 if (step.SkipCondition != null && _state.IsAvailable && step.SkipCondition(_state))
