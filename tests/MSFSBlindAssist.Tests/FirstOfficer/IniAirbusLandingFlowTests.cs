@@ -247,14 +247,14 @@ public class IniAirbusLandingFlowTests
 
     /// <summary>The lines the First Officer writes after take-off and landing, as the Fenix's and the A32NX's do, with
     /// their step ids and checklist links: flow, step (and line) id, the control, the position written, a position it is
-    /// not, the label (the panels' names: "Ground spoilers" at "Disarmed", "Flaps" at "Flaps up"), and the Captain reminder
-    /// and read-only check it replaced.</summary>
+    /// not, the label (the A32NX's words: "Ground spoilers: DISARM", "Flaps: UP"), and the Captain reminder and read-only
+    /// check it replaced.</summary>
     public static IEnumerable<object[]> FirstOfficerLines() => new[]
     {
         // the disarm: measured 2026-11-30 (the definition's SPOILERS_ARM_OFF set INI_SPOILERS_ARMED to 0 within 2 s)
-        new object[] { "AFTER_TAKEOFF", "AT_SPOILERS_DISARM", Armed, 0, 1.0, "Ground spoilers: DISARMED",
+        new object[] { "AFTER_TAKEOFF", "AT_SPOILERS_DISARM", Armed, 0, 1.0, "Ground spoilers: DISARM",
             new[] { "AT_SPOILERS_CAPT", "AT_SPOILERS_CHECK" } },
-        new object[] { "AFTER_LANDING", "AL_SPOILERS", Armed, 0, 1.0, "Ground spoilers: DISARMED",
+        new object[] { "AFTER_LANDING", "AL_SPOILERS", Armed, 0, 1.0, "Ground spoilers: DISARM",
             new[] { "AL_SPOILERS_CAPT", "AL_SPOILERS_CHECK", "AL_SPOILERS_DISARM" } },
         // the flap lever up: measured 2026-11-30 (the definition's FLAPS_SET moved FLAPS HANDLE INDEX 1 to 0 within 2 s)
         new object[] { "AFTER_LANDING", "AL_FLAPS_UP", IniAirbusKeys.Flaps, 0, 4.0, "Flaps: UP",
@@ -360,12 +360,12 @@ public class IniAirbusLandingFlowTests
         }
 
         var (said, ticked, unfinished) = await Run(armed: 0);
-        Assert.Contains("Already set: Ground spoilers: DISARMED", said);
+        Assert.Contains("Already set: Ground spoilers: DISARM", said);
         Assert.True(ticked);
         Assert.Empty(unfinished);
 
         (said, ticked, unfinished) = await Run(armed: 1);
-        Assert.Contains("Sim not connected — cannot perform: Ground spoilers: DISARMED", said);
+        Assert.Contains("Sim not connected — cannot perform: Ground spoilers: DISARM", said);
         Assert.DoesNotContain(said, l => l.StartsWith("Captain action required", StringComparison.Ordinal));
         Assert.False(ticked);
         Assert.Equal(new[] { "AT_SPOILERS_DISARM" }, unfinished.ToArray());

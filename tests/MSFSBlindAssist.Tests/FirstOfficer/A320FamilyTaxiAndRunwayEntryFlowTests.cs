@@ -35,23 +35,14 @@ public class A320FamilyTaxiAndRunwayEntryFlowTests
         "TX_AUTOBRAKE", "TX_WXR", "TX_PWS", "TX_WXR_PWS_CHECK", "TX_XPDRAUTO", "TX_MEMO_CHECK", "TX_CONFIG",
     };
 
+    // Every profile's row, the iniBuilds A330's included: it says the A32NX's words (the owner, 2026-12-03,
+    // IniAirbusA320ParityTests).
     private static readonly string[] TaxiLabels =
     {
         "Autobrake: MAX", "Weather radar: SYSTEM 1", "Predictive windshear: AUTO",
         "Radar and predictive windshear: ON and AUTO", "Transponder: AUTO",
         "Spoilers, flaps and seat belts: set for takeoff", "Takeoff config test",
     };
-
-    // The iniBuilds A330's row: the same steps, each control said by its name in the aircraft's panels (plan 06, Task 5,
-    // IniAirbusPanelNamesTests); the radar and memo checks keep the words every profile says.
-    private static readonly string[] IniTaxiLabels =
-    {
-        "Autobrake: MAX", "WX System: 1", "WX PWS: AUTO",
-        "Radar and predictive windshear: ON and AUTO", "TCAS Mode: AUTO",
-        "Spoilers, flaps and seat belts: set for takeoff", "T.O. CONFIG",
-    };
-
-    private static string[] TaxiLabelsOf(string aircraft) => aircraft == "iniBuilds A330" ? IniTaxiLabels : TaxiLabels;
 
     private static readonly string[] LineupSteps =
         { "LU_CABIN", "LU_TCAS", "LU_STROBE", "LU_TURNOFF", "LU_NOSE_TO", "LU_LANDING_LT", "LU_CLEARANCE" };
@@ -65,15 +56,14 @@ public class A320FamilyTaxiAndRunwayEntryFlowTests
     // The iniBuilds A330's row: the same steps in the simulator's own order (plan 06, Task 5,
     // IniAirbusProcedureOrderTests): its runway line-up sets the strobes before TCAS, and its take-off
     // the nose light before the runway turn-off lights. The cabin call stays first, the clearance last.
-    // Each control is said by its name in the aircraft's panels (IniAirbusPanelNamesTests); the cabin call
-    // keeps the words every profile says.
+    // Each step says the A32NX's words (IniAirbusA320ParityTests).
     private static readonly string[] IniLineupSteps =
         { "LU_CABIN", "LU_STROBE", "LU_TCAS", "LU_NOSE_TO", "LU_TURNOFF", "LU_LANDING_LT", "LU_CLEARANCE" };
 
     private static readonly string[] IniLineupLabels =
     {
-        "Advise the cabin crew for takeoff (call all)", "Strobe Lights: ON", "TCAS Mode Selector: TA/RA",
-        "Nose Lights: T.O.", "Runway Turn Off Lights: ON", "Landing lights: ON", "Obtain takeoff clearance",
+        "Advise the cabin crew for takeoff (call all)", "Strobes: ON", "TCAS: TA/RA",
+        "Nose light: TAKEOFF", "Runway turn-off lights: ON", "Landing lights: ON", "Obtain takeoff clearance",
     };
 
     private static (string[] Steps, string[] Labels) Lineup(string aircraft) =>
@@ -141,7 +131,7 @@ public class A320FamilyTaxiAndRunwayEntryFlowTests
     {
         var taxi = Profile(aircraft).Flows.Single(f => f.Id == "TAXI");
         Assert.Equal(TaxiSteps, taxi.Steps);
-        Assert.Equal(TaxiLabelsOf(aircraft), taxi.Labels);
+        Assert.Equal(TaxiLabels, taxi.Labels);
         Assert.Equal(new[] { "TAXI" }, taxi.Related);
         Assert.Equal(new[] { "TAXI", "TAXI_CL" }, taxi.Latches);
     }

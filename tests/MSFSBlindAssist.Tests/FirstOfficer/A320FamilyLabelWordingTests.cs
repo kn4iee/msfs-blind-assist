@@ -23,9 +23,9 @@ public class A320FamilyLabelWordingTests
     // "A330" is the Headwind A330; "iniBuilds A330" the iniBuilds A330-200 (IniA330Definition) [INI-8].
     public static TheoryData<string> Aircraft => new() { "A32NX", "Fenix", "A330", "iniBuilds A330" };
 
-    // The iniBuilds A330 is left out of the cockpit-lights and CVR lines: it has no cockpit lighting
-    // scene and no CVR test control the First Officer can press (plan 06 Task 3 Step 7c keeps each a
-    // reminder, recorded "no control"), so it has no EPU_/AS_/SD_/SC_COCKPITLT or PF_CVR line.
+    // The iniBuilds A330 is left out of the cockpit-lights and CVR lines: it has no CVR test control the
+    // First Officer can press (no PF_CVR line) and no Securing cockpit-lights line (SC_COCKPITLT). Its
+    // EPU_/AS_/SD_COCKPITLT lines say these words, pinned by IniAirbusA320ParityTests.
     public static TheoryData<string> AircraftWithCockpitLightsAndCvr => new() { "A32NX", "Fenix", "A330" };
 
     private static Dictionary<string, string> ItemLabels(string aircraft) => aircraft switch

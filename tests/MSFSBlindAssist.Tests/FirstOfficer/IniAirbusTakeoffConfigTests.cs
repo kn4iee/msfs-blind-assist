@@ -23,8 +23,8 @@ public class IniAirbusTakeoffConfigTests
 
     /// <summary>
     /// The T.O CONFIG test is pressed and ticked as on the FlyByWire A32NX: the last Taxi step presses the ECAM panel's
-    /// T.O CONFIG key (held 3 s, the definition's hold), said by its panel name (IniAirbusPanelNamesTests), and completes
-    /// its own line and "T.O config: NORMAL", whatever the test found. No verdict is spoken: the Fenix's verdict reads the master lights from a measured press-to-light time,
+    /// T.O CONFIG key (held 3 s, the definition's hold), said in the A32NX's words, "Takeoff config test"
+    /// (IniAirbusA320ParityTests), and completes its own line and "T.O config: NORMAL", whatever the test found. No verdict is spoken: the Fenix's verdict reads the master lights from a measured press-to-light time,
     /// and the A330's is unmeasured (whether the test lights INI_MASTER_WARNING_ACTIVE or the caution, and when), so a
     /// verdict here could say "normal" over a bad configuration. Task 4 measures it.
     /// </summary>
@@ -36,7 +36,7 @@ public class IniAirbusTakeoffConfigTests
         Assert.Equal(("TX_CONFIG", FlowStepActionType.SetSwitch, Keys.TakeoffConfigTest, 1),
             (step.Id, step.ActionType, step.EventName, step.TargetValue));
         var a32nx = FbwA320FlowDefinitions.Build().Single(f => f.Id == "TAXI").Steps.Single(s => s.Id == "TX_CONFIG");
-        Assert.Equal(new IniA330Definition().GetVariables()[Keys.TakeoffConfigTest].DisplayName, step.Label);
+        Assert.Equal(a32nx.Label, step.Label);
         Assert.Equal(a32nx.LinkedChecklistItemIds, step.LinkedChecklistItemIds);
         Assert.Equal(new[] { "TX_CONFIG", "TXC_MEMO_TOCFG" }, step.LinkedChecklistItemIds);
         Assert.Equal(3000, new IniA330Definition().FoWriteRoute(Keys.TakeoffConfigTest)!.Value.HoldMs);

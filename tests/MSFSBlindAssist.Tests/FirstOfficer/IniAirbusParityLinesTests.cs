@@ -73,8 +73,8 @@ public class IniAirbusParityLinesTests
     /// <summary>
     /// Preflight's cockpit preparation opens with recorder ground control ON, as the Headwind A330's Preflight does
     /// and the simulator's cockpit preparation (which presses RCDR GND CTL first), after the preliminary preparation's APU
-    /// fire test and crossbleed: the map's GND CTL at its On, said by its panel name, "Ground CTL: ON"
-    /// (IniAirbusPanelNamesTests). Its map read is its own input event, but the A330 reads the switch on INI_GND_CTL
+    /// fire test and crossbleed: the map's GND CTL at its On, said in the A32NX's words, "Recorder ground control: ON"
+    /// (IniAirbusA320ParityTests). Its map read is its own input event, but the A330 reads the switch on INI_GND_CTL
     /// (<see cref="IniAirbusKeys.StateReads"/>, measured 2026-11-30): a normal read-back step, already set over On, its
     /// write read back there (IniAirbusReadBackTests), and its line ticked from it, never from the echo.
     /// </summary>
@@ -89,7 +89,7 @@ public class IniAirbusParityLinesTests
         var steps = Flow("PREFLIGHT").Steps;
         Assert.Equal(BeforeGndCtl, steps.Take(BeforeGndCtl.Length).Select(s => s.Id));
         var step = steps[BeforeGndCtl.Length];
-        Assert.Equal(("PF_GNDCTL", "Ground CTL: ON", FlowStepActionType.SetSwitch, GndCtl, 1),
+        Assert.Equal(("PF_GNDCTL", "Recorder ground control: ON", FlowStepActionType.SetSwitch, GndCtl, 1),
             (step.Id, step.Label, step.ActionType, step.EventName, step.TargetValue));
         Assert.Equal(new[] { "PF_GNDCTL" }, step.LinkedChecklistItemIds);
         Assert.Null(step.LeaveAloneWhen);
@@ -103,7 +103,7 @@ public class IniAirbusParityLinesTests
         var group = IniAirbusChecklistDefinitions.Build(Keys).Single(g => g.Id == "PREFLIGHT");
         Assert.Equal(BeforeGndCtl, group.Items.Take(BeforeGndCtl.Length).Select(i => i.Id));
         var line = group.Items[BeforeGndCtl.Length];
-        Assert.Equal(("PF_GNDCTL", "Ground CTL: ON"), (line.Id, line.Label));
+        Assert.Equal(("PF_GNDCTL", "Recorder ground control: ON"), (line.Id, line.Label));
         Assert.Equal(GndCtl, line.StateFieldName);
         Assert.Equal(1, on.GetValue(line.StateFieldName!));
         Assert.Equal(0, echoOn.GetValue(line.StateFieldName!));
@@ -123,9 +123,9 @@ public class IniAirbusParityLinesTests
     /// Before Start pushes the FCU knobs as the Headwind A330 (and the Fenix and the FlyByWire A32NX) do: speed managed,
     /// heading managed, the Captain sets the cleared altitude, then the altitude pushed, one after the other where the
     /// single Captain reminder "Set the FCU: ..." was. Each push is the definition's own FCU knob push (plan 05's press
-    /// flag, through the calculator), the panel's own write; ids and order are the Headwind A330's, flow and checklist
-    /// alike, and each push is said by its FCU panel row's name (IniAirbusPanelNamesTests), the Captain's reminder in the
-    /// Headwind A330's words. A push nothing reads back yet is said sent (IniAirbusReadBackTests).
+    /// flag, through the calculator), the panel's own write; ids, order and words are the Headwind A330's, flow and
+    /// checklist alike, which are the A32NX's ("FCU speed: managed", IniAirbusA320ParityTests). A push nothing reads back
+    /// yet is said sent (IniAirbusReadBackTests).
     /// </summary>
     [Fact]
     public async Task Before_start_pushes_the_fcu_knobs_as_the_headwind_a330()
@@ -148,8 +148,8 @@ public class IniAirbusParityLinesTests
         {
             var step = steps.Single(s => s.Id == id);
             var line = lines.Single(i => i.Id == id);
-            Assert.Equal(key == null ? headwindSteps.Single(s => s.Id == id).Label : def.GetVariables()[key].DisplayName, step.Label);
-            Assert.Equal(key == null ? headwindLines.Single(i => i.Id == id).Label : def.GetVariables()[key].DisplayName, line.Label);
+            Assert.Equal(headwindSteps.Single(s => s.Id == id).Label, step.Label);
+            Assert.Equal(headwindLines.Single(i => i.Id == id).Label, line.Label);
             if (key == null)
             {
                 Assert.Equal(FlowStepActionType.CaptainReminder, step.ActionType);
@@ -175,8 +175,8 @@ public class IniAirbusParityLinesTests
     /// <summary>
     /// After Start resets the rudder trim, as the Headwind A330, the Fenix and the FlyByWire A32NX do (the simulator's
     /// After Engine Start presses the trim's RESET push-button too): plan 04 added the aircraft's Trim Reset key. The
-    /// step comes where the Headwind A330's does, after the ground spoilers, said by its panel name, "Trim Reset"
-    /// (IniAirbusPanelNamesTests); it presses the key once (its press is the step, as APU START's), and completes its own
+    /// step comes where the Headwind A330's does, after the ground spoilers, in the A32NX's words, "Rudder trim: RESET"
+    /// (IniAirbusA320ParityTests); it presses the key once (its press is the step, as APU START's), and completes its own
     /// line and the After Start Checklist's "Rudder trim: NEUTRAL", as theirs do, so a reset that could not be sent leaves
     /// both unticked. "Rudder trim: NEUTRAL" stays a line the pilot confirms. The route is the panel's own press of a key
     /// with a press value: one set through its input event.
@@ -184,18 +184,17 @@ public class IniAirbusParityLinesTests
     [Fact]
     public async Task The_rudder_trim_is_reset_after_start_as_the_headwind_a330()
     {
-        string panelName = new IniA330Definition().GetVariables()[TrimReset].DisplayName;
-        Assert.Equal("Trim Reset", panelName);
+        const string words = "Rudder trim: RESET";
         var steps = Flow("AFTER_START").Steps;
         var ids = steps.Select(s => s.Id).ToList();
         Assert.Equal(ids.IndexOf("AS_SPOILERS_ARM") + 1, ids.IndexOf("AS_RUDDERTRIM"));
         var step = steps.Single(s => s.Id == "AS_RUDDERTRIM");
-        Assert.Equal((panelName, FlowStepActionType.SetSwitch, TrimReset, 1),
+        Assert.Equal((words, FlowStepActionType.SetSwitch, TrimReset, 1),
             (step.Label, step.ActionType, step.EventName, step.TargetValue));
         Assert.Equal(new[] { "AS_RUDDERTRIM", "ASC_RUDDER" }, step.LinkedChecklistItemIds);
 
         var line = Line("AFTER_START", "AS_RUDDERTRIM");
-        Assert.Equal((panelName, ChecklistItemType.Actionable), (line.Label, line.Type));
+        Assert.Equal((words, ChecklistItemType.Actionable), (line.Label, line.Type));
         var asked = new System.Collections.Generic.List<(string, int)>();
         await line.CheckAction!(new IniAirbusActionExecutor(Keys) { WriteAsked = (k, v) => asked.Add((k, v)) }, new S(Keys));
         Assert.Equal(new[] { (TrimReset, 1) }, asked);
@@ -204,6 +203,36 @@ public class IniAirbusParityLinesTests
         Assert.Contains(TrimReset, Keys.WriteKeys());
         var route = new IniA330Definition().FoWriteRoute(TrimReset);
         Assert.True(route is { Calc: false, InputEvent: "AIRLINER_TRIM_RESET", Toggle: false, HoldMs: 0 }, $"route {route}");
+    }
+
+    // ---------------------------------------------------------------- the read-backs (FOA-8)
+
+    /// <summary>A read-back group (<c>*_CL</c>, FO-3).</summary>
+    private static bool IsReadBack(string groupId) => groupId.EndsWith("_CL", StringComparison.Ordinal);
+
+    /// <summary>
+    /// The read-back groups keep the Airbus card's words ([FOA-8]: the A320-family read-backs, the A330's included, follow
+    /// the Nov 2021 Airbus normal checklist), whatever words the flows and the state checklists say
+    /// (IniAirbusA320ParityTests). Each line says what the Headwind A330's line of the same group and id says (the A330's
+    /// read-backs are those lines, id for id).
+    /// </summary>
+    [Fact]
+    public void Read_back_lines_keep_the_Airbus_cards_words()
+    {
+        var headwind = HwA330ChecklistDefinitions.Build().Where(g => IsReadBack(g.Id))
+            .SelectMany(g => g.Items.Select(i => (Key: (g.Id, i.Id), i.Label))).ToDictionary(x => x.Key, x => x.Label);
+        var groups = IniAirbusChecklistDefinitions.Build(Keys).Where(g => IsReadBack(g.Id)).ToList();
+        Assert.NotEmpty(groups);
+        var problems = new System.Collections.Generic.List<string>();
+        foreach (var g in groups)
+            foreach (var i in g.Items)
+            {
+                if (!headwind.TryGetValue((g.Id, i.Id), out var words))
+                    problems.Add($"{g.Id}.{i.Id} \"{i.Label}\": the Headwind A330 has no such line");
+                else if (i.Label != words)
+                    problems.Add($"{g.Id}.{i.Id} says \"{i.Label}\", the card's words are \"{words}\"");
+            }
+        Assert.True(problems.Count == 0, string.Join("\n", problems));
     }
 
     [Theory]
