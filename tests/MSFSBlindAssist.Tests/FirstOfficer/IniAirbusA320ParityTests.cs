@@ -32,8 +32,8 @@ public class IniAirbusA320ParityTests
 
     private const string Flow = "flow", Checklist = "checklist";
 
-    /// <summary>The A330 ids that stand for A32NX ids, for flow steps and checklist lines alike (the owner's hand-off,
-    /// "Tests that pin the old order and words"). An A330 id not listed stands for the A32NX id it shares.</summary>
+    /// <summary>The A330 ids that stand for A32NX ids, for flow steps and checklist lines alike (the owner's ruling of
+    /// 2026-12-03). An A330 id not listed stands for the A32NX id it shares.</summary>
     internal static readonly IReadOnlyDictionary<string, string[]> StandsFor = new Dictionary<string, string[]>(StringComparer.Ordinal)
     {
         // the A330's three battery buttons in one step, for the A32NX's two batteries
@@ -53,22 +53,22 @@ public class IniAirbusA320ParityTests
         ["SD_FUELPUMPS_OFF_WING"] = new[] { "SD_FUELPUMPS_OFF" },
     };
 
-    // The reasons, one line each.
+    // The reasons, one line each. "The owner" is the owner's ruling of 2026-12-03 (plan 06's record).
     private const string Batteries =
-        "the A330's three battery buttons are AUTO buttons, one step for them all; the A32NX's \"Battery 1: ON\" names a different switch (the hand-off's words that stay)";
+        "the A330's three battery buttons are AUTO buttons, one step for them all; the A32NX's \"Battery 1: ON\" names a different switch (kept by the owner)";
     private const string StartWarning =
-        "the A330's start wait keeps its warning, in the A32NX's words: the First Officer never cuts fuel on a start it cannot judge (the hand-off)";
+        "the A330's start wait keeps its warning, in the A32NX's words: the First Officer never cuts fuel on a start it cannot judge (the owner)";
     private const string DomeWriteFirst =
-        "R1: the step still writes the dome OFF, so its words stay until the write becomes the A32NX's dim (hand-off section 1b); then they change together";
+        "the step still writes the dome OFF, so its words stay until its write becomes the A32NX's dim; then the two change together";
     private const string AutobrakeWhere =
-        "FO-14 names where the control is: the A330's panel location (the hand-off's words that stay)";
-    private const string TwoForOne = "one A330 step for the A32NX's two; the hand-off's words";
+        "FO-14 names where the control is: the A330's panel location (kept by the owner)";
+    private const string TwoForOne = "one A330 step for the A32NX's two, in the owner's words";
     private const string WingAndCentrePumps =
-        "the A330 writes its wing pumps and its centre pumps in two steps (the centre pumps' read is their own input event: EchoStep); the hand-off's words";
+        "the A330 writes its wing pumps and its centre pumps in two steps (the centre pumps' read is their own input event: EchoStep), in the owner's words";
     private const string OnTheGround =
         "on the ground only, read only, Stop: this flow moves real controls (the arm, the flaps), an A330 difference from the Fenix on purpose";
     private const string PowerUpCheckLine =
-        "a line for a power-up safety check, which the A32NX's checklist has for the gear lever alone: its flow step's words (the hand-off)";
+        "a line for a power-up safety check, which the A32NX's checklist has for the gear lever alone: its flow step's words (the owner)";
 
     /// <summary>The steps and lines with an A32NX id whose words are not the A32NX's, on purpose: the words each says, and
     /// why. Each must still differ from the A32NX's words for its id.</summary>
@@ -79,7 +79,7 @@ public class IniAirbusA320ParityTests
         [(Flow, "SC_BATS")] = ("Batteries: OFF", Batteries),
         [(Checklist, "SC_BATS")] = ("Batteries: OFF", Batteries),
         // the A330 has two external power buttons (External A and B)
-        [(Flow, "EPU_EXTPWR")] = ("External power A: ON", "the A330 has two external power buttons; this step switches A on (the hand-off's words)"),
+        [(Flow, "EPU_EXTPWR")] = ("External power A: ON", "the A330 has two external power buttons; this step switches A on (the owner's words)"),
         [(Flow, "PF_FIRE_ENG")] = ("Engine fire test", TwoForOne),
         [(Checklist, "PF_FIRE_ENG")] = ("Engine fire test", TwoForOne),
         [(Flow, "PF_FDS")] = ("Flight directors 1 and 2: ON", TwoForOne),
@@ -103,14 +103,14 @@ public class IniAirbusA320ParityTests
         [(Checklist, "SD_LS_OFF")] = ("LS captain and first officer: OFF", TwoForOne),
     };
 
-    /// <summary>The steps and lines with no A32NX id: the words each says (the hand-off's), and why it is there.</summary>
+    /// <summary>The steps and lines with no A32NX id: the words each says (the owner's), and why it is there.</summary>
     private static readonly Dictionary<(string Kind, string Id), (string Words, string Why)> A330Only = new()
     {
         [(Flow, "ES_ON_GROUND")] = ("On the ground", "the First Officer starts engines on the ground only: an airborne relight is the Captain's"),
         [(Flow, "ES_COVERS")] = ("Engine covers: OFF",
-            "with the simulator's engine covers on a start holds N2 at 0 for a minute (measured), so the flow stops first (the hand-off's words that stay)"),
+            "with the simulator's engine covers on a start holds N2 at 0 for a minute (measured), so the flow stops first (kept by the owner)"),
         [(Flow, "ES_MODE_NORM")] = ("Engine mode selector: NORM",
-            "the selector back to NORM after the last engine, which the A32NX sets in After Start (AS_MODE_NORM); the hand-off drops it with the order, and its words are AS_MODE_NORM's"),
+            "the selector back to NORM after the last engine, which the A32NX sets in After Start (AS_MODE_NORM); the owner drops it with the A32NX's order, and its words are AS_MODE_NORM's"),
         [(Flow, "AS_ON_GROUND")] = ("On the ground", OnTheGround),
         [(Flow, "AL_ON_GROUND")] = ("On the ground", OnTheGround),
         [(Flow, "AP_BARO")] = ("Set the altimeters to the local QNH when cleared",
@@ -118,13 +118,13 @@ public class IniAirbusA320ParityTests
         [(Checklist, "AP_BARO")] = ("Set the altimeters to the local QNH when cleared",
             "the Captain's altimeters: the A330 cannot set them yet (IniAirbusFlightPhaseMonitor.AltimeterWritesVerified), where the A32NX's phase monitor does"),
         [(Flow, "SD_PARKBRAKE_CAPT")] = ("Parking brake: SET",
-            "the parking brake is the Captain's on the A330 (its write direction is unverified) (the hand-off's words that stay)"),
+            "the parking brake is the Captain's on the A330 (its write direction is unverified) (kept by the owner)"),
         [(Checklist, "SD_PARKBRAKE_CAPT")] = ("Parking brake: SET",
-            "the parking brake is the Captain's on the A330 (its write direction is unverified) (the hand-off's words that stay)"),
+            "the parking brake is the Captain's on the A330 (its write direction is unverified) (kept by the owner)"),
         [(Flow, "SD_WING_LT_OFF")] = ("Wing lights: OFF",
-            "the simulator's parking procedure switches the wing lights off, where the A32NX has no step (the hand-off's words that stay)"),
+            "the simulator's parking procedure switches the wing lights off, where the A32NX has no step (kept by the owner)"),
         [(Checklist, "SD_WING_LT_OFF")] = ("Wing lights: OFF",
-            "the simulator's parking procedure switches the wing lights off, where the A32NX has no line (the hand-off's words that stay)"),
+            "the simulator's parking procedure switches the wing lights off, where the A32NX has no line (kept by the owner)"),
         [(Checklist, "EPU_CHK_MASTER1")] = ("Engine 1 master: OFF", PowerUpCheckLine),
         [(Checklist, "EPU_CHK_MASTER2")] = ("Engine 2 master: OFF", PowerUpCheckLine),
         [(Checklist, "EPU_CHK_MODE")] = ("Engine mode selector: NORM", PowerUpCheckLine),
@@ -132,9 +132,9 @@ public class IniAirbusA320ParityTests
         [(Checklist, "EPU_CHK_WIPERS")] = ("Wipers: OFF", PowerUpCheckLine),
         [(Checklist, "EPU_CHK_WXR")] = ("Weather radar: OFF", PowerUpCheckLine),
         [(Checklist, "PF_FDS")] = ("Flight directors 1 and 2: ON",
-            "the A32NX's checklist has no flight director line: its flow step's words (the hand-off)"),
+            "the A32NX's checklist has no flight director line: its flow step's words (the owner)"),
         [(Checklist, "SD_ENGINES_OFF")] = ("Engines stopped",
-            "the A32NX's checklist has no engines-stopped line: its flow step's words (the hand-off)"),
+            "the A32NX's checklist has no engines-stopped line: its flow step's words (the owner)"),
     };
 
     // ---------------------------------------------------------------- the two profiles' steps and lines
@@ -177,7 +177,7 @@ public class IniAirbusA320ParityTests
                 if (!A330Only.TryGetValue((kind, id), out var only))
                     problems.Add($"{kind} {id} \"{words}\": no A32NX {kind} id, and not in A330Only with its words and why");
                 else if (words != only.Words)
-                    problems.Add($"{kind} {id} says \"{words}\", the hand-off's words are \"{only.Words}\"");
+                    problems.Add($"{kind} {id} says \"{words}\", its words are \"{only.Words}\"");
                 continue;
             }
             if (WordsKept.TryGetValue((kind, id), out var kept))
@@ -187,7 +187,7 @@ public class IniAirbusA320ParityTests
             }
             if (counterparts.Count > 1)
             {
-                problems.Add($"{kind} {id} \"{words}\" stands for {string.Join(" and ", counterparts)}: give it the hand-off's words in WordsKept");
+                problems.Add($"{kind} {id} \"{words}\" stands for {string.Join(" and ", counterparts)}: give it its words, and why, in WordsKept");
                 continue;
             }
             if (words != a320[counterparts[0]])
@@ -233,7 +233,7 @@ public class IniAirbusA320ParityTests
         Assert.True(problems.Count == 0, string.Join("\n", problems));
     }
 
-    /// <summary>The checklist lines whose ids the A32NX's checklist lacks say their flow step's words (the hand-off's
+    /// <summary>The checklist lines whose ids the A32NX's checklist lacks say their flow step's words (the owner's
     /// list).</summary>
     [Theory]
     [InlineData("EPU_CHK_MASTER1")]
@@ -256,12 +256,12 @@ public class IniAirbusA320ParityTests
         Assert.Equal(A330Words(Flow)[id], A330Words(Checklist)[id]);
     }
 
-    /// <summary>The engine start in the hand-off's words: each master as the A32NX says it, the wait with its warning, and
+    /// <summary>The engine start in the owner's words: each master as the A32NX says it, the wait with its warning, and
     /// the dependency's skip line when the selector did not reach IGN START.</summary>
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
-    public void The_engine_start_says_the_hand_offs_words(int n)
+    public void The_engine_start_says_the_owners_words(int n)
     {
         var steps = IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == "ENGINE_START").Steps;
         var master = steps.Single(s => s.Id == $"ES_ENG{n}");
@@ -277,8 +277,8 @@ public class IniAirbusA320ParityTests
     // ---------------------------------------------------------------- every line that names a control
 
     /// <summary>
-    /// The panels' words for the controls the First Officer acts on (the hand-off's "Today" words, each as the panel
-    /// says it, letter case and all): nothing the First Officer says, in a flow or a state checklist, says one of them,
+    /// The panels' words for the controls the First Officer acts on (the words it said before the owner's ruling, each as
+    /// the panel says it, letter case and all): nothing the First Officer says, in a flow or a state checklist, says one of them,
     /// whether a label, a leave-alone line, a dependency's skip line or a Captain reminder's words. Only the words kept
     /// on purpose are left out (<see cref="WordsKept"/>).
     /// </summary>
@@ -386,7 +386,7 @@ public class IniAirbusA320ParityTests
     /// The executor's result sentences ("... not set", "... sent, not confirmed", "... did not light", the Captain checks)
     /// name each control in the First Officer's own words, the A32NX's, never by its panel row
     /// (<see cref="IniAirbusActionExecutor.OwnNames"/>): every control a flow step, a checklist line, the phase monitor
-    /// or the flap schedule writes has its name, and the table names nothing else. The hand-off's examples, and the words
+    /// or the flap schedule writes has its name, and the table names nothing else. The owner's examples, and the words
     /// the read-back tests hear, are pinned.
     /// </summary>
     [Fact]
@@ -405,7 +405,7 @@ public class IniAirbusA320ParityTests
 
         foreach (var (key, words) in new[]
                  {
-                     // the hand-off's examples
+                     // the owner's examples (2026-12-03), the centre pumps each by its side
                      ("A330_ENG_FIRE_TEST", "Engine fire test"), ("A330_EXT_B", "External power B"),
                      ("A330_FUEL_CTR_L", "Center tank pump L"), ("A330_FUEL_CTR_R", "Center tank pump R"),
                      // the A32NX's words for its own controls

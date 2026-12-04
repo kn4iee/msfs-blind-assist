@@ -284,7 +284,7 @@ public static class IniAirbusFlowDefinitions
 
     /// <summary>
     /// The engine-start wait's words: the A32NX's ES_ENGn_N2 wait, with the A330's warning after it, in the A32NX's words
-    /// (the owner's hand-off, 2026-12-03). The First Officer never cuts fuel on a start it cannot judge, so a failed
+    /// (the owner, 2026-12-03). The First Officer never cuts fuel on a start it cannot judge, so a failed
     /// start leaves the master ON for the Captain. FlowManager speaks a wait's label as it starts, on a timeout and in
     /// "flow stopped. Unable to complete: …".
     /// </summary>
@@ -335,7 +335,7 @@ public static class IniAirbusFlowDefinitions
             Done(Skip(SW("AS_COCKPITLT", "Cockpit lights: dim", k.AnnLights, 2),
                 s => s.IsPosition(k.AnnLights, 2)), "AS_COCKPITLT"),
             // still the dome OFF, so still said as written ("CTL Toggle: OFF"): its words become the A32NX's "Dome light: dim"
-            // with a write of dim (hand-off section 1b), never over a write of OFF
+            // with a write of dim, never over a write of OFF
             Done(Skip(SW("AS_DOME", "CTL Toggle: OFF", k.Dome, IniAirbusKeys.DomeOff),
                 s => s.IsPosition(k.Dome, IniAirbusKeys.DomeOff)), "AS_DOME"),
             // read back at the status page's measured 14 (2026-11-30); left alone while it already shows
