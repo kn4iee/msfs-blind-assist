@@ -191,17 +191,20 @@ public static class IniAirbusFlowDefinitions
             // them and the A32NX's checklist no line, so none ticks a checklist line. The source of each is the simulator's
             // A330 checklist.
             // 2 Preliminary Cockpit Prep, "ENGINE 1, 2 FADEC GROUND POWER: OFF". GUARDED: BA's writes never open a guard, so a
-            // read-only check and a Captain reminder when either reads On or unread (the shutdown parking brake's pattern)
+            // read-only check and a Captain reminder when either reads On or unread (the shutdown parking brake's pattern). The
+            // reminder names where BA's panels put the switches, section then panel, as the landing autobrake's does, and the
+            // switches by their own rows' names (never "GND PWR", which a screen reader spells out)
             Skip(CaptainAt("PF_FADEC_GND_PWR", "FADEC ground power: OFF",
-                    "FADEC ground power: OFF. Overhead panel, Engine Start section, the engine 1 and 2 FADEC GND PWR switches, under their guards"),
+                    "FADEC ground power: OFF. Overhead section, Engine Start panel, FADEC Engine 1 and 2, under their guards"),
                 s => k.FadecGroundPower.All(f => s.IsPosition(f, 0))),
             // 3 Cockpit Preparation, "TRIM TANK MODE: AUTO": a push-button that toggles, pressed once when it reads Forward
             Skip(SW("PF_TRIM_TANK_MODE", "Trim tank mode: AUTO", k.TrimTankMode, 0),
                 s => s.IsPosition(k.TrimTankMode, 0)),
             // 3 Cockpit Preparation, "TRIM TANK FEED: AUTO". GUARDED with an interlock: it moves only while its guard reads
-            // open (INI_TRIM_TANK_SELECTOR_GUARD 1) and BA's writes never open guards, so a read-only check and a Captain reminder
+            // open (INI_TRIM_TANK_SELECTOR_GUARD 1) and BA's writes never open guards, so a read-only check and a Captain reminder,
+            // naming the place and the selector as FADEC ground power's does
             Skip(CaptainAt("PF_TRIM_TANK_FEED", "Trim tank feed: AUTO",
-                    "Trim tank feed: AUTO. Overhead panel, Fuel section, the TRIM TANK FEED selector: open its guard first"),
+                    "Trim tank feed: AUTO. Overhead section, Fuel panel, Trim Tank Feed Selector: open its guard first"),
                 s => s.IsPosition(k.TrimTankFeed, IniAirbusKeys.TrimTankFeedAuto)),
             // 3 Cockpit Preparation, "A/SKID & N/W STEERING SWITCH: ON"
             Skip(SW("PF_ANTISKID", "Anti-skid and nose wheel steering: ON", k.AntiSkid, 1),

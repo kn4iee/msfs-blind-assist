@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using MSFSBlindAssist.Aircraft;
+using MSFSBlindAssist.Aircraft.A330;
 using MSFSBlindAssist.FirstOfficer.IniAirbus;
 using MSFSBlindAssist.FirstOfficer.Models;
 using Xunit;
@@ -140,14 +141,26 @@ public class IniAirbusSetupChecksTests
 
     // ---------------------------------------------------------------- the guarded checks
 
+    /// <summary>A map control's row, as BA's panels show it.</summary>
+    private static A330ControlMap.Control Row(string key) => A330ControlMap.Embedded.Controls.Single(c => c.Key == key);
+
+    /// <summary>Where BA's panels put a control, as a Captain reminder names it, section then panel, as the landing autobrake's
+    /// reminder does ("Main Instrument Panel section, Brakes panel"): "Overhead section, Engine Start panel".</summary>
+    private static string PlaceOf(string key) => $"{Row(key).Section} section, {Row(key).Panel} panel";
+
+    /// <summary>The reminder names the place as BA's panels have it, section then panel, and the two switches by their own
+    /// rows ("FADEC Engine 1" and "FADEC Engine 2"), never "GND PWR", which a screen reader spells out.</summary>
     [Fact]
     public void FADEC_ground_power_is_a_captain_reminder_naming_the_panel_and_the_guard_and_is_never_written()
     {
         var step = Step("PF_FADEC_GND_PWR");
         Assert.Equal(FlowStepActionType.CaptainReminder, step.ActionType);
         Assert.Equal("FADEC ground power: OFF", step.Label);
-        Assert.Contains("Overhead", step.ReminderText);
-        Assert.Contains("Engine Start", step.ReminderText);
+        Assert.Equal("FADEC ground power: OFF. Overhead section, Engine Start panel, FADEC Engine 1 and 2, under their guards",
+            step.ReminderText);
+        Assert.All(Keys.FadecGroundPower, f => Assert.Contains(PlaceOf(f), step.ReminderText));
+        Assert.Equal(new[] { "FADEC Engine 1", "FADEC Engine 2" }, Keys.FadecGroundPower.Select(f => Row(f).Label));
+        Assert.DoesNotContain("GND PWR", step.ReminderText);
         Assert.Contains("guard", step.ReminderText, StringComparison.OrdinalIgnoreCase);
         Assert.Empty(step.LinkedChecklistItemIds);
         Assert.DoesNotContain("A330_FADEC1", Keys.WriteKeys());
@@ -166,14 +179,16 @@ public class IniAirbusSetupChecksTests
         Assert.False(step.SkipCondition!(new S(Keys)), "unread is never right");
     }
 
+    /// <summary>The reminder names the place as BA's panels have it, section then panel, then the selector by its own row.</summary>
     [Fact]
     public void Trim_tank_feed_is_a_captain_reminder_naming_the_panel_and_the_guard_and_is_never_written()
     {
         var step = Step("PF_TRIM_TANK_FEED");
         Assert.Equal(FlowStepActionType.CaptainReminder, step.ActionType);
         Assert.Equal("Trim tank feed: AUTO", step.Label);
-        Assert.Contains("Overhead", step.ReminderText);
-        Assert.Contains("Fuel", step.ReminderText);
+        Assert.Equal("Trim tank feed: AUTO. Overhead section, Fuel panel, Trim Tank Feed Selector: open its guard first",
+            step.ReminderText);
+        Assert.Contains($"{PlaceOf(Keys.TrimTankFeed)}, {Row(Keys.TrimTankFeed).Label}:", step.ReminderText);
         Assert.Contains("guard", step.ReminderText, StringComparison.OrdinalIgnoreCase);
         Assert.Empty(step.LinkedChecklistItemIds);
         Assert.DoesNotContain("A330_TRIM_TANK_FEED", Keys.WriteKeys());
