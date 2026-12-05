@@ -155,12 +155,12 @@ The fixes of 2026-12-04 (APPR, and a QNH typed in Standard; the record below):
 
 Kept in this file only, so no other plan's push ever touches it.
 
-- **Status:** waiting on owner: every task that needs no simulator is done and reviewed (Tasks 1, 3, 4 and 5, Task 2 Steps 2 and 3, Task 6 Steps 2 and 3); the measurements in the simulator and the in-sim checks wait on the owner (below). Only the claim is pushed; the rest is pushed at the owner's word.
+- **Status:** waiting on owner: every task that needs no simulator is done and reviewed (Tasks 1, 3, 4 and 5, Task 2 Steps 2 and 3, Task 6 Steps 2 and 3); the measurements in the simulator and the in-sim checks wait on the owner (below). Pushed at the owner's word on 2026-12-04, with the fixes from the owner's flight of that day (APPR, and an altimeter set over Standard); the in-flight checks still wait.
 - **Claimed by:** wolfman1360
 - **Worked by:** wolfman1360, with Claude (subagent-driven development: an implementer and a review a task, a whole-plan review)
 - **Started:** 2026-12-01, from 3bb416199 (the branch tip, plans 01 to 04 and 07 landed)
-- **Landed:** not yet. The claim was pushed on 2026-12-01 (37a8ff710).
-- **Tests at landing:** not landed. On 2026-12-01 at bf20b383c: C# 28,750 of 28,750 (`--filter "FullyQualifiedName!~ClaudeRulesHookTests"`, run from PowerShell).
+- **Landed:** not yet (waiting on owner). The claim was pushed on 2026-12-01 (37a8ff710); the work, rebased onto the branch's b8ce308fa (plan 06's push), on 2026-12-04. The four commits of the flight's fixes gained their `Plan: 05` line in that rebase.
+- **Tests at landing:** not landed. On 2026-12-01 at bf20b383c: C# 28,750 of 28,750 (`--filter "FullyQualifiedName!~ClaudeRulesHookTests"`, run from PowerShell). Before the push of 2026-12-04, rebased onto b8ce308fa (the whole suite from PowerShell): 29,135 passed, 1 failed, `ClaudeRulesHookTests.Shell_guard_resolves_git_bash_paths`, which fails on this machine's checkout path (two spaces in a folder name) and touches nothing of this plan's.
 - **Tasks:** Tasks 1, 3, 4 and 5 are done; Tasks 2 and 6 are done but for their measurements in the simulator. Each was reviewed; four of the six needed one fix round.
   - Task 1, `A330FcuEntry`: what a typed value writes and what is said back, behind the four window specs. The write and its read-back moved onto the UI thread (they ran on a pool thread).
   - Task 2, Steps 2 and 3, `A330FcuState` and the mode call-outs, built on the gate measurement of 2026-11-20. Step 1 waits on the owner.
