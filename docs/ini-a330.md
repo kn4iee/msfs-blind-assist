@@ -84,9 +84,12 @@ different aircraft built on the FlyByWire A32NX.
   `INI_FCU_HDG_VS_COMMAND` (TRK/FPA). V/S pull = SetInputEvent
   `AIRLINER_MCU_VS_PULL` 1 then 0. SPD/MACH and METRIC are input events.
   APPR is the stock `K:AP_APR_HOLD` through the calculator (2026-12-04, in flight: six pulses of
-  `INI_APPROACH_BUTTON` armed nothing though the aircraft cleared the flag each time; the pilot's
-  stock approach key armed LOC and G/S at once). LOC's `INI_LOCALIZER_BUTTON` is the same unproven
-  mechanism and waits for its own measurement.
+  `INI_APPROACH_BUTTON` armed nothing, the pilot's stock approach key armed LOC and G/S at once; at
+  the gate that night `K:AP_APR_HOLD` armed G/S and a second one disarmed it, while the pulse and the
+  `AIRLINER_APPR_PUSH` input event, set 1 then 0 or by `_Push`/`_Release`, did nothing).
+  `INI_APPROACH_BUTTON` is the APPR button's state (1 while armed), not a press flag. LOC's
+  `INI_LOCALIZER_BUTTON` is unproven: on the ground nothing arms LOC (APPR armed G/S alone), so LOC
+  waits for a flight.
   What each window shows comes from `INI_FCU_SPD/HDG/ALT_DOT` (the managed dot) and
   `INI_FCU_SPD/HDG/VS_DASHED` (dashes), read in one place (`A330FcuState`; measured at the gate on
   2026-11-20, not yet after a knob press in the air). The panel rows say it ("Speed 250 knots,

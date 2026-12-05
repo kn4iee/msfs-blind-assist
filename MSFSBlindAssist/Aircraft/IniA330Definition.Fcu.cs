@@ -29,9 +29,11 @@ public partial class IniA330Definition
         ("A330_VS_PULL", "V/S knob pull (selected vertical speed)", null, "AIRLINER_MCU_VS_PULL", null),
         ("A330_VS_PUSH", "V/S knob push (level off)", null, "AIRLINER_MCU_VS_PUSH", null),
         ("A330_LOC", "LOC", "INI_LOCALIZER_BUTTON", null, null),
-        // the stock approach-hold toggle: in flight on 2026-12-04 six pulses of INI_APPROACH_BUTTON armed nothing (the
-        // aircraft cleared the flag each time), and the pilot's own Ctrl+A, the stock approach hold, then armed LOC and
-        // G/S at once (fma.log 22:51:50); a toggle, as the real APPR button is
+        // the stock approach-hold toggle: in flight on 2026-12-04 six pulses of INI_APPROACH_BUTTON armed nothing, and the
+        // pilot's own Ctrl+A, the stock approach hold, then armed LOC and G/S at once (fma.log 22:51:50). Measured that
+        // night at the gate, ILS tuned: K:AP_APR_HOLD armed G/S and a second one disarmed it; the pulse, the
+        // AIRLINER_APPR_PUSH input event set 1 then 0, and its _Push/_Release did nothing. INI_APPROACH_BUTTON is the
+        // button's state (1 while armed), which the aircraft writes back over a pulse, not a press flag
         ("A330_APPR", "APPR", null, null, ApproachKeyEvent),
         ("A330_ALT_BTN", "ALT (hold the current altitude)", null, "AIRLINER_ALT_PUSH", null),
     };

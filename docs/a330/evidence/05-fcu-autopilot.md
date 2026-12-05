@@ -168,8 +168,8 @@ by value), waits 700 ms, then writes. The "set behind standard" sentence is gone
 
 The owner's flight to CYUL ILS 06L on the iniBuilds A330-300, BA built from plan 06's branch at c8c13b0e7 (which has
 none of this plan's commits, so the FCU code flown was the branch tip's). Sources: BA's `debug.log` and `fma.log`, and
-an FSUIPC L:var dump taken at 22:48 (local time throughout). Read after the flight with the aircraft parked; no write
-was made to the simulator for this record.
+an FSUIPC L:var dump taken at 22:48 (local time throughout). Read after the flight with the aircraft parked, then
+measured at the gate (the section after next), each press at the owner's go-ahead.
 
 ### APPR armed nothing; the stock approach key did
 
@@ -177,8 +177,8 @@ was made to the simulator for this record.
   each in `debug.log` as `Sent command: ... 0 * 1 (>L:INI_APPROACH_BUTTON)`. No flight-mode change followed any of
   them in `fma.log` (`appr=0`, no armed LOC or G/S).
 - The dump at 22:48: AP 1 on in HDG and ALT, ILS 109.30 (`INI_ILS_FREQUENCY` 10930, auto-tuned), `INI_LOC_VALID` 1;
-  `INI_ROLL_MODE_ARM`, `INI_PITCH_MODE_ARM`, `INI_PITCH_ROLL_MODE` and `I_FCU_APPR` all 0; `INI_APPROACH_BUTTON` 0, so
-  something in the aircraft cleared each pulse (a flag nobody reads would have stayed at 1).
+  `INI_ROLL_MODE_ARM`, `INI_PITCH_MODE_ARM`, `INI_PITCH_ROLL_MODE` and `I_FCU_APPR` all 0; `INI_APPROACH_BUTTON` 0.
+  At the gate it turned out to be the APPR button's state, which the aircraft writes back over a pulse (below).
 - The pilot then pressed the simulator's own Ctrl+A (approach hold, `AP_APR_HOLD`; the binding is the keyboard
   preset's, not read from a file): `fma.log` 22:51:50 "armed G S LOC, CAT 1" (`pitch=6/7/0 roll=2/5`), LOC* at
   22:53:23, G/S at 22:55:20, LAND at 22:58:53, and the autoland ran.
@@ -190,7 +190,7 @@ was made to the simulator for this record.
   in `fma.log` the same second.
 
 Change: APPR sends `K:AP_APR_HOLD` through the calculator. LOC (`INI_LOCALIZER_BUTTON`) was not pressed on this
-flight; it stays as it is until measured.
+flight; it stays as it is until measured in flight (the gate cannot show it, below).
 
 ### The altimeter set in Standard
 
@@ -204,9 +204,39 @@ The Fenix's altimeter window pushes the knob out of STD before it sets (`FenixA3
 A32NX's greys its value box out while STD is selected (`FBWA320BaroWindow`). The A330's windows follow the Fenix's
 (owner, 2026-11-21), so a typed QNH now leaves Standard first.
 
+### APPR and LOC at the gate, 23:33 to 23:35
+
+The same aircraft parked at CYUL after the flight: powered (main bus 28 V), flight director on, AP off, ILS 109.30
+received (`NAV HAS LOCALIZER:3` 1). Each press was sent once through the simconnect MCP's calculator path (BA was not
+running), followed by an FSUIPC L:var dump about ten seconds later and a diff against the dump before it. The
+owner's go-ahead covered exactly these eight presses and the disarm.
+
+| Press | What changed |
+| --- | --- |
+| APPR: `1 (>L:INI_APPROACH_BUTTON)` | nothing; the flag read 0 again |
+| APPR: `0 (>K:AP_APR_HOLD)` | `INI_APPROACH_BUTTON` 0 → 1, `INI_PITCH_MODE_ARM2` 0 → 7 (G/S armed), `INI_AUTOPILOT_CAPABILITY` 4 → 1; `INI_ROLL_MODE_ARM` stayed 0 |
+| APPR: the same event again (the disarm) | `INI_APPROACH_BUTTON` 1 → 0, `INI_PITCH_MODE_ARM2` 7 → 0; `INI_AUTOPILOT_CAPABILITY` stayed 1 |
+| APPR: `1` then `0 (>B:AIRLINER_APPR_PUSH_Set)` | nothing |
+| APPR: `(>B:AIRLINER_APPR_PUSH_Push)` then `_Release` | nothing |
+| LOC: `1 (>L:INI_LOCALIZER_BUTTON)` | nothing |
+| LOC: `0 (>K:AP_LOC_HOLD)` | nothing |
+| LOC: `1` then `0 (>B:AIRLINER_LOC_PUSH_Set)` | nothing |
+| LOC: `(>B:AIRLINER_LOC_PUSH_Push)` then `_Release` | nothing |
+
+What it shows:
+
+- `K:AP_APR_HOLD` is the APPR press, a toggle; on the ground it arms G/S alone. `INI_APPROACH_BUTTON` follows it: it
+  is the button's state, written by the aircraft, so a pulse of 1 is written back to 0 and does nothing.
+- The input event set 1 then 0 may be two presses that cancel, as the panel's push-buttons that toggle behave (one
+  set is a press on those); a single set was not tried, being outside the go-ahead. Its `_Push`/`_Release` did
+  nothing.
+- LOC: nothing armed it on the ground, and APPR's own LOC half did not arm there either, so the gate cannot tell
+  which LOC press works. In flight it can.
+- Left behind: `INI_AUTOPILOT_CAPABILITY` read 1 after the disarm (4 before); the aircraft computes it, and nothing
+  else differed from the first dump.
+
 ### Still to measure
 
 - APPR from BA's window in flight: LOC and G/S armed, then pressed again: disarmed.
-- LOC from BA's window: which press arms LOC alone (`INI_LOCALIZER_BUTTON`, `K:AP_LOC_HOLD` or
-  `AIRLINER_LOC_PUSH`).
-- Whether APPR or LOC can be armed on the ground at all (it would let both be measured at the gate).
+- LOC from BA's window, in flight: which press arms LOC alone (`INI_LOCALIZER_BUTTON`, `K:AP_LOC_HOLD`, or
+  `AIRLINER_LOC_PUSH` set once).
