@@ -729,8 +729,11 @@ public static class IniAirbusFlowDefinitions
     };
 
     /// <summary>A cockpit lighting scene, the A32NX's step of the same id in its words: the four brightness knobs written in one
-    /// group at the scene's levels (<see cref="IniAirbusKeys.SceneWrites"/>). Each knob is a continuous row the First Officer's
-    /// write path takes by its input event (as landing elevation's), read back on its own L:var; no skip, as the A32NX's.</summary>
+    /// group at the scene's levels (<see cref="IniAirbusKeys.SceneWrites"/>); no skip, as the A32NX's. Each knob is a continuous
+    /// row with a unit (percent, step 10), so the panel's selector planner takes it: a knob already within half a step of
+    /// its level gets no send, and the executor reads each knob back on its own L:var within that same half step
+    /// (<see cref="IniAirbusActionExecutor.ReadBackTolerance"/>). Not as landing elevation, a continuous row with no unit,
+    /// which the panel sends as it is.</summary>
     private static Step Scene(string id, IniAirbusKeys k, IniAirbusKeys.LightScene scene) =>
         Multi(id, SceneLabel, k.SceneWrites(scene).Select(w => (w.Key, (int?)w.Value)).ToArray());
 

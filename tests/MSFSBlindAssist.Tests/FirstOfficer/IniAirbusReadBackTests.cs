@@ -529,9 +529,9 @@ public class IniAirbusReadBackTests
 
     /// <summary>
     /// The aircraft, in a test. Each panel send the fake recorded moves its control's read the way the map says it
-    /// would: a push-button's press flips it, a selector's set takes the position whose input it is, an ECAM key's press
-    /// shows its page (the map's, or STS's measured 14), a calculator line takes the position its value is. It moves in the
-    /// executor's cache and
+    /// would: a push-button's press flips it, a selector's set takes the position whose input it is, a continuous row's
+    /// set (a lighting knob) takes the value set, an ECAM key's press shows its page (the map's, or STS's measured 14), a
+    /// calculator line takes the position its value is. It moves in the executor's cache and
     /// the panel's alike, only once the executor's read-back has waited <see cref="LagMs"/> (its waits are counted, no
     /// clock runs), and never for a key in <see cref="Stuck"/>. A read can also move by itself once the read-back has
     /// waited a given time (<see cref="MovesAt"/>: the cockpit door, which moves after its switch).
@@ -584,6 +584,8 @@ public class IniAirbusReadBackTests
                         double input = double.Parse(part[2], System.Globalization.CultureInfo.InvariantCulture);
                         if (A330Write.PressedByValue(c)) Move(c.Key, Read(c.Key) is > 0.5 ? 0 : 1);
                         else if (c.Positions?.FirstOrDefault(p => Math.Abs(p.Input - input) < 0.01) is { } p) Move(c.Key, p.Value);
+                        // a continuous row reads the value set: its input and its read share one scale (A330ControlMap)
+                        else if (c.Kind == "continuous") Move(c.Key, input);
                         break;
                     case "press" when c?.Selects is double page:
                         Move(Keys.EcamPageRead, page);
@@ -787,6 +789,72 @@ public class IniAirbusReadBackTests
             "the door was reported as failing: " + heard);
         Assert.DoesNotContain("BS_COCKPITDOOR", flow.UnfinishedChecklistItemIds);
         Assert.Equal(0, state.GetValue(door));
+    }
+
+    // ---------------------------------------------------------------- the lighting scenes' knobs
+
+    /// <summary>The four knobs a lighting scene writes, in its order: the integral knobs, then the flood knobs.</summary>
+    private static readonly string[] SceneKnobs = { "A330_INTEG_LT", "A330_FCU_INTEG_LT", "A330_MAIN_PNL_FLOOD_LT", "A330_PED_FLOOD_LT" };
+
+    /// <summary>
+    /// After Start's DimFlight scene (integral 50, flood 30). Over a dark panel: the four sends, one set of each knob's input
+    /// event at its level, and each knob read back at its level. With the integral light at 46: the panel's planner sends
+    /// nothing to a knob within half its map step of the level wanted (A330Write.ToPosition; the step is 10), so the
+    /// integral light gets no send, and its read-back takes the same half step, so the scene is done through the flow, with
+    /// nothing said and its line ticked. Read back within 0.5, it failed on every run until the knob was moved ("Integral
+    /// light not set; the others went through.", then "Skipping: Panel and integral brightness: SET").
+    /// </summary>
+    [Fact]
+    public async Task A_scene_reads_each_knob_back_within_half_its_step()
+    {
+        Assert.Equal(SceneKnobs, Keys.SceneWrites(IniAirbusKeys.LightScene.DimFlight).Select(w => w.Key));
+        var events = SceneKnobs.Select(EventOf).ToArray();
+
+        // a dark panel: the four sends, each knob read back at its level
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, events, SceneKnobs.Select(k => (k, 0.0)).ToArray());
+        aircraft.LagMs = 1000;
+        Assert.True(await exec.ExecuteStepAsync(FlowStep("AFTER_START", "AS_LTSCENE")), string.Join(" | ", speech.All));
+        Assert.Equal(new[] { $"set {events[0]} 50", $"set {events[1]} 50", $"set {events[2]} 30", $"set {events[3]} 30" }, io.Sent);
+        Assert.Equal(new[] { 50.0, 50.0, 30.0, 30.0 }, SceneKnobs.Select(k => state.GetValue(k)));
+        Assert.Empty(speech.All);
+
+        // the integral light at 46: no send for it, the other three sent; the scene done through the flow, its line ticked
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, events,
+            SceneKnobs.Select(k => (k, k == SceneKnobs[0] ? 46.0 : 0.0)).ToArray());
+        var (flow, _) = await RunSteps(exec, state, speech, "AFTER_START", "AS_LTSCENE");
+        Assert.Equal(new[] { $"set {events[1]} 50", $"set {events[2]} 30", $"set {events[3]} 30" }, io.Sent);
+        Assert.Equal(new[] { 46.0, 50.0, 30.0, 30.0 }, SceneKnobs.Select(k => state.GetValue(k)));
+        Assert.False(speech.All.Any(l => l.Contains("not set", StringComparison.Ordinal) || l.StartsWith("Skipping", StringComparison.Ordinal)),
+            "a knob within half a step of its level failed the scene: " + string.Join(" | ", speech.All));
+        Assert.DoesNotContain("AS_LTSCENE", flow.UnfinishedChecklistItemIds);
+    }
+
+    /// <summary>
+    /// A lighting knob's read-back tolerance is the panel planner's, from the same map row: on every knob a scene writes, a
+    /// knob stuck at <paramref name="reading"/> and written to 50 is done, with no send, exactly when the planner finds it
+    /// already there (within half its step of 10, the bounds excluded); otherwise the planner sends, and the stuck knob fails.
+    /// </summary>
+    [Theory]
+    [InlineData(44.0, false)]
+    [InlineData(45.0, false)]
+    [InlineData(45.5, true)]
+    [InlineData(46.0, true)]
+    [InlineData(50.0, true)]
+    [InlineData(54.5, true)]
+    [InlineData(55.0, false)]
+    [InlineData(56.0, false)]
+    public async Task A_knob_is_done_with_no_send_exactly_where_the_panel_planner_sends_nothing(double reading, bool alreadyThere)
+    {
+        foreach (var knob in SceneKnobs)
+        {
+            var io = new A330PanelSetTests.FakeIo();
+            var (exec, _, _, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { EventOf(knob) }, (knob, reading));
+            aircraft.Stuck.Add(knob);
+            Assert.True(alreadyThere == await exec.Set(knob, 50), $"{knob} at {reading}: done is not {alreadyThere}");
+            Assert.True(io.Sent.Count == (alreadyThere ? 0 : 1), $"{knob} at {reading}: sent {string.Join(", ", io.Sent)}");
+        }
     }
 
     /// <summary>"APU bleed: ON" over an APU bleed read Off: the push-button is pressed once, and the step is done only

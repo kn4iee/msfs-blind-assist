@@ -153,6 +153,15 @@ public partial class IniA330Definition
     internal static int? EcamPageSelectedBy(A330ControlMap.Control c) =>
         !string.IsNullOrWhiteSpace(c.State) && c.Selects is double page ? (int)Math.Round(page) : null;
 
+    /// <summary>The generated map's row for <paramref name="key"/>, the very row the panel's planner plans a pick of it from
+    /// (<see cref="A330Write.ToPosition"/>), or null for a key that is no map control. The First Officer reads a write back
+    /// within the planner's own tolerance, taken from this row (FirstOfficer/IniAirbus, the executor's read-back).</summary>
+    internal A330ControlMap.Control? FoMapControl(string key)
+    {
+        GetVariables();
+        return _controlsByKey.TryGetValue(key, out var c) ? c : null;
+    }
+
     /// <summary>The read-back value of the generated control <paramref name="key"/> for the position
     /// labelled <paramref name="label"/>, or null when the control or label does not exist (tests pin the
     /// First Officer's values against the measured map).</summary>

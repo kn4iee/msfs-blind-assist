@@ -475,7 +475,18 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     }
 
     private bool ReadsAt(string key, double wanted) =>
-        _sc?.GetCachedVariableValue(key) is double v && double.IsFinite(v) && Math.Abs(v - wanted) < 0.5;
+        _sc?.GetCachedVariableValue(key) is double v && double.IsFinite(v) && Math.Abs(v - wanted) < ReadBackTolerance(key);
+
+    /// <summary>
+    /// How near a read of <paramref name="key"/> must be to the value wanted to show it. A continuous row with a unit (the
+    /// lighting scenes' four knobs, whose map step is 10) within half its map step: the panel's planner sends nothing to such
+    /// a knob within half a step of the level picked (<c>A330Write.ToPosition</c>), so the tolerance is the planner's own,
+    /// from the same map row (<see cref="IniA330Definition.FoMapControl"/>), and a knob the planner left as it was reads
+    /// done instead of failing its step on every run. Every other read within 0.5: its positions are whole numbers, and
+    /// landing elevation, a continuous row with no unit, is sent as it is with no planning.
+    /// </summary>
+    internal double ReadBackTolerance(string key) =>
+        _def?.FoMapControl(key) is { Kind: "continuous", Unit: not null } c ? (c.Step is > 0 ? c.Step.Value : 1) / 2 : 0.5;
 
     // ---- held keys (the fire tests, T.O CONFIG) ----
 
