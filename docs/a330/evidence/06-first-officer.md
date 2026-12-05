@@ -1200,14 +1200,16 @@ The words are the A32NX's, "Panel and integral brightness: SET", for the steps a
 
 Found in the sim on 2026-12-04, during Electrical Power Up: the First Officer said "Dome light: bright", then NVDA read the panel's own announcement of the same change, "CTL Toggle: On". The owner's ruling, the same day: "Yes, silence it."
 
-What changed (5585b390e, then scoped to flow steps in the commit after it):
+What changed (5585b390e; scoped to flow steps in 4c73cbdf8; the ECAM status page in the commit after it):
 
 - A flow step's write, once the panel takes it, marks its echo. A row MainForm announces is marked in MainForm's echo gate (`MainForm.SuppressUiEcho`, through `IniA330Definition.FoEchoSink`). A row the definition announces itself (a key's state row, such as an ECAM page; the first row of a variable two rows read) takes the same press-echo window a pilot's press arms, `FoEchoWindowMs` (3 s).
+- An ECAM page step also marks the page row with the page it shows (`IniA330Definition.MarkFoReadEcho`): the status key names no state row in the map (its page, 14, is measured), so its own key finds nothing to mark.
 - Only while "Speak flow progress" is on (FO-26). With it off, the step's line is not spoken, so the panel's announcement is the only word of the move, and nothing is marked.
-- A hand tick's write and the automations' writes (seatbelt signs, landing and nose lights) mark nothing: no line of the First Officer says a write that landed, so the panel's announcement is their confirmation.
+- A hand tick's write marks nothing: no line of the First Officer says a write that landed, so the panel's announcement is its confirmation.
+- The automations' writes mark nothing either. They do say a line ("Above ten thousand. Landing lights off.", "Below ten thousand. Seat belt signs on.", and "Flaps 1." once the flap schedule is switched on), but it is said when the write is asked for, not when it lands, so the panel's line after it is the only proof it landed. The cost: each is heard twice. The owner's to rule on in the sim.
 - A refused write marks nothing.
 
-Tests: `IniAirbusPanelEchoTests` (the definition's side) and the two echo tests in `IniAirbusReadBackTests` (which writes mark).
+Tests: `IniAirbusPanelEchoTests` (the definition's side) and the echo tests in `IniAirbusReadBackTests` (which writes mark, and that the flow's setting reaches the executor).
 
 Not covered, each left as it is until the owner hears it in the sim:
 
@@ -1216,6 +1218,7 @@ Not covered, each left as it is until the owner hears it in the sim:
 - The cockpit door step: the door's state rows move after the switch, possibly later than 3 s, and a door switch that springs back to NORM is a change the step never wrote. Either may still speak.
 - A row the definition announces itself is quiet for the whole window, so a change of that same row made another way inside those 3 s is silent too.
 - MainForm is not this plan's to change, so the live gate is found among the open forms. Plan 06's handoff asks plan 12 to inject it instead.
+- With "Speak flow progress" off, every flow write brings back the panel's own line, about one every 2 seconds, as before 5585b390e. The setting was added to quiet the flows, so the owner may want the panel quiet too.
 
 ### Waiting on the owner
 
@@ -1234,5 +1237,5 @@ And:
   - Line-up: the cabin call first, then TCAS TA/RA, strobes, turn-off lights, nose light and landing lights, in that order.
   - Approach and landing: Approach turns the runway turn-off lights on and wing anti-ice off; After Landing puts the start selector back to NORM (set it to IGN first).
   - Shutdown and securing: Shutdown puts the transponder and TCAS to standby right after the engines, the beacon off once the engines read stopped, the door unlocked, the panel lights bright; Securing turns the strobe and nav and logo off before the batteries and the panel lights off at the end.
-  - Throughout, the panel's echo: each flow step is heard once, in the First Officer's words, with no panel line after it ("CTL Toggle: On" after "Dome light: bright" is gone). Untick "Speak flow progress" and the panel's lines come back. Tick a checklist line by hand and the panel still says the switch moved. Listen for any echo that still speaks at the cockpit door, the batteries from cold and the lighting scene knobs (above).
+  - Throughout, the panel's echo: each flow step is heard once, in the First Officer's words, with no panel line after it ("CTL Toggle: On" after "Dome light: bright" is gone; the ECAM status page after start too). Untick "Speak flow progress" and the panel's lines come back. Tick a checklist line by hand and the panel still says the switch moved. Listen for any echo that still speaks at the cockpit door, the batteries from cold and the lighting scene knobs (above). Then two questions for the owner: should the automations' lines silence the panel's line after them, and should unticking "Speak flow progress" quiet the panel's lines too?
 - Nothing from these is a measurement yet; each proof goes under its own dated "Measured on" section when it is made.

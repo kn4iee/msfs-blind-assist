@@ -136,6 +136,23 @@ public class IniAirbusPanelEchoTests
     }
 
     [Fact]
+    public void A_row_a_press_changes_without_naming_it_is_silenced_when_the_first_officer_marks_it()
+    {
+        // the ECAM status key names no state row, but its press moves the page read, a state row of the other page keys
+        var io = new A330PanelSetTests.FakeIo();
+        var (def, clock, marked) = NewDef(io, Map());
+        var said = new A330PanelSetTests.Spoken();
+        Seed(def, clock, 0, said, PageRow);
+        def.MarkFoReadEcho(PageRow, 1);
+        Assert.Equal(new[] { (PageRow, 1.0) }, marked);
+        Assert.True(Deliver(def, PageRow, 1, said));
+        Assert.Empty(said.Lines);
+        clock.Now += IniA330Definition.FoEchoWindowMs;
+        Assert.True(Deliver(def, PageRow, 0, said));
+        Assert.Equal(new[] { "Test page: SYS A" }, said.Lines);
+    }
+
+    [Fact]
     public void A_write_no_spoken_line_says_marks_nothing_and_the_panel_still_speaks()
     {
         // a hand tick or an automation: the panel's announcement is the move's only confirmation

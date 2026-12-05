@@ -336,9 +336,11 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
             {
                 // already showing: a second ECP press would return the display to automatic; the read already shows it
                 if (ReadsAt(_keys.EcamPageRead, number)) return (Written.ToRead, _keys.EcamPageRead, number);
-                return await WriteCoreAsync(_keys.EcamKey(page), 1, markEcho) == Written.NotPressed
-                    ? (Written.NotPressed, null, 0)
-                    : (Written.ToRead, _keys.EcamPageRead, number);
+                if (await WriteCoreAsync(_keys.EcamKey(page), 1, markEcho) == Written.NotPressed) return (Written.NotPressed, null, 0);
+                // the page read is the row this press changes: a key the map names no state for (STS) marks no echo of it
+                // through its own key, so a spoken step marks it here, with the page it shows
+                if (markEcho) _def?.MarkFoReadEcho(_keys.EcamPageRead, number);
+                return (Written.ToRead, _keys.EcamPageRead, number);
             }
             // a page key with no page, from the map or measured: pressed, and nothing reads which page that shows (none
             // today: every page the First Officer presses has one)

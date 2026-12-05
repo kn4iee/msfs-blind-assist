@@ -144,6 +144,19 @@ public partial class IniA330Definition
         if (_sharedReadFirsts.Contains(key)) _pressEchoUntil[key] = until;
     }
 
+    /// <summary>
+    /// A flow step's press changes a row its key names no state for (the ECAM status key: the page read shows its measured
+    /// page, <see cref="IniAirbusKeys.MeasuredEcamPage"/>), so <see cref="MarkFoEcho"/> cannot find it: the First Officer
+    /// marks that row's echo here, with the value the press leaves, in MainForm's gate and, for a row the definition
+    /// announces itself (the page read is a state row of the other page keys), in its press-echo window. Called only
+    /// for a press that went out, by a step whose line is spoken.
+    /// </summary>
+    internal void MarkFoReadEcho(string rowKey, double value)
+    {
+        FoEchoSink(rowKey, value);
+        if (StateRowKeys.Contains(rowKey)) _pressEchoUntil[rowKey] = NowMs() + FoEchoWindowMs;
+    }
+
     /// <summary>How long a First Officer write quiets a row the definition announces itself: the same window a pilot's
     /// press arms (<c>SendPress</c>, <c>PickSelector</c>), twice the panel's read-back delay.</summary>
     internal const long FoEchoWindowMs = 2L * ReadBackDelayMs;

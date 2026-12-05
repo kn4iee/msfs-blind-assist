@@ -947,6 +947,24 @@ public class IniAirbusReadBackTests
             aircraft.EchoMarks);
     }
 
+    /// <summary>An ECAM page step changes the page row, which the definition announces itself ("System Display Page"): the
+    /// status key names no state row in the map (its page, 14, is measured), so the step marks the page row itself, with
+    /// the page it shows; with progress off, nothing.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task An_ecam_page_step_silences_the_page_rows_echo_only_while_its_line_is_spoken(bool progress)
+    {
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, _, _, aircraft) = Rig(io, A330ControlMap.Embedded, Array.Empty<string>(), (Keys.EcamPageRead, 11));
+        exec.CalcCanLand = _ => true;   // an ECAM key is pressed through the calculator path
+        exec.AttachFlowProgressSpeech(() => progress);
+        Assert.True(await exec.ExecuteStepAsync(FlowStep("AFTER_START", "AS_ECAMSTS")));
+        Assert.NotEmpty(io.Sent);
+        if (progress) Assert.Contains((Keys.EcamPageRead, 14.0), aircraft.EchoMarks);
+        else Assert.Empty(aircraft.EchoMarks);
+    }
+
     /// <summary>A hand tick says nothing of a write that landed, and neither do the automations (seatbelt signs, landing
     /// and nose lights), so the panel's announcement of the switch moving is their confirmation: nothing is marked,
     /// whatever "Speak flow progress" is.</summary>
@@ -1306,7 +1324,7 @@ public class IniAirbusReadBackTests
 
         // a flow step: the centre pumps (echo reads), the wing pumps already On
         var io = new A330PanelSetTests.FakeIo();
-        var (exec, state, speech, _) = Rig(io, A330ControlMap.Embedded, events, wingOn.Append((left, 1.0)).Append((right, 1.0)).ToArray());
+        var (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, events, wingOn.Append((left, 1.0)).Append((right, 1.0)).ToArray());
         var flow = IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == "BEFORE_START");
         flow.Steps = flow.Steps.Where(s => s.Id is "BS_FUELPUMPS_WING" or "BS_FUELPUMPS").ToList();
         var flowManager = new FlowManager<IniAirbusActionExecutor, S>(state, exec,
@@ -1315,6 +1333,8 @@ public class IniAirbusReadBackTests
         await RunToEnd(flowManager, flow);
         Assert.Equal(new[] { $"set {EventOf(left)} 0", $"set {EventOf(right)} 0" }, io.Sent);
         Assert.Equal(new[] { "Before Start flow started", sent, "Before Start flow complete" }, speech.All);
+        // the flow's setting reaches the executor: no step line is spoken, so the panel's lines are left to speak
+        Assert.Empty(aircraft.EchoMarks);
 
         // a press nothing reads back (the FCU's speed knob push), a hand tick (the rig's panel, with no MobiFlight module,
         // says its own line about the calculator path too, as An_fcu_push_is_said_sent_not_confirmed hears)
