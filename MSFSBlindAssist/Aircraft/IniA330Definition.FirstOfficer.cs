@@ -115,7 +115,44 @@ public partial class IniA330Definition
         Accessibility.ScreenReaderAnnouncer announcer)
     {
         _writeRefused = false;
-        return HandleUIVariableSet(key, value, varDef, sim, announcer) && !_writeRefused;
+        if (!HandleUIVariableSet(key, value, varDef, sim, announcer) || _writeRefused) return false;
+        MarkFoEcho(key, value);
+        return true;
+    }
+
+    /// <summary>
+    /// The First Officer says its own write, in its own words (its step: "Dome light: bright"), so the panel's
+    /// announcement of the same change is that write's echo, a second voice in the panel's words ("CTL Toggle: On";
+    /// [CORE-7]; the owner's ruling of 2026-12-04, plan 06's record). Marked only once the write went out, so a refused
+    /// write mutes nothing. A row MainForm announces is marked in its value-matched gate (<see cref="FoEchoSink"/>), which
+    /// drops that one matching update inside its window and moves its baseline, so a change from anywhere else still
+    /// speaks. A row the definition announces itself (a key's state row; the first row of a variable two rows read, for a
+    /// pick of either) takes the press-echo window a pilot's press arms (<c>SendPress</c>, <c>PickSelector</c>).
+    /// </summary>
+    private void MarkFoEcho(string key, double value)
+    {
+        FoEchoSink(key, value);
+        long until = NowMs() + 2L * ReadBackDelayMs;
+        if (_controlsByKey.TryGetValue(key, out var c) && StateRowKey(c) is { } stateKey) _pressEchoUntil[stateKey] = until;
+        if (_sharedReadFirst.TryGetValue(key, out var first)) _pressEchoUntil[first] = until;
+        if (_sharedReadFirsts.Contains(key)) _pressEchoUntil[key] = until;
+    }
+
+    /// <summary>
+    /// Where a First Officer write's echo is marked in MainForm's value-matched gate (<see cref="MainForm.SuppressUiEcho"/>,
+    /// [CORE-8], [CORE-9]): the row and the value the write leaves. Tests replace it.
+    /// </summary>
+    internal Action<string, double> FoEchoSink { get; set; } = MarkMainFormEcho;
+
+    /// <summary>
+    /// The live sink: MainForm's own gate. MainForm and the shared First Officer window factory are not plan 06's to
+    /// change (its handoff asks plan 12 to hand this gate to the profile instead), so the main window is found among the
+    /// open forms, on the UI thread the First Officer writes on ([SIM-20]). With none open (a test run) the mark is dropped.
+    /// </summary>
+    private static void MarkMainFormEcho(string key, double value)
+    {
+        foreach (System.Windows.Forms.Form form in System.Windows.Forms.Application.OpenForms)
+            if (form is MainForm main) { main.SuppressUiEcho(key, value); return; }
     }
 
     /// <summary>

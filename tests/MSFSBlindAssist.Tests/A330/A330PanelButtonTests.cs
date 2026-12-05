@@ -217,7 +217,8 @@ public class A330PanelButtonTests
     public void A_suppressed_press_reads_nothing_back()
     {
         using var ui = new A330PanelSetTests.UiQueue();
-        // the First Officer's presses run with the announcer suppressed: no sentence now, none 1.5 s later
+        // a press straight through the panel with the announcer suppressed (as the First Officer's run): no sentence now,
+        // none 1.5 s later
         var io = new A330PanelSetTests.FakeIo { Gate = new TaskCompletionSource(), Fresh = 1 };
         var def = NewDef(io);
         var said = new A330PanelSetTests.Spoken { Suppressed = true };
@@ -228,7 +229,8 @@ public class A330PanelButtonTests
         Release(io, ui);   // nothing waits on the gate: nothing runs
         Assert.Empty(said.Lines);
         Assert.Empty(io.FreshKeys);
-        // nothing is armed: the aircraft's change of the row is spoken as ever
+        // the panel arms nothing: the aircraft's change of the row is spoken as ever (the First Officer's own presses arm
+        // their echo in FoSet: IniAirbusPanelEchoTests)
         Seed(def, PageRow, 0, said);
         Assert.Empty(said.Lines);
         Deliver(def, PageRow, 1, said);

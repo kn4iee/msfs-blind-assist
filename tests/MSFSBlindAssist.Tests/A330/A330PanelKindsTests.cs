@@ -212,7 +212,8 @@ public class A330PanelKindsTests
     [Fact]
     public void An_automated_pick_of_the_copy_arms_no_echo()
     {
-        // the First Officer's write (announcer suppressed) is not the pilot's: nothing was said, so nothing is muted
+        // an automated write straight through the panel (announcer suppressed) is not the pilot's: nothing was said, so the
+        // panel mutes nothing; the First Officer's own writes arm their echo in FoSet (IniAirbusPanelEchoTests)
         var io = new A330PanelSetTests.FakeIo();
         io.Cache[Copy] = 0;
         var (def, clock) = NewDef(io);

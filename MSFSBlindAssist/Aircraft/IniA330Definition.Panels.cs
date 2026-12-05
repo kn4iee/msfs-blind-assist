@@ -555,7 +555,8 @@ public partial class IniA330Definition
             announcer.Announce(A330Write.PressedSentence(varDef.DisplayName));
             return true;
         }
-        // an automated press (the First Officer's: announcer suppressed) is not the pilot's: nothing is armed, nothing read back (CORE-7)
+        // an automated press (announcer suppressed) is not the pilot's: nothing is read back and nothing armed here (CORE-7);
+        // the First Officer, which says its own press, arms the row's echo itself (FoSet's MarkFoEcho)
         if (announcer.Suppressed) return true;
         // keys that read one row (the ECAM pages) share a generation: the newest press's read-back is the one said
         _pickGeneration.TryGetValue(stateKey, out int generation);
@@ -923,7 +924,8 @@ public partial class IniA330Definition
 
     /// <summary>A selector's pick. A copy's pick that wrote marks its first row's change as that pick's echo, which the
     /// screen reader said for the copy's combo ([CORE-7]); the first row's own pick is MainForm's echo (its own combo). An
-    /// automated pick (the First Officer's: announcer suppressed) is not the pilot's: nothing was said, so nothing is muted.</summary>
+    /// automated pick (announcer suppressed) is not the pilot's: nothing was said, so nothing is muted here; the First
+    /// Officer, which says its own pick, arms the echo itself (FoSet's MarkFoEcho).</summary>
     private void PickSelector(string key, SimVarDefinition varDef, double value, A330WritePlan plan, A330PanelIo io, ScreenReaderAnnouncer announcer)
     {
         if (SendPick(key, varDef, value, plan, io, announcer) && plan.Outcome == A330WriteOutcome.Writes
