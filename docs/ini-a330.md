@@ -81,8 +81,12 @@ different aircraft built on the FlyByWire A32NX.
 * **FCU:** writing the dial L:vars directly works (`INI_HEADING_DIAL` 270 → AP heading 270).
   Pulses: `INI_FCU_SELECTED/MANAGED_SPEED/HEADING_BUTTON`,
   `INI_FCU_ALTITUDE_PULL/PUSH_COMMAND`, `INI_AP1/AP2_BUTTON`, `INI_LOCALIZER_BUTTON`,
-  `INI_APPROACH_BUTTON`, `INI_FCU_HDG_VS_COMMAND` (TRK/FPA). V/S pull = SetInputEvent
+  `INI_FCU_HDG_VS_COMMAND` (TRK/FPA). V/S pull = SetInputEvent
   `AIRLINER_MCU_VS_PULL` 1 then 0. SPD/MACH and METRIC are input events.
+  APPR is the stock `K:AP_APR_HOLD` through the calculator (2026-12-04, in flight: six pulses of
+  `INI_APPROACH_BUTTON` armed nothing though the aircraft cleared the flag each time; the pilot's
+  stock approach key armed LOC and G/S at once). LOC's `INI_LOCALIZER_BUTTON` is the same unproven
+  mechanism and waits for its own measurement.
   What each window shows comes from `INI_FCU_SPD/HDG/ALT_DOT` (the managed dot) and
   `INI_FCU_SPD/HDG/VS_DASHED` (dashes), read in one place (`A330FcuState`; measured at the gate on
   2026-11-20, not yet after a knob press in the air). The panel rows say it ("Speed 250 knots,
@@ -250,7 +254,10 @@ different aircraft built on the FlyByWire A32NX.
   value, towards the opposite of the captain's mode, reads both modes back and names a side that did
   not follow (`A330FcuAltimeter`); the action and the never-measured `INI_*_ALTIMETER_*_COMMAND`
   L:vars are no longer sent. A typed QNH (Ctrl+B) is written to altimeters 1, 2 and 3 and all three
-  are read back; that 2 is the first officer's and 3 the standby's is not measured yet.
+  are read back; that 2 is the first officer's and 3 the standby's is not measured yet. In STD the
+  aircraft holds `KOHLSMAN SETTING MB` at 1013.25 (2026-12-04, in flight), so a typed QNH made in
+  STD first pushes both knobs out of it with the Standard button's presses, as the Fenix's window
+  does, and the read-back says "Standard is still selected" before any value check.
 * **Parking brake direction** (measured 2026-11-20, and on 2026-11-29 on the A330-300 on the ground by
   its proof): the definition's own control sets `AIRLINER_PARKINGBRAKE` by value, input 0 sets the brake
   and 1 releases it; `INI_PARKING_BRAKE_STATUS` and the E/WD's PARK BRK memo followed.

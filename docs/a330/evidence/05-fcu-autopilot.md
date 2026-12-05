@@ -146,8 +146,12 @@ Every number is said in the invariant culture.
 | The standby differs | Altimeter 1013 hectopascals, 29.91 inches. Standby altimeter shows 1012 hectopascals, 29.88 inches. |
 | The first officer's did not report | Altimeter 1013 hectopascals, 29.91 inches. First officer's altimeter did not report back. |
 | The captain's differs | Altimeter shows 1012 hectopascals, not 1013 |
-| The captain's in Standard | Altimeter 1013 hectopascals, 29.91 inches set behind standard. Standard is still selected. |
+| The captain's still in Standard (said first, before any value) | Standard is still selected, not 1018 hectopascals |
+| The first officer's still in Standard | Altimeter 1018 hectopascals, 30.05 inches. First officer's altimeter is still standard. |
 | The captain's did not report | Altimeter sent, it did not report back |
+
+A set made while the captain's mode reads Standard first presses both knobs to QNH (the Standard button's presses,
+by value), waits 700 ms, then writes. The "set behind standard" sentence is gone: see "2026-12-04, in flight" below.
 
 ### Still to measure
 
@@ -157,3 +161,52 @@ Every number is said in the invariant culture.
 - That altimeter index 2 is the first officer's and index 3 the standby's on this aircraft: set a QNH, then compare
   `KOHLSMAN SETTING MB:2` with the first officer's PFD and `KOHLSMAN SETTING MB:3` with the standby instrument. The
   write already assumes it; it is not measured.
+- That a QNH typed in Standard leaves it on both sides and the setting shows (the push before the write is the Standard
+  button's measured press, but the two together were not run).
+
+## 2026-12-04, in flight: APPR and the altimeter set in Standard
+
+The owner's flight to CYUL ILS 06L on the iniBuilds A330-300, BA built from plan 06's branch at c8c13b0e7 (which has
+none of this plan's commits, so the FCU code flown was the branch tip's). Sources: BA's `debug.log` and `fma.log`, and
+an FSUIPC L:var dump taken at 22:48 (local time throughout). Read after the flight with the aircraft parked; no write
+was made to the simulator for this record.
+
+### APPR armed nothing; the stock approach key did
+
+- Six presses of the Ctrl+P window's APPR button, at 22:29:34, 22:31:02, 22:37:06, 22:39:58, 22:44:06 and 22:46:51,
+  each in `debug.log` as `Sent command: ... 0 * 1 (>L:INI_APPROACH_BUTTON)`. No flight-mode change followed any of
+  them in `fma.log` (`appr=0`, no armed LOC or G/S).
+- The dump at 22:48: AP 1 on in HDG and ALT, ILS 109.30 (`INI_ILS_FREQUENCY` 10930, auto-tuned), `INI_LOC_VALID` 1;
+  `INI_ROLL_MODE_ARM`, `INI_PITCH_MODE_ARM`, `INI_PITCH_ROLL_MODE` and `I_FCU_APPR` all 0; `INI_APPROACH_BUTTON` 0, so
+  something in the aircraft cleared each pulse (a flag nobody reads would have stayed at 1).
+- The pilot then pressed the simulator's own Ctrl+A (approach hold, `AP_APR_HOLD`; the binding is the keyboard
+  preset's, not read from a file): `fma.log` 22:51:50 "armed G S LOC, CAT 1" (`pitch=6/7/0 roll=2/5`), LOC* at
+  22:53:23, G/S at 22:55:20, LAND at 22:58:53, and the autoland ran.
+- Geometry: the press at 22:37:06 came 29 s after BA set heading 025, the heading the aircraft was given again at
+  22:51:37, 13 s before Ctrl+A armed both. The positions differ and were not recorded, so a refusal for the intercept
+  geometry is unlikely but not ruled out. `INI_LOC_RELATIVE_BEARING` read 129.96785 at 22:48 and the same, to the
+  last digit, on the parked aircraft after the flight: a stale value, not a live bearing.
+- The same pulse mechanism works for the heading knob pull: `INI_FCU_SELECTED_HEADING_BUTTON` at 22:31:15 gave HDG
+  in `fma.log` the same second.
+
+Change: APPR sends `K:AP_APR_HOLD` through the calculator. LOC (`INI_LOCALIZER_BUTTON`) was not pressed on this
+flight; it stays as it is until measured.
+
+### The altimeter set in Standard
+
+- 22:58:20, 22:58:27 and 22:58:30: three sets of 1017.6 hPa (`1 16282 (>K:2:KOHLSMAN_SET)` and indexes 2 and 3), the
+  aircraft in Standard on short final. Each time the pilot heard "Altimeter shows 1013 hectopascals, not 1018", and
+  the aircraft stayed in Standard.
+- In Standard `KOHLSMAN SETTING MB` reads 1013.25, so the read-back's value check spoke first and its Standard check
+  was never reached.
+
+The Fenix's altimeter window pushes the knob out of STD before it sets (`FenixA320Definition.SetFCUBaro`); the
+A32NX's greys its value box out while STD is selected (`FBWA320BaroWindow`). The A330's windows follow the Fenix's
+(owner, 2026-11-21), so a typed QNH now leaves Standard first.
+
+### Still to measure
+
+- APPR from BA's window in flight: LOC and G/S armed, then pressed again: disarmed.
+- LOC from BA's window: which press arms LOC alone (`INI_LOCALIZER_BUTTON`, `K:AP_LOC_HOLD` or
+  `AIRLINER_LOC_PUSH`).
+- Whether APPR or LOC can be armed on the ground at all (it would let both be measured at the gate).
