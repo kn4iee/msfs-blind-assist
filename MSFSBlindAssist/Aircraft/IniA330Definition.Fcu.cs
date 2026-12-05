@@ -13,24 +13,31 @@ namespace MSFSBlindAssist.Aircraft;
 
 public partial class IniA330Definition
 {
-    /// <summary>FCU buttons: key -> what a press does (an L:var press flag, or an input event).</summary>
-    internal static readonly (string key, string label, string? pulse, string? inputEvent)[] AutopilotButtons =
+    /// <summary>FCU buttons: key -> what a press does (an L:var press flag, an input event, or a stock key event sent
+    /// through the calculator).</summary>
+    internal static readonly (string key, string label, string? pulse, string? inputEvent, string? keyEvent)[] AutopilotButtons =
     {
-        ("A330_AP1", "AP 1", "INI_AP1_BUTTON", null),
-        ("A330_AP2", "AP 2", "INI_AP2_BUTTON", null),
-        ("A330_ATHR", "A/THR", null, "AIRLINER_ATHR_PUSH"),
-        ("A330_SPD_PULL", "Speed knob pull (selected speed)", "INI_FCU_SELECTED_SPEED_BUTTON", null),
-        ("A330_SPD_PUSH", "Speed knob push (managed speed)", "INI_FCU_MANAGED_SPEED_BUTTON", null),
-        ("A330_HDG_PULL", "Heading knob pull (selected heading)", "INI_FCU_SELECTED_HEADING_BUTTON", null),
-        ("A330_HDG_PUSH", "Heading knob push (managed, NAV)", "INI_FCU_MANAGED_HEADING_BUTTON", null),
-        ("A330_ALT_PULL", "Altitude knob pull (open climb or descent)", "INI_FCU_ALTITUDE_PULL_COMMAND", null),
-        ("A330_ALT_PUSH", "Altitude knob push (managed climb or descent)", "INI_FCU_ALTITUDE_PUSH_COMMAND", null),
-        ("A330_VS_PULL", "V/S knob pull (selected vertical speed)", null, "AIRLINER_MCU_VS_PULL"),
-        ("A330_VS_PUSH", "V/S knob push (level off)", null, "AIRLINER_MCU_VS_PUSH"),
-        ("A330_LOC", "LOC", "INI_LOCALIZER_BUTTON", null),
-        ("A330_APPR", "APPR", "INI_APPROACH_BUTTON", null),
-        ("A330_ALT_BTN", "ALT (hold the current altitude)", null, "AIRLINER_ALT_PUSH"),
+        ("A330_AP1", "AP 1", "INI_AP1_BUTTON", null, null),
+        ("A330_AP2", "AP 2", "INI_AP2_BUTTON", null, null),
+        ("A330_ATHR", "A/THR", null, "AIRLINER_ATHR_PUSH", null),
+        ("A330_SPD_PULL", "Speed knob pull (selected speed)", "INI_FCU_SELECTED_SPEED_BUTTON", null, null),
+        ("A330_SPD_PUSH", "Speed knob push (managed speed)", "INI_FCU_MANAGED_SPEED_BUTTON", null, null),
+        ("A330_HDG_PULL", "Heading knob pull (selected heading)", "INI_FCU_SELECTED_HEADING_BUTTON", null, null),
+        ("A330_HDG_PUSH", "Heading knob push (managed, NAV)", "INI_FCU_MANAGED_HEADING_BUTTON", null, null),
+        ("A330_ALT_PULL", "Altitude knob pull (open climb or descent)", "INI_FCU_ALTITUDE_PULL_COMMAND", null, null),
+        ("A330_ALT_PUSH", "Altitude knob push (managed climb or descent)", "INI_FCU_ALTITUDE_PUSH_COMMAND", null, null),
+        ("A330_VS_PULL", "V/S knob pull (selected vertical speed)", null, "AIRLINER_MCU_VS_PULL", null),
+        ("A330_VS_PUSH", "V/S knob push (level off)", null, "AIRLINER_MCU_VS_PUSH", null),
+        ("A330_LOC", "LOC", "INI_LOCALIZER_BUTTON", null, null),
+        // the stock approach-hold toggle: in flight on 2026-12-04 six pulses of INI_APPROACH_BUTTON armed nothing (the
+        // aircraft cleared the flag each time), and the pilot's own Ctrl+A, the stock approach hold, then armed LOC and
+        // G/S at once (fma.log 22:51:50); a toggle, as the real APPR button is
+        ("A330_APPR", "APPR", null, null, ApproachKeyEvent),
+        ("A330_ALT_BTN", "ALT (hold the current altitude)", null, "AIRLINER_ALT_PUSH", null),
     };
+
+    /// <summary>APPR's press: the stock approach-hold toggle, the event the simulator's own approach key sends.</summary>
+    internal const string ApproachKeyEvent = "AP_APR_HOLD";
 
     internal static readonly string[] AutopilotSelectKeys = { "A330_SPD_MACH", "A330_TRK_FPA", "A330_ALT_STEP", "A330_METRIC" };
 
@@ -48,6 +55,9 @@ public partial class IniA330Definition
     /// (measured: the V/S knob push).</summary>
     internal static bool PressesWithPushAction(string inputEvent) => inputEvent == "AIRLINER_MCU_VS_PUSH";
 
+    /// <summary>The calculator line a key-event button sends (after <see cref="Write"/>'s unique prefix).</summary>
+    internal static string KeyEventPress(string keyEvent) => $"(>K:{keyEvent})";
+
     private void PressAutopilot(SimConnectManager sim, ScreenReaderAnnouncer announcer, string key)
     {
         var b = AutopilotButtons.FirstOrDefault(x => x.key == key);
@@ -57,6 +67,11 @@ public partial class IniA330Definition
         if (b.pulse != null)
         {
             if (CanCalc(sim, announcer, b.label)) { MarkOwnFcuPress(key); Pulse(sim, b.pulse); }
+        }
+        else if (b.keyEvent != null)
+        {
+            // Write puts "n 0 *" first, so the event is sent with a 0 on the stack and each press is unique ([VAR-4])
+            if (CanCalc(sim, announcer, b.label)) { MarkOwnFcuPress(key); Write(sim, KeyEventPress(b.keyEvent)); }
         }
         else if (b.inputEvent != null)
         {
@@ -510,7 +525,7 @@ public partial class IniA330Definition
         var activated = new Dictionary<double, string> { [0] = "Off", [1] = "Activated" };
 
         // ---------------- Autopilot (FCU) ----------------
-        foreach (var (key, label, _, _) in AutopilotButtons) Button(vars, key, label);
+        foreach (var (key, label, _, _, _) in AutopilotButtons) Button(vars, key, label);
         Watched(vars, "A330_SPD_MACH", "INI_AIRSPEED_IS_MACH", "Speed window units", new() { [0] = "Knots", [1] = "Mach" });
         Watched(vars, "A330_TRK_FPA", "INI_TRACK_FPA_STATE", "HDG-V/S or TRK-FPA", new() { [0] = "HDG V/S", [1] = "TRK FPA" });
         // ALT knob step (measured: input 0 reads 1 and the knob steps 100 feet)
