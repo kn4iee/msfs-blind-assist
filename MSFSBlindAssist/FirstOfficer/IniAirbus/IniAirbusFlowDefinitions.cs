@@ -134,7 +134,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildPreflight(IniAirbusKeys k) => new()
     {
         Id = "PREFLIGHT", Name = "Preflight",
-        Description = "Cockpit preparation: recorder ground control, IRS, crew oxygen, APU and engine fire tests, ECAM door page, packs, crossbleed, pack flow, hot air, cabin pressure mode, landing elevation AUTO, exterior lights and signs, then the cockpit setup checks: FADEC ground power OFF and trim tank feed AUTO (both guarded, a Captain reminder when wrong), trim tank mode AUTO, anti-skid and nose wheel steering ON, switching panel NORM; altitude reporting, TCAS traffic, flight directors, then the Captain's setup.",
+        Description = "Cockpit preparation: recorder ground control, IRS, crew oxygen, APU and engine fire tests, ECAM door page, packs, crossbleed, pack flow, hot air, cabin pressure mode, landing elevation AUTO, exterior lights and signs, then the cockpit setup checks: FADEC ground power OFF, trim tank mode AUTO, trim tank feed AUTO, anti-skid and nose wheel steering ON, switching panel NORM (FADEC ground power and the trim tank feed are guarded: a Captain reminder when wrong); altitude reporting, TCAS traffic, flight directors, then the Captain's setup.",
         RelatedChecklistGroupIds = new[] { "PREFLIGHT" },
         Steps = Steps(
             // the A32NX's order (IniAirbusA320ParityTests): recorder ground control, the IRS and the crew oxygen, the fire

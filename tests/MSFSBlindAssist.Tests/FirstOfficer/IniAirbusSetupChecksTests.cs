@@ -216,12 +216,23 @@ public class IniAirbusSetupChecksTests
         Assert.Equal(ids.IndexOf("PF_SWITCHING_PANEL") + 1, ids.IndexOf("PF_ALTRPTG"));
     }
 
+    /// <summary>The description names each new check, in the order the steps run (the trim tank mode before its feed).</summary>
     [Fact]
-    public void The_preflight_description_names_the_new_checks()
+    public void The_preflight_description_names_the_new_checks_in_the_steps_order()
     {
+        var words = new Dictionary<string, string>
+        {
+            ["PF_LDG_ELEV"] = "landing elevation", ["PF_FADEC_GND_PWR"] = "FADEC ground power",
+            ["PF_TRIM_TANK_MODE"] = "trim tank mode", ["PF_TRIM_TANK_FEED"] = "trim tank feed",
+            ["PF_ANTISKID"] = "anti-skid", ["PF_SWITCHING_PANEL"] = "switching panel",
+        };
+        var ids = Preflight().Select(s => s.Id).ToList();
         var description = IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == "PREFLIGHT").Description;
-        foreach (var w in new[] { "landing elevation", "FADEC ground power", "trim tank mode", "trim tank feed", "anti-skid", "switching panel" })
-            Assert.Contains(w, description, StringComparison.OrdinalIgnoreCase);
+        var named = words.OrderBy(w => ids.IndexOf(w.Key))
+            .Select(w => (Words: w.Value, At: description.IndexOf(w.Value, StringComparison.OrdinalIgnoreCase))).ToList();
+        Assert.All(named, n => Assert.True(n.At >= 0, $"the description does not name {n.Words}"));
+        // expected: the steps' order; actual: the description's
+        Assert.Equal(named.Select(n => n.Words), named.OrderBy(n => n.At).Select(n => n.Words));
     }
 
     [Fact]
