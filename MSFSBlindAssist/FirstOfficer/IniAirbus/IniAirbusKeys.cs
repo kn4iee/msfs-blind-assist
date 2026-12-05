@@ -242,7 +242,8 @@ public sealed class IniAirbusKeys
     /// must show: the control's own read at the value written (<see cref="ReadKeyOf"/>), but for the cockpit door switch, whose
     /// write is read back on the DOOR (<see cref="CockpitDoorOpen"/>): Lock is done when the door reads Closed (0) and Unlock
     /// when it reads Open (1). The switch itself may spring back to Norm by itself, which only the owner's sim check can tell,
-    /// so reading it could fail a write that worked.</summary>
+    /// so reading it could fail a write that worked. The door moves after its switch, so its read is waited for in a window
+    /// of its own (<see cref="IniAirbusActionExecutor.DoorReadBackMs"/>).</summary>
     public (string Read, double Wanted) ReadBackOf(string key, int value) =>
         key == CockpitDoorLock && value == DoorLockPosition ? (CockpitDoorOpen, 0)
         : key == CockpitDoorLock && value == DoorUnlockPosition ? (CockpitDoorOpen, 1)

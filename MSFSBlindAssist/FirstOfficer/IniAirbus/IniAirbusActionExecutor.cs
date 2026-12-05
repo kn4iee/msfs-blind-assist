@@ -436,10 +436,20 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     /// settled late. Longer than a switch's window, which the slowest measured switch (2.1 to 2.3 s) fits.</summary>
     internal const int StartReadBackMs = 5000;
 
-    /// <summary>The window a write of <paramref name="key"/> is read back in: the start window for the engine masters
-    /// and the start selector (wherever the First Officer writes them), the switch window for everything else.</summary>
+    /// <summary>How long the cockpit door has to read the state a door switch write wants before its step fails: Closed after
+    /// Lock, Open after Unlock (<see cref="IniAirbusKeys.ReadBackOf"/>). The door moves after its switch, and how long it
+    /// takes is the owner's sim check still to come (plan 06's record), so 10 s, provisional: a door slower than a switch's
+    /// window was a failed step over a door still moving. Before Start's lock step is the door's one confirmation, as the
+    /// A32NX's step is: nothing waits on the door after it.</summary>
+    internal const int DoorReadBackMs = 10_000;
+
+    /// <summary>The window a read of <paramref name="key"/> is waited for after a write: the start window for the engine
+    /// masters and the start selector (wherever the First Officer writes them), the door window for the cockpit door's own
+    /// read, where a door switch write is read back, the switch window for everything else.</summary>
     internal int ReadBackWindowMs(string key) =>
-        key == _keys.EngineModeSelector || _keys.EngineMasters.Contains(key) ? StartReadBackMs : SwitchReadBackMs;
+        key == _keys.EngineModeSelector || _keys.EngineMasters.Contains(key) ? StartReadBackMs
+        : key == IniAirbusKeys.CockpitDoorOpen ? DoorReadBackMs
+        : SwitchReadBackMs;
 
     /// <summary>
     /// Looks at each read until it reads its wanted position, or its window has passed since the writes: the ones

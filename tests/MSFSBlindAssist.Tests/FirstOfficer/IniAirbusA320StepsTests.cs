@@ -71,8 +71,12 @@ public class IniAirbusA320StepsTests
 
     // ---------------------------------------------------------------- the cockpit door
 
+    /// <summary>Before Start locks the door after the altitude push, as the A32NX's BS_COCKPITDOOR, and goes straight on to
+    /// the Captain's items, as the A32NX does: the lock step's own read-back waits for the door to read Closed, up to 10 s
+    /// (IniAirbusReadBackTests), and is the door's one confirmation, so no step of any flow waits on the door's read. The
+    /// flow's description says so.</summary>
     [Fact]
-    public void Before_Start_locks_the_door_after_the_altitude_push_and_waits_read_only_for_it_to_read_closed()
+    public void Before_Start_locks_the_door_after_the_altitude_push_and_no_step_waits_on_the_door()
     {
         AssertRightAfter("BEFORE_START", "BS_COCKPITDOOR", "BS_FCUALT");
         var step = Step("BEFORE_START", "BS_COCKPITDOOR");
@@ -81,16 +85,10 @@ public class IniAirbusA320StepsTests
         Assert.Equal(new[] { (DoorLock, 2) }, Writes(step));
         Assert.Equal("BS_COCKPITDOOR", step.CompletesChecklistItemId);
 
-        AssertRightAfter("BEFORE_START", "BS_COCKPITDOOR_WAIT", "BS_COCKPITDOOR");
-        var wait = Step("BEFORE_START", "BS_COCKPITDOOR_WAIT");
-        Assert.Equal(FlowStepActionType.WaitForCondition, wait.ActionType);
-        Assert.Equal(DoorOpen, wait.ConditionFieldName);
-        Assert.True(wait.Condition!(0), "Closed ends the wait");
-        Assert.False(wait.Condition!(1), "Open does not");
-        Assert.False(wait.Condition!(double.NaN), "an unread door does not");
-        Assert.Empty(wait.LinkedChecklistItemIds);   // read only: it writes nothing and sets no line
-        Assert.Null(wait.EventName);
-        Assert.Empty(wait.MultiActions);
+        AssertRightAfter("BEFORE_START", "BS_DOORS", "BS_COCKPITDOOR");
+        Assert.DoesNotContain(IniAirbusFlowDefinitions.Build(Keys).SelectMany(f => f.Steps),
+            s => s.ActionType == FlowStepActionType.WaitForCondition && s.ConditionFieldName == DoorOpen);
+        Assert.Contains("up to 10 s for the door to read closed", Flow("BEFORE_START").Description);
     }
 
     [Fact]

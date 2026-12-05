@@ -233,7 +233,7 @@ public static class IniAirbusFlowDefinitions
     private static Flow BuildBeforeStart(IniAirbusKeys k) => new()
     {
         Id = "BEFORE_START", Name = "Before Start",
-        Description = "ECAM APU page, APU start, APU bleed, fuel pumps, external power off, seatbelt signs, beacon, FCU managed modes with the Captain's altitude reminder, the cockpit door closed and locked, then the Captain's items before pushback.",
+        Description = "ECAM APU page, APU start, APU bleed, fuel pumps, external power off, seatbelt signs, beacon, FCU managed modes with the Captain's altitude reminder, the cockpit door closed and locked (its step waits up to 10 s for the door to read closed), then the Captain's items before pushback.",
         RelatedChecklistGroupIds = new[] { "BEFORE_START" },
         Steps = Steps(
             Done(SW("BS_ECAMAPU", "ECAM page: APU", IniAirbusActionExecutor.EcamPagePrefix + "APU", 1), "BS_ECAMAPU"),
@@ -273,11 +273,10 @@ public static class IniAirbusFlowDefinitions
             // the A32NX's BS_COCKPITDOOR (its words and id): the door switch to Lock, closing the door (measured 2026-11-29: a
             // set of 2 closed it). No skip and no Norm write: the switch's own read is no state of the door, so the write is
             // read back on the DOOR (IniAirbusKeys.ReadBackOf), right whether or not the switch springs back to Norm by itself,
-            // which only the owner's sim check can tell
+            // which only the owner's sim check can tell. That read-back waits up to 10 s for the door to read Closed
+            // (IniAirbusActionExecutor.DoorReadBackMs) and is the door's one confirmation: the flow goes on to the Captain's
+            // items, as the A32NX's does, with no wait of its own after it
             Done(SW("BS_COCKPITDOOR", "Cockpit door: closed and locked", k.CockpitDoorLock, IniAirbusKeys.DoorLockPosition), "BS_COCKPITDOOR"),
-            // the A330's own, read only: the A32NX goes on at once. Waits until the door reads Closed; on a timeout the step
-            // is skipped aloud and the flow carries on, its line left to the door's own state
-            WaitForField("BS_COCKPITDOOR_WAIT", "Waiting for the cockpit door to close", IniAirbusKeys.CockpitDoorOpen, v => v < 0.5, 10),
             Captain("BS_DOORS", "Close doors and remove ground services on the EFB"),
             Captain("BS_THRLEVERS", "Confirm thrust levers idle"),
             // the fleet's Before Start tail: ACARS, then the clearance (FoChecklistRefinementTests)

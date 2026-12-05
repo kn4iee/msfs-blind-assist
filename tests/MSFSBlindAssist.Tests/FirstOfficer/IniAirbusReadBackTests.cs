@@ -529,14 +529,19 @@ public class IniAirbusReadBackTests
 
     /// <summary>
     /// The aircraft, in a test. Each panel send the fake recorded moves its control's read the way the map says it
-    /// would: a push-button's press flips it, a selector's set takes the position whose input it is, an ECAM key's
-    /// press shows its page (the map's, or STS's measured 14), a calculator line takes the position its value is. It moves in the executor's cache and
+    /// would: a push-button's press flips it, a selector's set takes the position whose input it is, an ECAM key's press
+    /// shows its page (the map's, or STS's measured 14), a calculator line takes the position its value is. It moves in the
+    /// executor's cache and
     /// the panel's alike, only once the executor's read-back has waited <see cref="LagMs"/> (its waits are counted, no
-    /// clock runs), and never for a key in <see cref="Stuck"/>.
+    /// clock runs), and never for a key in <see cref="Stuck"/>. A read can also move by itself once the read-back has
+    /// waited a given time (<see cref="MovesAt"/>: the cockpit door, which moves after its switch).
     /// </summary>
     private sealed class Aircraft(A330PanelSetTests.FakeIo io, A330ControlMap map, MSFSBlindAssist.SimConnect.SimConnectManager sc)
     {
         private int _seen;
+
+        /// <summary>The reads that move by themselves, each once the read-back has waited its time.</summary>
+        private readonly List<(int AtMs, string Key, double Value)> _later = new();
 
         /// <summary>How long the executor's read-back must wait before the aircraft moves.</summary>
         public int LagMs { get; set; }
@@ -550,10 +555,19 @@ public class IniAirbusReadBackTests
         /// <summary>Whether any send has moved a read yet.</summary>
         public bool Moved { get; private set; }
 
+        /// <summary>Moves <paramref name="key"/>'s read to <paramref name="value"/> once the executor's read-back has waited
+        /// <paramref name="atMs"/>, whatever is sent (unless stuck).</summary>
+        public void MovesAt(int atMs, string key, double value) => _later.Add((atMs, key, value));
+
         public Task Wait(int ms)
         {
             Waited += ms;
             if (Waited >= LagMs) CatchUp();
+            foreach (var later in _later.Where(l => Waited >= l.AtMs).ToList())
+            {
+                Move(later.Key, later.Value);
+                _later.Remove(later);
+            }
             return Task.CompletedTask;
         }
 
@@ -713,6 +727,66 @@ public class IniAirbusReadBackTests
         io = new A330PanelSetTests.FakeIo();
         (exec, _, _, _) = Rig(io, A330ControlMap.Embedded, new[] { lockEvent }, ("A330_CKPT_DOOR_LOCK", norm), (door, doorNow));
         Assert.False(await exec.ExecuteStepAsync(FlowStep(flowId, stepId)));
+    }
+
+    /// <summary>
+    /// A door write is read back on the door in a window of its own, 10 s, as the engine masters are read back in the start
+    /// window: the door moves after its switch, so a door slower than a switch's 4 s was a failed step, said "Skipping"
+    /// before Before Start's wait for it had passed, and a false skip at Shutdown, which has none. Lock and Unlock alike: a
+    /// door that moves 6 s after the write is done, with nothing said, and a door that never moves fails once the 10 s have
+    /// passed.
+    /// </summary>
+    [Theory]
+    [InlineData("BEFORE_START", "BS_COCKPITDOOR", 0)]
+    [InlineData("SHUTDOWN", "SD_COCKPITDOOR", 1)]
+    public async Task A_door_slower_than_a_switch_is_read_back_in_the_door_window(string flowId, string stepId, double doorWanted)
+    {
+        Assert.Equal(10_000, new IniAirbusActionExecutor(Keys).ReadBackWindowMs(IniAirbusKeys.CockpitDoorOpen));
+        Assert.Equal(IniAirbusActionExecutor.DoorReadBackMs, new IniAirbusActionExecutor(Keys).ReadBackWindowMs(IniAirbusKeys.CockpitDoorOpen));
+        Assert.True(IniAirbusActionExecutor.DoorReadBackMs > IniAirbusActionExecutor.SwitchReadBackMs);
+
+        string lockEvent = EventOf("A330_CKPT_DOOR_LOCK");
+        string door = IniAirbusKeys.CockpitDoorOpen;
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, _, speech, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { lockEvent }, ("A330_CKPT_DOOR_LOCK", 1), (door, 1 - doorWanted));
+        aircraft.MovesAt(6000, door, doorWanted);
+        Assert.True(await exec.ExecuteStepAsync(FlowStep(flowId, stepId)), "a door that moved 6 s after its write failed its step");
+        Assert.InRange(aircraft.Waited, 6000, 10_000 - 1);
+        Assert.Single(io.Sent);
+        Assert.Empty(speech.All);
+
+        // a door that never moves fails, once the door's window has passed
+        io = new A330PanelSetTests.FakeIo();
+        (exec, _, _, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { lockEvent }, ("A330_CKPT_DOOR_LOCK", 1), (door, 1 - doorWanted));
+        Assert.False(await exec.ExecuteStepAsync(FlowStep(flowId, stepId)));
+        Assert.InRange(aircraft.Waited, 10_000, 10_000 + IniAirbusActionExecutor.ReadBackPollMs);
+    }
+
+    /// <summary>
+    /// Before Start's door is confirmed once, by the lock step's own read-back on the door, run through a real flow from the
+    /// lock to the Captain's door reminder after it: a door already closed hears no wait line over it, and a door that
+    /// closes 6 s after the lock hears no "Skipping", no timeout and no wait line; the line is ticked either way.
+    /// </summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(6000)]
+    public async Task Before_starts_door_is_confirmed_once_by_its_own_read_back(int closesAtMs)
+    {
+        var ids = IniAirbusFlowDefinitions.Build(Keys).Single(f => f.Id == "BEFORE_START").Steps.Select(s => s.Id).ToList();
+        var fromTheLock = ids.Skip(ids.IndexOf("BS_COCKPITDOOR")).TakeWhile(id => id != "BS_DOORS").ToArray();
+        string door = IniAirbusKeys.CockpitDoorOpen;
+
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, speech, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { EventOf("A330_CKPT_DOOR_LOCK") },
+            ("A330_CKPT_DOOR_LOCK", 1), (door, closesAtMs == 0 ? 0 : 1));
+        if (closesAtMs > 0) aircraft.MovesAt(closesAtMs, door, 0);
+        var (flow, _) = await RunSteps(exec, state, speech, "BEFORE_START", fromTheLock);
+        string heard = string.Join(" | ", speech.All);
+        Assert.DoesNotContain(speech.All, l => l.StartsWith("Waiting for", StringComparison.Ordinal));
+        Assert.False(speech.All.Any(l => l.StartsWith("Skipping", StringComparison.Ordinal) || l.StartsWith("Timed out", StringComparison.Ordinal)),
+            "the door was reported as failing: " + heard);
+        Assert.DoesNotContain("BS_COCKPITDOOR", flow.UnfinishedChecklistItemIds);
+        Assert.Equal(0, state.GetValue(door));
     }
 
     /// <summary>"APU bleed: ON" over an APU bleed read Off: the push-button is pressed once, and the step is done only
