@@ -46,20 +46,22 @@ public class IniAirbusSwitchesTests
     // ---------------------------------------------------------------- 2 to 5. The other new steps
 
     /// <summary>Each new step: its flow, the step it follows, its words, the one write it makes (read domain), the position at
-    /// which it is already set, and a position at which it is not. None of them has a checklist line (the A32NX has none).</summary>
-    public static TheoryData<string, string, string, string, string, int, int, int> NewSteps => new()
+    /// which it is already set, a position at which it is not, and whether it has a checklist line of its own. The A32NX has
+    /// a line for none of them; the approach's two have one since the owner's ruling of 2026-12-04 (plan 06's record), so a
+    /// pilot who ticks the Approach checklist instead of running its flow sets them too (the flight of 2026-12-04).</summary>
+    public static TheoryData<string, string, string, string, string, int, int, int, bool> NewSteps => new()
     {
-        { "APPROACH", "AP_TURNOFF", "AP_ENGMODE", "Runway turn-off lights: ON", "A330_RWY_TURNOFF", 1, 1, 0 },
-        { "APPROACH", "AP_WING_ANTIICE_OFF", "AP_TURNOFF", "Wing anti-ice: OFF", "A330_WING_ANTI_ICE", 0, 0, 1 },
-        { "AFTER_LANDING", "AL_MODE_NORM", "AL_NOSE_TAXI", "Engine mode selector: NORM", "A330_ENG_MODE", 1, 1, 2 },
-        { "SECURE", "SC_STROBE_OFF", "SC_NOSMOKE", "Strobes: OFF", "A330_STROBE", 2, 2, 1 },
-        { "SECURE", "SC_NAVLOGO_OFF", "SC_STROBE_OFF", "Nav and logo lights: OFF", "A330_NAV_LOGO", 2, 2, 1 },
+        { "APPROACH", "AP_TURNOFF", "AP_ENGMODE", "Runway turn-off lights: ON", "A330_RWY_TURNOFF", 1, 1, 0, true },
+        { "APPROACH", "AP_WING_ANTIICE_OFF", "AP_TURNOFF", "Wing anti-ice: OFF", "A330_WING_ANTI_ICE", 0, 0, 1, true },
+        { "AFTER_LANDING", "AL_MODE_NORM", "AL_NOSE_TAXI", "Engine mode selector: NORM", "A330_ENG_MODE", 1, 1, 2, false },
+        { "SECURE", "SC_STROBE_OFF", "SC_NOSMOKE", "Strobes: OFF", "A330_STROBE", 2, 2, 1, false },
+        { "SECURE", "SC_NAVLOGO_OFF", "SC_STROBE_OFF", "Nav and logo lights: OFF", "A330_NAV_LOGO", 2, 2, 1, false },
     };
 
     [Theory]
     [MemberData(nameof(NewSteps))]
     public void A_new_step_sits_after_its_anchor_says_its_words_and_writes_its_position(
-        string flowId, string id, string after, string words, string key, int value, int alreadySet, int notSet)
+        string flowId, string id, string after, string words, string key, int value, int alreadySet, int notSet, bool ownLine)
     {
         var ids = StepIds(flowId);
         Assert.Equal(ids.IndexOf(after) + 1, ids.IndexOf(id));
@@ -71,8 +73,32 @@ public class IniAirbusSwitchesTests
         Assert.True(step.SkipCondition!(Reading((key, alreadySet))), "already set");
         Assert.False(step.SkipCondition!(Reading((key, notSet))), "not set");
         Assert.False(step.SkipCondition!(new S(Keys)), "an unread control is not already set");
-        Assert.Empty(step.LinkedChecklistItemIds);   // no checklist line: the A32NX has none for it
+        // the step ticks its own line where it has one (FO-6), and links none where it has none
+        Assert.Equal(ownLine ? new[] { id } : Array.Empty<string>(), step.LinkedChecklistItemIds.ToArray());
         Assert.Null(step.LeaveAloneWhen);
+    }
+
+    /// <summary>The approach's two switches each have a line in the Approach checklist (the owner's ruling of 2026-12-04),
+    /// right after the engine mode selector's reminder, in the flow's order: its words, the state that ticks it, and the
+    /// one write a tick makes.</summary>
+    [Theory]
+    [InlineData("AP_TURNOFF", "AP_ENGMODE", "Runway turn-off lights: ON", "A330_RWY_TURNOFF", 1, 1, 0)]
+    [InlineData("AP_WING_ANTIICE_OFF", "AP_TURNOFF", "Wing anti-ice: OFF", "A330_WING_ANTI_ICE", 0, 0, 1)]
+    public async Task The_approach_checklist_has_a_line_for_each_new_switch(
+        string id, string after, string words, string key, int value, int done, int notDone)
+    {
+        var ids = IniAirbusChecklistDefinitions.Build(Keys).Single(g => g.Id == "APPROACH").Items.Select(i => i.Id).ToList();
+        Assert.Equal(ids.IndexOf(after) + 1, ids.IndexOf(id));
+        var line = Line("APPROACH", id);
+        Assert.Equal(words, line.Label);
+        Assert.Equal(key, line.StateFieldName);
+        Assert.True(line.StateCondition!(done), "set");
+        Assert.False(line.StateCondition!(notDone), "not set");
+        Assert.False(line.StateCondition!(double.NaN), "unread");
+
+        var asked = new List<(string, int)>();
+        await line.CheckAction!(new IniAirbusActionExecutor(Keys) { WriteAsked = (k, v) => asked.Add((k, v)) }, new S(Keys));
+        Assert.Equal(new[] { (key, value) }, asked);
     }
 
     [Fact]

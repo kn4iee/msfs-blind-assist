@@ -344,7 +344,14 @@ public static class IniAirbusChecklistDefinitions
             ActionManual("AP_CABIN", "APPROACH", "Notify the cabin crew for landing (call all)", (e, _) => e.Set(k.CabinCallAll, 1)),
             Reminder("AP_BARO", "APPROACH", "Set the altimeters to the local QNH when cleared"),
             Reminder("AP_MINIMUMS", "APPROACH", "Check minimums set on the MCDU approach page"),
-            Reminder("AP_ENGMODE", "APPROACH", "Set engine mode selector as required"))
+            Reminder("AP_ENGMODE", "APPROACH", "Set engine mode selector as required"),
+            // the flow's two A330 switches (the simulator's A330 checklist, 27 Intermediate/Final Approach), each with its
+            // line since the owner's ruling of 2026-12-04, so ticking this checklist instead of running the flow sets them
+            // too (on the flight of 2026-12-04 it left the turn-off lights off); the flow's writes, by value
+            Auto("AP_TURNOFF", "APPROACH", "Runway turn-off lights: ON", k.RunwayTurnoff, v => v > 0.5,
+                (e, _) => e.Set(k.RunwayTurnoff, 1)),
+            Auto("AP_WING_ANTIICE_OFF", "APPROACH", "Wing anti-ice: OFF", k.WingAntiIce, v => Math.Abs(v) < 0.5,
+                (e, _) => e.Set(k.WingAntiIce, 0)))
     };
 
     // -----------------------------------------------------------------------

@@ -138,6 +138,12 @@ public class IniAirbusA320ParityTests
             "the simulator's A330 checklist, 27 Intermediate/Final Approach, \"RWY TURN OFF: ON\"; the A32NX has no step (the owner)"),
         [(Flow, "AP_WING_ANTIICE_OFF")] = ("Wing anti-ice: OFF",
             "the simulator's A330 checklist, 27 Intermediate/Final Approach, \"WING ANTI-ICE: OFF\"; a write, where the A32NX has no step (the owner)"),
+        // their checklist lines (the owner's ruling of 2026-12-04): ticking the Approach checklist instead of running the flow
+        // left the turn-off lights off on the flight of 2026-12-04
+        [(Checklist, "AP_TURNOFF")] = ("Runway turn-off lights: ON",
+            "the flow step's line, so ticking the Approach checklist sets it too; the A32NX has no line (the owner, 2026-12-04)"),
+        [(Checklist, "AP_WING_ANTIICE_OFF")] = ("Wing anti-ice: OFF",
+            "the flow step's line, so ticking the Approach checklist sets it too; the A32NX has no line (the owner, 2026-12-04)"),
         [(Flow, "AL_MODE_NORM")] = ("Engine mode selector: NORM",
             "the simulator's A330 checklist, 33 After Landing Procedure, \"ENG START SELECTOR: NORM\"; the A32NX has no step (the owner)"),
         [(Flow, "SC_STROBE_OFF")] = ("Strobes: OFF",

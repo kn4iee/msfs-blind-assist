@@ -503,13 +503,14 @@ public static class IniAirbusFlowDefinitions
             Captain("AP_MINIMUMS", "Check minimums set on the MCDU approach page"),
             Captain("AP_ENGMODE", "Set engine mode selector as required"),
             // Source: the simulator's A330 checklist, 27 Intermediate/Final Approach, "RWY TURN OFF: ON" (the owner's ruling of
-            // 2026-12-03, plan 06's record). The line-up's write, copied: set by value, 0 Off and 1 On
-            Skip(SW("AP_TURNOFF", "Runway turn-off lights: ON", k.RunwayTurnoff, 1),
-                s => s.IsOn(k.RunwayTurnoff)),
+            // 2026-12-03, plan 06's record). The line-up's write, copied: set by value, 0 Off and 1 On. Its own line in the
+            // Approach checklist since the owner's ruling of 2026-12-04, which the step ticks (FO-6)
+            Done(Skip(SW("AP_TURNOFF", "Runway turn-off lights: ON", k.RunwayTurnoff, 1),
+                s => s.IsOn(k.RunwayTurnoff)), "AP_TURNOFF"),
             // Source: the same checklist, 27, "WING ANTI-ICE: OFF" (item 3). A write, not a reminder (the owner): skipped when
-            // it already reads Off. After Landing's AL_ANTIICE_OFF writes the same toggle
-            Skip(SW("AP_WING_ANTIICE_OFF", "Wing anti-ice: OFF", k.WingAntiIce, 0),
-                s => s.IsPosition(k.WingAntiIce, 0)))
+            // it already reads Off. After Landing's AL_ANTIICE_OFF writes the same toggle. Its own line too (2026-12-04)
+            Done(Skip(SW("AP_WING_ANTIICE_OFF", "Wing anti-ice: OFF", k.WingAntiIce, 0),
+                s => s.IsPosition(k.WingAntiIce, 0)), "AP_WING_ANTIICE_OFF"))
     };
 
     // -----------------------------------------------------------------------

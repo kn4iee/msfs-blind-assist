@@ -90,6 +90,15 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     /// window passes without a clock.</summary>
     internal Func<int, Task> Wait { get; set; } = Task.Delay;
 
+    /// <summary>How long the autobrake's fresh read before a press may take: the continuous batch it is on refreshes about
+    /// once a second.</summary>
+    internal const int AutobrakeFreshReadMs = 1500;
+
+    /// <summary>A fresh read of a key (<see cref="SimConnectManager.ReadFreshAsync"/>): the autobrake's, just before its
+    /// press (<see cref="AutobrakeLeftAsIs"/>). Null when nothing answered. Tests replace it.</summary>
+    internal Func<SimConnectManager, string, Task<double?>> FreshRead { get; set; } =
+        (sc, key) => sc.ReadFreshAsync(key, AutobrakeFreshReadMs);
+
     public async Task WaitForDispatchDrainAsync()
     {
         await _gate.WaitAsync();
@@ -414,6 +423,16 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
             return Written.NotPressed;
         }
 
+        // the autobrake's level is a press, and a press of the level already armed turns it off: with its level read (the
+        // refusal above), read it fresh before the press
+        if (key == IniAirbusKeys.Autobrake)
+        {
+            var leftAsIs = await AutobrakeLeftAsIs(sc, value);
+            // again after the read, as after the pacing wait
+            if (_sc is not { IsConnected: true } || _def == null || _announcer == null) return Written.NotPressed;
+            if (leftAsIs is Written outcome) return outcome;
+        }
+
         // A read that cannot show the switch (EchoReads) is never read back. Where it already shows the position the
         // panel plans from it and sends nothing (a freshly loaded aircraft's centre pumps read On whatever they show),
         // so nothing is sent, the Captain is asked to check it, and it is never a success read from the echo. Never a
@@ -445,6 +464,32 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         // one whose result the app reads nothing of yet (the FCU knob pushes) is said sent, never set
         if (vars[key].RenderAsButton) return _keys.PressesNotReadBack.Contains(key) ? Written.Unconfirmed : Written.Pressed;
         return echo ? Written.Unconfirmed : Written.ToRead;
+    }
+
+    /// <summary>
+    /// The autobrake, just before its press: MAX is the HI key's press, and a press of the level already armed turns it
+    /// off, so it is read fresh rather than from the cache, which can still show a level the aircraft has left (the
+    /// flight of 2026-12-04: a second MAX press, five seconds after the Brakes panel pressed LO, MED and MAX, never read
+    /// MAX again). Null: press. <see cref="Written.ToRead"/>: the fresh read already shows the level wanted, so nothing
+    /// is pressed and the read-back passes on it. <see cref="Written.NotPressed"/>: the read did not answer, so nothing
+    /// is pressed over a level nobody knows. Only the autobrake: the map's toggles are planned from the cache as before.
+    /// </summary>
+    private async Task<Written?> AutobrakeLeftAsIs(SimConnectManager sc, int wanted)
+    {
+        double? fresh = await FreshRead(sc, IniAirbusKeys.Autobrake);
+        if (fresh is not double read || !double.IsFinite(read))
+        {
+            Log.Warn("fo_ini_airbus", $"A330: {IniAirbusKeys.Autobrake}={wanted} not pressed: its fresh read did not answer, "
+                + "and a press of the level it is already at would turn it off");
+            _lastWriteUtc = DateTime.UtcNow;
+            return Written.NotPressed;
+        }
+        if (Math.Abs(read - wanted) < 0.5)
+        {
+            Log.Info("fo_ini_airbus", $"A330: {IniAirbusKeys.Autobrake}={wanted} not pressed: its fresh read already shows it");
+            return Written.ToRead;
+        }
+        return null;
     }
 
     /// <summary>How long an engine master or the start selector has to read the position written before its step fails
