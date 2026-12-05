@@ -89,24 +89,31 @@ internal static class A330FcuAltimeter
         return Join(first, named);
     }
 
+    /// <summary>A typed QNH made while the captain's side reads Standard leaves Standard first (both knobs pushed,
+    /// <see cref="PressStandard"/>), as the Fenix's altimeter window does: in Standard the aircraft holds KOHLSMAN
+    /// SETTING MB at 1013.25, so a setting written there is not shown (2026-12-04, three sets on short final, all
+    /// left in Standard). An unread mode is not Standard: the setting goes straight in.</summary>
+    public static bool SetLeavesStandardFirst(double? captainMode) => IsStd(captainMode);
+
     /// <summary>
     /// What the altimeter window (Ctrl+B) says after a typed QNH is written to all three altimeters and read back
-    /// (null: that altimeter did not report). The captain's sentence first, with its own cases (did not report, shows
-    /// another value, set behind Standard); then the first officer's and the standby's, each named only when it did
-    /// not report or differs from what was typed by more than <see cref="QnhToleranceHpa"/>. Every number in the
-    /// invariant culture ([CORE-21]).
+    /// (null: that altimeter did not report). The captain's sentence first: Standard still selected before anything
+    /// else (in Standard the setting reads 1013.25, and a value check first said "shows 1013, not 1018" and never why),
+    /// then its own cases (did not report, shows another value); then the first officer's and the standby's, each
+    /// named only when it is still in Standard, did not report or differs from what was typed by more than
+    /// <see cref="QnhToleranceHpa"/>. Every number in the invariant culture ([CORE-21]).
     /// </summary>
-    public static string QnhVerdict(double typedHpa, double? captainMb, double? captainMode, double? firstOfficerMb, double? standbyMb)
+    public static string QnhVerdict(double typedHpa, double? captainMb, double? captainMode, double? firstOfficerMb, double? standbyMb,
+        double? firstOfficerMode = null)
     {
-        string first = captainMb is not double cpt ? "Altimeter sent, it did not report back"
+        string first = IsStd(captainMode) ? $"Standard is still selected, not {Hpa(typedHpa)} hectopascals"
+            : captainMb is not double cpt ? "Altimeter sent, it did not report back"
             : !Within(cpt, typedHpa) ? $"Altimeter shows {Hpa(cpt)} hectopascals, not {Hpa(typedHpa)}"
-            : IsStd(captainMode) ? $"{Describe(cpt, 0)} set behind standard. Standard is still selected."
             : Describe(cpt, captainMode);
         var named = new List<string>();
-        Other("First officer's", firstOfficerMb);
+        if (IsStd(firstOfficerMode)) named.Add("First officer's altimeter is still standard");
+        else Other("First officer's", firstOfficerMb);
         Other("Standby", standbyMb);
-        // the behind-standard sentence ends with its own full stop
-        if (first.EndsWith('.') && named.Count > 0) first = first[..^1];
         return Join(first, named);
 
         void Other(string side, double? mb)

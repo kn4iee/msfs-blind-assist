@@ -285,9 +285,11 @@ public partial class IniA330Definition
     }
 
     /// <summary>
-    /// The altimeter window's typed QNH: written to all three altimeters, then all three read back and said
-    /// (<see cref="A330FcuAltimeter.QnhVerdict"/>). Started from the window's Enter on the UI thread and awaited there,
-    /// never on a pool thread: the writes, the wait and the read-back requests go out from the UI thread ([SIM-20]).
+    /// The altimeter window's typed QNH: Standard left first when the captain's side reads it
+    /// (<see cref="A330FcuAltimeter.SetLeavesStandardFirst"/>, the Standard button's own presses), then written to all
+    /// three altimeters, then all three and both modes read back and said (<see cref="A330FcuAltimeter.QnhVerdict"/>).
+    /// Started from the window's Enter on the UI thread and awaited there, never on a pool thread: the presses, the
+    /// writes, the waits and the read-back requests go out from the UI thread ([SIM-20]).
     /// </summary>
     private async Task SetBaroAndConfirm(SimConnectManager sim, ScreenReaderAnnouncer announcer, string input, string log)
     {
@@ -295,6 +297,16 @@ public partial class IniA330Definition
         if (!CanCalc(sim, announcer, "Altimeter")) return;
         try
         {
+            static string N(double? v) => v?.ToString(CultureInfo.InvariantCulture) ?? "none";
+            double? before = await ReadBaroModeAsync(sim);
+            if (A330FcuAltimeter.SetLeavesStandardFirst(before))
+            {
+                var sent = new List<string>();
+                A330FcuAltimeter.PressStandard(toStd: false, inputEvent => { sent.Add(inputEvent); PressByValue(sim, inputEvent); });
+                await Task.Delay(A330FcuAltimeter.ReadBackDelayMs);
+                Log.Info(log, $"altimeter set {hpa.ToString("0.0", CultureInfo.InvariantCulture)} hPa: captain mode {N(before)}, "
+                    + $"left standard first via {string.Join(", ", sent)} by value");
+            }
             string mb16 = Num(Math.Round(hpa * 16));
             // captain, first officer and standby: index first, then millibars x 16
             for (int i = 1; i <= 3; i++) Write(sim, $"{i} {mb16} (>K:2:KOHLSMAN_SET)");
@@ -303,10 +315,10 @@ public partial class IniA330Definition
             double? firstOfficer = await sim.ReadFreshAsync(A330FcuAltimeter.FirstOfficerMbKey, 1500);
             double? standby = await sim.ReadFreshAsync(A330FcuAltimeter.StandbyMbKey, 1500);
             double? mode = await ReadBaroModeAsync(sim);
-            static string N(double? v) => v?.ToString(CultureInfo.InvariantCulture) ?? "none";
+            double? firstOfficerMode = await sim.ReadFreshAsync(A330FcuAltimeter.FirstOfficerModeKey, 1000);
             Log.Info(log, $"altimeter set {hpa.ToString("0.0", CultureInfo.InvariantCulture)} hPa: reads captain {N(captain)}, "
-                + $"first officer {N(firstOfficer)}, standby {N(standby)}; captain mode {N(mode)}");
-            announcer.AnnounceImmediate(A330FcuAltimeter.QnhVerdict(hpa, captain, mode, firstOfficer, standby));
+                + $"first officer {N(firstOfficer)}, standby {N(standby)}; captain mode {N(mode)}, first officer mode {N(firstOfficerMode)}");
+            announcer.AnnounceImmediate(A330FcuAltimeter.QnhVerdict(hpa, captain, mode, firstOfficer, standby, firstOfficerMode));
         }
         catch (Exception ex)
         {

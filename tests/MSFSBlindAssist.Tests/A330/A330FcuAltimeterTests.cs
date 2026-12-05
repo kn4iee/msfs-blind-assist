@@ -153,14 +153,57 @@ public class A330FcuAltimeterTests
             Assert.Equal("Altimeter shows 1012 hectopascals, not 1013", Say(1013.4, 1012, 1013.4, 1013.4));
             Assert.Equal("Altimeter shows 1012 hectopascals, not 1013. First officer's altimeter did not report back.",
                 Say(1013.4, 1012, null, 1013.4));
-            Assert.Equal("Altimeter 1013 hectopascals, 29.91 inches set behind standard. Standard is still selected.",
-                Say(1013, 1013, 1013, 1013, cptMode: 3));
-            // behind Standard with another altimeter named: one full stop between the sentences, one at the end
-            Assert.Equal("Altimeter 1013 hectopascals, 29.91 inches set behind standard. Standard is still selected. "
-                + "Standby altimeter shows 1012 hectopascals, 29.88 inches.", Say(1013, 1013, 1013, 1012, cptMode: 3));
             Assert.Equal("Altimeter sent, it did not report back", Say(1013, null, 1013, 1013));
             Assert.Equal("Altimeter sent, it did not report back. Standby altimeter shows 1012 hectopascals, 29.88 inches.",
                 Say(1013, null, 1013, 1012));
             return 0;
         });
+
+    [Theory]
+    [InlineData("de-DE")]
+    [InlineData("sv-SE")]
+    [InlineData("en-US")]
+    public void A_set_still_in_Standard_says_Standard_before_any_value(string culture) =>
+        _ = TestCulture.Run(culture, () =>
+        {
+            // 2026-12-04, short final: 1017.6 typed three times in Standard. The captain's setting reads 1013.25 in
+            // Standard, so the value check spoke first ("shows 1013 hectopascals, not 1018") and Standard was never named.
+            // (the first officer's mode unread: its setting is checked as before)
+            Assert.Equal("Standard is still selected, not 1018 hectopascals. First officer's altimeter shows 1013 hectopascals, 29.92 inches.",
+                A330FcuAltimeter.QnhVerdict(1017.6, 1013.25, 3, 1013.25, 1017.6));
+            Assert.Equal("Standard is still selected, not 1018 hectopascals",
+                A330FcuAltimeter.QnhVerdict(1017.6, 1013.25, 3, 1017.6, 1017.6));
+            Assert.Equal("Standard is still selected, not 1018 hectopascals",
+                A330FcuAltimeter.QnhVerdict(1017.6, null, 3, 1017.6, 1017.6));
+            // the first officer's side still in Standard is named as that, not as a value it does not show
+            Assert.Equal("Standard is still selected, not 1018 hectopascals. First officer's altimeter is still standard.",
+                A330FcuAltimeter.QnhVerdict(1017.6, 1013.25, 3, 1013.25, 1017.6, firstOfficerMode: 3));
+            Assert.Equal("Altimeter 1018 hectopascals, 30.05 inches. First officer's altimeter is still standard.",
+                A330FcuAltimeter.QnhVerdict(1017.6, 1017.6, 0, 1013.25, 1017.6, firstOfficerMode: 3));
+            // out of Standard: the value check as before
+            Assert.Equal("Altimeter shows 1013 hectopascals, not 1018", A330FcuAltimeter.QnhVerdict(1017.6, 1013.25, 0, 1017.6, 1017.6, 0));
+            Assert.Equal("Altimeter 1018 hectopascals, 30.05 inches", A330FcuAltimeter.QnhVerdict(1017.6, 1017.6, 0, 1017.6, 1017.6, 0));
+            return 0;
+        });
+
+    [Fact]
+    public void A_set_made_in_Standard_leaves_it_first_as_on_the_Fenix()
+    {
+        // the Fenix's window pushes the knob out of STD before it sets (FenixA320Definition.SetFCUBaro); the A32NX's
+        // greys the value box out in STD. The A330's windows follow the Fenix's (owner, 2026-11-21).
+        Assert.True(A330FcuAltimeter.SetLeavesStandardFirst(3));
+        Assert.True(A330FcuAltimeter.SetLeavesStandardFirst(2));
+        Assert.False(A330FcuAltimeter.SetLeavesStandardFirst(0));
+        Assert.False(A330FcuAltimeter.SetLeavesStandardFirst(null));   // unread is not Standard: set as before
+
+        // the set leaves Standard with the Standard button's own measured presses, pushed, before its writes
+        string src = File.ReadAllText(Path.Combine(ClaudeContextBudgetTests.RepoRoot(),
+            "MSFSBlindAssist", "Aircraft", "IniA330Definition.Fcu.cs"));
+        int start = src.IndexOf("private async Task SetBaroAndConfirm(", StringComparison.Ordinal);
+        Assert.True(start >= 0, "SetBaroAndConfirm not found");
+        string body = src[start..];
+        int leave = body.IndexOf("A330FcuAltimeter.PressStandard(toStd: false", StringComparison.Ordinal);
+        int write = body.IndexOf("KOHLSMAN_SET", StringComparison.Ordinal);
+        Assert.True(leave >= 0 && write > leave, "Standard is not left before the setting is written");
+    }
 }
