@@ -14,7 +14,8 @@ namespace MSFSBlindAssist.FirstOfficer.IniAirbus;
 /// values are pinned to the generated map's positions (IniAirbusFoTests pins each one against the map's
 /// own label), and every position the First Officer writes is proven in the map, measured by plan 06 where the map is
 /// silent (IniAirbusReadBackTests.MeasuredMapWrites, dated), or listed, with its reason, in
-/// IniAirbusReadBackTests.AwaitingProof for Task 4 to prove.
+/// IniAirbusReadBackTests.AwaitingProof for Task 4 to prove. A continuous row (landing elevation and the four lighting
+/// scene knobs) has no positions, so it has no position to prove, and that is why the proof gate passes its writes.
 ///
 /// Left to the Captain, so with no write key here at all: the fire handles and agents, gear,
 /// parking brake. (The ADIRS mode selectors are the First Officer's since plan 06: <see cref="IrsModeReads"/>.)
@@ -113,12 +114,14 @@ public sealed class IniAirbusKeys
     public const int PressAuto = 0, PressManual = 1;
 
     /// <summary>The dome lights' CTL TOGGLE (0 On, 1 Off: both proven 2026-11-29, the simulator's dome lights at 100 and
-    /// 0) and DOME LTS at Bright (1: the dome lights at 100, against 30 at Dim; proven 2026-11-29).</summary>
+    /// 0), and DOME LTS at Bright (<see cref="DomeLtsBright"/>, 1: the dome lights at 100) and at Dim (<see cref="DomeLtsDim"/>,
+    /// 2: the dome lights at 30), both proven 2026-11-29.</summary>
     public const int DomeOn = 0, DomeOff = 1, DomeLtsBright = 1, DomeLtsDim = 2;
 
     // ---- Electrical ----
     public required IReadOnlyList<string> Batteries { get; init; }          // 1 = Auto (on), 0 = Off
-    /// <summary>The external power pushbuttons: the First Officer switches the first ON and all OFF.</summary>
+    /// <summary>The external power pushbuttons, A and B: the First Officer switches both ON at power-up when external power is
+    /// available (each on its own step), and all OFF.</summary>
     public required IReadOnlyList<string> ExtPower { get; init; }           // 1 = On, 0 = Off
     /// <summary>The external power AVAIL lamp (1 lit).</summary>
     public required string ExtPowerAvailLamp { get; init; }

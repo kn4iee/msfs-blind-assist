@@ -253,9 +253,9 @@ public class IniAirbusFoTests
         yield return R(k.SeatBelts, "On", 1); yield return R(k.SeatBelts, "Off", 0);
         yield return R(k.NoSmoking, "On", 0); yield return R(k.NoSmoking, "Auto", 1); yield return R(k.NoSmoking, "Off", 2);
         yield return R(k.EmerExit, "Arm", 1); yield return R(k.EmerExit, "Off", 2);
-        // the dome's CTL TOGGLE (OFF is the aircraft's own Off) and DOME LTS, its brightness (BRIGHT sets both)
+        // the dome's CTL TOGGLE (OFF is the aircraft's own Off) and DOME LTS, its brightness (BRIGHT and After Start's DIM set both)
         yield return R(k.Dome, "On", IniAirbusKeys.DomeOn); yield return R(k.Dome, "Off", IniAirbusKeys.DomeOff);
-        yield return R(k.DomeLts, "Bright", IniAirbusKeys.DomeLtsBright);
+        yield return R(k.DomeLts, "Bright", IniAirbusKeys.DomeLtsBright); yield return R(k.DomeLts, "Dim", IniAirbusKeys.DomeLtsDim);
         yield return R(k.AnnLights, "Bright", 1); yield return R(k.AnnLights, "Dim", 2);
         yield return R(k.StbyCompassLight, "On", 1); yield return R(k.StbyCompassLight, "Off", 0);
         foreach (var w in k.Wipers) yield return R(w, "Off", 0);

@@ -562,8 +562,8 @@ public static class IniAirbusChecklistDefinitions
 
     /// <summary>"Engine mode selector: SET"'s live value: where the selector is, in the words the FlyByWire A32NX's, the
     /// Fenix's and the Headwind A330's lines say it ("crank", "normal", "ignition start"), never the panel's ("Norm", "Ign
-    /// Start"): the A330 selector keeps the A320 family's encoding (0 Crank, 1 Norm, 2 Ign Start). Null while unread, or
-    /// between positions.</summary>
+    /// Start"): the A330 selector keeps the A320 family's encoding (0 Crank, 1 Norm, 2 Ign Start). A read between two
+    /// positions is said as the nearer one (the formatter rounds), so only an unread or out-of-range read gives no value.</summary>
     private static Func<S, string?> EngineModeText(IniAirbusKeys k) => s => AirbusReadbackFormat.EngineMode(s.GetValue(k.EngineModeSelector));
 
     private static Group BuildLandingCL(IniAirbusKeys k) => new()

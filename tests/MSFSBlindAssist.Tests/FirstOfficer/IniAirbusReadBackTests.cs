@@ -99,8 +99,9 @@ public class IniAirbusReadBackTests
         ("A330_ANN_LT", 1, SelectorOwnRead), ("A330_ANN_LT", 2, SelectorOwnRead),
         ("A330_STBY_COMPASS_LT", 1, SelectorOwnRead), ("A330_STBY_COMPASS_LT", 0, SelectorOwnRead),
         // the Preflight setup checks (the owner's ruling of 2026-12-03): the trim tank mode push-button (0 Auto) and the selectors
-        // (anti-skid 1 On; the switching panel's Norm positions; the map proves FM select's Norm alone; landing elevation is a
-        // continuous row with no position to prove)
+        // (anti-skid 1 On; the switching panel's Norm positions; the map proves FM select's Norm alone). Never listed: a
+        // continuous row (landing elevation, and the four lighting scene knobs) has no positions, so no position to prove, and
+        // the gate passes its writes
         ("A330_FUEL_TRIM_MODE", 0, ToggleOwnRead),
         ("A330_ANTISKID", 1, SelectorOwnRead),
         ("A330_ATT_HDG", 1, SelectorOwnRead), ("A330_AIR_DATA", 1, SelectorOwnRead), ("A330_AUDIO_SW", 1, SelectorOwnRead),
@@ -333,7 +334,8 @@ public class IniAirbusReadBackTests
                 if (!listed.ContainsKey((key, w.Value))) problems.Add($"{w.Source}: {key}={w.Value} is no map control, so nothing proves it");
                 continue;
             }
-            // a momentary key (an ECAM page, T.O CONFIG, CALL ALL, APU START) has no position whose name could be wrong
+            // a momentary key (an ECAM page, T.O CONFIG, CALL ALL, APU START) or a continuous row (landing elevation, the four
+            // lighting scene knobs) has no position whose name could be wrong
             if (c.Positions is not { Count: > 0 }) continue;
             var p = c.Positions.FirstOrDefault(p => Math.Abs(p.Value - w.Value) < 0.01);
             if (p == null) { problems.Add($"{w.Source}: {key}={w.Value} is no position of the map's"); continue; }
@@ -429,8 +431,9 @@ public class IniAirbusReadBackTests
     private const string DomeKey = "A330_DOME";        // CTL TOGGLE: 0 On, 1 Off (both proven 2026-11-29)
     private const string DomeLtsKey = "A330_STORM_LT"; // DOME LTS: 1 Bright, 2 Dim (both proven 2026-11-29)
 
-    /// <summary>The dome light off (After Start's, and Securing's "Dome light: off") aims at the aircraft's own Off (1), never the nameless 2,
-    /// and a dome at its own Off reads done: it was pressed to 2, and a tick on a switch that was right stayed open.</summary>
+    /// <summary>Securing's "Dome light: off" aims at the aircraft's own Off (1), never the nameless 2, and a dome at its own Off
+    /// reads done: it was pressed to 2, and a tick on a switch that was right stayed open. (After Start's dome goes dim, not off:
+    /// <see cref="Dome_light_after_start_is_dim"/>.)</summary>
     [Theory]
     [InlineData("SECURE", "SC_DOME")]
     public async Task Dome_light_off_is_the_aircrafts_own_off(string flowId, string id)

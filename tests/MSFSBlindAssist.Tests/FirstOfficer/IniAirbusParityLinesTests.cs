@@ -52,8 +52,9 @@ public class IniAirbusParityLinesTests
     /// Taxi's and Approach's "Engine mode selector: SET" say where the selector is in the FlyByWire A32NX's words, as its
     /// lines (and the Fenix's and the Headwind A330's) say it: "crank", "normal", "ignition start", never the panel's
     /// "Norm" or "Ign Start" (the owner, 2026-12-03: the First Officer's words are the A32NX's, the panels keep theirs).
-    /// The selector's read values are the map's, which keep the A320 family's encoding. An unread selector, or a read
-    /// between positions, gives no value, so the line speaks as before.
+    /// The selector's read values are the map's, which keep the A320 family's encoding. A read between two positions is said
+    /// as the nearer one (the formatter rounds); only an unread selector or a read out of range gives no value, so the line
+    /// speaks as before.
     /// </summary>
     [Theory]
     [InlineData("TAXI_CL", "TXC_ENGMODE")]
@@ -69,6 +70,9 @@ public class IniAirbusParityLinesTests
         Assert.Null(LiveOf(groupId, itemId));
         Assert.Null(LiveOf(groupId, itemId, (Keys.EngineModeSelector, double.NaN)));
         Assert.Null(LiveOf(groupId, itemId, (Keys.EngineModeSelector, 7)));
+        // between two positions: the nearer one
+        Assert.Equal("normal", LiveOf(groupId, itemId, (Keys.EngineModeSelector, 1.3)));
+        Assert.Equal("ignition start", LiveOf(groupId, itemId, (Keys.EngineModeSelector, 1.7)));
     }
 
     // ---------------------------------------------------------------- recorder ground control (Step 7b)
