@@ -9,12 +9,13 @@ using Xunit;
 namespace MSFSBlindAssist.Tests.FirstOfficer;
 
 /// <summary>
-/// A switch the A330 First Officer moves is said once, by the First Officer in its own words ("Dome light: bright"):
-/// the panel's announcement of the same change, in the panel's words ("CTL Toggle: On"), is that write's echo and is
-/// silenced (the owner's ruling of 2026-12-04, plan 06's record). A row MainForm announces is marked in MainForm's
-/// value-matched gate through <see cref="IniA330Definition.FoEchoSink"/>; a row the definition announces itself (a key's
-/// state row, the first row of a shared variable) takes the definition's own press-echo window, as a pilot's press arms
-/// it. A change made anywhere else still speaks. In-memory rows and a fake sim access, as the panel's own tests.
+/// A switch an A330 flow step moves is said once, by the First Officer in its own words ("Dome light: bright"): the
+/// panel's announcement of the same change, in the panel's words ("CTL Toggle: On"), is that write's echo and is
+/// silenced (the owner's ruling of 2026-12-04, plan 06's record). A row MainForm announces is marked in MainForm's echo
+/// gate through <see cref="IniA330Definition.FoEchoSink"/>; a row the definition announces itself (a key's state row,
+/// the first row of a shared variable) takes the definition's own press-echo window, as a pilot's press arms it. A
+/// change made anywhere else still speaks, and so does a write no spoken line says (a hand tick, an automation). In-memory
+/// rows and a fake sim access, as the panel's own tests.
 /// </summary>
 public class IniAirbusPanelEchoTests
 {
@@ -73,12 +74,13 @@ public class IniAirbusPanelEchoTests
         return (def, clock, marked);
     }
 
-    /// <summary>The First Officer's write, as its executor makes it: the announcer suppressed around it.</summary>
-    private static bool FoWrite(IniA330Definition def, string key, double value, A330PanelSetTests.Spoken said)
+    /// <summary>The First Officer's write, as its executor makes it: the announcer suppressed around it. A flow step's
+    /// whose line is spoken marks its echo (<paramref name="markEcho"/>); a hand tick's and an automation's do not.</summary>
+    private static bool FoWrite(IniA330Definition def, string key, double value, A330PanelSetTests.Spoken said, bool markEcho = true)
     {
         bool prior = said.Suppressed;
         said.Suppressed = true;
-        try { return def.FoSet(key, value, def.GetVariables()[key], new SimConnectManager(IntPtr.Zero), said); }
+        try { return def.FoSet(key, value, def.GetVariables()[key], new SimConnectManager(IntPtr.Zero), said, markEcho); }
         finally { said.Suppressed = prior; }
     }
 
@@ -128,9 +130,24 @@ public class IniAirbusPanelEchoTests
         Assert.True(Deliver(def, PageRow, 1, said));
         Assert.Empty(said.Lines);
         // once the window is over, a change made elsewhere speaks again
-        clock.Now += 2L * IniA330Definition.ReadBackDelayMs;
+        clock.Now += IniA330Definition.FoEchoWindowMs;
         Assert.True(Deliver(def, PageRow, 0, said));
         Assert.Equal(new[] { "Test page: SYS A" }, said.Lines);
+    }
+
+    [Fact]
+    public void A_write_no_spoken_line_says_marks_nothing_and_the_panel_still_speaks()
+    {
+        // a hand tick or an automation: the panel's announcement is the move's only confirmation
+        using var ui = new A330PanelSetTests.UiQueue();
+        var io = new A330PanelSetTests.FakeIo { Gate = new TaskCompletionSource(), Fresh = 1 };
+        var (def, clock, marked) = NewDef(io, Map());
+        var said = new A330PanelSetTests.Spoken();
+        Seed(def, clock, 0, said, PageRow);
+        Assert.True(FoWrite(def, PageKey, 1, said, markEcho: false));
+        Assert.Empty(marked);
+        Assert.True(Deliver(def, PageRow, 1, said));
+        Assert.Equal(new[] { "Test page: SYS B" }, said.Lines);
     }
 
     [Fact]
@@ -144,7 +161,7 @@ public class IniAirbusPanelEchoTests
         Assert.True(FoWrite(def, Copy, 1, said));
         Assert.True(Deliver(def, First, 1, said));
         Assert.Empty(said.Lines);
-        clock.Now += 2L * IniA330Definition.ReadBackDelayMs;
+        clock.Now += IniA330Definition.FoEchoWindowMs;
         Assert.True(Deliver(def, First, 0, said));
         Assert.Equal(new[] { "Test first: Off" }, said.Lines);
     }
@@ -161,7 +178,7 @@ public class IniAirbusPanelEchoTests
         Assert.True(FoWrite(def, First, 1, said));
         Assert.True(Deliver(def, First, 1, said));
         Assert.Empty(said.Lines);
-        clock.Now += 2L * IniA330Definition.ReadBackDelayMs;
+        clock.Now += IniA330Definition.FoEchoWindowMs;
         Assert.True(Deliver(def, First, 0, said));
         Assert.Equal(new[] { "Test first: Off" }, said.Lines);
     }

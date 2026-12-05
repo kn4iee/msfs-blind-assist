@@ -111,35 +111,45 @@ public partial class IniA330Definition
     /// itself), so HandleUIVariableSet alone answers true for it; the panel marks the refusal, as a window's press reads
     /// it (<see cref="PressFromWindow"/>). Cleared first, so a hook that never touches it cannot leave an old one.
     /// </summary>
+    /// <param name="markEcho">True when a line the First Officer speaks says this write (a flow step's, while "Speak flow
+    /// progress" is on): the panel's announcement of it is then silenced (<see cref="MarkFoEcho"/>). False for a hand
+    /// tick and the automations, whose move the panel's announcement still confirms.</param>
     internal bool FoSet(string key, double value, SimVarDefinition varDef, SimConnectManager sim,
-        Accessibility.ScreenReaderAnnouncer announcer)
+        Accessibility.ScreenReaderAnnouncer announcer, bool markEcho)
     {
         _writeRefused = false;
         if (!HandleUIVariableSet(key, value, varDef, sim, announcer) || _writeRefused) return false;
-        MarkFoEcho(key, value);
+        if (markEcho) MarkFoEcho(key, value);
         return true;
     }
 
     /// <summary>
-    /// The First Officer says its own write, in its own words (its step: "Dome light: bright"), so the panel's
-    /// announcement of the same change is that write's echo, a second voice in the panel's words ("CTL Toggle: On";
-    /// [CORE-7]; the owner's ruling of 2026-12-04, plan 06's record). Marked only once the write went out, so a refused
-    /// write mutes nothing. A row MainForm announces is marked in its value-matched gate (<see cref="FoEchoSink"/>), which
-    /// drops that one matching update inside its window and moves its baseline, so a change from anywhere else still
-    /// speaks. A row the definition announces itself (a key's state row; the first row of a variable two rows read, for a
-    /// pick of either) takes the press-echo window a pilot's press arms (<c>SendPress</c>, <c>PickSelector</c>).
+    /// A flow step says its own write, in the First Officer's words ("Dome light: bright"), so the panel's announcement
+    /// of the same change is that write's echo, a second voice in the panel's words ("CTL Toggle: On"; [CORE-7]; the
+    /// owner's ruling of 2026-12-04, plan 06's record). Marked only once the panel took the write, so a refused write
+    /// mutes nothing; one the panel found already done sends nothing, and its marks lapse unused. A row MainForm
+    /// announces is marked in its echo gate (<see cref="FoEchoSink"/>): value-matched and consumed once for a row it
+    /// announces itself, time-matched for one the definition says from inside ProcessSimVarUpdate (the flap lever's
+    /// detents); either way the baseline moves, so a change from anywhere else after the echo still speaks. A row the
+    /// definition announces itself (a key's state row; the first row of a variable two rows read, for a pick of either)
+    /// takes the press-echo window a pilot's press arms (<c>SendPress</c>, <c>PickSelector</c>): time-matched, so a
+    /// change of that row made elsewhere inside the window is silent too.
     /// </summary>
     private void MarkFoEcho(string key, double value)
     {
         FoEchoSink(key, value);
-        long until = NowMs() + 2L * ReadBackDelayMs;
+        long until = NowMs() + FoEchoWindowMs;
         if (_controlsByKey.TryGetValue(key, out var c) && StateRowKey(c) is { } stateKey) _pressEchoUntil[stateKey] = until;
         if (_sharedReadFirst.TryGetValue(key, out var first)) _pressEchoUntil[first] = until;
         if (_sharedReadFirsts.Contains(key)) _pressEchoUntil[key] = until;
     }
 
+    /// <summary>How long a First Officer write quiets a row the definition announces itself: the same window a pilot's
+    /// press arms (<c>SendPress</c>, <c>PickSelector</c>), twice the panel's read-back delay.</summary>
+    internal const long FoEchoWindowMs = 2L * ReadBackDelayMs;
+
     /// <summary>
-    /// Where a First Officer write's echo is marked in MainForm's value-matched gate (<see cref="MainForm.SuppressUiEcho"/>,
+    /// Where a First Officer write's echo is marked in MainForm's echo gate (<see cref="MainForm.SuppressUiEcho"/>,
     /// [CORE-8], [CORE-9]): the row and the value the write leaves. Tests replace it.
     /// </summary>
     internal Action<string, double> FoEchoSink { get; set; } = MarkMainFormEcho;

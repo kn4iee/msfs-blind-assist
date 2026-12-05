@@ -98,19 +98,23 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
 
     public async Task<bool> ExecuteStepAsync(IFlowStepDispatch step)
     {
+        // a flow step's own line says its write, so the panel's echo of it is silenced, but only while that line is
+        // spoken ("Speak flow progress", FO-26): with it off the panel's announcement is the move's only word
+        bool lineSaysIt = _speaksFlowProgress();
         switch (step.ActionType)
         {
             case FlowStepActionType.SetSwitch:
-                return step.EventName != null && await DispatchAsync(step.EventName, step.TargetValue ?? 1);
+                return step.EventName != null && await DispatchAsync(step.EventName, step.TargetValue ?? 1, lineSaysIt);
             case FlowStepActionType.SetSwitchMultiple:
-                return await SetGroupAsync(step.MultiActions.Select(a => (a.EventName, a.TargetValue ?? 1)).ToList());
+                return await SetGroupCoreAsync(step.MultiActions.Select(a => (a.EventName, a.TargetValue ?? 1)).ToList(), lineSaysIt);
             default:
                 return false;
         }
     }
 
-    /// <summary>One write by key (the checklist CheckAction path).</summary>
-    public Task<bool> Set(string key, int value) => DispatchAsync(key, value);
+    /// <summary>One write by key (the checklist CheckAction path). A hand tick says nothing of a write that landed, so the
+    /// panel's announcement of the switch moving is its confirmation ([CORE-7]): no echo is marked.</summary>
+    public Task<bool> Set(string key, int value) => DispatchAsync(key, value, markEcho: false);
 
     /// <summary>
     /// A group of switches: a flow's multi-switch step, a checklist line's SetAll / SetPumps / dome BRIGHT. Each is
@@ -123,7 +127,11 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     /// (<see cref="Written.NotFitted"/>) is no part of the group there: it is in none of the spoken lists, is not one of
     /// "the others" that went through, and does not fail the group.
     /// </summary>
-    public async Task<bool> SetGroupAsync(IReadOnlyList<(string Key, int Value)> writes)
+    public Task<bool> SetGroupAsync(IReadOnlyList<(string Key, int Value)> writes) => SetGroupCoreAsync(writes, markEcho: false);
+
+    /// <summary><see cref="SetGroupAsync"/>, with each write's echo marked when <paramref name="markEcho"/> (a flow step
+    /// whose line is spoken: <see cref="ExecuteStepAsync"/>).</summary>
+    private async Task<bool> SetGroupCoreAsync(IReadOnlyList<(string Key, int Value)> writes, bool markEcho)
     {
         foreach (var (key, value) in writes) WriteAsked?.Invoke(key, value);
         var notPressed = new List<string>();
@@ -142,7 +150,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         {
             foreach (var (key, value) in writes)
             {
-                var sent = await SendCoreAsync(key, value);
+                var sent = await SendCoreAsync(key, value, markEcho);
                 switch (sent.Outcome)
                 {
                     case Written.NotPressed: notPressed.Add(NameOf(key)); break;
@@ -255,19 +263,24 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         return _def?.GetVariables().TryGetValue(key, out var v) == true && !string.IsNullOrWhiteSpace(v.DisplayName) ? v.DisplayName : key;
     }
 
-    // No AttachFlowProgressSpeech (the interface's default ignores it): the executor speaks no wait line of its own, and
-    // every line it says is a write's result, "sent, not confirmed" included, which speaks whatever "Speak flow progress"
-    // is (FO-26).
+    // The flow's "Speak flow progress" setting (AttachFlowProgressSpeech). The executor speaks no wait line of its own, and
+    // every line it says is a write's result, "sent, not confirmed" included, which speaks whatever the setting is (FO-26).
+    // It decides only whether a flow step's write silences the panel's echo: a step says its own write only while
+    // progress is spoken (ExecuteStepAsync).
+    private Func<bool> _speaksFlowProgress = () => true;
 
-    public Task<bool> SetSeatbeltSign(bool on) => DispatchAsync(_keys.SeatBelts, on ? 1 : 0);
-    public Task<bool> SetLandingLights(bool on) => DispatchAsync(_keys.LandingLight, on ? 1 : 0);
-    public Task<bool> SetNoseLight(int position) => DispatchAsync(_keys.NoseLight, position);
+    public void AttachFlowProgressSpeech(Func<bool> speaksProgress) => _speaksFlowProgress = speaksProgress;
 
-    private async Task<bool> DispatchAsync(string key, int value)
+    // the automation's own writes: no echo marked, so the panel's announcement still says the switch moved
+    public Task<bool> SetSeatbeltSign(bool on) => DispatchAsync(_keys.SeatBelts, on ? 1 : 0, markEcho: false);
+    public Task<bool> SetLandingLights(bool on) => DispatchAsync(_keys.LandingLight, on ? 1 : 0, markEcho: false);
+    public Task<bool> SetNoseLight(int position) => DispatchAsync(_keys.NoseLight, position, markEcho: false);
+
+    private async Task<bool> DispatchAsync(string key, int value, bool markEcho)
     {
         WriteAsked?.Invoke(key, value);
         await _gate.WaitAsync();
-        try { return await DispatchCoreAsync(key, value); }
+        try { return await DispatchCoreAsync(key, value, markEcho); }
         finally { _gate.Release(); }
     }
 
@@ -280,9 +293,9 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     private enum Written { NotPressed, Pressed, ToRead, Unconfirmed, LeftUnconfirmed, NotLit, Detached, NotFitted }
 
     // Must be called inside _gate. One write, then its read-back.
-    private async Task<bool> DispatchCoreAsync(string key, int value)
+    private async Task<bool> DispatchCoreAsync(string key, int value, bool markEcho)
     {
-        var sent = await SendCoreAsync(key, value);
+        var sent = await SendCoreAsync(key, value, markEcho);
         switch (sent.Outcome)
         {
             case Written.Pressed:
@@ -314,7 +327,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
     }
 
     // Must be called inside _gate. The write, and what then reads it back.
-    private async Task<(Written Outcome, string? ReadKey, double Wanted)> SendCoreAsync(string key, int value)
+    private async Task<(Written Outcome, string? ReadKey, double Wanted)> SendCoreAsync(string key, int value, bool markEcho)
     {
         if (key.StartsWith(EcamPagePrefix, StringComparison.Ordinal))
         {
@@ -323,15 +336,15 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
             {
                 // already showing: a second ECP press would return the display to automatic; the read already shows it
                 if (ReadsAt(_keys.EcamPageRead, number)) return (Written.ToRead, _keys.EcamPageRead, number);
-                return await WriteCoreAsync(_keys.EcamKey(page), 1) == Written.NotPressed
+                return await WriteCoreAsync(_keys.EcamKey(page), 1, markEcho) == Written.NotPressed
                     ? (Written.NotPressed, null, 0)
                     : (Written.ToRead, _keys.EcamPageRead, number);
             }
             // a page key with no page, from the map or measured: pressed, and nothing reads which page that shows (none
             // today: every page the First Officer presses has one)
-            return (await WriteCoreAsync(_keys.EcamKey(page), 1) == Written.NotPressed ? Written.NotPressed : Written.Unconfirmed, null, 0);
+            return (await WriteCoreAsync(_keys.EcamKey(page), 1, markEcho) == Written.NotPressed ? Written.NotPressed : Written.Unconfirmed, null, 0);
         }
-        var written = await WriteCoreAsync(key, value);
+        var written = await WriteCoreAsync(key, value, markEcho);
         // a switch is read back through its own row, in the read domain the First Officer writes it in, or where the
         // aircraft keeps its state (IniAirbusKeys.StateReads: recorder ground control on INI_GND_CTL)
         var back = _keys.ReadBackOf(key, value);
@@ -367,7 +380,9 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
             Log.Info("fo_ini_airbus", $"A330: {key} left out: this aircraft's list of input events has no such control, so nothing is sent for it");
     }
 
-    private async Task<Written> WriteCoreAsync(string key, int value)
+    /// <param name="markEcho">Passed to FoSet: true only for a flow step whose line is spoken, so the panel's echo of a
+    /// write that went out is silenced (<see cref="ExecuteStepAsync"/>).</param>
+    private async Task<Written> WriteCoreAsync(string key, int value, bool markEcho)
     {
         var sc = _sc;
         if (sc is not { IsConnected: true } || _def == null || _announcer == null) return Written.NotPressed;
@@ -412,7 +427,7 @@ public sealed class IniAirbusActionExecutor : IFoActionExecutor
         _announcer.Suppressed = true;
         bool ok;
         // FoSet: a pick the panel refused (its send failed, or its planner found the control unread) is false, never sent
-        try { ok = def.FoSet(key, value, vars[key], sc, _announcer); }
+        try { ok = def.FoSet(key, value, vars[key], sc, _announcer, markEcho); }
         finally { _announcer.Suppressed = prior; }
         _lastWriteUtc = DateTime.UtcNow;
         Log.Debug("fo_ini_airbus", $"A330: {key}={value} -> {(ok ? "sent" : "not claimed, or refused by the panel")}");

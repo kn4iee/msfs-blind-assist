@@ -518,9 +518,11 @@ public class IniAirbusReadBackTests
         var speech = new GatedSpeechCapture();
         var exec = new IniAirbusActionExecutor(Keys);
         exec.SetSimConnect(sc);
-        exec.SetDefinition(new A330PanelSetTests.Def(io, map));
+        var def = new A330PanelSetTests.Def(io, map);
+        exec.SetDefinition(def);
         exec.SetAnnouncer(speech);
         var aircraft = new Aircraft(io, map, sc);
+        def.FoEchoSink = (k, v) => aircraft.EchoMarks.Add((k, v));
         exec.Wait = aircraft.Wait;
         var state = new S(Keys);
         state.SetSimConnect(sc);
@@ -557,6 +559,9 @@ public class IniAirbusReadBackTests
 
         /// <summary>Whether any send has moved a read yet.</summary>
         public bool Moved { get; private set; }
+
+        /// <summary>The panel echoes a write marked to be silenced (<see cref="IniA330Definition.FoEchoSink"/>), in order.</summary>
+        public List<(string Key, double Value)> EchoMarks { get; } = new();
 
         /// <summary>Moves <paramref name="key"/>'s read to <paramref name="value"/> once the executor's read-back has waited
         /// <paramref name="atMs"/>, whatever is sent (unless stuck).</summary>
@@ -912,6 +917,64 @@ public class IniAirbusReadBackTests
         int named = speech.All.IndexOf(said), skipped = speech.All.IndexOf("Skipping: Batteries: AUTO");
         Assert.True(named >= 0 && skipped > named, "the battery that never moved was not named before the skip: " + string.Join(" | ", speech.All));
         Assert.Contains("EPU_BATS", flowManager.UnfinishedChecklistItemIds);
+    }
+
+    // ---------------------------------------------------------------- the panel's echo of the First Officer's moves (2026-12-04)
+
+    /// <summary>A flow step says its own write, so the panel's announcement of the switch moving is that write's echo and
+    /// is marked to be silenced (the owner's ruling of 2026-12-04), but only while the step's line is spoken ("Speak flow
+    /// progress", FO-26): with it off, the panel's announcement is the move's only word. A group step marks each switch.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_flow_steps_write_silences_the_panels_echo_only_while_its_line_is_spoken(bool progress)
+    {
+        string bleed = EventOf("A330_APU_BLEED");
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, _, _, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { bleed }, ("A330_APU_BLEED", 0));
+        exec.AttachFlowProgressSpeech(() => progress);
+        Assert.True(await exec.ExecuteStepAsync(FlowStep("BEFORE_START", "BS_APUBLEED")));
+        Assert.Equal(new[] { $"set {bleed} 1" }, io.Sent);
+        Assert.Equal(progress ? new[] { ("A330_APU_BLEED", 1.0) } : Array.Empty<(string, double)>(), aircraft.EchoMarks);
+
+        string[] events = { EventOf("A330_BAT1"), EventOf("A330_BAT2"), EventOf("A330_APU_BAT") };
+        io = new A330PanelSetTests.FakeIo();
+        (exec, _, _, aircraft) = Rig(io, A330ControlMap.Embedded, events, ("A330_BAT1", 0), ("A330_BAT2", 0), ("A330_APU_BAT", 0));
+        exec.AttachFlowProgressSpeech(() => progress);
+        Assert.True(await exec.ExecuteStepAsync(FlowStep("ELECTRICAL_POWER_UP", "EPU_BATS")));
+        Assert.Equal(3, io.Sent.Count);
+        Assert.Equal(progress ? new[] { ("A330_BAT1", 1.0), ("A330_BAT2", 1.0), ("A330_APU_BAT", 1.0) } : Array.Empty<(string, double)>(),
+            aircraft.EchoMarks);
+    }
+
+    /// <summary>A hand tick says nothing of a write that landed, and neither do the automations (seatbelt signs, landing
+    /// and nose lights), so the panel's announcement of the switch moving is their confirmation: nothing is marked,
+    /// whatever "Speak flow progress" is.</summary>
+    [Fact]
+    public async Task A_hand_tick_and_the_automations_leave_the_panels_announcement()
+    {
+        string bleed = EventOf("A330_APU_BLEED");
+        var io = new A330PanelSetTests.FakeIo();
+        var (exec, state, _, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { bleed }, ("A330_APU_BLEED", 0));
+        await Line("BEFORE_START", "BS_APUBLEED").CheckAction!(exec, state);
+        Assert.Equal(new[] { $"set {bleed} 1" }, io.Sent);
+        Assert.Empty(aircraft.EchoMarks);
+
+        // a line's group of switches (SetGroupAsync)
+        string[] events = { EventOf("A330_BAT1"), EventOf("A330_BAT2"), EventOf("A330_APU_BAT") };
+        io = new A330PanelSetTests.FakeIo();
+        (exec, state, _, aircraft) = Rig(io, A330ControlMap.Embedded, events, ("A330_BAT1", 0), ("A330_BAT2", 0), ("A330_APU_BAT", 0));
+        await Line("ELEC_POWER_UP", "EPU_BATS").CheckAction!(exec, state);
+        Assert.Equal(3, io.Sent.Count);
+        Assert.Empty(aircraft.EchoMarks);
+
+        // the seatbelt signs' automation
+        string belts = EventOf(Keys.SeatBelts);
+        io = new A330PanelSetTests.FakeIo();
+        (exec, _, _, aircraft) = Rig(io, A330ControlMap.Embedded, new[] { belts }, (Keys.SeatBelts, 0));
+        Assert.True(await exec.SetSeatbeltSign(true));
+        Assert.NotEmpty(io.Sent);
+        Assert.Empty(aircraft.EchoMarks);
     }
 
     // ---------------------------------------------------------------- the ADIRS (plan 06), the First Officer's as the Fenix's

@@ -1196,6 +1196,27 @@ The words are the A32NX's, "Panel and integral brightness: SET", for the steps a
 - Taxi's and Landing's descriptions equal the A32NX's where they list exactly the A330's steps.
 - `PF_XPDR_SYS` is not added until measured.
 
+### The panel's echo of the First Officer's switch moves (2026-12-04)
+
+Found in the sim on 2026-12-04, during Electrical Power Up: the First Officer said "Dome light: bright", then NVDA read the panel's own announcement of the same change, "CTL Toggle: On". The owner's ruling, the same day: "Yes, silence it."
+
+What changed (5585b390e, then scoped to flow steps in the commit after it):
+
+- A flow step's write, once the panel takes it, marks its echo. A row MainForm announces is marked in MainForm's echo gate (`MainForm.SuppressUiEcho`, through `IniA330Definition.FoEchoSink`). A row the definition announces itself (a key's state row, such as an ECAM page; the first row of a variable two rows read) takes the same press-echo window a pilot's press arms, `FoEchoWindowMs` (3 s).
+- Only while "Speak flow progress" is on (FO-26). With it off, the step's line is not spoken, so the panel's announcement is the only word of the move, and nothing is marked.
+- A hand tick's write and the automations' writes (seatbelt signs, landing and nose lights) mark nothing: no line of the First Officer says a write that landed, so the panel's announcement is their confirmation.
+- A refused write marks nothing.
+
+Tests: `IniAirbusPanelEchoTests` (the definition's side) and the two echo tests in `IniAirbusReadBackTests` (which writes mark).
+
+Not covered, each left as it is until the owner hears it in the sim:
+
+- The MainForm gate is matched on the value the write leaves. A row whose read reaches that value in two steps (one that passes a middle position) speaks its first step.
+- An echo slower than 3 s speaks. Every switch plan 04's sweep measured settled in about 100 ms; the batteries from cold took 2.1 to 2.3 s.
+- The cockpit door step: the door's state rows move after the switch, possibly later than 3 s, and a door switch that springs back to NORM is a change the step never wrote. Either may still speak.
+- A row the definition announces itself is quiet for the whole window, so a change of that same row made another way inside those 3 s is silent too.
+- MainForm is not this plan's to change, so the live gate is found among the open forms. Plan 06's handoff asks plan 12 to inject it instead.
+
 ### Waiting on the owner
 
 One sim session, one write at a time, each put back, with the owner's go-ahead for each:
@@ -1213,4 +1234,5 @@ And:
   - Line-up: the cabin call first, then TCAS TA/RA, strobes, turn-off lights, nose light and landing lights, in that order.
   - Approach and landing: Approach turns the runway turn-off lights on and wing anti-ice off; After Landing puts the start selector back to NORM (set it to IGN first).
   - Shutdown and securing: Shutdown puts the transponder and TCAS to standby right after the engines, the beacon off once the engines read stopped, the door unlocked, the panel lights bright; Securing turns the strobe and nav and logo off before the batteries and the panel lights off at the end.
+  - Throughout, the panel's echo: each flow step is heard once, in the First Officer's words, with no panel line after it ("CTL Toggle: On" after "Dome light: bright" is gone). Untick "Speak flow progress" and the panel's lines come back. Tick a checklist line by hand and the panel still says the switch moved. Listen for any echo that still speaks at the cockpit door, the batteries from cold and the lighting scene knobs (above).
 - Nothing from these is a measurement yet; each proof goes under its own dated "Measured on" section when it is made.
