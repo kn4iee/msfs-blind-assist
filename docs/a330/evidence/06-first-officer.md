@@ -944,7 +944,7 @@ The decisions Claude took while building plan 06, and where the result differs f
 - The ground spoilers and the flaps. Until Task 4 both stayed the Captain's, behind `SpoilerArmWriteMeasured` and `FlapWriteMeasured`, false (the plan's Global Constraints). Measured 2026-11-30 (Task 4, below: the arm, the disarm and every flap detent): the spoiler flag is gone, and the arms in After Start and Landing, the disarms after take-off and landing, After Start's take-off flaps from the plan and After Landing's flaps up are the First Officer's, read back, as the Fenix's; `FlapWriteMeasured` is true, with `IniAirbusFoTests`' `_FLAPS` and `DoesNotContain(Flaps)` changed together, and the proof gate lists the measured writes.
 - A send ticks the line; an echo already right is the Captain's. The centre tank pumps, altitude reporting and the first officer's wiper read only the last value written to them, their echo (recorder ground control did too, until 58031595e read it on `INI_GND_CTL`). When the echo differs from the position wanted, the First Officer sends, says "sent, not confirmed", and the flow ticks the line. When the echo already shows it, the panel would send nothing, so nothing is sent and the Captain is asked to check it, for example "Captain action required: Check Center L and R ON"; the line stays open. Nothing is ever forced. Why: if these switches toggle, a forced send would flip one that is right. If wrong: a hand tick on those lines until Task 4 or the display windows of plans 08 and 09 give a real read.
 - One centre pump's echo right and the other's not: the flow hands the whole centre step to the Captain and sends neither; a hand tick sends the one that differs and names the other for the Captain. Pinned as it is today. If wrong: the Captain checks one pump more than needed.
-- Read-back windows. The First Officer reads each write back itself, never through the shared flow's 2.6 s check: 4 s for a switch, because the batteries from cold, the slowest switch plan 04 measured, settle in 2.1 to 2.3 s; 5 s for the engine masters and the start selector, provisional until Task 4 measures them. Why: the shared check stopped starts that may only have settled late. If wrong: a failure is reported a second or two later than it could be.
+- Read-back windows. The First Officer reads each write back itself, never through the shared flow's 2.6 s check: 4 s for a switch, because the batteries from cold, the slowest switch plan 04 measured, settle in 2.1 to 2.3 s; 5 s for the engine masters and the start selector, provisional until Task 4 measures them; since 2026-12-04, 10 s for the cockpit door's own read, which moves after its switch (provisional until the owner's door check; "Decisions taken while building", below). Why: the shared check stopped starts that may only have settled late. If wrong: a failure is reported a second or two later than it could be.
 - The STS page. Until Task 4 its press was said "sent", never read back, since the map names no page number for STS, and left alone while the page read 14, unproven. Measured 2026-11-30: STS shows page 14. Its press is now read back by that measured page (a constant, `IniAirbusKeys.EcamStatusPage`, used only where the map is silent; the map is plan 04's and stays as it is), still left alone while 14 shows, and its checklist line reads the page, as the ENG, APU and DOOR presses read the map's own number.
 - Lines whose real check is a display say "sent". The FUEL page and the ND would confirm the echo-read switches, but those windows are plans 08 and 09. If wrong: a weaker check until then.
 - A momentary key (APU START, T.O CONFIG, CALL ALL, the rudder trim reset) is the step itself, as on every Airbus profile; its result is read elsewhere (the APU's AVAIL wait, the memo).
@@ -983,7 +983,7 @@ The decisions Claude took while building plan 06, and where the result differs f
 
 ### Known and left open
 
-- Stop during a read-back: the executor's read-back wait does not watch the flow's Stop, so a Stop can hold the next write up to 4 or 5 s.
+- Stop during a read-back: the executor's read-back wait does not watch the flow's Stop, so a Stop can hold the next write up to 4 or 5 s (up to 10 s during the cockpit door's read-back, since 2026-12-04).
 - The executor's refused-write flag is shared with the panels' own presses; both run on the user interface thread, so they cannot race.
 - The read-registration test does not list the speed brake read (`IniAirbusKeys.SpeedBrake`). The definition routes the spoiler arm and the flap lever; until 2026-11-30 the flags alone kept the First Officer from writing them, and now only the flap schedule's two gates hold the schedule back.
 
@@ -1130,6 +1130,7 @@ The reference is the FlyByWire A32NX First Officer (`FirstOfficer/FBWA320/`); th
 - 6d2fc3d6e: the dome light goes dim after start (`AS_DOME`: dome on, DOME LTS at Dim; "Dome light: dim" for the step, "Cockpit lights: dome dim" for the line). Securing's dome stays off.
 - d22b5650d: Preflight's setup checks.
 - 4901df31c: the cockpit door, the standby compass again at After Start and Shutdown, the annunciator at Securing, and the four lighting scenes.
+- The final review's fixes (2026-12-04): b2934aa8c, the door write read back on the door for up to 10 s and Before Start's separate door wait dropped (below, "Decisions taken while building"); 57a59d46f, the lighting knobs read back within half their map step, the panel planner's own tolerance from the same map row (a knob at 46 when a scene wants 50 got no send and then failed the scene on every run); 98f0adb3f, the guarded reminders name their place as BA's panels do, section then panel ("Overhead section, Engine Start panel, FADEC Engine 1 and 2, under their guards"); bccfa9f4d, Preflight's description in the steps' order; 5494cb7ef, stale comments.
 
 ### Added, from the "not added" lines
 
@@ -1146,7 +1147,7 @@ Each was recorded as not added by Task 5 (above) and is now a First Officer step
 - Trim tank feed AUTO: `PF_TRIM_TANK_FEED`, d22b5650d. Guarded with an interlock (it moves only while its guard reads open, and the app never opens a guard), so a read-only check and a Captain reminder.
 - Anti-skid and nose wheel steering ON: `PF_ANTISKID`, d22b5650d.
 - The switching panel all at Norm: `PF_SWITCHING_PANEL`, d22b5650d. One group step; the two EFIS DMC selectors put Norm at different values, each written at its own.
-- The cockpit door: `BS_COCKPITDOOR` and `SD_COCKPITDOOR`, with the A32NX's lines, 4901df31c. The lines and the write's read-back read the door, never the switch.
+- The cockpit door: `BS_COCKPITDOOR` and `SD_COCKPITDOOR`, with the A32NX's lines, 4901df31c. The lines and the write's read-back read the door, never the switch; the read-back waits up to 10 s for the door (b2934aa8c).
 - The standby compass light again after start and at shutdown, and the annunciator bright at securing: `AS_STBYCOMPASS`, `SD_STBYCOMPASS`, `SC_COCKPITLT`, 4901df31c. Each skips when already right.
 - The cockpit lighting scenes: `EPU_LTSCENE`, `AS_LTSCENE`, `SD_LTSCENE`, `SC_LTSCENE`, 4901df31c (below).
 
@@ -1189,7 +1190,9 @@ The words are the A32NX's, "Panel and integral brightness: SET", for the steps a
 - `PF_EFB` says the A32NX's "import SimBrief", since the A330's EFB window imports SimBrief from its Dashboard as the flyPad does.
 - The executor names each centre pump on its own ("Center tank pump L", "Center tank pump R"), where the steps say "Center tank pumps".
 - The A330-only flow steps' places are pinned by the step each must follow.
-- The door lines and the door write's read-back go by the door's state (Closed for locked, Open for unlocked), never the switch's, since the switch may spring back to NORM; no NORM write is added. The door wait's words ("Waiting for the cockpit door to close") and its 10 s timeout are Claude's: the A32NX has no wait.
+- The door lines and the door write's read-back go by the door's state (Closed for locked, Open for unlocked), never the switch's, since the switch may spring back to NORM; no NORM write is added.
+- The door write is read back on the door for up to 10 s (`IniAirbusActionExecutor.DoorReadBackMs`), at Lock and Unlock alike, where it had a switch's 4 s; Before Start's separate read-only wait for the door (`BS_COCKPITDOOR_WAIT`, "Waiting for the cockpit door to close", 10 s) is dropped (b2934aa8c). Why: the door moves after its switch, so a door slower than 4 s made the lock step say "Skipping" before the wait for it had passed, a slow unlock at Shutdown (which had no wait) was a false skip, a fast door still heard the wait line over a door already closed, and a door that never closed was reported twice. Now the lock step's own read-back waits for the door: one confirmation, as the A32NX's step, which goes on at once. The 10 s is provisional until the owner's door check. If wrong: a door slower than 10 s fails its step, and a Stop pressed during the door's read-back holds the flow up to 10 s.
+- The index's "Shared conventions" rule (`docs/a330/plans/00-index.md`) is scoped so the First Officer may name the A32NX step it copies as the source of a name, as the owner's ruling requires; anywhere else, no add-on is named as a name's source.
 - Taxi's and Landing's descriptions equal the A32NX's where they list exactly the A330's steps.
 - `PF_XPDR_SYS` is not added until measured.
 
@@ -1197,7 +1200,7 @@ The words are the A32NX's, "Panel and integral brightness: SET", for the steps a
 
 One sim session, one write at a time, each put back, with the owner's go-ahead for each:
 
-- The cockpit door switch: after Lock and after Unlock, does it spring back to NORM by itself, and how long does the door take? If it does not spring back, the lines may read the switch; if the door is slower than 10 s, the wait's timeout moves.
+- The cockpit door switch: after Lock and after Unlock, does it spring back to NORM by itself, and how long does the door take? If the door is slower than 10 s, the door's read-back window (`IniAirbusActionExecutor.DoorReadBackMs`) moves. If the switch stays at Lock or Unlock instead of springing back to NORM, a door moved another way leaves the switch already at the wanted position: the panel's planner then sends nothing, and the door step fails on every run. The fix would then be a NORM write first, or lines that read the switch.
 - The transponder system selector (`A330_XPDR_SYSTEM`): switch system 1 to 2 and back and look for anything else that moves. If nothing does, read it as altitude reporting is read (its own input value, the only state the aircraft keeps) and add `PF_XPDR_SYS` after the anti-skid check; until then it stays out, since through `EchoReads` such a step could never be silent.
 
 And:
