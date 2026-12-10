@@ -299,7 +299,7 @@ In each window, type the value and press Enter; in the altimeter window, only En
 
 The altimeter window sets both sides. A typed value always ends in QNH, and choosing QNH or STD in its Mode list pushes or pulls both baro knobs. When the setting is done, BA reads both sides back: *"Both altimeters set: 1015, 29.97."* when both are set to the same QNH, or each side by name otherwise (a side still in STD included), for example *"Captain altimeter 1015, 29.97. First officer altimeter still in STD."*
 
-The FCU and baro knobs and their push and pull all go through the MobiFlight WASM module, so they need it installed. The push and pull keys and the Output FCU readouts work as on the FlyByWire aircraft.
+The FCU and baro knobs and their push and pull all go through the MobiFlight WASM module, so they need it installed. If it is missing, BA says *"MobiFlight calculator path unavailable. Some cockpit controls may not respond."* about a minute after connecting, and after that a typed FCU or altimeter value answers, for example, *"Altitude not set: MobiFlight module not responding."* An FCU value typed in that first minute is tried, and if the knob does not move you hear the same sentence. The push and pull keys and the Output FCU readouts work as on the FlyByWire aircraft.
 
 ### MCDU {#mcdu-2}
 
@@ -320,7 +320,7 @@ The Fenix tablet opens with Input Shift+T (in Output mode, Shift+T toggles trim 
 - **Quick settings** has a "Close quick settings" button. Its "Cycle sim rate" button says the rate it is on after its name, for example "NORMAL", and "AP REQUIRED" while the autopilot is off; the Fenix only lets you change the rate with the autopilot on, and until then Tab skips the button, so find it in browse mode.
 - **Escape** first closes an open menu, drop-down list or the Panel States pop-up; the next Escape closes the window.
 - **The MCDU and FAP pages** cannot be read with a screen reader. If you open one, BA takes you back to the home screen and tells you where to go instead: *"The EFB's MCDU can't be read with a screen reader. Use the MCDU window instead: input mode, then Shift+M."* or *"The EFB's FAP can't be read with a screen reader. Use the Fenix windows list instead: input mode, then Control+Shift+F."*
-- **Charts:** the map is pictures only; it is announced as "Moving map".
+- **Charts:** the map is pictures only; it is announced as "Moving map". The buttons after it work: "Center map on aircraft position", "Track aircraft", "Zoom in" and "Zoom out". When you press "Track aircraft", the Fenix puts "Stop tracking aircraft" in its place, and the other way round.
 
 For documents, failures and options, the Fenix windows below are quicker: they search when you press Enter, open the pinned ECAM procedure with one key, and tell you what the Fenix did.
 
@@ -485,7 +485,7 @@ With the Fenix loaded, BA also announces these from the cabin, whether or not th
 - *"Cabin ready"*, once, when the cabin crew reports the cabin ready. In Fenix v3 the virtual purser reports it; your cabin call from the cockpit no longer makes the cabin ready.
 - A passenger or cargo door opening or closing, for example *"Door 1 left open"* or *"Forward cargo door closed"*. A door you open or close in the Cabin window is said only once, by the window.
 - *"Slides armed"* or *"Slides disarmed"*, when the passenger doors' slides are all armed or all disarmed.
-- *"Cabin caution:"* and the caution, when one appears on the flight attendant panel.
+- *"Cabin caution:"* and the caution, when one appears on the flight attendant panel. The panel shows "Waste tank not empty" only on the ground; after a landing BA says it about a minute after touchdown, so it does not talk over the landing roll.
 
 Each has its own row at the end of the Fenix Monitor Manager: "Cabin ready", "Cabin doors opening and closing", "Cabin slides armed and disarmed" and "Cabin cautions".
 
