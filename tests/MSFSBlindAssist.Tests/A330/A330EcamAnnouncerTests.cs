@@ -160,6 +160,20 @@ public class A330EcamAnnouncerTests
     }
 
     [Fact]
+    public void One_step_says_new_warnings_new_cautions_cleared_lines_then_new_memos()
+    {
+        var a = Started();
+        a.Next(Page(new[] { L("FUEL LOW", "amber") }), 1000, false, false, None);
+        Assert.Empty(a.Next(Page(), 2000, false, false, None));
+        // FUEL LOW gone for the hold; a memo, a caution and a warning appear, the memo first on the screen
+        var said = a.Next(Page(new[] { L("SEAT BELTS", "white", 0), L("BAT 1 FAULT", "amber", 1), L("ENG 1 FIRE", "red", 2) }),
+            6500, false, false, None);
+        Assert.Equal(new[] { "ENG 1 FIRE, red", "BAT 1 FAULT, amber", "FUEL LOW cleared", "SEAT BELTS, white" }, Texts(said));
+        Assert.Equal(new[] { Warnings, Cautions, Cautions, Memos }, said.Select(s => s.RowKey).ToArray());
+        Assert.Equal(new[] { true, false, false, false }, said.Select(s => s.Interrupt).ToArray());
+    }
+
+    [Fact]
     public void A_muted_row_says_nothing_but_keeps_tracking()
     {
         var a = Started();

@@ -280,6 +280,23 @@ public class A330SdPageTests
     }
 
     [Fact]
+    public void Every_page_number_gives_a_page_with_a_title()
+    {
+        // every page the variable can name has a title (drawn, or its key's name), on a frame of any page or of none
+        var frames = new[] { Fixture("p08_sd_apu"), Fixture("p08_sd_hyd"), new A330Frame(A330Gauge.Sd, Array.Empty<A330Text>(), true, 0, 0) };
+        foreach (var id in Enum.GetValues<A330SdPageId>())
+        {
+            foreach (var frame in frames)
+            {
+                var page = A330SdPage.From(frame, (int)id);
+                Assert.NotNull(page);
+                Assert.Equal(id, page.Page);
+                Assert.NotEqual("", page.Title);
+            }
+        }
+    }
+
+    [Fact]
     public void An_incomplete_frame_gives_no_page()
     {
         Assert.Null(A330SdPage.From(Fixture("p08_sd_apu") with { Complete = false, Missing = 3 }, 9));
