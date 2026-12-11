@@ -48,6 +48,17 @@ internal static class A330SdLabels
         // p08_sd_elac: INI_IDG1_TEMPERATURE and INI_IDG2_TEMPERATURE read 12
         new(A330SdPageId.ElecAc, "IDG temperature", 565f, new[] { (0f, 150f), (600f, 800f) }),
 
+        // p08_sd_eldc: INI_BATTERY1_CURR_VOLTAGE read 28
+        new(A330SdPageId.ElecDc, "Battery 1 voltage", 248f, At(100f, 250f)),
+        // p08_sd_eldc: INI_BATTERY2_CURR_VOLTAGE read 28
+        new(A330SdPageId.ElecDc, "Battery 2 voltage", 248f, At(300f, 450f)),
+        // p08_sd_eldc: INI_BATTERY3_CURR_VOLTAGE read 26.5, drawn 27
+        new(A330SdPageId.ElecDc, "APU battery voltage", 248f, At(500f, 650f)),
+        // p08_sd_eldc: INI_TR1_AMPS read 62.55, drawn 63
+        new(A330SdPageId.ElecDc, "TR 1 current", 581f, At(0f, 150f)),
+        // p08_sd_eldc: INI_TR2_AMPS read 74.55, drawn 75
+        new(A330SdPageId.ElecDc, "TR 2 current", 581f, At(400f, 520f)),
+
         // p08_sd_apu: INI_APU_GEN_LOAD_NEW read 33, drawn 34
         new(A330SdPageId.Apu, "APU generator load", 179f, At(100f, 250f)),
         // p08_sd_apu: INI_APU_GEN_VOLTAGE read 115, drawn 116
