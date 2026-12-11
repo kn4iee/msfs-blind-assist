@@ -70,6 +70,21 @@ internal static class A330SdLabels
         // p08_sd_fuel: FUEL TOTAL QUANTITY WEIGHT read 141246 lb, drawn 141240 (its unit LBS drawn after it, x 271)
         new(A330SdPageId.Fuel, "FOB", 621f, At(100f, 250f)),
 
+        // CRUISE, on both layouts (only the Rolls-Royce one was captured). p08_sd_cruise: INI_ENG1_OIL_QUANTITY read 17.55, drawn 17
+        new(A330SdPageId.Cruise, "Oil quantity", 251f, EngineSides),
+        // p08_sd_cruise: INI_ENG1_VIB_N1 read 1.261, INI_ENG2_VIB_N1 1.262, drawn 1.3
+        new(A330SdPageId.Cruise, "N1 vibration", 312f, EngineSides),
+        // p08_sd_cruise: INI_ENG1_VIB_N2 and INI_ENG2_VIB_N2 read 0.877, drawn 0.9
+        new(A330SdPageId.Cruise, "N2 vibration", 342f, EngineSides),
+        // p08_sd_cruise: INI_LANDING_ELEVATION read 997, drawn 1000; AUTO is drawn beside it
+        new(A330SdPageId.Cruise, "Landing elevation", 441f, At(560f, 700f)),
+        // p08_sd_cruise: INI_DELTA_PSI read 2.409, drawn 2.4
+        new(A330SdPageId.Cruise, "Cabin differential pressure", 481f, At(300f, 420f)),
+        // p08_sd_cruise: INI_CABIN_VVI read 236.4, drawn 240
+        new(A330SdPageId.Cruise, "Cabin vertical speed", 533f, At(540f, 660f)),
+        // p08_sd_cruise: INI_CABIN_ALT read 1180.3, drawn 1180
+        new(A330SdPageId.Cruise, "Cabin altitude", 624f, At(540f, 660f)),
+
         // p08_sd_apu: INI_APU_GEN_LOAD_NEW read 33, drawn 34
         new(A330SdPageId.Apu, "APU generator load", 179f, At(100f, 250f)),
         // p08_sd_apu: INI_APU_GEN_VOLTAGE read 115, drawn 116

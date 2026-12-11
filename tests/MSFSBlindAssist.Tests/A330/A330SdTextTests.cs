@@ -250,6 +250,25 @@ public class A330SdTextTests
                 "TAT °C: +7", "SAT °C: +7", "UTC: 13:03", "GW LBS: 454400", "CG %: 24.7",
             }
         },
+        {
+            // shown by itself in the climb
+            "p08_sd_cruise", 13, new[]
+            {
+                "CRUISE",
+                "Upper left: 1280", "Upper centre: 1280",
+                "Upper centre: 2500",
+                "Upper centre: LBS",
+                "Oil quantity: 17, 18",
+                "N1 vibration: 1.3, 1.3",
+                "N2 vibration: 0.9, 0.9",
+                "Centre: AUTO", "Landing elevation: 1000",
+                "Cabin differential pressure: 2.4",
+                "Cabin vertical speed: 240",
+                "Lower left: 23", "Lower left: 23", "Lower left: 23", "Lower centre: 23",
+                "Lower centre: 23", "Cabin altitude: 1180",
+                "TAT °C: +2", "SAT °C: -5", "UTC: 13:07", "GW LBS: 452640", "CG %: 24.8",
+            }
+        },
     };
 
     [Theory]
