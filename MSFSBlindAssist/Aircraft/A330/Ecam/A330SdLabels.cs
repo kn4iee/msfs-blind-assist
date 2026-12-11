@@ -67,6 +67,9 @@ internal static class A330SdLabels
         // p08_sd_press: INI_CABIN_ALT read 360
         new(A330SdPageId.Press, "Cabin altitude", 251f, At(560f, 700f)),
 
+        // p08_sd_fuel: FUEL TOTAL QUANTITY WEIGHT read 141246 lb, drawn 141240 (its unit LBS drawn after it, x 271)
+        new(A330SdPageId.Fuel, "FOB", 621f, At(100f, 250f)),
+
         // p08_sd_apu: INI_APU_GEN_LOAD_NEW read 33, drawn 34
         new(A330SdPageId.Apu, "APU generator load", 179f, At(100f, 250f)),
         // p08_sd_apu: INI_APU_GEN_VOLTAGE read 115, drawn 116

@@ -175,6 +175,24 @@ public class A330SdTextTests
                 "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
             }
         },
+        {
+            "p08_sd_fuel", 8, new[]
+            {
+                "FUEL",
+                "Upper left: 1", "Upper right: 2",
+                "Upper left: 0", "Upper right: 0",
+                "Upper centre: 0",
+                "Upper centre: LBS",
+                "Middle left: 1200", "Centre: 1200",
+                "Middle left: 6320", "Middle right: 6320",
+                "Middle left: 61640", "Centre: 0", "Middle right: 61700",
+                "Middle left: 6", "Middle left: 6", "Middle right: 6",
+                "Lower left: 0 LBS/MIN",
+                "Lower centre: 5290", "Lower centre: 6",
+                "FOB: 141240 LBS",
+                "TAT °C: +6", "SAT °C: +6", "UTC: 12:52", "GW LBS: 455220", "CG %: 24.7",
+            }
+        },
     };
 
     [Theory]
