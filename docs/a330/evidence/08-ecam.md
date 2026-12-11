@@ -3,7 +3,7 @@
 Measured on 2026-12-11 in MSFS 2024 (`FlightSimulator2024.exe` 1.9.36.0) with the A330-200 (Rolls-Royce engines),
 units LBS, and the display reader 1.0.4 (protocol 1), with the reader program's `capture` command and a snapshot of
 the aircraft's variables taken with each capture. On the ground first (external power, APU running, engines off), then
-the engines were started and the aircraft taxied and took off; from the moment someone else was flying, nothing more
+the engines were started and the aircraft taxied and took off; once the aircraft was being flown, nothing more
 was written to the simulator and the captures were passive (each display captured every 10 s, kept when its message
 lines or its page changed). The coloured captures of 2026-11-20 (A330-200, GE engines, plan 02's) are the colour
 evidence: the reader of 2026-12-11 gives the two ECAM displays no colour (spec M14).

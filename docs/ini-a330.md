@@ -558,6 +558,10 @@ displays itself; the app only receives frames (`Aircraft/A330/Display/`, measure
   A derived window may list rows of its own while no complete frame has come (`RowsWithoutFrame`), and its
   `Rows` leaves out anything that could be a hidden list row while `HiddenRowsLeftOut` is false. F5
   refreshes, Escape closes; the window never speaks.
+* **Tests** build on captured frames (`tests/MSFSBlindAssist.Tests/A330/Fixtures/p02_*.json` for the displays,
+  `p08_ewd_*.json` and `p08_sd_*.json` for the ECAM, each a frame in the protocol's form and nothing else)
+  through the replay source `A330ReplayDisplays`.
+
 ### ECAM
 
 The two ECAM displays (780 x 780 pixels each) are read as texts; the code is in `Aircraft/A330/Ecam/`, the
@@ -575,7 +579,11 @@ colour word anywhere; the windows list "Colours not read yet" above the rows mea
   a blank text is no line and takes no line number. An item line (an action or checklist line: led by a space
   or a dash, or holding a run of dots) is marked `IsItem`. A title and its fault are two texts on one baseline,
   so they join into one line when their colour is the same. `SELF TEST` anywhere in the frame sets `SelfTest`.
-* **E/WD values:** the engine block draws no label as text, so a value is named only by the label table
+* **E/WD values:** an upper text is read as a lower ECAM text is (`A330EcamInk`, one helper for both displays):
+  trimmed of spaces at both ends, dropped when blank after trimming, and placed at its first non-space
+  character, so a padded value (" 1.528") finds its label and a blank in the engine block is no value. The
+  message lines are not trimmed before the item rule: a leading space marks an item line. The engine block
+  draws no label as text, so a value is named only by the label table
   (`A330EwdLabels`: baseline within 8 pixels and x range): thrust limit, flex temperature, flaps, and on the
   Rolls-Royce layout EPR, EGT, FF, N3 and N1; each entry names the variable that read the same (the table
   is in the evidence file). The Rolls-Royce layout is told by the fuel flow unit `LBS/H` at baseline 262, x
@@ -585,15 +593,18 @@ colour word anywhere; the windows list "Colours not read yet" above the rows mea
   "Centre" for the middle): the `XX` of engines that are off, the flap letters and the GE engine fields.
   The ECAM font draws the degree sign as `!` (`49!C`): `A330EcamCharacters` shows it as `°`.
 * **E/WD window** (`A330EwdWindow`, `A330EwdText`): rows in order: the named engine rows (a value row reads
-  "EPR: 1.052, 1.048", FF with its unit after it), the unlabelled texts with their place, "FOB: 141060 LBS",
+  "EPR: 1.052, 1.048", FF with its unit after it), "Fuel flow unit: <unit>" when the unit is drawn and no FF row
+  is named (the GE layout: "Fuel flow unit: KG/H"), the unlabelled texts with their place, "FOB: 141060 LBS",
   then "Left: ..." and "Right: ..." one row to a screen line, "Left: none" when an area is empty. The colour
   rule (spec D8): a message line says its colour whenever the frame has one, green included
   ("Right: PARK BRK, green"); the upper values (engine rows, unlabelled texts, FOB) say it after a space only when it
-  is not green ("XX amber"). Keys under the list: T.O CONFIG, CLR, RCL, STS, EMER CANC, ALL (a press is not refused for the
-  emergency cancel guard). Output Alt+E opens it (`ReadDisplayUpperECAM`); when the reader cannot read
-  (`EcamWindowOpens` is false for not installed, no access, not recognised, out of date) the key reads the
-  display with the AI from camera view 3 instead, and `Failed` still opens the window (a newly wanted display
-  gives the reader a new run).
+  is not one of the normal colours, green, white or cyan ("XX amber"): one set for both displays
+  (`A330EcamColours`), the lower ECAM's. The E/WD has no row for values shown as symbols: its values are drawn as
+  text, its flap and slat setting too ("Flaps: 1+F"). Keys under the list: T.O CONFIG, CLR, RCL, STS, EMER CANC,
+  ALL (a press is not refused for the emergency cancel guard). Output Alt+E opens it (`ReadDisplayUpperECAM`);
+  when the reader cannot read (`EcamWindowOpens` is false for not installed, no access, not recognised, out of
+  date) the key reads the display with the AI from camera view 3 instead, and `Failed` still opens the window (a
+  newly wanted display gives the reader a new run).
 * **Lower ECAM page** (`A330SdPage.From(frame, activePage)`): the page is the one `INI_ECAM_ACTIVE_PAGE`
   says shows (`A330SdPageId`, numbers above), because the variable changes before the display draws the new
   page. The title is known by its words, never by its size (size 35 titles at baseline 40-50, WHEEL's at 115;
@@ -604,11 +615,21 @@ colour word anywhere; the windows list "Colours not read yet" above the rows mea
   is at most 1.25 of the advance of the text before it (a value and its unit measured 0.1-1.2, a label and its
   number 0.8-1.1, the wheel and spoiler digits 1.5-1.7), so each value reads with its unit, and a unit drawn
   inside its value's x range joins that value's name (the EL/DC page's V and A). A name, when the table has one,
-  is spoken before the value ("N2: 94.5, 92.0"); every other text reads as "<place>: <text>". A unit
+  is listed before the value ("N2: 94.5, 92.0"); every other text reads as "<place>: <text>". A unit
   entry ("Fuel used unit") is folded into its value's row ("Fuel used: 610, 560 LBS") and says no colour.
+  Every known page but STATUS ends its lines, after its own rows and before the band, with one row, "Not read:
+  values shown as symbols" (`A330SdPage.SymbolsNotRead`): which values a page draws only as needles, arcs, flow
+  lines or symbols is not established and no variable is yet proven for any of them. There is no such row on
+  STATUS, on a frame of the page before, on a self-test frame or while no page is known.
+* **Lower ECAM self test:** a frame with a text holding `SELF TEST` is listed with no title row and every text
+  above baseline 690 as an unnamed row with its place, by the same line and cluster rules but with no names,
+  then the band; the page-before rule does not apply to it (constructed in a test: no capture of the system
+  display's self test exists).
 * **Lower ECAM labels** (`A330SdLabels`): the page, baseline (within 8 pixels) and x range of each value the
-  display draws without a label, each proven on 2026-12-11 by a variable that read the same; the proof stands
-  in the comment of each entry. Named: ENG (N2, fuel used, oil quantity, oil pressure, oil temperature, N1 /
+  display draws without a label, each proven on 2026-12-11 by a variable that read the same, except "Fuel used
+  unit" (the unit drawn under the fuel used values) and the EL/AC page's APU generator entries (proven on the
+  APU page by the same variables, the EL/AC fixture showing the same values); the proof stands in the comment of
+  each entry. Named: ENG (N2, fuel used, oil quantity, oil pressure, oil temperature, N1 /
   N2 / N3 vibration), EL/AC (the APU generator's load, voltage and frequency, IDG temperature), EL/DC (the
   three batteries' voltage, TR 1 and TR 2 current), BLEED (pack temperature), PRESS (landing elevation, cabin
   altitude), FUEL (fuel on board), APU (the generator's load, voltage and frequency, bleed pressure, APU N and
@@ -629,13 +650,14 @@ colour word anywhere; the windows list "Colours not read yet" above the rows mea
   and the minute at 390-460, joined as `12:51`; both are needed), "GW <unit>" (700; value at x 500-700, the unit
   `LBS` or `KG` after x 700) and "CG %" (731, from x 580). Any other band text follows with its place. The TAT is
   drawn cut to the degree, so it can differ by under 1 from the variable.
-* **System display window** (`A330SdWindow`, `A330SdText`): rows are the title, the lines, then the band. The
-  colour rule (spec D8): green, white and cyan are the display's normal colours (values, titles and labels,
-  units) and are not said; any other colour is said after the text, and a unit says none. Keys under the list: the
-  page keys in page-number order (ENG to WHEEL; CRUISE has no key, it shows by itself), then STS, ALL, CLR,
-  RCL. The C/B key is left out: measured 2026-12-11, it left the page as it was. Output Alt+S opens it
-  (`ReadDisplayLowerECAM`), with the same fallback as Alt+E. The page number is read from the map's status
-  control `A330_ECAM_PAGE`; unread, no page is known and nothing is named.
+* **System display window** (`A330SdWindow`, `A330SdText`): rows are the title (none on a self test), the
+  lines, then the band. The colour rule (spec D8): green, white and cyan are the normal colours (values, titles
+  and labels, units; `A330EcamColours`, the set the E/WD's values share) and are not said; any other colour is
+  said after the text, and a unit says none. Keys under the list: the page keys in page-number order (ENG to
+  WHEEL; CRUISE has no key, it shows by itself), then STS, ALL, CLR, RCL. The C/B key is left out: measured
+  2026-12-11, it left the page as it was. Output Alt+S opens it (`ReadDisplayLowerECAM`), with the same
+  fallback as Alt+E. The page number is read from the map's status control `A330_ECAM_PAGE`; unread, no page
+  is known and nothing is named.
 * **E/WD call-outs** (`A330EcamAnnouncer`, `IniA330Definition.EcamCallouts.cs`, rows in
   `A330CalloutRows.Ecam`): three Ctrl+M rows, "E/WD warnings", "E/WD cautions" and "E/WD memos". The first update
   of the ECAM phase (`A330_ECAM_PHASE`, never spoken itself) starts the watch: a UI timer at 1000 ms
@@ -647,10 +669,11 @@ colour word anywhere; the windows list "Colours not read yet" above the rows mea
   page silent.
 * **How a line is called out** (`A330EcamAnnouncer.Next`): a line is its area, text and colour, counted as a
   multiset and never by its line number, so a line that moves up is not new; item lines are never tracked. A
-  new line is classed once: by its colour (red a warning, amber a caution, green or white a memo, any other colour
-  never said); with no colour, a right-area line is a memo and a left-area line is a warning with the master
-  warning lit, a caution with the master caution lit, else a memo (the lamps are read from the panel's state
-  rows `A330_MASTER_WARN_LT` and `A330_MASTER_CAUT_LT`, as they were at either of the two readings). The sentence
+  new line is classed once. A right-area line is a memo whatever its colour (T.O INHIBIT and LDG INHIBIT are
+  magenta), or with none. A left-area line goes by its colour (red a warning, amber a caution, green or white a
+  memo, any other colour never said); with no colour, it is a warning with the master warning lit, a caution
+  with the master caution lit, else a memo (the lamps are read from the panel's state rows
+  `A330_MASTER_WARN_LT` and `A330_MASTER_CAUT_LT`, as they were at either of the two readings). The sentence
   is the Fenix's: the line's text, then ", " and the colour word when the frame has one ("ENG 1 FIRE, red"). The
   order: new warnings, new cautions, cleared lines, new memos. A warning or caution gone for 4.5 s
   (`ClearHoldMs`) says "<text> cleared"; back before then it says nothing. A memo gone for that time is
@@ -663,13 +686,16 @@ colour word anywhere; the windows list "Colours not read yet" above the rows mea
 * **Known limits:** a master lamp lit through a flight reload or a reconnect reads unlit until it changes (the
   call-outs read the panel's last seen state; it matters only while the frames carry no colour). A flashing
   line, if the display draws one, would keep two readings from agreeing and hold the call-outs back while it
-  shows (not measured). Not measured with the engines running or the aircraft flown: the E/WD after T.O CONFIG,
-  with the STATUS reminder, a caution on the Rolls-Royce aircraft; DOOR/OXY with a door open; STATUS with an
-  inoperative system; every page on the GE aircraft.
-
-* **Tests** build on captured frames (`tests/MSFSBlindAssist.Tests/A330/Fixtures/p02_*.json` for the displays,
-  `p08_ewd_*.json` and `p08_sd_*.json` for the ECAM, each a frame in the protocol's form and nothing else)
-  through the replay source `A330ReplayDisplays`.
+  shows (not measured). Once frames carry colour, a line whose colour changes is said as new and, 4.5 s later,
+  "cleared" (its colour is part of a line's identity; an old memo line is forgotten silently). Without colour, a
+  line that appears while a master lamp is already lit takes that lamp's class, so a memo appearing while a
+  caution is left standing is said as a caution and later "cleared". A memo with a countdown
+  ("IR IN ALIGN 6 MN") is said again each time its number changes. Without colour, a cyan action line with no
+  dots and no indent ("ATC COM VOICE ONLY") is not known to be an item. For a moment after a page key, HYD and
+  COND frames cannot be told apart (neither draws a title). Values the lower ECAM shows only as symbols are not
+  read (the "Not read: values shown as symbols" row). Not measured with the engines running or the aircraft
+  flown: the E/WD after T.O CONFIG, with the STATUS reminder, a caution on the Rolls-Royce aircraft; DOOR/OXY
+  with a door open; STATUS with an inoperative system; every page on the GE aircraft.
 
 ## Unverified (needs a flight)
 * FMA words for each mode number (`fma.log` has the raw values).
