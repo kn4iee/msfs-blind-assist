@@ -150,6 +150,13 @@ public class A330EwdPageTests
     }
 
     [Fact]
+    public void A_stretch_of_only_blanks_is_no_line_and_takes_no_line_number()
+    {
+        var page = A330EwdPage.From(Ewd(Text(0, 22, 557, "ONE"), Text(1, 22, 588, "  "), Text(2, 22, 619, "TWO")))!;
+        Assert.Equal(new[] { "0||False|ONE", "1||False|TWO" }, Rows(page.Left));
+    }
+
+    [Fact]
     public void Item_lines_are_marked()
     {
         var memo = Page("p08_ewd_takeoff_memo_rr");

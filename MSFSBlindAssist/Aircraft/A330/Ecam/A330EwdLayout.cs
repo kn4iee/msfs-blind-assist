@@ -16,6 +16,6 @@ internal static class A330EwdLayout
     // LBS/H drawn at baseline 262, x 71 on the Rolls-Royce layout (p08_ewd_idle_rr); the GE layout draws KG/H at 396 (p08_ewd_caution_ge).
     public const float RrFuelFlowUnitBaseline = 262f;
     public const float RrFuelFlowUnitMaxX = 160f;
-    // Baseline match of a label-table entry (rulings of 2026-12-11).
+    // Baseline match of a label-table entry: a label's value rows sit within this of its drawn baseline (p08_ewd_idle_rr).
     public const float LabelTolerance = 8f;
 }

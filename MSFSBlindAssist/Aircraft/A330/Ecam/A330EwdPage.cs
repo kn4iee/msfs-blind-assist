@@ -104,6 +104,7 @@ internal sealed record A330EwdPage(
             string lead = group[0].Text;
             bool indented = lead.Length > 0 && (lead[0] == ' ' || lead[0] == '-');
 
+            bool any = false;
             int s = 0;
             while (s < group.Count)
             {
@@ -112,9 +113,11 @@ internal sealed record A330EwdPage(
                 while (s < group.Count && A330Colours.Word(group[s]) == colour)
                     parts.Add(A330EcamCharacters.Display(group[s++].Text.Trim()));
                 string text = string.Join(' ', parts.Where(p => p.Length > 0));
+                if (string.IsNullOrWhiteSpace(text)) continue;   // blanks are no line, and take no line number
                 result.Add(new A330EcamLine(text, colour, line, indented || text.Contains("...", StringComparison.Ordinal)));
+                any = true;
             }
-            line++;
+            if (any) line++;
         }
         return result;
     }
