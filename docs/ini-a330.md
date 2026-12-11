@@ -587,8 +587,9 @@ colour word anywhere; the windows list "Colours not read yet" above the rows mea
 * **E/WD window** (`A330EwdWindow`, `A330EwdText`): rows in order: the named engine rows (a value row reads
   "EPR: 1.052, 1.048", FF with its unit after it), the unlabelled texts with their place, "FOB: 141060 LBS",
   then "Left: ..." and "Right: ..." one row to a screen line, "Left: none" when an area is empty. The colour
-  rule (spec D8): green is this display's normal colour and is not said; any other colour is said after the
-  text. Keys under the list: T.O CONFIG, CLR, RCL, STS, EMER CANC, ALL (a press is not refused for the
+  rule (spec D8): a message line says its colour whenever the frame has one, green included
+  ("Right: PARK BRK, green"); the upper values (engine rows, unlabelled texts, FOB) say it after a space only when it
+  is not green ("XX amber"). Keys under the list: T.O CONFIG, CLR, RCL, STS, EMER CANC, ALL (a press is not refused for the
   emergency cancel guard). Output Alt+E opens it (`ReadDisplayUpperECAM`); when the reader cannot read
   (`EcamWindowOpens` is false for not installed, no access, not recognised, out of date) the key reads the
   display with the AI from camera view 3 instead, and `Failed` still opens the window (a newly wanted display
@@ -600,7 +601,7 @@ colour word anywhere; the windows list "Colours not read yet" above the rows mea
   name. While the frame still draws the page before (no title, or another title), the list shows the new
   page's title alone and no lines. A frame is the lines above baseline 690 and the permanent band below. A
   line is the texts within 8 pixels of its first text's baseline; a text joins the cluster before it when the gap
-  is at most 1.25 of that text's character advance (a value and its unit measured 0.1-1.2, a label and its
+  is at most 1.25 of the advance of the text before it (a value and its unit measured 0.1-1.2, a label and its
   number 0.8-1.1, the wheel and spoiler digits 1.5-1.7), so each value reads with its unit, and a unit drawn
   inside its value's x range joins that value's name (the EL/DC page's V and A). A name, when the table has one,
   is spoken before the value ("N2: 94.5, 92.0"); every other text reads as "<place>: <text>". A unit
