@@ -45,6 +45,56 @@ public class A330SdTextTests
                 "TAT °C: +18", "SAT °C: +18", "UTC: 17:07", "GW KG: 170580", "CG %: 27.0",
             }
         },
+        {
+            "p08_sd_eng", 1, new[]
+            {
+                "ENGINE",
+                "N2: XX, XX",
+                "Fuel used: 0, 0 LBS",
+                "Oil quantity: XX, XX",
+                "Oil pressure: XX, XX",
+                "Oil temperature: XX, XX",
+                "N1 vibration: XX, XX",
+                "N2 vibration: XX, XX",
+                "N3 vibration: XX, XX",
+                "Lower left: XX", "Lower centre: XX",
+                "Lower left: 0", "Lower right: 350",
+                "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
+            }
+        },
+        {
+            "p08_sd_eng_running", 1, new[]
+            {
+                "ENGINE",
+                "N2: 94.5, 94.5",
+                "Fuel used: 610, 560 LBS",
+                "Oil quantity: 17.6, 18.9",
+                "Oil pressure: 99, 99",
+                "Oil temperature: 48, 45",
+                "N1 vibration: 1.3, 1.3",
+                "N2 vibration: 0.9, 0.9",
+                "N3 vibration: 0.8, 0.8",
+                "Lower left: 0", "Lower right: 350",
+                "TAT °C: +10", "SAT °C: +6", "UTC: 13:04", "GW LBS: 453980", "CG %: 24.7",
+            }
+        },
+        {
+            // the GE layout: no value is named (the names were measured on the Rolls-Royce layout only)
+            "p08_sd_eng_ge", 1, new[]
+            {
+                "ENGINE",
+                "Upper centre: 0", "Upper centre: 0",
+                "Upper centre: KG",
+                "Upper left: XX amber", "Upper right: XX amber",
+                "Middle left: XX amber", "Middle right: XX amber",
+                "Middle left: XX amber", "Middle right: XX amber",
+                "Middle left: XX amber", "Middle right: XX amber",
+                "Middle left: XX amber", "Middle right: XX amber",
+                "Lower left: XX amber", "Lower centre: XX amber",
+                "Lower left: 0", "Lower right: 350",
+                "TAT °C: +18", "SAT °C: +18", "UTC: 17:06", "GW KG: 170580", "CG %: 27.0",
+            }
+        },
     };
 
     [Theory]

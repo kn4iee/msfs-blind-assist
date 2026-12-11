@@ -125,6 +125,29 @@ public class A330SdPageTests
     }
 
     [Fact]
+    public void The_ENG_names_apply_only_on_the_RR_layout()
+    {
+        string[] engNames = { "N2", "Fuel used", "Oil quantity", "Oil pressure", "Oil temperature", "N1 vibration", "N2 vibration", "N3 vibration" };
+
+        var rr = Page("p08_sd_eng_running", 1);
+        Assert.Contains("N2: 94.5, 94.5", rr.Lines);
+        Assert.Contains("N3 vibration: 0.8, 0.8", rr.Lines);
+
+        // the GE layout draws no N3 vibration: its values read with their places
+        var ge = Page("p08_sd_eng_ge", 1);
+        Assert.DoesNotContain(ge.Lines, l => engNames.Any(n => l.StartsWith(n + ":", StringComparison.Ordinal)));
+        Assert.Contains("Upper centre: KG", ge.Lines);
+        Assert.Contains("Upper left: XX amber", ge.Lines);
+
+        // the Rolls-Royce frame without its N3 vibration values reads as the GE one does
+        var fixture = Fixture("p08_sd_eng");
+        var noN3 = A330SdPage.From(fixture with { Texts = fixture.Texts.Where(t => t.Baseline != 510).ToList() }, 1)!;
+        Assert.DoesNotContain(noN3.Lines, l => engNames.Any(n => l.StartsWith(n + ":", StringComparison.Ordinal)));
+        Assert.Equal(new[] { "Upper left: XX", "Upper centre: XX" }, noN3.Lines.Take(2));
+        Assert.Contains("Upper centre: LBS", noN3.Lines);
+    }
+
+    [Fact]
     public void An_incomplete_frame_gives_no_page()
     {
         Assert.Null(A330SdPage.From(Fixture("p08_sd_apu") with { Complete = false, Missing = 3 }, 9));

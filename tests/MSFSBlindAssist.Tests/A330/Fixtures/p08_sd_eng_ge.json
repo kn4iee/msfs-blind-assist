@@ -1,0 +1,32 @@
+{
+  "gauge": "Sd",
+  "complete": true,
+  "missing": 0,
+  "texts": [
+    {"order": 5, "x": 22.0, "baseline": 49.0, "text": "ENGINE", "font": "A330_ecam_font", "size": 35.0, "colour": [1.0, 1.0, 1.0], "charX": [22.0, 44.0, 66.0, 88.0, 110.0, 132.0]},
+    {"order": 8, "x": 267.0, "baseline": 115.0, "text": "0", "font": "A330_ecam_font", "size": 29.4, "colour": [0.376, 0.804, 0.388], "charX": [267.0]},
+    {"order": 9, "x": 510.0, "baseline": 117.0, "text": "0", "font": "A330_ecam_font", "size": 29.4, "colour": [0.376, 0.804, 0.388], "charX": [510.0]},
+    {"order": 10, "x": 375.0, "baseline": 133.0, "text": "KG", "font": "A330_ecam_font", "size": 22.0, "colour": [0.4, 0.859, 1.0], "charX": [375.0, 389.0]},
+    {"order": 11, "x": 215.0, "baseline": 228.0, "text": "XX", "font": "A330_ecam_font", "size": 29.4, "colour": [1.0, 0.55, 0.0], "charX": [215.0, 234.0]},
+    {"order": 16, "x": 526.0, "baseline": 228.0, "text": "XX", "font": "A330_ecam_font", "size": 29.4, "colour": [1.0, 0.55, 0.0], "charX": [526.0, 545.0]},
+    {"order": 12, "x": 215.0, "baseline": 312.0, "text": "XX", "font": "A330_ecam_font", "size": 29.4, "colour": [1.0, 0.55, 0.0], "charX": [215.0, 234.0]},
+    {"order": 17, "x": 526.0, "baseline": 312.0, "text": "XX", "font": "A330_ecam_font", "size": 29.4, "colour": [1.0, 0.55, 0.0], "charX": [526.0, 545.0]},
+    {"order": 13, "x": 220.0, "baseline": 364.0, "text": "XX", "font": "A330_ecam_font", "size": 29.4, "colour": [1.0, 0.55, 0.0], "charX": [220.0, 239.0]},
+    {"order": 18, "x": 521.0, "baseline": 364.0, "text": "XX", "font": "A330_ecam_font", "size": 29.4, "colour": [1.0, 0.55, 0.0], "charX": [521.0, 540.0]},
+    {"order": 14, "x": 220.0, "baseline": 434.0, "text": "XX", "font": "A330_ecam_font", "size": 29.4, "colour": [1.0, 0.55, 0.0], "charX": [220.0, 239.0]},
+    {"order": 19, "x": 522.0, "baseline": 434.0, "text": "XX", "font": "A330_ecam_font", "size": 29.4, "colour": [1.0, 0.55, 0.0], "charX": [522.0, 541.0]},
+    {"order": 15, "x": 220.0, "baseline": 472.0, "text": "XX", "font": "A330_ecam_font", "size": 29.4, "colour": [1.0, 0.55, 0.0], "charX": [220.0, 239.0]},
+    {"order": 20, "x": 522.0, "baseline": 472.0, "text": "XX", "font": "A330_ecam_font", "size": 29.4, "colour": [1.0, 0.55, 0.0], "charX": [522.0, 541.0]},
+    {"order": 23, "x": 210.0, "baseline": 578.0, "text": "XX", "font": "A330_ecam_font", "size": 29.4, "colour": [1.0, 0.55, 0.0], "charX": [210.0, 229.0]},
+    {"order": 24, "x": 519.0, "baseline": 578.0, "text": "XX", "font": "A330_ecam_font", "size": 29.4, "colour": [1.0, 0.55, 0.0], "charX": [519.0, 538.0]},
+    {"order": 25, "x": 172.0, "baseline": 600.0, "text": "0", "font": "A330_ecam_font", "size": 24.3, "colour": [1.0, 1.0, 1.0], "charX": [172.0]},
+    {"order": 26, "x": 553.0, "baseline": 600.0, "text": "350", "font": "A330_ecam_font", "size": 24.3, "colour": [1.0, 1.0, 1.0], "charX": [553.0, 569.0, 585.0]},
+    {"order": 30, "x": 119.0, "baseline": 700.0, "text": "+18", "font": "A330_ecam_font", "size": 26.4, "colour": [0.376, 0.804, 0.388], "charX": [119.0, 136.0, 153.0]},
+    {"order": 33, "x": 583.0, "baseline": 700.0, "text": "170580", "font": "A330_ecam_font", "size": 26.4, "colour": [0.376, 0.804, 0.388], "charX": [583.0, 600.0, 617.0, 634.0, 651.0, 668.0]},
+    {"order": 35, "x": 713.0, "baseline": 700.0, "text": "KG", "font": "A330_ecam_font", "size": 22.0, "colour": [0.4, 0.859, 1.0], "charX": [713.0, 727.0]},
+    {"order": 29, "x": 119.0, "baseline": 731.0, "text": "+18", "font": "A330_ecam_font", "size": 26.4, "colour": [0.376, 0.804, 0.388], "charX": [119.0, 136.0, 153.0]},
+    {"order": 31, "x": 331.0, "baseline": 731.0, "text": "17", "font": "A330_ecam_font", "size": 28.4, "colour": [0.376, 0.804, 0.388], "charX": [331.0, 349.0]},
+    {"order": 32, "x": 415.0, "baseline": 731.0, "text": "06", "font": "A330_ecam_font", "size": 24.3, "colour": [0.376, 0.804, 0.388], "charX": [415.0, 431.0]},
+    {"order": 34, "x": 617.0, "baseline": 731.0, "text": "27.0", "font": "A330_ecam_font", "size": 26.4, "colour": [0.376, 0.804, 0.388], "charX": [617.0, 634.0, 651.0, 668.0]}
+  ]
+}

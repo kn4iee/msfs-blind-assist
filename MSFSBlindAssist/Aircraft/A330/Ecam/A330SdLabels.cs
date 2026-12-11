@@ -16,8 +16,30 @@ internal static class A330SdLabels
 
     private static (float, float)[] At(float min, float max) => new[] { (min, max) };
 
+    /// <summary>An engine page's two columns: engine 1 left, engine 2 right.</summary>
+    private static readonly (float, float)[] EngineSides = { (150f, 300f), (450f, 600f) };
+
     private static readonly Entry[] Entries =
     {
+        // ENG, Rolls-Royce layout only (A330SdPage tells it apart). p08_sd_eng_running: INI_ENGINE1_N2 and INI_ENGINE2_N2 read 94.5
+        new(A330SdPageId.Eng, "N2", 56f, EngineSides),
+        // p08_sd_eng_running: INI_ENG1_FUEL_USED and INI_ENG2_FUEL_USED read the same (kg, drawn in lb: 610, 560); drawn at 115 and 117
+        new(A330SdPageId.Eng, "Fuel used", 116f, EngineSides),
+        // p08_sd_eng_running: LBS, the unit the fuel used values are drawn in
+        new(A330SdPageId.Eng, "Fuel used unit", 133f, At(300f, 450f)),
+        // p08_sd_eng_running: INI_ENG1_OIL_QUANTITY and INI_ENG2_OIL_QUANTITY read the same (17.6, 18.9)
+        new(A330SdPageId.Eng, "Oil quantity", 228f, EngineSides),
+        // p08_sd_eng_running: INI_ENG1_OIL_PRESSURE and INI_ENG2_OIL_PRESSURE read the same (99)
+        new(A330SdPageId.Eng, "Oil pressure", 312f, EngineSides),
+        // p08_sd_eng_running: INI_ENGINE1_OIL_TEMPERATURE and INI_ENGINE2_OIL_TEMPERATURE read the same (48, 45)
+        new(A330SdPageId.Eng, "Oil temperature", 364f, EngineSides),
+        // p08_sd_eng_running: INI_ENG1_VIB_N1 and INI_ENG2_VIB_N1 read the same (1.3)
+        new(A330SdPageId.Eng, "N1 vibration", 434f, EngineSides),
+        // p08_sd_eng_running: INI_ENG1_VIB_N2 and INI_ENG2_VIB_N2 read the same (0.9)
+        new(A330SdPageId.Eng, "N2 vibration", 472f, EngineSides),
+        // p08_sd_eng_running: INI_ENG1_VIB_N3 and INI_ENG2_VIB_N3 read the same (0.8)
+        new(A330SdPageId.Eng, "N3 vibration", 510f, EngineSides),
+
         // p08_sd_apu: INI_APU_GEN_LOAD_NEW read 33, drawn 34
         new(A330SdPageId.Apu, "APU generator load", 179f, At(100f, 250f)),
         // p08_sd_apu: INI_APU_GEN_VOLTAGE read 115, drawn 116
