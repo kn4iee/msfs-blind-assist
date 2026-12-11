@@ -264,6 +264,7 @@ Work the groups of Task 1's table, each the same way: measure what the control w
   - For plan 09: on the A330-300 the PFDs gave no frame this evening (both MCDUs, both NDs, the E/WD, the SD and the ISIS read); the private reference's findings record it.
   - No frozen or other plan's file was changed.
 - **At the close (2026-11-29), for plan 12:** no in-sim check of this plan is left (the owner ruled the checks by ear good: "The in ear checks are good"); its guide work takes the A330 panels chapter (every "Guide" line above); its changelog the `improvement`, `feature` and `fix` lines above.
+- **After the close (2026-12-11):** the engine masters' rows renamed at the owner's word. Asked why the panels still said "Engine Master Cutoff", the owner chose to rename the engines only (not a sweep of every label against the Fenix's): "Engine 1 Master" and "Engine 2 Master", the Fenix's and the A32NX's names, by two name overrides with a fifth reason the generator now allows, "the owner's ruling of <date>: ..." (`tools/a330-gen/README.md`). The positions (Off, On), the keys and the writes are unchanged. For plan 12: the guide's A330 panels chapter says "Engine 1 Master".
 
 ## Execution record
 

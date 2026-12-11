@@ -12937,6 +12937,16 @@
    "label": "First Officer EFIS DMC Selector",
    "aircraft_says": "EFIS DMC SELECTOR",
    "why": "two rows would read alike ([VAR-1])"
+  },
+  "A330_ENG1_MASTER": {
+   "label": "Engine 1 Master",
+   "aircraft_says": "ENG1 MASTER CUTOFF",
+   "why": "the owner's ruling of 2026-12-11: the Fenix's row name (\"engines only\"); \"Master Cutoff: On\" can be heard as fuel cut off, the opposite of On"
+  },
+  "A330_ENG2_MASTER": {
+   "label": "Engine 2 Master",
+   "aircraft_says": "ENG2 MASTER CUTOFF",
+   "why": "the owner's ruling of 2026-12-11: the Fenix's row name (\"engines only\"); \"Master Cutoff: On\" can be heard as fuel cut off, the opposite of On"
   }
  },
  "position_overrides": {

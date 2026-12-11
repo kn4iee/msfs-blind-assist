@@ -270,8 +270,9 @@ different aircraft built on the FlyByWire A32NX.
   brake, the altimeters and the FMS to the Captain (the ADIRS, flaps and ground spoilers became its
   own once measured, `docs/a330/evidence/06-first-officer.md`). Since the owner's ruling of
   2026-12-03 it is the FlyByWire A32NX First Officer on this aircraft: the A32NX's steps, in its order
-  and its words, with the panels keeping the aircraft's own labels, plus the A330's own controls: the
-  engines start 1 then 2 and After Start, not Engine Start, sets the selector back to NORM; external
+  and its words, with the panels keeping the aircraft's own labels (the engine masters aside: "The
+  naming rule", below), plus the A330's own controls: the engines start 1 then 2 and After Start, not
+  Engine Start, sets the selector back to NORM; external
   power B goes on after A; the dome goes dim after start; Preflight checks the setup (landing
   elevation, trim tank, anti-skid, the switching panel put right; FADEC ground power and trim tank
   feed checked only, with a Captain reminder, since they are guarded); the cockpit door is locked
@@ -470,9 +471,12 @@ own text, written the way the Fenix A320's rows write theirs. A control's label 
 * Where two rows of a panel, or two rows of the Ctrl+M list, would read alike, the side comes first
   ("Captain ...", "First Officer ...").
 * A string that names an action ("PRESS", "PULL", "SET ...") is never a label; today's state word stays.
-* A label that differs from the aircraft's text is an override (55 label overrides, and 467 position
-  overrides on 210 controls) with the aircraft's own string and a reason the generator allows. A read-out
+* A label that differs from the aircraft's text is an override (62 label overrides, and 479 position
+  overrides on 216 controls) with the aircraft's own string and a reason the generator allows. A read-out
   the aircraft has no string for keeps its label the same way, and so do the rudder trim's two nudges.
+* Where the owner rules another name, the override says so with the date. The engine masters (the
+  owner's ruling of 2026-12-11) are the Fenix's "Engine 1 Master" and "Engine 2 Master", not the
+  aircraft's "ENG1 MASTER CUTOFF": "Master Cutoff: On" can be heard as fuel cut off, the opposite.
 * Pairings the aircraft's strings put in doubt (the FM selector's two ends, the EFIS DMC selectors, the
   INT/RAD switches) keep their labels and are listed in `docs/a330/evidence/04-panels.md` for a look in
   the cockpit; those whose label the aircraft's position string does not say are also in the generated

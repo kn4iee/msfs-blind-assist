@@ -114,7 +114,10 @@ Python 3, standard library only. Every path resolves from the file's own locatio
     "Captain EFB Power On/Off");
   - "the aircraft's key ...": the aircraft pairs a position otherwise (kept, listed for the sweep);
   - "the aircraft's title names another control or is not a cockpit word" (Claude's ruling,
-    2026-11-29): allowed only with a measured basis named in the why ("...; measured <date>: ...").
+    2026-11-29): allowed only with a measured basis named in the why ("...; measured <date>: ...");
+  - "the owner's ruling of <yyyy-mm-dd>: ...": the owner ruled another name, dated, with what was
+    ruled (the engine masters, 2026-12-11: the Fenix's "Engine 1 Master", since "Master Cutoff: On"
+    can be heard as fuel cut off).
 - `position_overrides`: key to position name to `{ "label", "aircraft_says", "why" }`, the same way:
   allowed where the aircraft has no string for the position, where its string names an action
   (`PRESS`), or where it pairs the position otherwise (kept and listed for the sweep, below). Two

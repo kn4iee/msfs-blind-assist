@@ -31,8 +31,9 @@ data/control_names.json (the aircraft's own strings), and a position's label is 
 position, each written by the naming rule (apply_naming): numbers set apart from the letters before them, and
 each word spelled out, kept or Title-cased by the `naming` tables in the curation file. An override in the
 curation replaces a label only where the aircraft's string is missing, names an action, two rows would read
-alike, the aircraft pairs a position otherwise (listed in pairings.txt), or (with a measured basis) its title names
-another control, with the aircraft's own string beside it and the reason (OVERRIDE_REASONS). A control's `hint` is
+alike, the aircraft pairs a position otherwise (listed in pairings.txt), (with a measured basis) its title names
+another control, or (dated) the owner ruled another name, with the aircraft's own string beside it and the reason
+(OVERRIDE_REASONS). A control's `hint` is
 appended to its label in parentheses.
 
 Order (plan 04 Task 6): the map holds the sections and panels in panel_order's order and each panel's controls in its
@@ -91,12 +92,17 @@ NAMING_TABLES = ("expand", "keep", "words")
 READ_ALIKE = "two rows would read alike ([VAR-1])"
 # The fourth reason (Claude's ruling, 2026-11-29): allowed only with a measured basis named in the why.
 OTHER_CONTROL = "the aircraft's title names another control or is not a cockpit word"
+# The fifth reason: the owner ruled another name for this control (the engine masters, 2026-12-11: the Fenix's
+# "Engine 1 Master", since "Master Cutoff: On" can be heard as fuel cut off). Allowed only with the ruling's date.
+OWNER_RULING = "the owner's ruling of "
+OWNER_RULING_DATED = re.compile(re.escape(OWNER_RULING) + r"\d{4}-\d{2}-\d{2}: \S")
 # The reasons an override may give, as its `why` begins: the aircraft's string is missing, names an action, two
 # rows would read alike (or the titles do not say which compartment or which device), the aircraft pairs the position
-# otherwise (listed for the sweep), or its title names another control.
+# otherwise (listed for the sweep), its title names another control, or the owner ruled another name.
 OVERRIDE_REASONS = ("the aircraft has no string", "the aircraft lists no string", "the aircraft's string names the action",
                     READ_ALIKE, "the aircraft's titles do not say which compartment ([VAR-1])",
-                    "the aircraft's titles do not say which device ([VAR-1])", "the aircraft's key ", OTHER_CONTROL)
+                    "the aircraft's titles do not say which device ([VAR-1])", "the aircraft's key ", OTHER_CONTROL,
+                    OWNER_RULING)
 SIDES = {"CPT": "Captain", "FO": "First Officer"}
 # The kinds of proof a control may carry. The sweep's runner reads `lamp` and `simvar` (a variable it can read),
 # needs the display reader for `ewd_memo` and `sd_page`, and does not repeat `measured`: a by-hand result its text
@@ -532,6 +538,9 @@ def check_override(what, over, says):
     if why.startswith(OTHER_CONTROL) and "measured " not in why:
         raise CurationError(f"{what}'s override says the aircraft's title names another control, but names no measured "
                             f"basis (\"...; measured <date>: ...\")")
+    if why.startswith(OWNER_RULING) and not OWNER_RULING_DATED.match(why):
+        raise CurationError(f"{what}'s override gives the owner's ruling, but not its date and what was ruled "
+                            f"(\"{OWNER_RULING}<yyyy-mm-dd>: ...\")")
 
 
 def check_curation(curation, names=None):

@@ -1232,11 +1232,12 @@ class NamingRuleTests(unittest.TestCase):
 PAIRINGS = os.path.join(HERE, "pairings.txt")
 # The reasons an override may give (the plan's global constraint and Claude's fourth, 2026-11-29): the aircraft's
 # string is missing, names an action, two rows would read alike (or the titles do not say which compartment or which
-# device), the aircraft pairs the position otherwise (listed for the sweep), or its title names another control.
+# device), the aircraft pairs the position otherwise (listed for the sweep), its title names another control, or (the
+# fifth, 2026-12-11) the owner ruled another name.
 OVERRIDE_REASONS = ("the aircraft has no string", "the aircraft lists no string", "the aircraft's string names the action",
                     "two rows would read alike ([VAR-1])", "the aircraft's titles do not say which compartment ([VAR-1])",
                     "the aircraft's titles do not say which device ([VAR-1])", "the aircraft's key ",
-                    "the aircraft's title names another control or is not a cockpit word")
+                    "the aircraft's title names another control or is not a cockpit word", "the owner's ruling of ")
 DEVICE = "the aircraft's titles do not say which device ([VAR-1])"
 
 
@@ -1267,7 +1268,7 @@ class AircraftNamesTests(unittest.TestCase):
                 self.assertTrue(over["why"] in (gen.READ_ALIKE, "the aircraft's string names the action, not the control; "
                                                                 "today's label kept",
                                                 "the aircraft's titles do not say which compartment ([VAR-1])", DEVICE)
-                                or over["why"].startswith(gen.OTHER_CONTROL), e["key"])
+                                or over["why"].startswith((gen.OTHER_CONTROL, gen.OWNER_RULING)), e["key"])
         self.assertGreater(taken, 280)
         # every override gives one of the reasons the plan allows; none waits for control_names.json any more
         self.assertEqual(OVERRIDE_REASONS, gen.OVERRIDE_REASONS)
@@ -1379,6 +1380,31 @@ class AircraftNamesTests(unittest.TestCase):
                                                                     "listed for the sweep"}}
         self.assertTrue(gen.build_pairings(c, small_names()).endswith("A330_CPT_ND_MODE\t1\tRose VOR\tunproven\tROSE NAV\n"))
         self.assertNotIn("A330_CPT_LS", gen.build_pairings(c, small_names()))
+
+
+class OwnerRulingTests(unittest.TestCase):
+    """The owner's rulings on a name, each an override dated in its why."""
+
+    def test_the_engine_masters_say_the_fenixs_name(self):
+        # the owner, 2026-12-11 ("engines only"): the Fenix's "Engine 1 Master", never the aircraft's "Master Cutoff",
+        # whose "On" can be heard as fuel cut off; the positions stay Off and On
+        gen = load_generator()
+        built = {c["key"]: c for c in gen.build_controls(gen.load_curation(), gen.load_control_names())}
+        for n in (1, 2):
+            master = built[f"A330_ENG{n}_MASTER"]
+            self.assertEqual(f"Engine {n} Master", master["label"])
+            self.assertEqual(["Off", "On"], [p["label"] for p in master["positions"]])
+
+    def test_an_owners_ruling_names_its_date(self):
+        gen = load_generator()
+        names = small_names()
+        c = side_first(two_side_curation())
+        c["name_overrides"]["A330_CPT_LS"] = {"label": "Captain Localizer", "aircraft_says": "CPT LS",
+                                              "why": gen.OWNER_RULING + "this morning"}
+        with self.assertRaisesRegex(gen.CurationError, "A330_CPT_LS.*owner's ruling, but not its date"):
+            gen.check_curation(c, names)
+        c["name_overrides"]["A330_CPT_LS"]["why"] = gen.OWNER_RULING + "2026-12-11: the Fenix's row name"
+        gen.check_curation(c, names)
 
 
 class ClaudeRulingTests(unittest.TestCase):
