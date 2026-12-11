@@ -60,10 +60,19 @@ public class A330SdPageTests
         Assert.Equal("HYD", hyd.Title);
         Assert.Equal("Upper centre: BLUE", hyd.Lines[0]);
 
+        var cond = Page("p08_sd_cond", 6);
+        Assert.Equal(A330SdPageId.Cond, cond.Page);
+        Assert.Equal("COND", cond.Title);
+        Assert.Equal("Upper left: 23", cond.Lines[0]);
+
         // they draw no title, so a frame with a title is the page before's
         Assert.Equal(new[] { "HYD" }, A330SdText.Rows(Page("p08_sd_apu", 2)));
+        Assert.Equal(new[] { "COND" }, A330SdText.Rows(Page("p08_sd_apu", 6)));
         // and the HYD page, untitled, is the page before while a titled page is wanted
         Assert.Equal(new[] { "APU" }, A330SdText.Rows(Page("p08_sd_hyd", 9)));
+        // while the untitled HYD frame stays up after the COND key, its texts are listed under COND: nothing tells
+        // the two untitled pages apart
+        Assert.Equal("COND", Page("p08_sd_hyd", 6).Title);
     }
 
     [Fact]

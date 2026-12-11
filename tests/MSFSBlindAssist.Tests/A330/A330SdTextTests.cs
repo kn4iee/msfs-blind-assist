@@ -147,6 +147,20 @@ public class A330SdTextTests
                 "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
             }
         },
+        {
+            // COND draws no title: the key's name
+            "p08_sd_cond", 6, new[]
+            {
+                "COND",
+                "Upper left: 23", "Upper left: 23", "Upper centre: 23", "Upper centre: 23", "Upper centre: 23",
+                "Upper right: 23", "Upper right: 23",
+                "Upper left: 20", "Upper left: 21", "Upper centre: 21", "Upper centre: 20", "Upper centre: 22",
+                "Upper right: 19", "Upper right: 19",
+                "Centre: 23", "Middle right: 23",
+                "Lower left: 16", "Lower right: 18",
+                "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
+            }
+        },
     };
 
     [Theory]
