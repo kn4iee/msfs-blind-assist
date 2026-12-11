@@ -24,6 +24,7 @@ public class A330EwdTextTests
     private static readonly A330Rgb Amber = new(1f, 0.55f, 0f);
     private static readonly A330Rgb Cyan = new(0.4f, 0.859f, 1f);
     private static readonly A330Rgb White = new(1f, 1f, 1f);
+    private static readonly A330Rgb Green = new(0.376f, 0.804f, 0.388f);
 
     [Fact]
     public void The_ground_fixtures_rows_read_as_the_display()
@@ -70,6 +71,25 @@ public class A330EwdTextTests
         Assert.Contains("FOB: 48440 KG", rows);          // green: the normal colour of a value
         Assert.Contains("Thrust limit: XX amber, XX amber", rows);
         Assert.DoesNotContain(rows, r => r.Contains("green") && !r.StartsWith("Right:"));
+    }
+
+    [Fact]
+    public void White_and_cyan_are_normal_as_on_the_lower_ECAM_and_amber_is_not()
+    {
+        // one normal set for both displays (spec D8): green values, white labels, cyan units
+        Assert.Equal(new[] { "Upper left: XX", "Left: none", "Right: none" }, Rows(Text(0, 10, 20, "XX", White)));
+        Assert.Equal(new[] { "Upper left: XX", "Left: none", "Right: none" }, Rows(Text(0, 10, 20, "XX", Cyan)));
+        Assert.Equal(new[] { "Upper left: XX amber", "Left: none", "Right: none" }, Rows(Text(0, 10, 20, "XX", Amber)));
+
+        // an engine row and the fuel on board alike
+        Assert.Equal(new[] { "Thrust limit: FLX", "FOB: 48440 KG", "Left: none", "Right: none" },
+            Rows(Text(0, 687, 30, "FLX", Cyan), Text(1, 150, 493, "48440", White), Text(2, 246, 493, "KG", Cyan)));
+        Assert.Equal(new[] { "Thrust limit: FLX amber", "FOB: 48440 amber KG", "Left: none", "Right: none" },
+            Rows(Text(0, 687, 30, "FLX", Amber), Text(1, 150, 493, "48440", Amber), Text(2, 246, 493, "KG", Cyan)));
+
+        // a message line says its colour whatever it is, green included
+        Assert.Equal(new[] { "Left: SEAT BELTS, white", "Right: PARK BRK, green" },
+            Rows(Text(0, 22, 557, "SEAT BELTS", White), Text(1, 528, 557, "PARK BRK", Green)));
     }
 
     [Fact]

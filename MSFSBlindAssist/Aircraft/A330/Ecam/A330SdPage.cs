@@ -55,10 +55,6 @@ internal sealed record A330SdPage(A330SdPageId? Page, string Title, IReadOnlyLis
     private const float BandUpperBaseline = 700f;
     private const float BandLowerBaseline = 731f;
 
-    /// <summary>The colours a value, a label or a unit is drawn in when nothing is wrong with it (spec D8): values green,
-    /// titles and labels white, units cyan.</summary>
-    private static readonly HashSet<string> NormalColours = new(StringComparer.Ordinal) { "green", "white", "cyan" };
-
     /// <summary>Each page's title as the display draws it; HYD and COND draw none.</summary>
     private static readonly Dictionary<A330SdPageId, string> Titles = new()
     {
@@ -214,9 +210,9 @@ internal sealed record A330SdPage(A330SdPageId? Page, string Title, IReadOnlyLis
         return clusters;
     }
 
-    /// <summary>The text, then its colour word when it has a colour that is not a normal one.</summary>
-    private static string Said(string text, A330Text source) =>
-        A330Colours.Word(source) is { } colour && !NormalColours.Contains(colour) ? text + " " + colour : text;
+    /// <summary>The text, then its colour word when it has a colour that is not a normal one (<see cref="A330EcamColours"/>,
+    /// the set the E/WD's values share).</summary>
+    private static string Said(string text, A330Text source) => A330EcamColours.Said(text, A330Colours.Word(source));
 
     // ---- the band ----
 
