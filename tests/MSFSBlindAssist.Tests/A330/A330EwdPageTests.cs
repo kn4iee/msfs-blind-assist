@@ -21,6 +21,10 @@ public class A330EwdPageTests
 
     private static A330Frame Ewd(params A330Text[] texts) => new(A330Gauge.Ewd, texts, true, 0, 0);
 
+    /// <summary>A constructed text with every character's x, spaces included (the E/WD's upper font steps about 18).</summary>
+    private static A330Text Spaced(int order, float x, float baseline, string text, float step = 18f) =>
+        new(order, x, baseline, text, "A330_ecam_font", 28.4f, null, Enumerable.Range(0, text.Length).Select(i => x + step * i).ToArray());
+
     private static string[] Rows(IEnumerable<A330EcamLine> lines) => lines.Select(l => $"{l.Line}|{l.Colour}|{l.IsItem}|{l.Text}").ToArray();
 
     [Fact]
@@ -121,6 +125,28 @@ public class A330EwdPageTests
         Assert.Equal(new[] { "Thrust limit", "Flex temperature", "EPR", "EGT", "FF", "N3", "N1", "Flaps" },
             page.EngineRows.Select(r => r.Label));
         Assert.Equal(new[] { ("Centre", "S"), ("Middle right", "F") }, page.Unlabelled.Select(u => (u.Place, u.Text)));
+    }
+
+    [Fact]
+    public void An_upper_text_is_trimmed_and_placed_at_its_first_character()
+    {
+        // as the lower ECAM's texts: trimmed at both ends, dropped when blank, its x its first non-space character's
+        var page = A330EwdPage.From(Ewd(
+            Spaced(0, 590, 60, " 1.528"),          // padded: its first character, at 608, is in the thrust limit's place
+            Spaced(1, 53, 262, " LBS/H", 14f),     // the Rolls-Royce fuel flow unit, padded
+            Spaced(2, 224, 147, "   "),            // a blank text in the engine block
+            Spaced(3, 524, 147, "1.015 "),
+            Spaced(4, 150, 493, "48440"), Spaced(5, 246, 493, "KG "),
+            Spaced(6, 22, 557, "    SIGNS ON")))!; // a message line is not trimmed first: its lead marks an item
+        Assert.Equal(new[] { ("Thrust limit", "1.528"), ("EPR", "1.015") },
+            page.EngineRows.Select(r => (r.Label, string.Join(", ", r.Values.Select(v => v.Text)))));
+        Assert.Empty(page.Unlabelled);
+        Assert.Equal("LBS/H", page.FuelFlowUnit);
+        Assert.Equal(new A330EcamValue("48440", null), page.FuelOnBoard);
+        Assert.Equal("KG", page.FuelOnBoardUnit);
+        Assert.Equal(new[] { "0||True|SIGNS ON" }, Rows(page.Left));
+        Assert.Equal(new[] { "Thrust limit: 1.528", "EPR: 1.015", "Fuel flow unit: LBS/H", "FOB: 48440 KG", "Left: SIGNS ON", "Right: none" },
+            A330EwdText.Rows(page));
     }
 
     [Fact]

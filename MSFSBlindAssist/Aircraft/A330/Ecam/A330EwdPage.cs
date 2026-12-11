@@ -24,11 +24,14 @@ internal sealed record A330EwdPage(
     {
         if (frame.Gauge != A330Gauge.Ewd || !frame.Complete) return null;
 
-        var upper = frame.Texts.Where(t => t.Baseline < A330EwdLayout.MessageBaseline).ToList();
+        // The upper texts as the lower ECAM's: trimmed, a blank one dropped, placed at the first non-space character. The
+        // message lines are not trimmed first: a leading space marks an item line.
+        var upper = frame.Texts.Where(t => t.Baseline < A330EwdLayout.MessageBaseline)
+            .Select(A330EcamInk.Of).OfType<A330EcamInk>().ToList();
         var message = frame.Texts.Where(t => t.Baseline >= A330EwdLayout.MessageBaseline).ToList();
         bool selfTest = frame.Texts.Any(t => t.Text.Contains("SELF TEST", StringComparison.Ordinal));
 
-        var used = new HashSet<A330Text>();
+        var used = new HashSet<A330EcamInk>();
 
         // Fuel on board: the text just left of KG or LBS at the fuel baseline.
         A330EcamValue? fob = null;
@@ -38,44 +41,43 @@ internal sealed record A330EwdPage(
         if (unit != null)
         {
             used.Add(unit);
-            fobUnit = A330EcamCharacters.Display(unit.Text);
+            fobUnit = unit.Text;
             var value = upper.Where(t => t != unit && t.X < unit.X
                     && Math.Abs(t.Baseline - A330EwdLayout.FuelBaseline) <= A330EwdLayout.FuelTolerance)
                 .OrderByDescending(t => t.X).FirstOrDefault();
             if (value != null)
             {
                 used.Add(value);
-                fob = new A330EcamValue(A330EcamCharacters.Display(value.Text), A330Colours.Word(value));
+                fob = new A330EcamValue(value.Text, A330Colours.Word(value.Source));
             }
         }
 
         // Fuel flow unit: a text ending "/H"; every copy is consumed, the first (by drawing order) is kept.
         string? flowUnit = null;
-        foreach (var t in upper.Where(t => t.Text.EndsWith("/H", StringComparison.Ordinal)).OrderBy(t => t.Order))
+        foreach (var t in upper.Where(t => t.Text.EndsWith("/H", StringComparison.Ordinal)).OrderBy(t => t.Source.Order))
         {
             used.Add(t);
-            flowUnit ??= A330EcamCharacters.Display(t.Text);
+            flowUnit ??= t.Text;
         }
 
         bool rr = upper.Any(t => t.Text.EndsWith("/H", StringComparison.Ordinal)
             && Math.Abs(t.Baseline - A330EwdLayout.RrFuelFlowUnitBaseline) <= A330EwdLayout.LabelTolerance
             && t.X < A330EwdLayout.RrFuelFlowUnitMaxX);
 
-        var named = new List<(string Name, A330Text Text)>();
+        var named = new List<(string Name, A330EcamInk Text)>();
         var unlabelled = new List<A330EcamPlaced>();
         foreach (var t in upper.Where(t => !used.Contains(t)).OrderBy(t => t.Baseline).ThenBy(t => t.X))
         {
             string? name = A330EwdLabels.NameAt(t.X, t.Baseline, rr);
             if (name != null) named.Add((name, t));
-            else unlabelled.Add(new A330EcamPlaced(A330EcamPlace.Of(t.X, t.Baseline),
-                A330EcamCharacters.Display(t.Text), A330Colours.Word(t)));
+            else unlabelled.Add(new A330EcamPlaced(A330EcamPlace.Of(t.X, t.Baseline), t.Text, A330Colours.Word(t.Source)));
         }
 
         var rows = named.GroupBy(n => n.Name)
             .Select(g => (Label: g.Key,
                 Values: (IReadOnlyList<A330EcamValue>)g
                     .OrderBy(n => n.Text.Baseline).ThenBy(n => n.Text.X)
-                    .Select(n => new A330EcamValue(A330EcamCharacters.Display(n.Text.Text), A330Colours.Word(n.Text))).ToList(),
+                    .Select(n => new A330EcamValue(n.Text.Text, A330Colours.Word(n.Text.Source))).ToList(),
                 First: g.Min(n => n.Text.Baseline)))
             .OrderBy(r => r.First)
             .Select(r => (r.Label, r.Values))
