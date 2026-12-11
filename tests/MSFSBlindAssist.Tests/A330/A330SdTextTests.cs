@@ -269,7 +269,26 @@ public class A330SdTextTests
                 "TAT °C: +2", "SAT °C: -5", "UTC: 13:07", "GW LBS: 452640", "CG %: 24.8",
             }
         },
+        {
+            // nothing to report
+            "p08_sd_sts", 14, new[]
+            {
+                "STATUS",
+                "Centre: NORMAL",
+                "TAT °C: +6", "SAT °C: +6", "UTC: 12:52", "GW LBS: 455220", "CG %: 24.7",
+            }
+        },
     };
+
+    [Fact]
+    public void Every_fixture_has_its_listing()
+    {
+        var listed = Listings.Select(row => (string)row[0]).ToHashSet();
+        var fixtures = Directory.GetFiles(Path.Combine(ClaudeContextBudgetTests.RepoRoot(), "tests", "MSFSBlindAssist.Tests", "A330", "Fixtures"), "p08_sd_*.json")
+            .Select(Path.GetFileNameWithoutExtension).ToHashSet();
+        Assert.Equal(18, listed.Count);
+        Assert.Equal(fixtures.Order(), listed.Order());
+    }
 
     [Theory]
     [MemberData(nameof(Listings))]

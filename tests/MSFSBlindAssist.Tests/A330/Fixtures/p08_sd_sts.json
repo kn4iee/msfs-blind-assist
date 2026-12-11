@@ -1,0 +1,16 @@
+{
+  "gauge": "Sd",
+  "complete": true,
+  "missing": 0,
+  "texts": [
+    {"order": 0, "x": 318.0, "baseline": 45.0, "text": "STATUS", "font": "A330_ecam_font", "size": 35.0, "charX": [318.0, 340.0, 362.0, 384.0, 406.0, 428.0]},
+    {"order": 1, "x": 273.0, "baseline": 371.0, "text": "NORMAL", "font": "A330_ecam_font", "size": 26.4, "charX": [273.0, 290.0, 307.0, 324.0, 341.0, 358.0]},
+    {"order": 3, "x": 136.0, "baseline": 700.0, "text": "+6", "font": "A330_ecam_font", "size": 26.4, "charX": [136.0, 153.0]},
+    {"order": 6, "x": 583.0, "baseline": 700.0, "text": "455220", "font": "A330_ecam_font", "size": 26.4, "charX": [583.0, 600.0, 617.0, 634.0, 651.0, 668.0]},
+    {"order": 8, "x": 713.0, "baseline": 700.0, "text": "LBS", "font": "A330_ecam_font", "size": 22.0, "charX": [713.0, 727.0, 741.0]},
+    {"order": 2, "x": 136.0, "baseline": 731.0, "text": "+6", "font": "A330_ecam_font", "size": 26.4, "charX": [136.0, 153.0]},
+    {"order": 4, "x": 331.0, "baseline": 731.0, "text": "12", "font": "A330_ecam_font", "size": 28.4, "charX": [331.0, 349.0]},
+    {"order": 5, "x": 415.0, "baseline": 731.0, "text": "52", "font": "A330_ecam_font", "size": 24.3, "charX": [415.0, 431.0]},
+    {"order": 7, "x": 617.0, "baseline": 731.0, "text": "24.7", "font": "A330_ecam_font", "size": 26.4, "charX": [617.0, 634.0, 651.0, 668.0]}
+  ]
+}
