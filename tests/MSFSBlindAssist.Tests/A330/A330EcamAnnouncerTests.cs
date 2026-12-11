@@ -76,10 +76,24 @@ public class A330EcamAnnouncerTests
     }
 
     [Fact]
-    public void A_cyan_line_is_never_said()
+    public void A_cyan_left_line_is_never_said()
     {
         var a = Started();
-        Assert.Empty(a.Next(Page(new[] { L("FMGC VALUES", "cyan") }, new[] { L("OTHER", "cyan") }), 1000, true, true, None));
+        Assert.Empty(a.Next(Page(new[] { L("FMGC VALUES", "cyan"), L("OTHER", "magenta", 1) }), 1000, true, true, None));
+    }
+
+    [Fact]
+    public void A_right_area_line_of_any_colour_is_a_memo()
+    {
+        // T.O INHIBIT and LDG INHIBIT are drawn magenta on the right: memos, as a colourless right line is
+        var a = Started();
+        var said = a.Next(Page(null, new[] { L("T.O INHIBIT", "magenta"), L("REFUELG", "cyan", 1), L("APU BLEED", "amber", 2) }),
+            1000, true, true, None);
+        Assert.Equal(new[] { "T.O INHIBIT, magenta", "REFUELG, cyan", "APU BLEED, amber" }, Texts(said));
+        Assert.All(said, s => { Assert.Equal(Memos, s.RowKey); Assert.False(s.Interrupt); });
+        // and a memo: forgotten silently once gone
+        Assert.Empty(a.Next(Page(), 2000, false, false, None));
+        Assert.Empty(a.Next(Page(), 9000, false, false, None));
     }
 
     [Fact]

@@ -9,11 +9,11 @@ namespace MSFSBlindAssist.Aircraft.A330.Ecam;
 /// <remarks>
 /// A line is its area, text and colour, counted as a multiset, never its line number, so a line that moved up when the one
 /// above cleared is not new. An item line (an action or checklist line) is never tracked. A new line is classed once, when
-/// it first appears: by its colour (red a warning, amber a caution, green or white a memo, any other colour never said), and
-/// while the frames carry no colour by the master lamps for the left area (a warning with the master warning lit, a caution
-/// with the master caution, else a memo) and as a memo on the right. A warning or a caution gone for
-/// <see cref="ClearHoldMs"/> says "&lt;text&gt; cleared"; one back before then says nothing. A memo is forgotten silently once
-/// gone for the hold. The first page, the first after <see cref="Reset"/> and the first after a self-test page set what is
+/// it first appears. A right-area line is a memo whatever its colour, or with none. A left-area line goes by its colour (red
+/// a warning, amber a caution, green or white a memo, any other colour never said), and while the frames carry no colour by
+/// the master lamps (a warning with the master warning lit, a caution with the master caution, else a memo). A warning or a
+/// caution gone for <see cref="ClearHoldMs"/> says "&lt;text&gt; cleared"; one back before then says nothing. A memo is
+/// forgotten silently once gone for the hold. The first page, the first after <see cref="Reset"/> and the first after a self-test page set what is
 /// present and say nothing. A muted row's lines are dropped before the interrupt is chosen, and still tracked.
 /// </remarks>
 internal sealed class A330EcamAnnouncer
@@ -123,12 +123,14 @@ internal sealed class A330EcamAnnouncer
         _ => A330CalloutRows.EwdMemosKey,
     };
 
-    private static Kind? ClassOf(string? colour, bool left, bool masterWarning, bool masterCaution) => colour switch
+    /// <summary>A right-area line is a memo whatever its colour (T.O INHIBIT and LDG INHIBIT are magenta); a left-area
+    /// line by its colour, or by the master lamps while the frames carry none.</summary>
+    private static Kind? ClassOf(string? colour, bool left, bool masterWarning, bool masterCaution) => !left ? Kind.Memo : colour switch
     {
         "red" => Kind.Warning,
         "amber" => Kind.Caution,
         "green" or "white" => Kind.Memo,
-        null => !left ? Kind.Memo : masterWarning ? Kind.Warning : masterCaution ? Kind.Caution : Kind.Memo,
+        null => masterWarning ? Kind.Warning : masterCaution ? Kind.Caution : Kind.Memo,
         _ => null,
     };
 }
