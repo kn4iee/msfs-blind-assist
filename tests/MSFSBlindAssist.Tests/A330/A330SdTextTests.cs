@@ -214,6 +214,15 @@ public class A330SdTextTests
                 "TAT °C: +6", "SAT °C: +6", "UTC: 12:52", "GW LBS: 455220", "CG %: 24.7",
             }
         },
+        {
+            // with the doors closed the page draws one value and its unit, and no other text
+            "p08_sd_door", 11, new[]
+            {
+                "DOOR/OXY",
+                "Upper right: 1500 PSI",
+                "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
+            }
+        },
     };
 
     [Theory]
