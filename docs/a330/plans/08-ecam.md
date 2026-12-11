@@ -160,37 +160,47 @@ As plan 01's Task 0, with this file's path and `docs(a330): claim plan 08` (`Pla
 
 Kept in this file only, so no other plan's push ever touches it.
 
-- **Status:** done on the plan's own branch, not yet pushed (the push waits on the owner's word); the in-sim checks
-  and the checks added below wait on the owner.
+- **Status:** landed, NOT yet tested through BA in the sim: every check under "Still to test in the sim" below is
+  open. Anyone with the A330 and a build of this branch (with the display reader beside it) can run them; write the
+  result under "In-sim results" with the date, the engine type and the reader's version.
 - **Claimed by:** kn4iee
 - **Worked by:** kn4iee, with Claude (subagent-driven development: an implementer and a review a task, a whole-plan review)
 - **Started:** 2026-12-11, from cea682ddc (the branch tip, main merged in; plan 02 landed)
-- **Landed:** not yet pushed; last code commit 4bdcb4412 (the whole-plan review's fix wave)
-- **Tests at landing:** 29,701 passed, 0 failed, the whole suite with no filter, on 4bdcb4412 (29,694 before the
-  whole-plan review's fix wave); the solution builds with no compiler warning from plan 08's files
-- **Tasks:** 0 claim 317611ff6. 1 [sim] measured by Claude on 2026-12-11 (`docs/a330/evidence/08-ecam.md`; its
-  fixtures committed with Task 2). 2 the E/WD's page model 105d23a42. 3 the E/WD window 97925398f. 4 the call-outs
-  f17396ac2 (Steps 1 to 7). 5 [sim] the lower ECAM a page a commit: APU 54b8aa2ff, ENG 32f3d13d5, HYD a8bc02371,
-  EL/AC 32d49cf3d, EL/DC de8a1f432, BLEED c3909d7cf, COND 72be370f7, PRESS cf47b5aed, FUEL e4236819f, F/CTL
-  98a20342d, DOOR/OXY e4daf9520, WHEEL 6a3450d23, CRUISE d637e2bb3, STATUS d2ceb2c9d; the window and Alt+S
-  78dfb5eb8; review fix dde6182fa. 6 the doc 4e95c40c2, review fix d207806e8. Each task had a review of its own (spec
+- **Landed:** 2026-12-11, pushed at the owner's word, rebased onto aa44d8259 (no conflict); last code commit
+  0232da37e (the whole-plan review's fix wave)
+- **Tests at landing:** 29,701 passed, 0 failed, the whole suite with no filter, on the rebased branch (29,694
+  before the whole-plan review's fix wave); the solution builds with no compiler warning from plan 08's files
+- **Tasks:** 0 claim 9c116bc48. 1 [sim] measured by Claude on 2026-12-11 (`docs/a330/evidence/08-ecam.md`; its
+  fixtures committed with Task 2). 2 the E/WD's page model 4db46c375. 3 the E/WD window a5d541700. 4 the call-outs
+  9235feb42 (Steps 1 to 7). 5 [sim] the lower ECAM a page a commit: APU 9d975f5f3, ENG 3fd9f8c1d, HYD ceff33fc2,
+  EL/AC 327cfb83f, EL/DC 434e88250, BLEED fdbf065b1, COND bdc80545a, PRESS 7c5ea9e7b, FUEL 9e4180a34, F/CTL
+  fd3ea6124, DOOR/OXY d10cf133b, WHEEL 1cb30bdbb, CRUISE 789e7bbe8, STATUS 8c7ba719a; the window and Alt+S
+  fb526f2c1; review fix a111511c9. 6 the doc ec696e2e7, review fix 0805a1c5f. Each task had a review of its own (spec
   and quality). A whole-plan review (Opus) then found no Critical and two Important items (the Global Constraint on
   values shown only as symbols, which no task had carried; this record, empty) and seven Minor ones; the fix wave
-  0ddd9b3a2 to 4bdcb4412 answers them, re-reviewed clean. The private push check over every commit found nothing.
+  c3b478409 to 0232da37e answers them, re-reviewed clean. The private push check over every commit found nothing.
+- **Still to test in the sim** (none run through BA yet; the windows and call-outs are proven only by tests on
+  recorded frames). While frames carry no colour, a new line is told apart by the master lamps (Task 4 Step 7).
+  1. On the ground, Output Alt+E: the window lists the engine block, fuel on board and the memos you expect. Switch a
+     hydraulic pump off: the caution is said once and listed; switch it on: "<caution> cleared" is said once.
+  2. Output Alt+S: press three page keys in the window; each page lists its values with names you recognise, and the
+     old page's values never show under the new page's title (HYD and COND cannot be told apart for a moment).
+  3. The APU fire test: the warning interrupts once, and its "cleared" is said after the test.
+  4. After a flight load, the call-outs say nothing of what the E/WD already showed, then call out new lines.
+  5. A flashing line (a warning's title) does not hold the call-outs back (a call-out needs two frames that agree).
+  6. A master lamp left lit through a flight reload: a new line is still said (it may be classed lower until the lamp
+     changes).
+  7. While the IRs align: "IR IN ALIGN" is said again at each new minute, and with the master caution lit it is said
+     as a caution and later "cleared" (a known limit; say if it is too much).
+  8. The displays' 40 s self test after power-up: the Alt+S window lists SELF TEST IN PROGRESS; no call-out.
+  9. The ECAM call-out key mutes and unmutes the three Ctrl+M rows (E/WD warnings, cautions, memos) and says so once.
+  10. With the display reader removed: Alt+E and Alt+S give the AI read, without a word about the reader.
+- **Not measured** (no cockpit control was moved once the aircraft was being flown; worth a capture when someone has
+  them on screen): the E/WD after T.O CONFIG and with the STATUS reminder; a caution on the RR aircraft (the caution
+  tests use the 2026-11-20 GE capture); a red warning in colour (the red test uses a frame built from the APU fire
+  capture); DOOR/OXY with a door open; STATUS with an inoperative system; the GE CRUISE page; the lower ECAM's self
+  test.
 - **Waiting on the owner:**
-  - The three in-sim checks above. While frames carry no colour, check 1's caution is told from a memo by the master
-    caution lamp (Task 4 Step 7).
-  - Checks added while working: (a) after a flight load, the call-outs start with the first page and say nothing of
-    what was already shown; (b) a flashing line (a warning's title) does not hold the call-outs back, since a call-out
-    needs two frames in a row that agree; (c) after a page key, the system display window never lists the old page's
-    values under the new page's title (HYD and COND cannot be told apart for that moment); (d) a master lamp lit
-    through a flight reload; (e) the E/WD while the IRs align: the countdown memo is said at each new minute, and with
-    the master caution lit it is said as a caution and later "cleared"; (f) the system display window during the
-    displays' 40 s self test lists SELF TEST IN PROGRESS.
-  - Not measured (no cockpit control was moved once the aircraft was being flown): the E/WD after T.O CONFIG and with
-    the STATUS reminder; a caution on the RR aircraft (the caution tests use the 2026-11-20 GE capture); a coloured red
-    warning (the red test uses a frame built from the APU fire capture); DOOR/OXY with a door open; STATUS with an
-    inoperative system; the GE CRUISE page; the lower ECAM's self test.
   - Values shown only as symbols, said from a variable where the aircraft has one (the Global Constraints): which
     values each page draws only as needles, arcs, flow lines or symbols is not established; until it is, every page
     but STATUS lists "Not read: values shown as symbols" once.
