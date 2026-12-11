@@ -13,8 +13,9 @@ namespace MSFSBlindAssist.Aircraft.A330.Ecam;
 /// a warning, amber a caution, green or white a memo, any other colour never said), and while the frames carry no colour by
 /// the master lamps (a warning with the master warning lit, a caution with the master caution, else a memo). A warning or a
 /// caution gone for <see cref="ClearHoldMs"/> says "&lt;text&gt; cleared"; one back before then says nothing. A memo is
-/// forgotten silently once gone for the hold. The first page, the first after <see cref="Reset"/> and the first after a self-test page set what is
-/// present and say nothing. A muted row's lines are dropped before the interrupt is chosen, and still tracked.
+/// forgotten silently once gone for the hold. The first page, the first after <see cref="Reset"/> and the first after a
+/// self-test page set what is present and say nothing. A muted row's lines are dropped before the interrupt is chosen, and
+/// still tracked.
 /// </remarks>
 internal sealed class A330EcamAnnouncer
 {
