@@ -40,6 +40,14 @@ internal static class A330SdLabels
         // p08_sd_eng_running: INI_ENG1_VIB_N3 and INI_ENG2_VIB_N3 read the same (0.8)
         new(A330SdPageId.Eng, "N3 vibration", 510f, EngineSides),
 
+        // p08_sd_elac: the APU generator's load, voltage and frequency (32, 116, 400), proven by the APU page entries'
+        // variables INI_APU_GEN_LOAD_NEW, INI_APU_GEN_VOLTAGE and INI_APU_GEN_FREQ
+        new(A330SdPageId.ElecAc, "APU generator load", 426f, At(300f, 420f)),
+        new(A330SdPageId.ElecAc, "APU generator voltage", 455f, At(300f, 420f)),
+        new(A330SdPageId.ElecAc, "APU generator frequency", 482f, At(300f, 420f)),
+        // p08_sd_elac: INI_IDG1_TEMPERATURE and INI_IDG2_TEMPERATURE read 12
+        new(A330SdPageId.ElecAc, "IDG temperature", 565f, new[] { (0f, 150f), (600f, 800f) }),
+
         // p08_sd_apu: INI_APU_GEN_LOAD_NEW read 33, drawn 34
         new(A330SdPageId.Apu, "APU generator load", 179f, At(100f, 250f)),
         // p08_sd_apu: INI_APU_GEN_VOLTAGE read 115, drawn 116

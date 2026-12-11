@@ -109,6 +109,18 @@ public class A330SdTextTests
                 "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
             }
         },
+        {
+            "p08_sd_elac", 3, new[]
+            {
+                "ELEC AC",
+                "Middle left: 0%", "APU generator load: 32", "Middle right: 0%",
+                "Middle left: 0 V", "APU generator voltage: 116", "Middle right: 0 V",
+                "Middle left: 0 HZ", "APU generator frequency: 400", "Middle right: 0 HZ",
+                "Lower left: EXT B", "Lower centre: EXT A",
+                "IDG temperature: 12, 12",
+                "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
+            }
+        },
     };
 
     [Theory]
