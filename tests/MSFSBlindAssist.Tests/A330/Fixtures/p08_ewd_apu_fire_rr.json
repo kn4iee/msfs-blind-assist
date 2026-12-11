@@ -1,0 +1,31 @@
+{
+  "gauge": "Ewd",
+  "complete": true,
+  "missing": 0,
+  "texts": [
+    {"order": 14, "x": 687.0, "baseline": 30.0, "text": "FLX", "font": "A330_ecam_font", "size": 28.4, "charX": [687.0, 705.0, 723.0]},
+    {"order": 15, "x": 661.0, "baseline": 60.0, "text": "1.528", "font": "A330_ecam_font", "size": 28.4, "charX": [661.0, 679.0, 700.0, 716.0, 732.0]},
+    {"order": 16, "x": 671.0, "baseline": 91.0, "text": "49!C", "font": "A330_ecam_font", "size": 28.4, "charX": [671.0, 689.0, 707.0, 725.0]},
+    {"order": 0, "x": 224.0, "baseline": 147.0, "text": "1.015", "font": "A330_ecam_font", "size": 26.4, "charX": [224.0, 241.0, 258.0, 275.0, 292.0]},
+    {"order": 6, "x": 524.0, "baseline": 147.0, "text": "1.015", "font": "A330_ecam_font", "size": 26.4, "charX": [524.0, 541.0, 558.0, 575.0, 592.0]},
+    {"order": 3, "x": 71.0, "baseline": 262.0, "text": "LBS/H", "font": "A330_ecam_font", "size": 22.3, "charX": [71.0, 85.0, 99.0, 113.0, 127.0]},
+    {"order": 1, "x": 214.0, "baseline": 262.0, "text": "396", "font": "A330_ecam_font", "size": 26.4, "charX": [214.0, 231.0, 248.0]},
+    {"order": 7, "x": 514.0, "baseline": 262.0, "text": "396", "font": "A330_ecam_font", "size": 26.4, "charX": [514.0, 531.0, 548.0]},
+    {"order": 9, "x": 673.0, "baseline": 262.0, "text": "LBS/H", "font": "A330_ecam_font", "size": 22.3, "charX": [673.0, 687.0, 701.0, 715.0, 729.0]},
+    {"order": 4, "x": 56.0, "baseline": 289.0, "text": "1500", "font": "A330_ecam_font", "size": 26.4, "charX": [56.0, 73.0, 90.0, 107.0]},
+    {"order": 10, "x": 658.0, "baseline": 289.0, "text": "1500", "font": "A330_ecam_font", "size": 26.4, "charX": [658.0, 675.0, 692.0, 709.0]},
+    {"order": 5, "x": 49.0, "baseline": 373.0, "text": "57.8", "font": "A330_ecam_font", "size": 26.4, "charX": [49.0, 66.0, 83.0, 100.0]},
+    {"order": 11, "x": 646.0, "baseline": 373.0, "text": "57.8", "font": "A330_ecam_font", "size": 26.4, "charX": [646.0, 663.0, 680.0, 697.0]},
+    {"order": 2, "x": 237.0, "baseline": 396.0, "text": "22.7", "font": "A330_ecam_font", "size": 24.3, "charX": [237.0, 253.0, 269.0, 285.0]},
+    {"order": 8, "x": 537.0, "baseline": 396.0, "text": "22.7", "font": "A330_ecam_font", "size": 24.3, "charX": [537.0, 553.0, 569.0, 585.0]},
+    {"order": 17, "x": 445.0, "baseline": 455.0, "text": "S", "font": "airbusFont", "size": 30.4, "charX": [445.0]},
+    {"order": 18, "x": 621.0, "baseline": 455.0, "text": "F", "font": "airbusFont", "size": 30.4, "charX": [621.0]},
+    {"order": 12, "x": 108.0, "baseline": 493.0, "text": "141080", "font": "A330_ecam_font", "size": 28.4, "charX": [108.0, 126.0, 144.0, 162.0, 180.0, 198.0]},
+    {"order": 13, "x": 246.0, "baseline": 493.0, "text": "LBS", "font": "A330_ecam_font", "size": 22.3, "charX": [246.0, 260.0, 274.0]},
+    {"order": 19, "x": 507.0, "baseline": 505.0, "text": "1+F", "font": "A330_ecam_font", "size": 26.4, "charX": [507.0, 524.0, 541.0]},
+    {"order": 20, "x": 22.0, "baseline": 557.0, "text": "APU FIRE", "font": "A330_ecam_font", "size": 26.4, "charX": [22.0, 39.0, 56.0, 73.0, 90.0, 107.0, 124.0, 141.0]},
+    {"order": 21, "x": 22.0, "baseline": 588.0, "text": "APU FIRE P/B...........PUSH", "font": "A330_ecam_font", "size": 26.4, "charX": [22.0, 39.0, 56.0, 73.0, 90.0, 107.0, 124.0, 141.0, 158.0, 175.0, 192.0, 209.0, 226.0, 243.0, 260.0, 277.0, 294.0, 311.0, 328.0, 345.0, 362.0, 379.0, 396.0, 413.0, 430.0, 447.0, 464.0]},
+    {"order": 22, "x": 22.0, "baseline": 618.0, "text": "AGENT AFTER 10S.......DISCH", "font": "A330_ecam_font", "size": 26.4, "charX": [22.0, 39.0, 56.0, 73.0, 90.0, 107.0, 124.0, 141.0, 158.0, 175.0, 192.0, 209.0, 226.0, 243.0, 260.0, 277.0, 294.0, 311.0, 328.0, 345.0, 362.0, 379.0, 396.0, 413.0, 430.0, 447.0, 464.0]},
+    {"order": 23, "x": 22.0, "baseline": 648.0, "text": "AGENT.................DISCH", "font": "A330_ecam_font", "size": 26.4, "charX": [22.0, 39.0, 56.0, 73.0, 90.0, 107.0, 124.0, 141.0, 158.0, 175.0, 192.0, 209.0, 226.0, 243.0, 260.0, 277.0, 294.0, 311.0, 328.0, 345.0, 362.0, 379.0, 396.0, 413.0, 430.0, 447.0, 464.0]}
+  ]
+}
