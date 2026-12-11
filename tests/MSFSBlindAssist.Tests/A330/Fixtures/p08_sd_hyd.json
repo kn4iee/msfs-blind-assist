@@ -1,0 +1,26 @@
+{
+  "gauge": "Sd",
+  "complete": true,
+  "missing": 0,
+  "texts": [
+    {"order": 1, "x": 287.0, "baseline": 132.0, "text": "BLUE", "font": "A330_ecam_font", "size": 25.0, "charX": [287.0, 303.0, 319.0, 335.0]},
+    {"order": 2, "x": 422.0, "baseline": 132.0, "text": "YELLOW", "font": "A330_ecam_font", "size": 25.0, "charX": [422.0, 438.0, 454.0, 470.0, 486.0, 502.0]},
+    {"order": 0, "x": 125.0, "baseline": 146.0, "text": "GREEN", "font": "A330_ecam_font", "size": 25.0, "charX": [125.0, 141.0, 157.0, 173.0, 189.0]},
+    {"order": 3, "x": 579.0, "baseline": 146.0, "text": "GREEN", "font": "A330_ecam_font", "size": 25.0, "charX": [579.0, 595.0, 611.0, 627.0, 643.0]},
+    {"order": 9, "x": 311.0, "baseline": 173.0, "text": "0", "font": "A330_ecam_font", "size": 25.0, "charX": [311.0]},
+    {"order": 8, "x": 462.0, "baseline": 173.0, "text": "0", "font": "A330_ecam_font", "size": 25.0, "charX": [462.0]},
+    {"order": 10, "x": 154.0, "baseline": 188.0, "text": "0", "font": "A330_ecam_font", "size": 25.0, "charX": [154.0]},
+    {"order": 11, "x": 682.0, "baseline": 263.0, "text": "RAT", "font": "A330_ecam_font", "size": 28.4, "charX": [682.0, 700.0, 718.0]},
+    {"order": 7, "x": 143.0, "baseline": 339.0, "text": "LO", "font": "A330_ecam_font", "size": 26.0, "charX": [143.0, 160.0]},
+    {"order": 6, "x": 300.0, "baseline": 339.0, "text": "LO", "font": "A330_ecam_font", "size": 26.0, "charX": [300.0, 317.0]},
+    {"order": 5, "x": 452.0, "baseline": 339.0, "text": "LO", "font": "A330_ecam_font", "size": 26.0, "charX": [452.0, 469.0]},
+    {"order": 4, "x": 615.0, "baseline": 339.0, "text": "LO", "font": "A330_ecam_font", "size": 26.0, "charX": [615.0, 632.0]},
+    {"order": 13, "x": 136.0, "baseline": 700.0, "text": "+6", "font": "A330_ecam_font", "size": 26.4, "charX": [136.0, 153.0]},
+    {"order": 16, "x": 583.0, "baseline": 700.0, "text": "455220", "font": "A330_ecam_font", "size": 26.4, "charX": [583.0, 600.0, 617.0, 634.0, 651.0, 668.0]},
+    {"order": 18, "x": 713.0, "baseline": 700.0, "text": "LBS", "font": "A330_ecam_font", "size": 22.0, "charX": [713.0, 727.0, 741.0]},
+    {"order": 12, "x": 136.0, "baseline": 731.0, "text": "+6", "font": "A330_ecam_font", "size": 26.4, "charX": [136.0, 153.0]},
+    {"order": 14, "x": 331.0, "baseline": 731.0, "text": "12", "font": "A330_ecam_font", "size": 28.4, "charX": [331.0, 349.0]},
+    {"order": 15, "x": 415.0, "baseline": 731.0, "text": "51", "font": "A330_ecam_font", "size": 24.3, "charX": [415.0, 431.0]},
+    {"order": 17, "x": 617.0, "baseline": 731.0, "text": "24.7", "font": "A330_ecam_font", "size": 26.4, "charX": [617.0, 634.0, 651.0, 668.0]}
+  ]
+}

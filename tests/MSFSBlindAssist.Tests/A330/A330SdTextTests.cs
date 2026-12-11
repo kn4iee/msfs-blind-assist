@@ -95,6 +95,20 @@ public class A330SdTextTests
                 "TAT °C: +18", "SAT °C: +18", "UTC: 17:06", "GW KG: 170580", "CG %: 27.0",
             }
         },
+        {
+            // HYD draws no title: the key's name
+            "p08_sd_hyd", 2, new[]
+            {
+                "HYD",
+                "Upper centre: BLUE", "Upper centre: YELLOW",
+                "Upper left: GREEN", "Upper right: GREEN",
+                "Upper centre: 0", "Upper centre: 0",
+                "Upper left: 0",
+                "Middle right: RAT",
+                "Middle left: LO", "Centre: LO", "Centre: LO", "Middle right: LO",
+                "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
+            }
+        },
     };
 
     [Theory]

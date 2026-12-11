@@ -53,6 +53,20 @@ public class A330SdPageTests
     }
 
     [Fact]
+    public void HYD_and_COND_take_their_key_names()
+    {
+        var hyd = Page("p08_sd_hyd", 2);
+        Assert.Equal(A330SdPageId.Hyd, hyd.Page);
+        Assert.Equal("HYD", hyd.Title);
+        Assert.Equal("Upper centre: BLUE", hyd.Lines[0]);
+
+        // they draw no title, so a frame with a title is the page before's
+        Assert.Equal(new[] { "HYD" }, A330SdText.Rows(Page("p08_sd_apu", 2)));
+        // and the HYD page, untitled, is the page before while a titled page is wanted
+        Assert.Equal(new[] { "APU" }, A330SdText.Rows(Page("p08_sd_hyd", 9)));
+    }
+
+    [Fact]
     public void A_frame_of_the_page_before_lists_the_new_title_alone()
     {
         // the BLEED key pressed: the page variable reads 5 while the display still draws the APU page
