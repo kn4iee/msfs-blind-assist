@@ -129,12 +129,33 @@ public class A330SdPageTests
         Assert.Equal(new[] { "Upper centre: 2", "Upper centre: 1", "Upper centre: 1", "Upper centre: 2" },
             Page("p08_sd_wheel", 12).Lines.Take(4));
 
-        // a named value starts its own cluster: the landing elevation is drawn just after AUTO
+        // a named value starts its own cluster after a text of another name or of none: the landing elevation is drawn
+        // just after AUTO
         Assert.Equal(new[] { "Upper centre: AUTO", "Landing elevation: 1000" }, press.Lines.Take(2));
 
         // the boundary: "28" ends at 134 with an advance of 17, so a gap of 21.25 (1.25 of it) joins and more does not
         Assert.Equal(new[] { "Upper left: 28 V" }, Sd(0, Text(0, 100, 200, "28"), Text(1, 155.25f, 200, "V")).Lines);
         Assert.Equal(new[] { "Upper left: 28", "Upper left: V" }, Sd(0, Text(0, 100, 200, "28"), Text(1, 155.5f, 200, "V")).Lines);
+    }
+
+    [Fact]
+    public void A_unit_drawn_inside_its_values_range_joins_it()
+    {
+        // the batteries' V and the TRs' A are drawn inside their values' x ranges: a named text joins the cluster
+        // before it when that cluster has the same name and the gap is small (it is that value's unit)
+        var eldc = Page("p08_sd_eldc", 4);
+        Assert.Equal(new[] { "Battery 1 voltage: 28 V", "Battery 2 voltage: 28 V", "APU battery voltage: 27 V" }, eldc.Lines.Take(3));
+        Assert.Contains("TR 1 current: 63 A", eldc.Lines);
+        Assert.Contains("TR 2 current: 75 A", eldc.Lines);
+        Assert.DoesNotContain(eldc.Lines, l => l.EndsWith(", V", StringComparison.Ordinal) || l.EndsWith(", A", StringComparison.Ordinal));
+
+        // two values of one name far apart stay two values
+        Assert.Contains("IDG temperature: 12, 12", Page("p08_sd_elac", 3).Lines);
+
+        // constructed on the APU page (APU N: baseline 450, x 150-300): "100" ends at 211, so "%" at 215 joins it and
+        // "%" at 240 (gap 29, over 1.25 of 17) is a second value
+        Assert.Equal(new[] { "APU N: 100 %" }, Sd(9, Text(0, 351, 45, "APU", 35f), Text(1, 160, 450, "100"), Text(2, 215, 450, "%")).Lines);
+        Assert.Equal(new[] { "APU N: 100, %" }, Sd(9, Text(0, 351, 45, "APU", 35f), Text(1, 160, 450, "100"), Text(2, 240, 450, "%")).Lines);
     }
 
     [Fact]

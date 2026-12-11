@@ -183,7 +183,8 @@ internal sealed record A330SdPage(A330SdPageId? Page, string Title, IReadOnlyLis
     }
 
     /// <summary>One line's clusters: a text joins the cluster before it when the gap from that cluster's last text is
-    /// small and the text has no name of its own; a named text always starts a cluster.</summary>
+    /// small and the text has no name of its own, or the cluster's name (a unit drawn inside its value's x range, the
+    /// EL/DC page's V and A); a text of another name starts a cluster, and so do two values of one name far apart.</summary>
     private static List<Cluster> Clusters(List<Ink> line, A330SdPageId? page)
     {
         var clusters = new List<Cluster>();
@@ -191,7 +192,7 @@ internal sealed record A330SdPage(A330SdPageId? Page, string Title, IReadOnlyLis
         foreach (var t in line)
         {
             string? name = page is { } p ? A330SdLabels.NameAt(p, t.X, t.Baseline) : null;
-            if (current is not null && name is null)
+            if (current is not null && (name is null || name == current.Name))
             {
                 var last = current.Texts[^1];
                 if (t.X - last.End <= ClusterGap * last.Advance)

@@ -122,15 +122,15 @@ public class A330SdTextTests
             }
         },
         {
-            // The batteries' V and the TRs' A are drawn inside their values' x ranges: each is a named text, so it starts
-            // a cluster of its own and is listed as the name's second value.
+            // The batteries' V and the TRs' A are drawn inside their values' x ranges: a named text joins the cluster of
+            // its own name just before it (its unit).
             "p08_sd_eldc", 4, new[]
             {
                 "ELEC DC",
-                "Battery 1 voltage: 28, V", "Battery 2 voltage: 28, V", "APU battery voltage: 27, V",
+                "Battery 1 voltage: 28 V", "Battery 2 voltage: 28 V", "APU battery voltage: 27 V",
                 "Middle left: 0 A", "Centre: 0 A", "Middle right: 0 A",
                 "Lower left: 28 V", "Lower left: 28 V", "Lower centre: 28 V", "Lower right: 28 V",
-                "TR 1 current: 63, A", "Lower left: 23 A", "TR 2 current: 75, A", "Lower right: 0 A",
+                "TR 1 current: 63 A", "Lower left: 23 A", "TR 2 current: 75 A", "Lower right: 0 A",
                 "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
             }
         },
