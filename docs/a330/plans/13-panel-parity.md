@@ -162,7 +162,7 @@ Kept in this file only, so no other plan's push ever touches it.
   - Pushing: done on 2026-12-01 at the owner's word (the plan's addition f94e61dc7 alone, the claim 4aefff930, then the rest).
   - A build of this plan for the owner's in-sim checks exists on the owner's PC (plan 13 with plan 06's engine-master wording fix, not yet on the branch); it had not been run in the simulator when this was pushed.
   - Task 4 [sim], with the engines running (hydraulic pressure): the nose-down scale (one small negative n), then the field enabled for nose down; and one nose-up write with hydraulic pressure off.
-  - Task 5 [owner]: the thrust levers, the cockpit furniture, the engine mode selector's panel: keep plan 04's rulings or offer them (each "offer" is then a [sim] measurement).
+  - Task 5 [owner]: the thrust levers, the cockpit furniture, the engine mode selector's panel: keep plan 04's rulings or offer them (each "offer" is then a [sim] measurement). Answered on 2026-12-11, the owner: "everything should mirror the fenix as much as possible. Any rulings should be treated as superior so for panels and engine controls those should be what are in": plan 04's rulings are kept for all three, nothing is offered, and Task 5 waits on nothing.
   - Task 7b [sim], the rest: the keys for the ground (one at a time, each with the owner's go-ahead), and the four not judged in flight.
   - For plans 09 and 06: `A330_ISIS_LS`, `A330_ISIS_BUGS`, `A330_CPT_PFD_ND_XFR` and `A330_FO_PFD_ND_XFR` keep their keys but are selectors now (Off, On), not buttons: a window or a flow presses them with the position it wants.
   - The plan's in-sim checks 1 to 5 (they need a build of this plan running).
