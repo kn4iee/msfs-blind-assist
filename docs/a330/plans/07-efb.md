@@ -187,7 +187,7 @@ As plan 01's Task 0, with this file's path and `docs(a330): claim plan 07` (`Pla
 
 Kept in this file only, so no other plan's push ever touches it.
 
-- **Status:** landed; the in-sim checks ran through BA's window on 2026-11-29 and passed after one fix; two checks by ear wait on the owner (below).
+- **Status:** landed; closed at the owner's word ("The EFB works as expected so that can be completely closed out", 2026-12-11). The in-sim checks ran through BA's window on 2026-11-29 and passed after one fix; the owner ruled the rest good on 2026-12-11, the two checks by ear among them (below).
 - **Claimed by:** wolfman1360
 - **Worked by:** wolfman1360, with Claude (subagent-driven development: an implementer and a review a task, a whole-plan review)
 - **Started:** 2026-11-29, from 50a060118 (the branch tip, plans 01 to 03 landed, plan 04's Task 5 in progress)
@@ -200,9 +200,10 @@ Kept in this file only, so no other plan's push ever touches it.
   held notices; 3b Ground; 3c Payload; 3d Panel State and Take Off; 3e Options; 3f the OFP with a plan). Task 4,
   every field reachable cold and dark measured; its misses fixed in 3c and 3d. Task 5, the question before a
   wholesale press. Task 6, the connection checked and the EFB bullet rewritten.
-- **Waiting on the owner:** by ear, with NVDA (the run recorded what BA said and where focus went, not NVDA's
-  speech): that BA's question is heard in full before focus moves to No; and, after a flight reload, that the
-  SimBrief box still says "set". A pushback that really moves (with the chocks off) was not tried.
+- **Waiting on the owner:** nothing. Until 2026-12-11: by ear, with NVDA (the run recorded what BA said and where
+  focus went, not NVDA's speech), that BA's question is heard in full before focus moves to No; and, after a flight
+  reload, that the SimBrief box still says "set". The owner closed both on 2026-12-11 ("The EFB works as expected").
+  A pushback that really moves (with the chocks off) was not tried; the owner closed the plan without it.
 - **In-sim results:** measured with the owner's go-ahead on 2026-11-29, MSFS 1.9.24.0, cold and dark at the gate
   (`docs/a330/evidence/07-efb.md`): every page captured; a Panel State press loads at once and the tablet asks
   nothing; Apply Load alone empties the aircraft; the SimBrief imports and their notices; how each field takes a
