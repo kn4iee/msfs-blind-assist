@@ -12,11 +12,12 @@ internal enum A330SdPageId { Eng = 1, Hyd = 2, ElecAc = 3, ElecDc = 4, Bleed = 5
 /// </summary>
 /// <param name="Page">The page the page variable says shows; null for a number that is no page.</param>
 /// <param name="Title">The page's title ("APU"; HYD and COND draw none and take their keys' names); "" when the page is
-/// not known and the frame draws no title.</param>
+/// not known and the frame draws no title, and on a frame of the display's self test (a text holding "SELF TEST").</param>
 /// <param name="Lines">The page's texts as screen lines, top to bottom and left to right: a value the label table names
 /// reads "name: value" (the values of one name on one line together, "N2: 94.5, 94.5"), any other text "place: text";
 /// a value not in its normal colour says its colour. On every known page but STATUS the last line is
-/// <see cref="SymbolsNotRead"/>. Empty for a frame of the page before.</param>
+/// <see cref="SymbolsNotRead"/>. Empty for a frame of the page before. A self-test frame lists every text with its
+/// place: no names, no symbols row, and the page-before rule does not apply to it.</param>
 /// <param name="Permanent">The band every page shares at its foot (temperatures, time, gross weight, centre of gravity),
 /// read as the Fenix's system display window reads it. Empty for a frame of the page before.</param>
 internal sealed record A330SdPage(A330SdPageId? Page, string Title, IReadOnlyList<string> Lines, IReadOnlyList<string> Permanent)
@@ -55,6 +56,9 @@ internal sealed record A330SdPage(A330SdPageId? Page, string Title, IReadOnlyLis
     private const float BandUpperBaseline = 700f;
     private const float BandLowerBaseline = 731f;
 
+    // A frame with a text holding these words is the display's self test ("SELF TEST IN PROGRESS").
+    private const string SelfTestWords = "SELF TEST";
+
     /// <summary>Each page's title as the display draws it; HYD and COND draw none.</summary>
     private static readonly Dictionary<A330SdPageId, string> Titles = new()
     {
@@ -89,6 +93,14 @@ internal sealed record A330SdPage(A330SdPageId? Page, string Title, IReadOnlyLis
 
         A330SdPageId? page = Enum.IsDefined((A330SdPageId)activePage) ? (A330SdPageId)activePage : null;
         var texts = frame.Texts.Select(Ink.Of).OfType<Ink>().ToList();
+
+        // The display's self test is no page: every text is listed with its place and no title, whatever page the
+        // variable says (the E/WD tells its own self test by the same words).
+        if (texts.Any(t => t.Text.Contains(SelfTestWords, StringComparison.Ordinal)))
+        {
+            return new A330SdPage(page, "", Rows(texts.Where(t => t.Baseline < BandBaseline), null),
+                Band(texts.Where(t => t.Baseline >= BandBaseline).ToList()));
+        }
 
         var titleText = texts
             .Where(t => t.Source.Size >= TitleMinSize && t.Baseline <= TitleMaxBaseline && TitleWords.Contains(t.Text))

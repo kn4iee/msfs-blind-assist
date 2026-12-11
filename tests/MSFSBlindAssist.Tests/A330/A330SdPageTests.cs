@@ -256,6 +256,30 @@ public class A330SdPageTests
     }
 
     [Fact]
+    public void A_self_test_frame_is_listed_whole_with_no_title_and_no_names()
+    {
+        // Constructed: no capture of the system display's self test exists. A title word drawn as a title, a value where
+        // the APU page names APU N, and the band.
+        var texts = new[]
+        {
+            Text(0, 200, 380, "SELF TEST IN PROGRESS"), Text(1, 260, 420, "MAX 40 SECONDS"),
+            Text(2, 351, 45, "APU", 35f), Text(3, 160, 450, "100"), Text(4, 136, 700, "+6"),
+        };
+        string[] lines = { "Upper centre: APU", "Middle left: SELF TEST IN PROGRESS", "Centre: MAX 40 SECONDS", "Middle left: 100" };
+
+        // whatever page the variable says: no title row, no names, no symbols row, and never the page before's title
+        // alone (the BLEED page wanted while APU is drawn)
+        foreach (int page in new[] { 9, 5, 2, 14, 0 })
+        {
+            var sd = Sd(page, texts);
+            Assert.Equal("", sd.Title);
+            Assert.Equal(lines, sd.Lines);
+            Assert.Equal(new[] { "TAT °C: +6" }, sd.Permanent);
+            Assert.Equal(lines.Append("TAT °C: +6"), A330SdText.Rows(sd));
+        }
+    }
+
+    [Fact]
     public void An_incomplete_frame_gives_no_page()
     {
         Assert.Null(A330SdPage.From(Fixture("p08_sd_apu") with { Complete = false, Missing = 3 }, 9));
