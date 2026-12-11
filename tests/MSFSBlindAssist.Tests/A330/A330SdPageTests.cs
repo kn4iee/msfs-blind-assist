@@ -113,6 +113,31 @@ public class A330SdPageTests
     }
 
     [Fact]
+    public void A_value_and_its_unit_are_one_cluster_and_wheel_digits_are_not()
+    {
+        // a value and its unit (gaps 0.1-1.2 of a character), a label and its number (0.8-1.1)
+        Assert.Contains("Upper right: 1500 PSI", Page("p08_sd_door", 11).Lines);
+        var fuel = Page("p08_sd_fuel", 8);
+        Assert.Contains("FOB: 141240 LBS", fuel.Lines);
+        Assert.Contains("Lower left: 0 LBS/MIN", fuel.Lines);
+        var press = Page("p08_sd_press", 7);
+        Assert.Contains("Middle left: SYS 1", press.Lines);
+        Assert.Contains("Lower left: PACK 1", press.Lines);
+        Assert.Contains("Lower left: EXT B", Page("p08_sd_elac", 3).Lines);
+
+        // the spoiler digits (1.5-1.6) stand apart
+        Assert.Equal(new[] { "Upper centre: 2", "Upper centre: 1", "Upper centre: 1", "Upper centre: 2" },
+            Page("p08_sd_wheel", 12).Lines.Take(4));
+
+        // a named value starts its own cluster: the landing elevation is drawn just after AUTO
+        Assert.Equal(new[] { "Upper centre: AUTO", "Landing elevation: 1000" }, press.Lines.Take(2));
+
+        // the boundary: "28" ends at 134 with an advance of 17, so a gap of 21.25 (1.25 of it) joins and more does not
+        Assert.Equal(new[] { "Upper left: 28 V" }, Sd(0, Text(0, 100, 200, "28"), Text(1, 155.25f, 200, "V")).Lines);
+        Assert.Equal(new[] { "Upper left: 28", "Upper left: V" }, Sd(0, Text(0, 100, 200, "28"), Text(1, 155.5f, 200, "V")).Lines);
+    }
+
+    [Fact]
     public void An_amber_value_says_its_colour_and_a_green_one_does_not()
     {
         var ge = Page("p08_sd_apu_ge", 9);

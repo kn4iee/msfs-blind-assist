@@ -194,8 +194,7 @@ public class A330SdTextTests
             }
         },
         {
-            // the spoiler digits 1 to 6 stand apart (their gaps 1.5-1.6 of a character); the pitch trim's 4.0 and UP
-            // too (1.7)
+            // the spoiler digits 1 to 6 stand apart (their gaps 1.5-1.6 of a character); 4.0 and UP too (1.7)
             "p08_sd_fctl", 10, new[]
             {
                 "F/CTL",
@@ -221,6 +220,34 @@ public class A330SdTextTests
                 "DOOR/OXY",
                 "Upper right: 1500 PSI",
                 "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
+            }
+        },
+        {
+            // the title is drawn below the spoiler digits
+            "p08_sd_wheel", 12, new[]
+            {
+                "WHEEL",
+                "Upper centre: 2", "Upper centre: 1", "Upper centre: 1", "Upper centre: 2",
+                "Upper left: 4", "Upper left: 3", "Upper centre: 3", "Upper right: 4",
+                "Upper left: 6", "Upper left: 5", "Upper right: 5", "Upper right: 6",
+                "Upper centre: 180", "Upper centre: 180",
+                "Middle left: 15", "Middle left: 15", "Middle right: 15", "Middle right: 15",
+                "Middle left: 210", "Middle left: 210", "Middle right: 210", "Middle right: 210",
+                "Lower left: 15", "Lower left: 15", "Lower right: 15", "Lower right: 15",
+                "Lower left: 210", "Lower left: 210", "Lower right: 210", "Lower right: 210",
+                "TAT °C: +6", "SAT °C: +6", "UTC: 12:52", "GW LBS: 455220", "CG %: 24.7",
+            }
+        },
+        {
+            "p08_sd_wheel_running", 12, new[]
+            {
+                "WHEEL",
+                "Upper centre: 180", "Upper centre: 180",
+                "Middle left: 20", "Middle left: 20", "Middle right: 20", "Middle right: 20",
+                "Middle left: 210", "Middle left: 210", "Middle right: 210", "Middle right: 210",
+                "Lower left: 20", "Lower left: 20", "Lower right: 20", "Lower right: 20",
+                "Lower left: 210", "Lower left: 210", "Lower right: 210", "Lower right: 210",
+                "TAT °C: +7", "SAT °C: +7", "UTC: 13:03", "GW LBS: 454400", "CG %: 24.7",
             }
         },
     };
