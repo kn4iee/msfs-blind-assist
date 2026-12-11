@@ -39,6 +39,7 @@ public partial class IniA330Definition
     /// <summary>The aircraft was switched away from: the E/WD window is disposed, which lets its display go.</summary>
     partial void CloseEcamWindows()
     {
+        StopEcamWatch();
         var window = _ewdWindow;
         _ewdWindow = null;
         if (window is null || window.IsDisposed) return;
@@ -58,6 +59,9 @@ public partial class IniA330Definition
                 else
                     ReadDisplay(Services.GeminiService.DisplayType.UpperECAM, "Upper ECAM", announcer, parentForm,
                         new Services.InstrumentViewRequest(sim, EcamView));
+                handled = true; return;
+            case HotkeyAction.ToggleECAMMonitoring:
+                ToggleEcamCallouts(announcer);
                 handled = true; return;
             case HotkeyAction.ReadDisplayLowerECAM:
                 ReadDisplay(Services.GeminiService.DisplayType.LowerECAM, "System display", announcer, parentForm,
