@@ -193,6 +193,27 @@ public class A330SdTextTests
                 "TAT °C: +6", "SAT °C: +6", "UTC: 12:52", "GW LBS: 455220", "CG %: 24.7",
             }
         },
+        {
+            // the spoiler digits 1 to 6 stand apart (their gaps 1.5-1.6 of a character); the pitch trim's 4.0 and UP
+            // too (1.7)
+            "p08_sd_fctl", 10, new[]
+            {
+                "F/CTL",
+                "Upper centre: GBY",
+                "Upper centre: 2", "Upper centre: 1", "Upper centre: 1", "Upper centre: 2",
+                "Upper left: 4", "Upper left: 3", "Upper centre: 3", "Upper right: 4",
+                "Upper left: 6", "Upper left: 5", "Upper right: 5", "Upper right: 6",
+                "Upper centre: 1", "Upper centre: 1",
+                "Upper centre: 2", "Upper centre: 2",
+                "Centre: 3",
+                "Middle left: YG", "Middle left: GB", "Middle right: GB", "Middle right: YG",
+                "Centre: B Y",
+                "Centre: 4.0", "Centre: UP",
+                "Centre: GBY",
+                "Lower left: BG", "Lower right: GY",
+                "TAT °C: +6", "SAT °C: +6", "UTC: 12:52", "GW LBS: 455220", "CG %: 24.7",
+            }
+        },
     };
 
     [Theory]
