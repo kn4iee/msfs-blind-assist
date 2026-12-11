@@ -59,6 +59,9 @@ internal static class A330SdLabels
         // p08_sd_eldc: INI_TR2_AMPS read 74.55, drawn 75
         new(A330SdPageId.ElecDc, "TR 2 current", 581f, At(400f, 520f)),
 
+        // p08_sd_bleed: INI_PACK1_TEMPERATURE read 179.6 (drawn 179), INI_PACK2_TEMPERATURE 181.8 (drawn 181)
+        new(A330SdPageId.Bleed, "Pack temperature", 217f, new[] { (100f, 250f), (500f, 650f) }),
+
         // p08_sd_apu: INI_APU_GEN_LOAD_NEW read 33, drawn 34
         new(A330SdPageId.Apu, "APU generator load", 179f, At(100f, 250f)),
         // p08_sd_apu: INI_APU_GEN_VOLTAGE read 115, drawn 116

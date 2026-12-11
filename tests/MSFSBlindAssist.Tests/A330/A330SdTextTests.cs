@@ -134,6 +134,19 @@ public class A330SdTextTests
                 "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
             }
         },
+        {
+            "p08_sd_bleed", 5, new[]
+            {
+                "BLEED",
+                "Upper left: 17", "Upper right: 17",
+                "Pack temperature: 179, 181",
+                "Centre: GND",
+                "Middle left: 16", "Middle right: 14",
+                "Middle left: 155", "Middle right: 160",
+                "Centre: APU",
+                "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
+            }
+        },
     };
 
     [Theory]
