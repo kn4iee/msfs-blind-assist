@@ -15,11 +15,17 @@ internal enum A330SdPageId { Eng = 1, Hyd = 2, ElecAc = 3, ElecDc = 4, Bleed = 5
 /// not known and the frame draws no title.</param>
 /// <param name="Lines">The page's texts as screen lines, top to bottom and left to right: a value the label table names
 /// reads "name: value" (the values of one name on one line together, "N2: 94.5, 94.5"), any other text "place: text";
-/// a value not in its normal colour says its colour. Empty for a frame of the page before.</param>
+/// a value not in its normal colour says its colour. On every known page but STATUS the last line is
+/// <see cref="SymbolsNotRead"/>. Empty for a frame of the page before.</param>
 /// <param name="Permanent">The band every page shares at its foot (temperatures, time, gross weight, centre of gravity),
 /// read as the Fenix's system display window reads it. Empty for a frame of the page before.</param>
 internal sealed record A330SdPage(A330SdPageId? Page, string Title, IReadOnlyList<string> Lines, IReadOnlyList<string> Permanent)
 {
+    /// <summary>The row that ends a known page's lines, STATUS's excepted: needles, arcs, flow lines and symbols are
+    /// graphics the reader does not see, and which values a page draws only as symbols is not yet established, nor a
+    /// variable proven for any of them, so the page says once that they are not read.</summary>
+    internal const string SymbolsNotRead = "Not read: values shown as symbols";
+
     // A title: size 34 or more, at baseline 130 or less (titles measured at size 35, baselines 40-50, WHEEL's at 115;
     // APU N and EGT and the CAB PRESS page's big values are drawn at 34.5-35 too, so the words decide).
     private const float TitleMinSize = 34f;
@@ -107,6 +113,7 @@ internal sealed record A330SdPage(A330SdPageId? Page, string Title, IReadOnlyLis
 
         bool names = page is { } p && (p != A330SdPageId.Eng || IsRrLayout(texts));
         var lines = Rows(texts.Where(t => t != titleText && t.Baseline < BandBaseline), names ? page : null);
+        if (page is { } shown && shown != A330SdPageId.Status) lines.Add(SymbolsNotRead);
         var permanent = Band(texts.Where(t => t.Baseline >= BandBaseline).ToList());
         return new A330SdPage(page, title, lines, permanent);
     }

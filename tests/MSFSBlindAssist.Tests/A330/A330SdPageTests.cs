@@ -30,6 +30,45 @@ public class A330SdPageTests
     private static readonly A330Rgb Green = new(0.376f, 0.804f, 0.388f);
     private static readonly A330Rgb Red = new(1f, 0f, 0f);
 
+    // The row that ends every page's lines but STATUS's: the values it draws only as symbols are not read.
+    private const string Symbols = "Not read: values shown as symbols";
+
+    /// <summary>Each page's title as the display draws it, null for HYD and COND (they draw none).</summary>
+    private static string? DrawnTitle(A330SdPageId id) => id switch
+    {
+        A330SdPageId.Eng => "ENGINE", A330SdPageId.Hyd => null, A330SdPageId.ElecAc => "ELEC AC", A330SdPageId.ElecDc => "ELEC DC",
+        A330SdPageId.Bleed => "BLEED", A330SdPageId.Cond => null, A330SdPageId.Press => "CAB PRESS", A330SdPageId.Fuel => "FUEL",
+        A330SdPageId.Apu => "APU", A330SdPageId.Fctl => "F/CTL", A330SdPageId.Door => "DOOR/OXY", A330SdPageId.Wheel => "WHEEL",
+        A330SdPageId.Cruise => "CRUISE", A330SdPageId.Status => "STATUS",
+        _ => throw new ArgumentOutOfRangeException(nameof(id)),
+    };
+
+    [Fact]
+    public void Every_page_but_STATUS_says_once_that_its_symbols_are_not_read()
+    {
+        // after the page's own rows, before the band
+        var apu = Page("p08_sd_apu", 9);
+        Assert.Equal(Symbols, apu.Lines[^1]);
+        Assert.Single(apu.Lines, l => l == Symbols);
+        var rows = A330SdText.Rows(apu);
+        Assert.Equal("TAT °C: +6", rows[rows.ToList().IndexOf(Symbols) + 1]);
+
+        // every page but STATUS, a page with no text of its own too
+        foreach (var id in Enum.GetValues<A330SdPageId>())
+        {
+            var texts = DrawnTitle(id) is { } title ? new[] { Text(0, 351, 45, title, 35f) } : Array.Empty<A330Text>();
+            var lines = Sd((int)id, texts).Lines;
+            if (id == A330SdPageId.Status) Assert.Empty(lines);
+            else Assert.Equal(new[] { Symbols }, lines);
+        }
+        Assert.DoesNotContain(Symbols, Page("p08_sd_sts", 14).Lines);
+
+        // not on a frame of the page before (the title alone), nor while no page is known
+        Assert.Empty(Page("p08_sd_apu", 5).Lines);
+        Assert.DoesNotContain(Symbols, Page("p08_sd_apu", 0).Lines);
+        Assert.DoesNotContain(Symbols, Sd(0, Text(0, 121, 182, "23")).Lines);
+    }
+
     [Fact]
     public void The_title_is_known_by_its_words_not_its_size()
     {
@@ -154,15 +193,15 @@ public class A330SdPageTests
 
         // constructed on the APU page (APU N: baseline 450, x 150-300): "100" ends at 211, so "%" at 215 joins it and
         // "%" at 240 (gap 29, over 1.25 of 17) is a second value
-        Assert.Equal(new[] { "APU N: 100 %" }, Sd(9, Text(0, 351, 45, "APU", 35f), Text(1, 160, 450, "100"), Text(2, 215, 450, "%")).Lines);
-        Assert.Equal(new[] { "APU N: 100, %" }, Sd(9, Text(0, 351, 45, "APU", 35f), Text(1, 160, 450, "100"), Text(2, 240, 450, "%")).Lines);
+        Assert.Equal(new[] { "APU N: 100 %", Symbols }, Sd(9, Text(0, 351, 45, "APU", 35f), Text(1, 160, 450, "100"), Text(2, 215, 450, "%")).Lines);
+        Assert.Equal(new[] { "APU N: 100, %", Symbols }, Sd(9, Text(0, 351, 45, "APU", 35f), Text(1, 160, 450, "100"), Text(2, 240, 450, "%")).Lines);
     }
 
     [Fact]
     public void An_amber_value_says_its_colour_and_a_green_one_does_not()
     {
         var ge = Page("p08_sd_apu_ge", 9);
-        Assert.Equal(new[] { "APU bleed pressure: XX amber", "APU N: XX amber", "APU EGT: XX amber" }, ge.Lines);
+        Assert.Equal(new[] { "APU bleed pressure: XX amber", "APU N: XX amber", "APU EGT: XX amber", Symbols }, ge.Lines);
         // the band's values green and the unit cyan: their normal colours, no word
         Assert.Equal(new[] { "TAT °C: +18", "SAT °C: +18", "UTC: 17:07", "GW KG: 170580", "CG %: 27.0" }, ge.Permanent);
         Assert.DoesNotContain(A330SdText.Rows(ge), r => r.Contains("green") || r.Contains("white") || r.Contains("cyan"));

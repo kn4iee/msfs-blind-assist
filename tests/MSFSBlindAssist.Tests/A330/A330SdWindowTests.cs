@@ -87,7 +87,7 @@ public class A330SdWindowTests : IDisposable
         {
             ColoursNotRead, "APU",
             "APU generator load: 34", "APU generator voltage: 116", "APU generator frequency: 400", "APU bleed pressure: 35",
-            "APU N: 100", "Centre: FLAP OPEN", "APU EGT: 450",
+            "APU N: 100", "Centre: FLAP OPEN", "APU EGT: 450", "Not read: values shown as symbols",
             "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
         }, Items(w));
 
@@ -133,6 +133,7 @@ public class A330SdWindowTests : IDisposable
             ColoursNotRead, "BLEED",
             "Upper left: 17", "Upper right: 17", "Pack temperature: 179, 181", "Centre: GND",
             "Middle left: 16", "Middle right: 14", "Middle left: 155", "Middle right: 160", "Centre: APU",
+            "Not read: values shown as symbols",
             "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
         }, Items(w));
         Assert.Empty(_speech.All);

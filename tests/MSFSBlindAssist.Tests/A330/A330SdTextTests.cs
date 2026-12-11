@@ -19,6 +19,9 @@ public class A330SdTextTests
     private static IReadOnlyList<string> Rows(string name, int activePage) =>
         A330SdText.Rows(A330SdPage.From(Fixture(name), activePage) ?? throw new InvalidOperationException(name + " gave no page"));
 
+    // Every page but STATUS ends its lines with this row: the values it draws only as symbols are not read.
+    private const string Symbols = "Not read: values shown as symbols";
+
     public static TheoryData<string, int, string[]> Listings => new()
     {
         {
@@ -32,6 +35,7 @@ public class A330SdTextTests
                 "APU N: 100",
                 "Centre: FLAP OPEN",
                 "APU EGT: 450",
+                Symbols,
                 "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
             }
         },
@@ -42,6 +46,7 @@ public class A330SdTextTests
                 "APU bleed pressure: XX amber",
                 "APU N: XX amber",
                 "APU EGT: XX amber",
+                Symbols,
                 "TAT °C: +18", "SAT °C: +18", "UTC: 17:07", "GW KG: 170580", "CG %: 27.0",
             }
         },
@@ -59,6 +64,7 @@ public class A330SdTextTests
                 "N3 vibration: XX, XX",
                 "Lower left: XX", "Lower centre: XX",
                 "Lower left: 0", "Lower right: 350",
+                Symbols,
                 "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
             }
         },
@@ -75,6 +81,7 @@ public class A330SdTextTests
                 "N2 vibration: 0.9, 0.9",
                 "N3 vibration: 0.8, 0.8",
                 "Lower left: 0", "Lower right: 350",
+                Symbols,
                 "TAT °C: +10", "SAT °C: +6", "UTC: 13:04", "GW LBS: 453980", "CG %: 24.7",
             }
         },
@@ -92,6 +99,7 @@ public class A330SdTextTests
                 "Middle left: XX amber", "Middle right: XX amber",
                 "Lower left: XX amber", "Lower centre: XX amber",
                 "Lower left: 0", "Lower right: 350",
+                Symbols,
                 "TAT °C: +18", "SAT °C: +18", "UTC: 17:06", "GW KG: 170580", "CG %: 27.0",
             }
         },
@@ -106,6 +114,7 @@ public class A330SdTextTests
                 "Upper left: 0",
                 "Middle right: RAT",
                 "Middle left: LO", "Centre: LO", "Centre: LO", "Middle right: LO",
+                Symbols,
                 "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
             }
         },
@@ -118,6 +127,7 @@ public class A330SdTextTests
                 "Middle left: 0 HZ", "APU generator frequency: 400", "Middle right: 0 HZ",
                 "Lower left: EXT B", "Lower centre: EXT A",
                 "IDG temperature: 12, 12",
+                Symbols,
                 "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
             }
         },
@@ -131,6 +141,7 @@ public class A330SdTextTests
                 "Middle left: 0 A", "Centre: 0 A", "Middle right: 0 A",
                 "Lower left: 28 V", "Lower left: 28 V", "Lower centre: 28 V", "Lower right: 28 V",
                 "TR 1 current: 63 A", "Lower left: 23 A", "TR 2 current: 75 A", "Lower right: 0 A",
+                Symbols,
                 "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
             }
         },
@@ -144,6 +155,7 @@ public class A330SdTextTests
                 "Middle left: 16", "Middle right: 14",
                 "Middle left: 155", "Middle right: 160",
                 "Centre: APU",
+                Symbols,
                 "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
             }
         },
@@ -158,6 +170,7 @@ public class A330SdTextTests
                 "Upper right: 19", "Upper right: 19",
                 "Centre: 23", "Middle right: 23",
                 "Lower left: 16", "Lower right: 18",
+                Symbols,
                 "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
             }
         },
@@ -172,6 +185,7 @@ public class A330SdTextTests
                 "Middle left: SYS 1",
                 "Centre: FWD", "Middle right: AFT",
                 "Lower left: PACK 1", "Lower right: PACK 2",
+                Symbols,
                 "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
             }
         },
@@ -190,6 +204,7 @@ public class A330SdTextTests
                 "Lower left: 0 LBS/MIN",
                 "Lower centre: 5290", "Lower centre: 6",
                 "FOB: 141240 LBS",
+                Symbols,
                 "TAT °C: +6", "SAT °C: +6", "UTC: 12:52", "GW LBS: 455220", "CG %: 24.7",
             }
         },
@@ -210,6 +225,7 @@ public class A330SdTextTests
                 "Centre: 4.0", "Centre: UP",
                 "Centre: GBY",
                 "Lower left: BG", "Lower right: GY",
+                Symbols,
                 "TAT °C: +6", "SAT °C: +6", "UTC: 12:52", "GW LBS: 455220", "CG %: 24.7",
             }
         },
@@ -219,6 +235,7 @@ public class A330SdTextTests
             {
                 "DOOR/OXY",
                 "Upper right: 1500 PSI",
+                Symbols,
                 "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
             }
         },
@@ -235,6 +252,7 @@ public class A330SdTextTests
                 "Middle left: 210", "Middle left: 210", "Middle right: 210", "Middle right: 210",
                 "Lower left: 15", "Lower left: 15", "Lower right: 15", "Lower right: 15",
                 "Lower left: 210", "Lower left: 210", "Lower right: 210", "Lower right: 210",
+                Symbols,
                 "TAT °C: +6", "SAT °C: +6", "UTC: 12:52", "GW LBS: 455220", "CG %: 24.7",
             }
         },
@@ -247,6 +265,7 @@ public class A330SdTextTests
                 "Middle left: 210", "Middle left: 210", "Middle right: 210", "Middle right: 210",
                 "Lower left: 20", "Lower left: 20", "Lower right: 20", "Lower right: 20",
                 "Lower left: 210", "Lower left: 210", "Lower right: 210", "Lower right: 210",
+                Symbols,
                 "TAT °C: +7", "SAT °C: +7", "UTC: 13:03", "GW LBS: 454400", "CG %: 24.7",
             }
         },
@@ -266,11 +285,12 @@ public class A330SdTextTests
                 "Cabin vertical speed: 240",
                 "Lower left: 23", "Lower left: 23", "Lower left: 23", "Lower centre: 23",
                 "Lower centre: 23", "Cabin altitude: 1180",
+                Symbols,
                 "TAT °C: +2", "SAT °C: -5", "UTC: 13:07", "GW LBS: 452640", "CG %: 24.8",
             }
         },
         {
-            // nothing to report
+            // nothing to report; STATUS has no symbols row
             "p08_sd_sts", 14, new[]
             {
                 "STATUS",
