@@ -62,6 +62,11 @@ internal static class A330SdLabels
         // p08_sd_bleed: INI_PACK1_TEMPERATURE read 179.6 (drawn 179), INI_PACK2_TEMPERATURE 181.8 (drawn 181)
         new(A330SdPageId.Bleed, "Pack temperature", 217f, new[] { (100f, 250f), (500f, 650f) }),
 
+        // p08_sd_press: INI_LANDING_ELEVATION (997 in p08_sd_cruise), drawn 1000; AUTO is drawn beside it
+        new(A330SdPageId.Press, "Landing elevation", 48f, At(480f, 600f)),
+        // p08_sd_press: INI_CABIN_ALT read 360
+        new(A330SdPageId.Press, "Cabin altitude", 251f, At(560f, 700f)),
+
         // p08_sd_apu: INI_APU_GEN_LOAD_NEW read 33, drawn 34
         new(A330SdPageId.Apu, "APU generator load", 179f, At(100f, 250f)),
         // p08_sd_apu: INI_APU_GEN_VOLTAGE read 115, drawn 116

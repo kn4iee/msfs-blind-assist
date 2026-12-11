@@ -161,6 +161,20 @@ public class A330SdTextTests
                 "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
             }
         },
+        {
+            // the landing elevation is drawn just after AUTO: a named text starts its own cluster
+            "p08_sd_press", 7, new[]
+            {
+                "CAB PRESS",
+                "Upper centre: AUTO", "Landing elevation: 1000",
+                "Upper centre: 0",
+                "Upper left: 0.0", "Cabin altitude: 360",
+                "Middle left: SYS 1",
+                "Centre: FWD", "Middle right: AFT",
+                "Lower left: PACK 1", "Lower right: PACK 2",
+                "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7",
+            }
+        },
     };
 
     [Theory]
