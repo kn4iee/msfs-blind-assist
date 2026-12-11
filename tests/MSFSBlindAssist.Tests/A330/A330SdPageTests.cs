@@ -1,0 +1,150 @@
+using MSFSBlindAssist.Aircraft.A330.Display;
+using MSFSBlindAssist.Aircraft.A330.Ecam;
+using Xunit;
+
+namespace MSFSBlindAssist.Tests;
+
+/// <summary>The lower ECAM's page model: its title, a frame of the page before, its lines, colours and band. The page
+/// numbers are those INI_ECAM_ACTIVE_PAGE read with each page showing (ENG 1 ... APU 9 ... STATUS 14).</summary>
+public class A330SdPageTests
+{
+    private static A330Frame Fixture(string name)
+    {
+        string json = File.ReadAllText(Path.Combine(
+            ClaudeContextBudgetTests.RepoRoot(), "tests", "MSFSBlindAssist.Tests", "A330", "Fixtures", name + ".json"));
+        return A330ReaderProtocol.ParseFrame(json, 0) ?? throw new InvalidOperationException(name);
+    }
+
+    private static A330SdPage Page(string name, int activePage) =>
+        A330SdPage.From(Fixture(name), activePage) ?? throw new InvalidOperationException(name + " gave no page");
+
+    /// <summary>A constructed text: the ECAM font's characters step 17 at size 26.4 (as the band's are drawn).</summary>
+    private static A330Text Text(int order, float x, float baseline, string text, float size = 26.4f, A330Rgb? colour = null) =>
+        new(order, x, baseline, text, "A330_ecam_font", size, colour,
+            Enumerable.Range(0, text.Length).Select(i => x + 17f * i).ToArray());
+
+    private static A330SdPage Sd(int activePage, params A330Text[] texts) =>
+        A330SdPage.From(new A330Frame(A330Gauge.Sd, texts, true, 0, 0), activePage)!;
+
+    private static readonly A330Rgb Amber = new(1f, 0.55f, 0f);
+    private static readonly A330Rgb Green = new(0.376f, 0.804f, 0.388f);
+    private static readonly A330Rgb Red = new(1f, 0f, 0f);
+
+    [Fact]
+    public void The_title_is_known_by_its_words_not_its_size()
+    {
+        // APU N and APU EGT are drawn at size 34.5, as big as a title: they are values
+        var apu = Page("p08_sd_apu", 9);
+        Assert.Equal(A330SdPageId.Apu, apu.Page);
+        Assert.Equal("APU", apu.Title);
+        Assert.Contains("APU N: 100", apu.Lines);
+        Assert.Contains("APU EGT: 450", apu.Lines);
+        Assert.DoesNotContain(apu.Lines, l => l.EndsWith(": APU", StringComparison.Ordinal));
+
+        // a big number is no title, even where titles are drawn
+        var big = Sd(0, Text(0, 351, 45, "100", 35f));
+        Assert.Equal("", big.Title);
+        Assert.Equal(new[] { "Upper centre: 100" }, big.Lines);
+
+        // a title word drawn small (the BLEED page's APU) or low is no title
+        var small = Sd(0, Text(0, 368, 489, "APU", 20f), Text(1, 22, 200, "ENGINE", 35f));
+        Assert.Equal("", small.Title);
+        Assert.Equal(new[] { "Upper left: ENGINE", "Centre: APU" }, small.Lines);
+    }
+
+    [Fact]
+    public void A_frame_of_the_page_before_lists_the_new_title_alone()
+    {
+        // the BLEED key pressed: the page variable reads 5 while the display still draws the APU page
+        var before = Page("p08_sd_apu", 5);
+        Assert.Equal(A330SdPageId.Bleed, before.Page);
+        Assert.Equal("BLEED", before.Title);
+        Assert.Empty(before.Lines);
+        Assert.Empty(before.Permanent);
+        Assert.Equal(new[] { "BLEED" }, A330SdText.Rows(before));
+
+        // a frame with no title text while a titled page is wanted is a frame of the page before too
+        var untitled = Sd(9, Text(0, 121, 182, "23"), Text(1, 136, 700, "+6"));
+        Assert.Equal(new[] { "APU" }, A330SdText.Rows(untitled));
+    }
+
+    [Fact]
+    public void An_unknown_page_reads_without_names()
+    {
+        foreach (int unknown in new[] { 0, 15, -1 })
+        {
+            var page = Page("p08_sd_apu", unknown);
+            Assert.Null(page.Page);
+            Assert.Equal("APU", page.Title);   // the frame's own title text
+            Assert.Equal(new[]
+            {
+                "Upper left: 34", "Upper left: 116", "Upper left: 400", "Upper right: 35",
+                "Middle left: 100", "Centre: FLAP OPEN", "Lower left: 450",
+            }, page.Lines);
+            Assert.Equal(new[] { "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7" }, page.Permanent);
+        }
+
+        // no title text: no title row
+        var untitled = Sd(0, Text(0, 121, 182, "23"));
+        Assert.Equal(new[] { "Upper left: 23" }, A330SdText.Rows(untitled));
+    }
+
+    [Fact]
+    public void An_amber_value_says_its_colour_and_a_green_one_does_not()
+    {
+        var ge = Page("p08_sd_apu_ge", 9);
+        Assert.Equal(new[] { "APU bleed pressure: XX amber", "APU N: XX amber", "APU EGT: XX amber" }, ge.Lines);
+        // the band's values green and the unit cyan: their normal colours, no word
+        Assert.Equal(new[] { "TAT °C: +18", "SAT °C: +18", "UTC: 17:07", "GW KG: 170580", "CG %: 27.0" }, ge.Permanent);
+        Assert.DoesNotContain(A330SdText.Rows(ge), r => r.Contains("green") || r.Contains("white") || r.Contains("cyan"));
+
+        // an unnamed text not in a normal colour says its colour; one in white does not
+        var coloured = Sd(0, Text(0, 436, 487, "FLAP OPEN", colour: Amber), Text(1, 22, 600, "LO", colour: new A330Rgb(1f, 1f, 1f)),
+            Text(2, 136, 700, "+6", colour: Red), Text(3, 583, 700, "455220", colour: Green));
+        Assert.Equal(new[] { "Centre: FLAP OPEN amber", "Lower left: LO" }, coloured.Lines);
+        Assert.Equal(new[] { "TAT °C: +6 red", "GW: 455220" }, coloured.Permanent);
+
+        // a frame with no colour says no colour word anywhere
+        Assert.DoesNotContain(A330SdText.Rows(Page("p08_sd_apu", 9)), r => r.Contains("amber") || r.Contains("green"));
+    }
+
+    [Fact]
+    public void The_permanent_band_reads_as_the_Fenix_window_does()
+    {
+        // the Fenix SD window's rows ("TAT °C", "SAT °C", "UTC", "GW <unit>"), with the A330's centre of gravity added
+        Assert.Equal(new[] { "TAT °C: +6", "SAT °C: +6", "UTC: 12:51", "GW LBS: 455220", "CG %: 24.7" },
+            Page("p08_sd_apu", 9).Permanent);
+
+        // each row only when its text is there; the gross weight with no unit drawn; the hour without its minute is no
+        // time and reads with its place; another band text reads with its place, after the band's rows
+        var band = Sd(0, Text(0, 136, 700, "+6"), Text(1, 583, 700, "455220"), Text(2, 331, 731, "12"),
+            Text(3, 617, 731, "24.7"), Text(4, 400, 760, "X"));
+        Assert.Equal("", band.Title);
+        Assert.Empty(band.Lines);
+        Assert.Equal(new[] { "TAT °C: +6", "GW: 455220", "CG %: 24.7", "Lower centre: 12", "Lower centre: X" }, band.Permanent);
+    }
+
+    [Fact]
+    public void An_incomplete_frame_gives_no_page()
+    {
+        Assert.Null(A330SdPage.From(Fixture("p08_sd_apu") with { Complete = false, Missing = 3 }, 9));
+    }
+
+    [Fact]
+    public void A_frame_of_another_display_gives_no_page()
+    {
+        Assert.Null(A330SdPage.From(Fixture("p08_sd_apu") with { Gauge = A330Gauge.Ewd }, 9));
+    }
+
+    [Fact]
+    public void The_label_table_names_only_where_it_was_measured()
+    {
+        Assert.Equal("APU N", A330SdLabels.NameAt(A330SdPageId.Apu, 228, 450));
+        Assert.Equal("APU N", A330SdLabels.NameAt(A330SdPageId.Apu, 150, 458));   // lower bound and 8 px kept
+        Assert.Null(A330SdLabels.NameAt(A330SdPageId.Apu, 300, 450));              // upper bound left out
+        Assert.Null(A330SdLabels.NameAt(A330SdPageId.Apu, 228, 459));              // 9 px off
+        Assert.Null(A330SdLabels.NameAt(A330SdPageId.Bleed, 228, 450));            // another page
+        Assert.Equal("APU generator frequency", A330SdLabels.NameAt(A330SdPageId.Apu, 153, 234));
+        Assert.Equal("APU bleed pressure", A330SdLabels.NameAt(A330SdPageId.Apu, 540, 237));
+    }
+}
