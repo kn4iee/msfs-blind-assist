@@ -3,8 +3,9 @@ namespace MSFSBlindAssist.Aircraft.A330.Ecam;
 /// <summary>
 /// The measured names of the lower ECAM's values that the display draws without a label (its labels are part of the
 /// picture, not texts). Each entry was proven on 2026-12-11 by a simulator variable that read the same as the drawn
-/// value, named in its comment with the fixture it was read in. Nothing else is named: any other text reads with its
-/// place.
+/// value, named in its comment with the fixture it was read in, except "Fuel used unit" (the unit drawn under the fuel
+/// used values) and the EL/AC page's APU generator entries (proven on the APU page by the same variables, the EL/AC
+/// fixture showing the same values). Nothing else is named: any other text reads with its place.
 /// </summary>
 internal static class A330SdLabels
 {

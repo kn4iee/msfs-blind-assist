@@ -65,7 +65,7 @@ public partial class IniA330Definition
     }
 
     /// <summary>A master lamp as the panel last saw it. The panel's state-row branch consumes the lamps' updates before
-    /// this file's hook, so this reads its baseline, read only: it moves on every delivery and is cleared on a reset, so a
+    /// this file's update handler, so this reads its baseline, read only: it moves on every delivery and is cleared on a reset, so a
     /// lamp lit through a flight reload or a reconnect reads unlit until it changes.</summary>
     private bool MasterLampLit(string key) => _stateBaseline.TryGetValue(key, out double value) && value != 0;
 
