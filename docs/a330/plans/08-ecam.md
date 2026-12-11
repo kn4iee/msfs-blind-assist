@@ -160,10 +160,10 @@ As plan 01's Task 0, with this file's path and `docs(a330): claim plan 08` (`Pla
 
 Kept in this file only, so no other plan's push ever touches it.
 
-- **Status:** not started
-- **Claimed by:** none
-- **Worked by:**
-- **Started:**
+- **Status:** in progress
+- **Claimed by:** kn4iee
+- **Worked by:** kn4iee, with Claude (subagent-driven development: an implementer and a review a task, a whole-plan review)
+- **Started:** 2026-12-11, from cea682ddc (the branch tip, main merged in; plan 02 landed)
 - **Landed:**
 - **Tests at landing:**
 - **Tasks:**
