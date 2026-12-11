@@ -160,14 +160,92 @@ As plan 01's Task 0, with this file's path and `docs(a330): claim plan 08` (`Pla
 
 Kept in this file only, so no other plan's push ever touches it.
 
-- **Status:** in progress
+- **Status:** done on the plan's own branch, not yet pushed (the push waits on the owner's word); the in-sim checks
+  and the checks added below wait on the owner.
 - **Claimed by:** kn4iee
 - **Worked by:** kn4iee, with Claude (subagent-driven development: an implementer and a review a task, a whole-plan review)
 - **Started:** 2026-12-11, from cea682ddc (the branch tip, main merged in; plan 02 landed)
-- **Landed:**
-- **Tests at landing:**
-- **Tasks:**
+- **Landed:** not yet pushed; last code commit 4bdcb4412 (the whole-plan review's fix wave)
+- **Tests at landing:** 29,701 passed, 0 failed, the whole suite with no filter, on 4bdcb4412 (29,694 before the
+  whole-plan review's fix wave); the solution builds with no compiler warning from plan 08's files
+- **Tasks:** 0 claim 317611ff6. 1 [sim] measured by Claude on 2026-12-11 (`docs/a330/evidence/08-ecam.md`; its
+  fixtures committed with Task 2). 2 the E/WD's page model 105d23a42. 3 the E/WD window 97925398f. 4 the call-outs
+  f17396ac2 (Steps 1 to 7). 5 [sim] the lower ECAM a page a commit: APU 54b8aa2ff, ENG 32f3d13d5, HYD a8bc02371,
+  EL/AC 32d49cf3d, EL/DC de8a1f432, BLEED c3909d7cf, COND 72be370f7, PRESS cf47b5aed, FUEL e4236819f, F/CTL
+  98a20342d, DOOR/OXY e4daf9520, WHEEL 6a3450d23, CRUISE d637e2bb3, STATUS d2ceb2c9d; the window and Alt+S
+  78dfb5eb8; review fix dde6182fa. 6 the doc 4e95c40c2, review fix d207806e8. Each task had a review of its own (spec
+  and quality). A whole-plan review (Opus) then found no Critical and two Important items (the Global Constraint on
+  values shown only as symbols, which no task had carried; this record, empty) and seven Minor ones; the fix wave
+  0ddd9b3a2 to 4bdcb4412 answers them, re-reviewed clean. The private push check over every commit found nothing.
 - **Waiting on the owner:**
-- **In-sim results:**
+  - The three in-sim checks above. While frames carry no colour, check 1's caution is told from a memo by the master
+    caution lamp (Task 4 Step 7).
+  - Checks added while working: (a) after a flight load, the call-outs start with the first page and say nothing of
+    what was already shown; (b) a flashing line (a warning's title) does not hold the call-outs back, since a call-out
+    needs two frames in a row that agree; (c) after a page key, the system display window never lists the old page's
+    values under the new page's title (HYD and COND cannot be told apart for that moment); (d) a master lamp lit
+    through a flight reload; (e) the E/WD while the IRs align: the countdown memo is said at each new minute, and with
+    the master caution lit it is said as a caution and later "cleared"; (f) the system display window during the
+    displays' 40 s self test lists SELF TEST IN PROGRESS.
+  - Not measured (no cockpit control was moved once the aircraft was being flown): the E/WD after T.O CONFIG and with
+    the STATUS reminder; a caution on the RR aircraft (the caution tests use the 2026-11-20 GE capture); a coloured red
+    warning (the red test uses a frame built from the APU fire capture); DOOR/OXY with a door open; STATUS with an
+    inoperative system; the GE CRUISE page; the lower ECAM's self test.
+  - Values shown only as symbols, said from a variable where the aircraft has one (the Global Constraints): which
+    values each page draws only as needles, arcs, flow lines or symbols is not established; until it is, every page
+    but STATUS lists "Not read: values shown as symbols" once.
+  - The pilot's guide and the changelog fragment: plan 12's (the handoff).
+- **In-sim results:** 2026-12-11, MSFS 2024, A330-200 (RR), display reader 1.0.4 (evidence file): frames of both
+  displays carry no colour (M14 open). The E/WD on the ground, at idle, with the T.O memo and in the APU fire test
+  (the master warning lit, unlit within 1 s of the test's end); the engine block, fuel on board and the flex
+  settings named by variables that read the same. Every lower ECAM page key, with the page variable's ids (CRUISE 13
+  in flight); C/B left the page as it was; STATUS with nothing to report drew STATUS and NORMAL. The windows and the
+  call-outs through BA itself: not run (the in-sim checks).
 - **Changed from the plan:**
-- **Rulings made while working:**
+  - Records as built: `A330EcamLine(string Text, string? Colour, int Line, bool IsItem)`, one per colour stretch of a
+    screen line, `Colour` null without one, `IsItem` an action or checklist line, never called out. `A330EwdPage`'s
+    values carry their colour (`A330EcamValue`), its unlabelled texts their place (`A330EcamPlaced`), and it gains
+    `FuelOnBoardUnit` and `SelfTest`. `A330EcamAnnouncer.Next(page, nowMs, masterWarning, masterCaution, isMuted)`:
+    the lamps for Step 7, the mutes so a muted row still tracks its lines. `A330SdPageId.Cruise = 13`, the page the
+    aircraft shows in flight. Added: `A330EwdLabels` (the E/WD draws no engine label as text: its rows are named by
+    where they are drawn, each name proven by a variable), `A330EcamPlace`, `A330EcamCharacters` (`!` reads °),
+    `A330EcamColours`, `A330EcamInk`, `A330SdPage.SymbolsNotRead`, the ECAM phase variable that starts the call-out
+    watch.
+  - Each new line is said on its own, in screen order (the Fenix's announcer), not "several lines of one kind in one
+    sentence": the test is `Several_new_lines_are_each_said_in_screen_order`. `With_no_colour_no_alert_is_called_out`
+    went: Step 7 reverses it.
+  - The lower ECAM's titles: the drawn title where a page draws one, else the page key's name (HYD and COND draw
+    none); a frame of the page before lists the new page's title alone; a frame with SELF TEST lists its texts with no
+    title and no names.
+  - The bottom band reads as the Fenix system display window's rows ("TAT °C", "SAT °C", "UTC", "GW <unit>") plus
+    "CG %".
+  - The system display window's keys: the twelve page keys in page order, then STS, ALL, CLR and RCL; C/B is left
+    out (it left the page as it was).
+  - One set of normal colours (green, white, cyan) for the E/WD's values and the lower ECAM's, as spec D8 measures
+    them; a message line always says its colour, green included.
+  - Without colour, a new line of the left area is classed by the master lamps as they read when it appears; a line
+    of the right area is a memo whatever its colour.
+  - The E/WD's upper texts are trimmed as the lower ECAM's, and both place such a text by its first drawn character.
+- **Rulings made while working** (Claude's; the owner may reverse any):
+  - Every commit stays on the plan's own branch until the owner says to push.
+  - Place words by thirds of the 780 x 780 display: "Upper left" to "Lower right", the middle row "Middle left",
+    "Centre", "Middle right".
+  - Item lines: a stretch holding "..." or a screen line whose first text starts with a space or "-". Known miss: a
+    cyan action line with no dots and no indent ("ATC COM VOICE ONLY") is not an item by its form; with colour it is
+    cyan, so never called out.
+  - The E/WD's layout is RR or GE by where its fuel flow unit is drawn; its label table's entries are proven on RR.
+  - Texts on one baseline (within 12 px) in one area are one screen line; lower ECAM texts within 1.25 character
+    advances of the text before them are one value (measured: 0.1 to 1.2 joined, 1.3 to 1.7 apart); a named text joins
+    the value before it with the same name (its unit: "Battery 1 voltage: 28 V").
+  - A unit drawn on the line under its value stays its own row with its place, and F/CTL's "4.0" and "UP" two rows.
+  - The CRUISE page's names apply to both engine layouts (only RR captured).
+  - The call-out watch reads the master lamps from the panel's last values and starts on the first update of the
+    ECAM phase variable (`L:INI_ECAM_PHASE`, silent); it reads the E/WD every second while any of its three rows is
+    not muted.
+  - Alt+E and Alt+S open their window unless the reader is not installed, has no access, does not recognise the
+    aircraft or is out of date (`EcamWindowOpens`); then the AI read, without a word.
+  - Classing by a lamp's level (not by its lighting) stays, and a countdown memo is said at each new number: both in
+    the doc's known limits and the checks above.
+  - A line whose colour changes is said as new and later "cleared" (colour is part of a line's identity): only once
+    frames carry colour, in the doc's known limits.
+  - The pilot's guide (CORE-19) is plan 12's, by the handoff.
